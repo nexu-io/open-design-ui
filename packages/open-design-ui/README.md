@@ -1,6 +1,11 @@
 # Open Design UI
 
-Shared React UI components and semantic design tokens from Open Design and OpenMotion.
+Shared React UI controls and semantic design tokens from Open Design and OpenMotion.
+
+- **React 18 & 19**: `peerDependencies` supports `react: "^18.0.0 || ^19.0.0"`
+- **Accessible primitives**: Native HTML semantics + `@base-ui/react`
+- **No host CSS pollution**: `open-design-ui/styles.css` omits global Tailwind preflight and palette resets
+- **Agent-ready**: Ships `open-design-ui/registry.json` for AI agents and runtime UI inspectors
 
 ## Install
 
@@ -8,11 +13,9 @@ Shared React UI components and semantic design tokens from Open Design and OpenM
 npm install open-design-ui @base-ui/react
 ```
 
-Supports React 18 and React 19 (`react: "^18.0.0 || ^19.0.0"`).
+## Quick Start
 
-## Quick start
-
-Import the precompiled component stylesheet once at your app entry, then import individual controls by subpath:
+Import `open-design-ui/styles.css` once at your app entry, then import components by subpath:
 
 ```tsx
 import { useState } from 'react';
@@ -22,38 +25,50 @@ import { Slider } from 'open-design-ui/slider';
 import 'open-design-ui/styles.css';
 
 export function Controls() {
-  const [value, setValue] = useState(5);
+  const [opacity, setOpacity] = useState(68);
   return (
     <>
-      <Button type="button" variant="primary" onClick={() => setValue(5)}>
+      <Button type="button" variant="primary" onClick={() => setOpacity(100)}>
         Reset
       </Button>
-      <IconButton type="button" aria-label="Reset" icon={<span>↺</span>} onClick={() => setValue(5)} />
-      <Slider label="Guidance scale" min={1} max={10} value={value} onCommit={setValue} />
+      <IconButton
+        type="button"
+        aria-label="Half opacity"
+        icon={<span aria-hidden="true">½</span>}
+        onClick={() => setOpacity(50)}
+      />
+      <Slider label="Opacity" min={0} max={100} value={opacity} onCommit={setOpacity} />
     </>
   );
 }
 ```
 
-### Theming
+## Theming
 
-Tokens activate automatically on `:root` (and remain compatible with `[data-odui]` and `[data-motion-ui]`). Choose an explicit theme with `data-theme="light"`, `data-theme="dark"`, or the `.dark` class; otherwise the theme follows `prefers-color-scheme`.
+Tokens activate automatically on `:root` (compatible with `[data-odui]` and `[data-motion-ui]`):
 
-### Stylesheet entrypoints
+- System preference: automatic via `prefers-color-scheme`
+- Dark theme: `data-theme="dark"` or `.dark` on `<html>`
+- Light theme: `data-theme="light"` (or `data-theme="paper"`) on `<html>`
+
+## Entrypoints
 
 | Import | Purpose |
 | --- | --- |
-| `open-design-ui/styles.css` | Standalone compiled component CSS + tokens (no global Tailwind preflight or palette reset). |
-| `open-design-ui/tokens.css` | Pure CSS custom properties (`--motion-*`, floating surface & scrim tokens). |
-| `open-design-ui/theme.css` | Tailwind v4 `@theme` layer and `@utility duration-*` for Tailwind v4 host apps. |
-| `open-design-ui/fonts.css` | Optional bundled `Albert Sans` and `IBM Plex Mono` (`woff2`, OFL). |
-| `open-design-ui/registry.json` | Machine-readable component manifest for AI agents and runtime inspectors. |
+| `open-design-ui/button` | Native `<button>` with `primary`, `secondary`, `ghost`, `danger`, `plain` variants, `sm`/`md`/`lg` sizes, `icon`, and `loading` |
+| `open-design-ui/icon-button` | Square icon-only button (`24`/`28`/`32 px`); requires `aria-label` |
+| `open-design-ui/slider` | Base UI range slider with `onPreview`, `onCommit`, Escape / right-click drag abort, and keyboard navigation |
+| `open-design-ui/cn` | `tailwind-merge` helper aware of `text-step-*` and `ctl`/`ctl-sm`/`ctl-lg` scales |
+| `open-design-ui/styles.css` | Standalone compiled component styles + semantic tokens (component-scoped reset only) |
+| `open-design-ui/tokens.css` | Pure `--motion-*` CSS custom properties |
+| `open-design-ui/theme.css` | Tailwind CSS v4 `@theme` layer and reduced-motion-safe `@utility duration-*` |
+| `open-design-ui/fonts.css` | Optional bundled `Albert Sans` & `IBM Plex Mono` (`woff2`, SIL OFL) |
+| `open-design-ui/registry.json` | Machine-readable component manifest |
 
-## Components
+## Repository & Agent Skills
 
-- `open-design-ui/button` — Native `<button>` with `primary`, `secondary`, `ghost`, `danger`, and `plain` variants, `sm` / `md` / `lg` sizes (24 / 28 / 32 px), optional leading icon, and loading state.
-- `open-design-ui/icon-button` — Square icon-only button sharing Button's visual contract; requires `aria-label`.
-- `open-design-ui/slider` — Bounded numeric range built on `@base-ui/react/slider` with `onPreview`, `onCommit`, Escape / right-click drag abort, and keyboard navigation.
+- GitHub: https://github.com/OpenDesignHQ/open-design-ui
+- Agent Skills: `npx skills add OpenDesignHQ/open-design-ui`
 
 ## License
 

@@ -1,18 +1,60 @@
-# Open Design UI
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/banner-light.svg">
+    <img src="docs/assets/banner-light.svg" width="100%" alt="Open Design UI — Shared React controls, semantic design tokens, and Agent Skills">
+  </picture>
+</p>
 
-Shared React UI components, semantic design tokens, and AI agent skills for Open Design and OpenMotion.
+<p align="center">
+  <strong>Shared React UI controls, semantic design tokens, and Agent Skills for Open Design &amp; OpenMotion.</strong>
+</p>
 
-- **npm package**: [`open-design-ui`](https://www.npmjs.com/package/open-design-ui)
-- **Primitives**: Native HTML semantics + [`@base-ui/react`](https://base-ui.com/)
-- **Styling**: Tailwind CSS v4 semantic tokens (`Light` + `Dark`, zero global preflight pollution)
-- **React compatibility**: React 18 and React 19 (`^18.0.0 || ^19.0.0`)
-- **License**: Apache-2.0
+<p align="center">
+  <a href="https://www.npmjs.com/package/open-design-ui"><img src="https://img.shields.io/badge/npm-open--design--ui-121212?style=flat-square&logo=npm&logoColor=white" alt="npm: open-design-ui"></a>
+  <a href="packages/open-design-ui/package.json"><img src="https://img.shields.io/badge/React-18%20%7C%2019-202123?style=flat-square&logo=react&logoColor=61dafb" alt="React 18 and 19"></a>
+  <a href="https://base-ui.com/"><img src="https://img.shields.io/badge/Primitives-Base%20UI-202123?style=flat-square" alt="Built on Base UI"></a>
+  <a href="packages/open-design-ui/tokens/tokens.json"><img src="https://img.shields.io/badge/Tokens-Tailwind%20v4-202123?style=flat-square&logo=tailwindcss&logoColor=38bdf8" alt="Tailwind CSS v4 tokens"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache--2.0-007106?style=flat-square" alt="Apache-2.0 License"></a>
+</p>
 
-## Install
+<p align="center">
+  <a href="#quick-start">Quick Start</a> ·
+  <a href="#components">Components</a> ·
+  <a href="#tokens--stylesheets">Tokens &amp; CSS</a> ·
+  <a href="#agent-skills--registry">Agent Skills</a> ·
+  <a href="#local-development">Local Dev</a> ·
+  <a href="#repository-architecture">Architecture</a>
+</p>
+
+<div align="center">
+
+**English** · [简体中文](README.zh-CN.md)
+
+</div>
+
+---
+
+## Why Open Design UI
+
+- **Single source of truth for tokens.** Every semantic color, neutral step, control height (`24 / 28 / 32 px`), radius, and reduced-motion-safe duration lives in [`tokens.json`](packages/open-design-ui/tokens/tokens.json) with automated light/dark key parity, zero dangling `var(--*)` checks, and WCAG AA contrast gates.
+- **Zero host CSS pollution.** `open-design-ui/styles.css` (~27 kB) omits Tailwind's global preflight and palette resets—only `[data-odui-component]` subtrees receive a scoped box-model reset, so Tailwind v4 apps and non-Tailwind apps alike keep their own styles intact.
+- **Accessible by default, reviewable by state.** Built on native HTML semantics and [`@base-ui/react`](https://base-ui.com/) with zero icon-library lock-in (`icon?: ReactNode`). Every interactive state (`hover`, `active`, `focus-visible`) is test-verified in parity with `data-[preview-state]` for deterministic visual review.
+- **Agent-native distribution.** Ships a machine-readable [`registry.json`](packages/open-design-ui/registry.json) inside the npm package plus repository-root [`skills/`](skills/) so coding agents discover imports, rules, and verification steps without guessing.
+
+---
+
+## Quick Start
+
+### 1. Install
 
 ```sh
 npm install open-design-ui @base-ui/react
 ```
+
+Supports **React 18** and **React 19** (`react: "^18.0.0 || ^19.0.0"`).
+
+### 2. Import styles & components
 
 ```tsx
 import { useState } from 'react';
@@ -21,65 +63,144 @@ import { IconButton } from 'open-design-ui/icon-button';
 import { Slider } from 'open-design-ui/slider';
 import 'open-design-ui/styles.css';
 
-export function Example() {
-  const [value, setValue] = useState(50);
+export function Controls() {
+  const [opacity, setOpacity] = useState(68);
+
   return (
-    <>
-      <Button type="button" variant="primary" onClick={() => setValue(50)}>
-        Reset
-      </Button>
-      <IconButton type="button" aria-label="Reset" icon={<span>↺</span>} onClick={() => setValue(50)} />
-      <Slider label="Opacity" min={0} max={100} value={value} onCommit={setValue} />
-    </>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 12, maxWidth: 320 }}>
+      <div style={{ display: 'flex', gap: 8 }}>
+        <Button type="button" variant="primary" onClick={() => setOpacity(100)}>
+          Reset opacity
+        </Button>
+        <IconButton
+          type="button"
+          aria-label="Half opacity"
+          icon={<span aria-hidden="true">½</span>}
+          onClick={() => setOpacity(50)}
+        />
+      </div>
+
+      <Slider
+        label="Opacity"
+        min={0}
+        max={100}
+        step={1}
+        value={opacity}
+        onCommit={setOpacity}
+      />
+    </div>
   );
 }
 ```
 
-### Stylesheet entrypoints
+### 3. Control theme
 
-- `open-design-ui/styles.css` — Standalone compiled component styles + tokens (component-scoped reset only; does not clobber host styles).
-- `open-design-ui/tokens.css` — Pure CSS custom properties (`--motion-*`, floating surface & scrim variables).
-- `open-design-ui/theme.css` — Tailwind v4 `@theme` layer and reduced-motion-safe `@utility duration-*`.
-- `open-design-ui/fonts.css` — Optional bundled `Albert Sans` and `IBM Plex Mono` (`woff2`, OFL).
-- `open-design-ui/registry.json` — Machine-readable component manifest for AI agents and UI inspectors.
+Tokens activate automatically on `:root` (while remaining compatible with `[data-odui]` and `[data-motion-ui]`):
 
-## Repository layout
+| Theme mode | How to set |
+| --- | --- |
+| **System default** | No attribute needed — follows `prefers-color-scheme` |
+| **Force Dark** | `data-theme="dark"` or `.dark` class on `<html>` |
+| **Force Light** | `data-theme="light"` (or legacy `data-theme="paper"`) on `<html>` |
 
-```text
-open-design-ui/
-├── packages/open-design-ui/   # Publishable npm package, tokens, tests & build scripts
-├── apps/docs/                 # Vite component catalogue & token documentation site
-├── skills/                    # Agent Skills (installable via `npx skills add OpenDesignHQ/open-design-ui`)
-│   ├── open-design-ui/        # Consumer skill + modular styling/composition/icon rules
-│   ├── odui-dev/              # Local catalogue preview & review workflow
-│   ├── odui-build/            # Component & token authoring workflow
-│   └── odui-check/            # Pre-PR & pre-release verification workflow
-├── .changeset/                # Changesets version & changelog management
-└── .github/workflows/         # CI, npm OIDC release & GitHub Pages docs deploy
-```
+---
 
-## Local development
+## Components
 
-```sh
-npm install
-npm run dev          # Start docs catalogue with HMR against source
-npm run check        # Token sync, contrast, boundaries, registry/export parity & typecheck
-npm run test         # Vitest unit, a11y, preview-state parity & CSS class tests
-npm run build        # Build packages/open-design-ui/dist
-npm run smoke        # npm pack + clean consumer typecheck & bundle check
-npm run build:docs   # Build static docs site into apps/docs/dist
-```
+Prefer **subpath imports** (`open-design-ui/<component>`) for optimal tree-shaking and registry alignment; a barrel export (`open-design-ui`) is also available.
 
-## Agent Skills
+| Component | Subpath Import | Primitive | Adoption | Highlights |
+| --- | --- | --- | --- | --- |
+| **Button** | `open-design-ui/button` | Native `<button>` | `enforced` | `primary` · `secondary` · `ghost` · `danger` · `plain`; `sm`/`md`/`lg` (`24`/`28`/`32 px`); leading `icon`, `loading` spinner, `aria-disabled` |
+| **IconButton** | `open-design-ui/icon-button` | Native `<button>` | `opt-in` | Square `24`/`28`/`32 px` icon-only action sharing Button's variants; requires `aria-label` |
+| **Slider** | `open-design-ui/slider` | `@base-ui/react/slider` | `enforced` | Bounded numeric range with `onPreview` vs `onCommit`, `onTrack`, 24 px WCAG hit target, Escape & right-click drag abort |
 
-Install the consumer skill into any project:
+All controls emit both `data-slot="<name>"` and `data-odui-component="<name>"` for styling hooks and runtime UI inspection.
+
+---
+
+## Tokens & Stylesheets
+
+Pick the CSS entrypoint that fits your host application:
+
+| Entrypoint | Best for | What it contains |
+| --- | --- | --- |
+| `open-design-ui/styles.css` | Standalone React apps (with or without Tailwind) | Compiled component utilities + semantic tokens + `[data-odui-component]` scoped reset (no global preflight) |
+| `open-design-ui/tokens.css` | Any web/CSS consumer needing raw design variables | Pure `--motion-*` custom properties (99 shared + 52 light/dark pairs + floating surface & scrim variables) |
+| `open-design-ui/theme.css` | Tailwind CSS v4 host apps | Imports `tokens.css`, registers `@theme static` semantic utilities (`bg-surface`, `text-text-0`, `h-ctl`, `text-step-*`), and reduced-motion-safe `@utility duration-*` |
+| `open-design-ui/fonts.css` | Apps matching Open Design typography | Optional bundled `Albert Sans` (variable) & `IBM Plex Mono` (`woff2`, SIL OFL) |
+| `open-design-ui/cn` | Callers merging custom control/type classes | `tailwind-merge` helper aware of `text-step-*` and `ctl`/`ctl-sm`/`ctl-lg` scales |
+| `open-design-ui/registry.json` | AI agents & runtime inspectors | Machine-readable component metadata, imports, dependencies, and examples |
+
+---
+
+## Agent Skills & Registry
+
+Skills live directly under [`skills/`](skills/) following the Agent Skills convention (similar to `shadcn-ui/ui`):
 
 ```sh
 npx skills add OpenDesignHQ/open-design-ui
 ```
 
-See [AGENTS.md](./AGENTS.md), [CONTRIBUTING.md](./CONTRIBUTING.md), and [RELEASING.md](./RELEASING.md) for contributor and release workflows.
+| Skill | Audience | Responsibility |
+| --- | --- | --- |
+| [`skills/open-design-ui`](skills/open-design-ui/SKILL.md) | Downstream app engineers & agents | Apply `open-design-ui` controls with modular rules (`styling.md`, `composition.md`, `icons.md`) |
+| [`skills/odui-dev`](skills/odui-dev/SKILL.md) | Designers & contributors | Launch the local docs catalogue (`npm run dev`), inspect tokens, HMR, dark/light themes, and narrow viewports |
+| [`skills/odui-build`](skills/odui-build/SKILL.md) | Component authors | Author/evolve components, tokens, registry entries, exports, docs demos, tests, and Changesets |
+| [`skills/odui-check`](skills/odui-check/SKILL.md) | Reviewers & maintainers | Run the full compliance gate (tokens, contrast, boundaries, unit tests, consumer smoke check, docs build) |
 
-## Provenance
+> **Designer quick prompt for your AI agent:**
+> *"Read `AGENTS.md` and `skills/odui-dev/SKILL.md`, run `npm run dev`, and open the Open Design UI catalogue so we can preview components and tokens together."*
 
-Extracted as a standalone repository from `nexu-io/openmotion` (PRs #655, #688, #687, #693) and `open-design` (`20c49e75c`).
+---
+
+## Local Development
+
+Clone and launch the live component & token catalogue in two commands (no backend required):
+
+```sh
+npm install
+npm run dev
+```
+
+Saving any component under [`packages/open-design-ui/src/`](packages/open-design-ui/src) or example under [`apps/docs/src/`](apps/docs/src) hot-reloads immediately in the browser.
+
+### Verification scripts
+
+| Command | What it verifies |
+| --- | --- |
+| `npm run tokens:generate` | Regenerates `src/tokens.css` and `src/theme.css` from `tokens/tokens.json` |
+| `npm run check` | Token freshness, light/dark parity, zero dangling `var(--*)`, WCAG AA contrast, source boundaries, registry/exports/docs parity, and TypeScript across workspaces |
+| `npm run test` | Vitest suite: component behavior, accessibility, `data-[preview-state]` sync, and Tailwind class compilation |
+| `npm run build` | Builds ESM bundles, `.d.ts` declarations, layered CSS, and bundled fonts into `packages/open-design-ui/dist` |
+| `npm run smoke` | Runs `npm pack`, audits tarball contents & CSS hygiene, and verifies TypeScript + `esbuild` + SSR render in a clean consumer project |
+| `npm run build:docs` | Builds the static docs catalogue (`apps/docs/dist`) with `registry.json` and SPA `404.html` fallback |
+
+---
+
+## Repository Architecture
+
+```text
+open-design-ui/
+├── packages/open-design-ui/        # Publishable npm package (`open-design-ui`)
+│   ├── tokens/                     # Single-source tokens.json + CSS generator
+│   ├── fonts/                      # Albert Sans & IBM Plex Mono (woff2 + OFL notices)
+│   ├── src/                        # Components (button, icon-button, slider, cn) & layered CSS
+│   ├── scripts/                    # build.mjs, check.mjs, smoke-consumer.mjs
+│   ├── tests/                      # Vitest behavior, preview-state parity & CSS resolution tests
+│   └── registry.json               # Shipped with the package for agents & inspectors
+├── apps/docs/                      # Standalone Vite component & token catalogue (HMR to src/)
+├── skills/                         # Root Agent Skills (open-design-ui, odui-dev, odui-build, odui-check)
+├── docs/assets/                    # README light/dark vector artwork
+├── .changeset/                     # Changesets versioning & changelog config
+└── .github/workflows/              # CI gate, manual OIDC release & GitHub Pages docs deploy
+```
+
+---
+
+## Contributing, Releasing & Provenance
+
+- **Contributors & designers**: See [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md).
+- **Maintainers & releases**: See [RELEASING.md](RELEASING.md) for Changesets, canary snapshots, and npm OIDC Trusted Publishing setup.
+- **Provenance**: Extracted into a standalone workspace from [`nexu-io/openmotion`](https://github.com/nexu-io/openmotion) (PRs #655, #688, #687, #693) and `open-design` (`20c49e75c`).
+- **License**: [Apache-2.0](LICENSE). Bundled fonts are licensed under SIL OFL 1.1 (see [`packages/open-design-ui/fonts/NOTICES.txt`](packages/open-design-ui/fonts/NOTICES.txt)); docs icons use Remix Icon 4.9.1 (see [`apps/docs/remix-icon-NOTICE.txt`](apps/docs/remix-icon-NOTICE.txt)).
