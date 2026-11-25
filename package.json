@@ -1,0 +1,47 @@
+{
+  "name": "open-design-ui-workspace",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "scripts": {
+    "dev": "npm --workspace @open-design-ui/docs run dev",
+    "build": "npm --workspace open-design-ui run build",
+    "build:docs": "npm --workspace @open-design-ui/docs run build",
+    "preview:docs": "npm --workspace @open-design-ui/docs run preview",
+    "tokens:generate": "npm --workspace open-design-ui run tokens:generate",
+    "tokens:check": "npm --workspace open-design-ui run tokens:check",
+    "typecheck": "npm --workspace open-design-ui run typecheck && npm --workspace @open-design-ui/docs run typecheck",
+    "test": "npm --workspace open-design-ui run test",
+    "check": "npm --workspace open-design-ui run check && npm run typecheck",
+    "smoke": "npm --workspace open-design-ui run smoke",
+    "changeset": "changeset",
+    "version-packages": "changeset version",
+    "release": "npm run build && changeset publish"
+  },
+  "devDependencies": {
+    "@base-ui/react": "1.7.0",
+    "@changesets/cli": "^2.29.7",
+    "@lezer/highlight": "1.2.5",
+    "@lezer/javascript": "1.5.6",
+    "@tailwindcss/vite": "4.3.3",
+    "@types/node": "22.19.1",
+    "@types/react": "19.2.7",
+    "@types/react-dom": "19.2.3",
+    "@vitejs/plugin-react": "4.7.0",
+    "cn": "0.2.4",
+    "esbuild": "0.28.2",
+    "happy-dom": "21.0.4",
+    "react": "19.2.9",
+    "react-dom": "19.2.9",
+    "tailwindcss": "4.3.3",
+    "typescript": "5.9.3",
+    "vite": "6.4.5",
+    "vitest": "4.1.12"
+  }
+}

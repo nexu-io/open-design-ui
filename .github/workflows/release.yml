@@ -1,0 +1,94 @@
+name: Release
+
+# Manual trigger while the repository is private / before npm publishing is enabled.
+# Once OpenDesignHQ/open-design-ui is public and bound as an npm Trusted Publisher,
+# you can also add `push: { branches: [main] }` for automatic Changesets releases.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Release mode
+        required: true
+        default: stable
+        type: choice
+        options:
+          - stable
+          - canary
+
+permissions:
+  contents: write
+  pull-requests: write
+  id-token: write
+
+concurrency:
+  group: release-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Version & publish stable
+    if: inputs.mode == 'stable'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+          cache: npm
+
+      - name: Upgrade npm for OIDC Trusted Publishing
+        run: npm install -g npm@latest
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Verify before release
+        run: npm run check && npm run test && npm run build && npm run smoke
+
+      - name: Create Version PR or publish via npm OIDC
+        uses: changesets/action@v1
+        with:
+          version: npm run version-packages
+          publish: npm run release
+          title: 'chore(release): version packages'
+          commit: 'chore(release): version packages'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NPM_CONFIG_PROVENANCE: true
+
+  canary:
+    name: Publish canary snapshot
+    if: inputs.mode == 'canary'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+          cache: npm
+
+      - name: Upgrade npm for OIDC Trusted Publishing
+        run: npm install -g npm@latest
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Verify before canary publish
+        run: npm run check && npm run test
+
+      - name: Stamp and publish canary snapshot
+        run: |
+          npx changeset version --snapshot canary
+          npm run build
+          npm run smoke
+          npx changeset publish --tag canary --no-git-tag
+        env:
+          NPM_CONFIG_PROVENANCE: true

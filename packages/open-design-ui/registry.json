@@ -1,0 +1,65 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "open-design-ui",
+  "homepage": "https://github.com/OpenDesignHQ/open-design-ui",
+  "styles": [
+    "open-design-ui/styles.css",
+    "open-design-ui/tokens.css",
+    "open-design-ui/theme.css",
+    "open-design-ui/fonts.css"
+  ],
+  "items": [
+    {
+      "name": "button",
+      "type": "registry:ui",
+      "title": "Button",
+      "description": "Trigger an action with the shared size, variant and loading states.",
+      "source": "src/button.tsx",
+      "export": "Button",
+      "import": "open-design-ui/button",
+      "example": "<Button type=\"button\" variant=\"primary\" onClick={save}>Save changes</Button>",
+      "dependencies": ["cn"],
+      "files": [
+        { "path": "src/button.tsx", "type": "registry:ui" },
+        { "path": "src/cn.ts", "type": "registry:lib" }
+      ],
+      "adoption": { "mode": "enforced" }
+    },
+    {
+      "name": "icon-button",
+      "type": "registry:ui",
+      "title": "IconButton",
+      "description": "Trigger an action with a square, icon-only button.",
+      "source": "src/icon-button.tsx",
+      "export": "IconButton",
+      "import": "open-design-ui/icon-button",
+      "example": "<IconButton type=\"button\" aria-label=\"Add music\" icon={musicIcon} onClick={chooseFile} />",
+      "dependencies": ["cn"],
+      "files": [
+        { "path": "src/icon-button.tsx", "type": "registry:ui" },
+        { "path": "src/button.tsx", "type": "registry:ui" },
+        { "path": "src/cn.ts", "type": "registry:lib" }
+      ],
+      "adoption": {
+        "mode": "opt-in",
+        "review": "Check focus and hit areas in compact toolbars before enforcing IconButton globally."
+      }
+    },
+    {
+      "name": "slider",
+      "type": "registry:ui",
+      "title": "Slider",
+      "description": "Adjust a bounded number by dragging or using the keyboard.",
+      "source": "src/slider.tsx",
+      "export": "Slider",
+      "import": "open-design-ui/slider",
+      "example": "<Slider label=\"Guidance scale\" min={1} max={10} step={1} value={value} onCommit={setValue} />",
+      "dependencies": ["@base-ui/react", "cn"],
+      "files": [
+        { "path": "src/slider.tsx", "type": "registry:ui" },
+        { "path": "src/cn.ts", "type": "registry:lib" }
+      ],
+      "adoption": { "mode": "enforced" }
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+/*
+ * Standalone stylesheet for Open Design UI (`open-design-ui/styles.css`).
+ *
+ * Intentionally omits Tailwind's global preflight and palette reset so host
+ * applications (with or without Tailwind) keep their own typography, resets
+ * and color scales intact. Only `[data-odui-component]` subtrees receive the
+ * minimal box-model / native-button reset.
+ */
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@import "./theme.css";
+
+@source "./*.{ts,tsx}";
+
+@layer base {
+  [data-odui-component],
+  [data-odui-component] *,
+  [data-odui-component] *::before,
+  [data-odui-component] *::after {
+    box-sizing: border-box;
+    border: 0 solid currentColor;
+  }
+
+  button[data-odui-component] {
+    font-family: var(--motion-font-sans);
+    font-feature-settings: inherit;
+    font-variation-settings: inherit;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    color: inherit;
+    appearance: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+}

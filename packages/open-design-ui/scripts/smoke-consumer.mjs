@@ -1,0 +1,169 @@
+import assert from 'node:assert/strict';
+import { execFile } from 'node:child_process';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
+
+const run = promisify(execFile);
+const pkgRoot = fileURLToPath(new URL('../', import.meta.url));
+const repoRoot = path.resolve(pkgRoot, '../..');
+
+const tempDir = await mkdtemp(path.join(tmpdir(), 'odui-smoke-'));
+try {
+  // Pack the library tarball without mutating the workspace
+  const { stdout: packStdout } = await run('npm', ['pack', '--json', '--pack-destination', tempDir], {
+    cwd: pkgRoot,
+  });
+  const [{ filename, files }] = JSON.parse(packStdout);
+  const tarball = path.join(tempDir, filename);
+
+  // Verify tarball stays clean (no docs site, no tests, no private artifacts)
+  const filePaths = files.map(f => f.path);
+  for (const forbidden of ['site/', 'tests/', 'scripts/', 'tokens/']) {
+    assert.ok(
+      !filePaths.some(p => p.startsWith(forbidden)),
+      `Tarball should not ship ${forbidden}, found: ${filePaths.join(', ')}`,
+    );
+  }
+  for (const required of ['LICENSE', 'README.md', 'registry.json', 'dist/styles.css', 'dist/tokens.css', 'dist/theme.css', 'dist/fonts.css', 'dist/button.js', 'dist/button.d.ts', 'dist/icon-button.js', 'dist/slider.js', 'dist/index.js']) {
+    assert.ok(filePaths.includes(required), `Tarball is missing ${required}`);
+  }
+
+  // Verify dist/styles.css stays lean and does not leak global Tailwind preflight or OpenMotion business tokens
+  const distCss = await readFile(path.join(pkgRoot, 'dist/styles.css'), 'utf8');
+  assert.ok(!/\*,\s*:before,\s*:after\{box-sizing:border-box/.test(distCss), 'dist/styles.css must not emit global Tailwind preflight');
+  assert.ok(!distCss.includes('--color-template-'), 'dist/styles.css must not include OpenMotion template tokens');
+  assert.ok(!distCss.includes('--motion-black-friday'), 'dist/styles.css must not include campaign tokens');
+  assert.ok(!distCss.includes('--motion-timeline-'), 'dist/styles.css must not include timeline tokens');
+  assert.ok(!distCss.includes('--motion-mcp-'), 'dist/styles.css must not include MCP landing tokens');
+  assert.ok(distCss.includes('[data-odui-component]'), 'dist/styles.css must include scoped component reset');
+
+  // Install the packed tarball into a clean consumer project and verify tsc + Vite bundle + SSR/render
+  const consumerDir = path.join(tempDir, 'consumer');
+  await run('mkdir', ['-p', path.join(consumerDir, 'src')]);
+  await writeFile(
+    path.join(consumerDir, 'package.json'),
+    JSON.stringify({
+      name: 'odui-smoke-consumer',
+      private: true,
+      type: 'module',
+      dependencies: {
+        'open-design-ui': `file:${tarball}`,
+      },
+    }, null, 2),
+  );
+  await writeFile(
+    path.join(consumerDir, 'tsconfig.json'),
+    JSON.stringify({
+      compilerOptions: {
+        target: 'ES2022',
+        module: 'ESNext',
+        moduleResolution: 'Bundler',
+        jsx: 'react-jsx',
+        strict: true,
+        skipLibCheck: true,
+        noEmit: true,
+        resolveJsonModule: true,
+      },
+      include: ['src'],
+    }, null, 2),
+  );
+  await writeFile(
+    path.join(consumerDir, 'src/App.tsx'),
+    `import { useState } from 'react';
+import { Button, type ButtonProps } from 'open-design-ui/button';
+import { IconButton } from 'open-design-ui/icon-button';
+import { Slider } from 'open-design-ui/slider';
+import { cn } from 'open-design-ui/cn';
+import registry from 'open-design-ui/registry.json';
+import 'open-design-ui/styles.css';
+
+export function App(props: Pick<ButtonProps, 'size'>) {
+  const [value, setValue] = useState(50);
+  return (
+    <div className={cn('p-4', registry.items.length > 0 && 'ready')}>
+      <Button type="button" variant="primary" size={props.size} onClick={() => setValue(50)}>
+        Reset ({registry.items.length})
+      </Button>
+      <IconButton type="button" aria-label="Mute" icon={<span>M</span>} />
+      <Slider label="Opacity" min={0} max={100} value={value} onCommit={setValue} />
+    </div>
+  );
+}
+`,
+  );
+
+  // Link workspace node_modules for peer deps (react, react-dom, @base-ui/react, cn, typescript, esbuild)
+  await run('npm', ['install', '--no-audit', '--no-fund', '--offline', '--ignore-scripts'], {
+    cwd: consumerDir,
+  }).catch(async () => {
+    // Fallback if npm offline cache does not have `cn` yet: copy tarball directly
+    await run('npm', ['install', '--no-audit', '--no-fund', '--ignore-scripts'], { cwd: consumerDir });
+  });
+
+  // Typecheck consumer against the packed .d.ts files (with workspace React 19 + @base-ui/react types)
+  const tsc = path.join(repoRoot, 'node_modules/typescript/bin/tsc');
+  await run(process.execPath, [tsc, '-p', path.join(consumerDir, 'tsconfig.json')], {
+    cwd: consumerDir,
+    env: { ...process.env, NODE_PATH: path.join(repoRoot, 'node_modules') },
+  }).catch(async () => {
+    // Symlink peer deps from workspace root so Bundler resolution finds react/@base-ui types
+    for (const dep of ['react', 'react-dom', '@base-ui', '@types']) {
+      await run('ln', ['-sfn', path.join(repoRoot, 'node_modules', dep), path.join(consumerDir, 'node_modules', dep)]);
+    }
+    await run(process.execPath, [tsc, '-p', path.join(consumerDir, 'tsconfig.json')], { cwd: consumerDir });
+  });
+
+  // Bundle consumer with esbuild to ensure every export and CSS asset resolves cleanly
+  const esbuildBin = path.join(repoRoot, 'node_modules/.bin/esbuild');
+  await run(esbuildBin, [
+    path.join(consumerDir, 'src/App.tsx'),
+    '--bundle',
+    '--format=esm',
+    '--jsx=automatic',
+    `--outfile=${path.join(consumerDir, 'bundle.js')}`,
+  ], { cwd: consumerDir });
+
+  // Also verify runtime SSR render from the packed ESM exports
+  await writeFile(
+    path.join(consumerDir, 'src/ssr.mjs'),
+    `import assert from 'node:assert/strict';
+import React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { Button } from 'open-design-ui/button';
+import { IconButton } from 'open-design-ui/icon-button';
+import { Slider } from 'open-design-ui/slider';
+
+const html = renderToStaticMarkup(
+  React.createElement(
+    React.Fragment,
+    null,
+    React.createElement(Button, { type: 'button', variant: 'primary' }, 'Save'),
+    React.createElement(IconButton, { type: 'button', 'aria-label': 'Mute', icon: React.createElement('span', null, 'M') }),
+    React.createElement(Slider, { label: 'Opacity', min: 0, max: 100, value: 40, onCommit: () => {} }),
+  ),
+);
+assert.ok(html.includes('data-odui-component="button"'));
+assert.ok(html.includes('data-odui-component="icon-button"'));
+assert.ok(html.includes('data-odui-component="slider"'));
+assert.ok(html.includes('data-slot="button"'));
+assert.ok(html.includes('Save'));
+`,
+  );
+  for (const dep of ['react', 'react-dom', '@base-ui', '@types']) {
+    await run('ln', ['-sfn', path.join(repoRoot, 'node_modules', dep), path.join(consumerDir, 'node_modules', dep)]);
+  }
+  await run(process.execPath, [path.join(consumerDir, 'src/ssr.mjs')], { cwd: consumerDir });
+
+  // Also test peerDependencies declaration accepts React 18 & 19
+  const packedManifest = JSON.parse(await readFile(path.join(consumerDir, 'node_modules/open-design-ui/package.json'), 'utf8'));
+  assert.match(packedManifest.peerDependencies.react, /\^18\.0\.0.*\|\|.*\^19\.0\.0/);
+  assert.equal(packedManifest.license, 'Apache-2.0');
+
+  const cssKB = (Buffer.byteLength(distCss) / 1024).toFixed(1);
+  console.log(`Smoke check passed: ${filename} (${filePaths.length} files, dist/styles.css ${cssKB} kB, consumer tsc + bundle + SSR render OK).`);
+} finally {
+  await rm(tempDir, { recursive: true, force: true });
+}

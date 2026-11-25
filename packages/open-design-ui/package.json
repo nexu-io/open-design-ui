@@ -1,0 +1,86 @@
+{
+  "name": "open-design-ui",
+  "version": "0.1.0",
+  "description": "Shared React UI components and design tokens from Open Design and OpenMotion.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/OpenDesignHQ/open-design-ui.git",
+    "directory": "packages/open-design-ui"
+  },
+  "homepage": "https://github.com/OpenDesignHQ/open-design-ui#readme",
+  "bugs": {
+    "url": "https://github.com/OpenDesignHQ/open-design-ui/issues"
+  },
+  "keywords": [
+    "react",
+    "ui",
+    "components",
+    "design-system",
+    "design-tokens",
+    "base-ui",
+    "tailwindcss",
+    "open-design"
+  ],
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "files": [
+    "dist",
+    "registry.json",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": [
+    "./dist/styles.css",
+    "./dist/tokens.css",
+    "./dist/theme.css",
+    "./dist/fonts.css"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./button": {
+      "types": "./dist/button.d.ts",
+      "import": "./dist/button.js"
+    },
+    "./icon-button": {
+      "types": "./dist/icon-button.d.ts",
+      "import": "./dist/icon-button.js"
+    },
+    "./slider": {
+      "types": "./dist/slider.d.ts",
+      "import": "./dist/slider.js"
+    },
+    "./cn": {
+      "types": "./dist/cn.d.ts",
+      "import": "./dist/cn.js"
+    },
+    "./styles.css": "./dist/styles.css",
+    "./tokens.css": "./dist/tokens.css",
+    "./theme.css": "./dist/theme.css",
+    "./fonts.css": "./dist/fonts.css",
+    "./registry.json": "./registry.json"
+  },
+  "peerDependencies": {
+    "@base-ui/react": "^1.7.0",
+    "react": "^18.0.0 || ^19.0.0",
+    "react-dom": "^18.0.0 || ^19.0.0"
+  },
+  "dependencies": {
+    "cn": "^0.2.4"
+  },
+  "scripts": {
+    "tokens:generate": "node tokens/generate.mjs",
+    "tokens:check": "node tokens/generate.mjs --check",
+    "build": "node scripts/build.mjs",
+    "check": "node scripts/check.mjs",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run --config vitest.config.ts",
+    "smoke": "node scripts/smoke-consumer.mjs",
+    "prepack": "npm run build 1>&2"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["vite/client", "node"],
+    "paths": {
+      "open-design-ui": ["../../packages/open-design-ui/src/index.ts"],
+      "open-design-ui/registry.json": ["../../packages/open-design-ui/registry.json"],
+      "open-design-ui/*": ["../../packages/open-design-ui/src/*"]
+    }
+  },
+  "include": ["src/**/*.ts", "src/**/*.tsx", "vite.config.ts"]
+}
