@@ -139,7 +139,7 @@ Token 默认在 `:root` 自动生效（同时向后兼容 `[data-odui]` 与 `[da
 参考 `shadcn-ui/ui`，所有 Skill 直接放在仓库根目录 [`skills/`](skills/) 下：
 
 ```sh
-npx skills add OpenDesignHQ/open-design-ui
+npx skills add nexu-io/open-design-ui
 ```
 
 | Skill | 面向角色 | 职责 |

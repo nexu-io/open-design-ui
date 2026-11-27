@@ -139,7 +139,7 @@ Pick the CSS entrypoint that fits your host application:
 Skills live directly under [`skills/`](skills/) following the Agent Skills convention (similar to `shadcn-ui/ui`):
 
 ```sh
-npx skills add OpenDesignHQ/open-design-ui
+npx skills add nexu-io/open-design-ui
 ```
 
 | Skill | Audience | Responsibility |

@@ -30,9 +30,9 @@
 
     <!-- Org pill -->
     <g transform="translate(62, 10)">
-      <rect width="126" height="28" rx="14" fill="#ffffff" stroke="#dfe2e6"/>
+      <rect width="112" height="28" rx="14" fill="#ffffff" stroke="#dfe2e6"/>
       <circle cx="15" cy="14" r="3.5" fill="#007106"/>
-      <text x="26" y="18.5" fill="#4b5057" font-size="12" font-weight="500" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace">OpenDesignHQ</text>
+      <text x="26" y="18.5" fill="#4b5057" font-size="12" font-weight="500" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace">OpenDesign</text>
     </g>
 
     <!-- Title -->

@@ -4,9 +4,9 @@ This repository uses [Changesets](https://github.com/changesets/changesets) and 
 
 ## One-time setup (public repository)
 
-1. Make `OpenDesignHQ/open-design-ui` **Public** on GitHub.
+1. Make `nexu-io/open-design-ui` **Public** on GitHub.
 2. On [npmjs.com/package/open-design-ui/access](https://www.npmjs.com/package/open-design-ui/access), add a **Trusted Publisher** for GitHub Actions:
-   - **Organization / user**: `OpenDesignHQ`
+   - **Organization / user**: `nexu-io`
    - **Repository**: `open-design-ui`
    - **Workflow filename**: `release.yml`
 3. Enable **GitHub Pages** (`Settings -> Pages -> Source: GitHub Actions`) to publish `apps/docs` automatically on pushes to `main`.

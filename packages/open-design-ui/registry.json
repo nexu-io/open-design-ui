@@ -1,7 +1,7 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry.json",
   "name": "open-design-ui",
-  "homepage": "https://github.com/OpenDesignHQ/open-design-ui",
+  "homepage": "https://github.com/nexu-io/open-design-ui",
   "styles": [
     "open-design-ui/styles.css",
     "open-design-ui/tokens.css",

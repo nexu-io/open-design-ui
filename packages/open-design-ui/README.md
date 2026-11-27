@@ -67,8 +67,8 @@ Tokens activate automatically on `:root` (compatible with `[data-odui]` and `[da
 
 ## Repository & Agent Skills
 
-- GitHub: https://github.com/OpenDesignHQ/open-design-ui
-- Agent Skills: `npx skills add OpenDesignHQ/open-design-ui`
+- GitHub: https://github.com/nexu-io/open-design-ui
+- Agent Skills: `npx skills add nexu-io/open-design-ui`
 
 ## License
 

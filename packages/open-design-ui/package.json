@@ -6,12 +6,12 @@
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/OpenDesignHQ/open-design-ui.git",
+    "url": "git+https://github.com/nexu-io/open-design-ui.git",
     "directory": "packages/open-design-ui"
   },
-  "homepage": "https://github.com/OpenDesignHQ/open-design-ui#readme",
+  "homepage": "https://github.com/nexu-io/open-design-ui#readme",
   "bugs": {
-    "url": "https://github.com/OpenDesignHQ/open-design-ui/issues"
+    "url": "https://github.com/nexu-io/open-design-ui/issues"
   },
   "keywords": [
     "react",
