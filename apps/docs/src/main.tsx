@@ -1,419 +1,760 @@
-import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Tabs } from '@base-ui/react/tabs';
-import { Button } from 'open-design-ui/button';
 import registry from 'open-design-ui/registry.json';
 import registryUrl from 'open-design-ui/registry.json?url&no-inline';
-import { CodeBlock } from './code-block';
-import { CopyButton, CopyFeedback } from './copy-button';
-import { componentDocs } from './examples';
-import { ContributionGuide, guideSections, TokenGuide, tokenSections } from './handbook';
+import { ComponentsPage } from './components-page';
+import { CopyFeedback } from './copy-button';
+import { ContributionGuide, guideSections } from './handbook';
 import { DocIcon, type IconName } from './icons';
-import { DocLink, navigate, useCatalogPath } from './navigation';
+import { DocLink, navigate, resolveComponentSlug, useCatalogPath } from './navigation';
+import {
+  formatColorDisplay,
+  getColorEntries,
+  radiusEntries,
+  spacingEntries,
+  textEntries,
+  TOTAL_PRIMITIVE_COUNT,
+  type ResolvedTheme,
+  type ThemeMode,
+} from './token-data';
+import {
+  ColorsPage,
+  ExportTokensDialog,
+  RadiusPage,
+  SpacingPage,
+  TextPage,
+  useDialogBackdropClose,
+} from './token-pages';
 import './site.css';
 
 const IconsPage = lazy(() => import('./icons-page'));
 
-const libraryName = 'Open Design UI';
-const components = registry.items;
-const componentHref = (name: string) => `/components/${name}`;
-type Item = (typeof components)[number];
+type PageId = 'colors' | 'radius' | 'text' | 'spacing' | 'icons' | 'components' | 'guide';
 type Section = readonly [id: string, title: string];
 
-const componentSections: Section[] = [
-  ['preview', 'Preview'],
-  ['usage', 'Usage'],
-  ['examples', 'Examples'],
-  ['api-reference', 'API reference'],
-  ['accessibility', 'Accessibility'],
-];
-const overviewSections: Section[] = [['all-components', 'All components']];
-const iconSections: Section[] = [
-  ['usage', 'Usage'],
-  ['browse', 'Browse icons'],
-  ['api-reference', 'API reference'],
+interface NavPage {
+  id: PageId;
+  title: string;
+  href: string;
+  icon: IconName;
+  group: 'foundation' | 'library' | 'guide';
+  summary: string;
+  keywords: string;
+}
+
+const NAV_PAGES: NavPage[] = [
+  {
+    id: 'colors',
+    title: '颜色',
+    href: '/colors',
+    icon: 'palette-line',
+    group: 'foundation',
+    summary: '中性色、功能色与品牌色 · 浅色与深色模式',
+    keywords: '颜色 中性色 功能色 品牌色 灰阶 标签 状态 Error Link Warning Success Tags',
+  },
+  {
+    id: 'radius',
+    title: '圆角',
+    href: '/radius',
+    icon: 'rounded-corner',
+    group: 'foundation',
+    summary: '10 档圆角 · 4–40 像素与全圆角',
+    keywords: '圆角 radius r1 r2 r3 r4 full',
+  },
+  {
+    id: 'text',
+    title: '文本',
+    href: '/text',
+    icon: 'font-size',
+    group: 'foundation',
+    summary: '11 档字号 · 12–52 像素与字体家族',
+    keywords: '文本 字体 字号 字重 Typography Albert Sans IBM Plex Mono T0 T10',
+  },
+  {
+    id: 'spacing',
+    title: '间距',
+    href: '/spacing',
+    icon: 'space',
+    group: 'foundation',
+    summary: '11 档间距 · 2–40 像素',
+    keywords: '间距 spacing 2 4 6 8 10 12 18 22 26 32 40',
+  },
+  {
+    id: 'icons',
+    title: '图标',
+    href: '/icons',
+    icon: 'shapes-line',
+    group: 'library',
+    summary: '3,229 个 Remix Icon 4.9.1 · 按需树摇',
+    keywords: '图标 icon icons svg remix RiSearchLine RiAddLine',
+  },
+  {
+    id: 'components',
+    title: '组件库',
+    href: '/components',
+    icon: 'apps-2-line',
+    group: 'library',
+    summary: `${registry.items.length} 个基础控件 + Icon 图标体系`,
+    keywords: '组件 组件库 Button IconButton Slider Icon 按钮 图标按钮 滑块',
+  },
+  {
+    id: 'guide',
+    title: '使用指南',
+    href: '/guide',
+    icon: 'book-open-line',
+    group: 'guide',
+    summary: '安装、样式入口、图标规范与贡献校验',
+    keywords: '使用 指南 安装 npm styles theme tokens changeset agent skills',
+  },
 ];
 
-const libraryLinks: { name: string; href: string; icon: IconName }[] = [
-  { name: 'Components', href: '/components', icon: 'stack-line' },
-  { name: 'Icons', href: '/icons', icon: 'shapes-line' },
-  { name: 'Design tokens', href: '/tokens', icon: 'palette-line' },
-  { name: 'Contribution guide', href: '/guide', icon: 'book-open-line' },
+const NAV_GROUPS: { id: NavPage['group']; label: string }[] = [
+  { id: 'foundation', label: '设计基础' },
+  { id: 'library', label: '组件与图标' },
+  { id: 'guide', label: '接入与协作' },
 ];
 
-const searchEntries = [
-  ...libraryLinks.map(({ name, href, icon }) => ({ name, href, icon, group: 'Library', words: name })),
-  ...components.map((item) => ({
-    name: item.title,
-    href: componentHref(item.name),
-    icon: (componentDocs[item.name]?.icon ?? 'stack-line') as IconName,
-    group: 'Components',
-    words: `${item.title} ${item.description}`,
-  })),
-];
+const PAGE_SECTIONS: Partial<Record<PageId, readonly Section[]>> = {
+  colors: [
+    ['colors-neutral', '中性色'],
+    ['colors-functional', '功能色'],
+    ['colors-brand', '品牌色'],
+  ],
+  radius: [
+    ['scale', '圆角梯度'],
+    ['values', '变量明细'],
+  ],
+  text: [
+    ['font-types', '字体家族'],
+    ['scale', '字号层级'],
+    ['values', '变量明细'],
+  ],
+  spacing: [
+    ['scale', '间距梯度'],
+    ['values', '变量明细'],
+  ],
+  guide: guideSections,
+};
 
-function Search() {
+function readSetting(key: string, fallback: string): string {
+  try {
+    return window.localStorage.getItem(key) || fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function ThemeControl({
+  mode,
+  onChange,
+  label = '外观',
+}: {
+  mode: ThemeMode;
+  onChange: (next: ThemeMode) => void;
+  label?: string;
+}) {
+  const index = mode === 'system' ? 0 : mode === 'light' ? 1 : 2;
+  return (
+    <div className="theme-control" role="group" aria-label={label}>
+      <span
+        className="theme-indicator"
+        aria-hidden="true"
+        style={{ transform: `translateX(calc(${index} * (var(--theme-btn-w) + var(--Spacing))))` }}
+      />
+      <button
+        type="button"
+        aria-label="跟随系统"
+        title="跟随系统"
+        aria-pressed={mode === 'system'}
+        onClick={() => onChange('system')}
+      >
+        <DocIcon name="computer-line" size={16} />
+      </button>
+      <button
+        type="button"
+        aria-label="浅色模式"
+        title="浅色模式"
+        aria-pressed={mode === 'light'}
+        onClick={() => onChange('light')}
+      >
+        <DocIcon name="sun-line" size={16} />
+      </button>
+      <button
+        type="button"
+        aria-label="深色模式"
+        title="深色模式"
+        aria-pressed={mode === 'dark'}
+        onClick={() => onChange('dark')}
+      >
+        <DocIcon name="moon-line" size={16} />
+      </button>
+    </div>
+  );
+}
+
+interface SearchHit {
+  key: string;
+  title: string;
+  meta: string;
+  icon: IconName;
+  href: string;
+  colorDetail?: string;
+}
+
+function SearchDialog({
+  open,
+  theme,
+  onClose,
+  onJumpColor,
+}: {
+  open: boolean;
+  theme: ResolvedTheme;
+  onClose: () => void;
+  onJumpColor: (name: string) => void;
+}) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const resultsRef = useRef<HTMLDivElement>(null);
+  const backdropHandlers = useDialogBackdropClose(dialogRef, onClose);
   const [query, setQuery] = useState('');
-  const dialog = useRef<HTMLDialogElement>(null);
-  const open = () => {
-    if (dialog.current?.open) return;
-    setQuery('');
-    dialog.current?.showModal();
-  };
+  const [selectedIndex, setSelectedIndex] = useState(0);
+
   useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
-        event.preventDefault();
-        open();
+    const el = dialogRef.current;
+    if (!el) return;
+    if (open) {
+      setQuery('');
+      setSelectedIndex(0);
+      if (!el.open) el.showModal();
+      window.setTimeout(() => inputRef.current?.focus(), 0);
+    } else if (el.open) {
+      el.close();
+    }
+  }, [open]);
+
+  const hits = useMemo<SearchHit[]>(() => {
+    const q = query.trim().toLowerCase();
+    const list: SearchHit[] = [];
+
+    for (const page of NAV_PAGES) {
+      if (!q || `${page.title} ${page.id} ${page.summary} ${page.keywords}`.toLowerCase().includes(q)) {
+        list.push({
+          key: `page:${page.id}`,
+          title: page.title,
+          meta: page.summary,
+          icon: page.icon,
+          href: page.href,
+        });
       }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
-  const matches = searchEntries.filter((entry) => entry.words.toLowerCase().includes(query.trim().toLowerCase()));
+    }
+
+    const componentEntries = [
+      { id: 'button', title: 'Button 按钮', desc: 'open-design-ui/button', icon: 'cursor-line' as IconName },
+      { id: 'icon-button', title: 'IconButton 图标按钮', desc: 'open-design-ui/icon-button', icon: 'music-2-line' as IconName },
+      { id: 'slider', title: 'Slider 滑块', desc: 'open-design-ui/slider', icon: 'equalizer-line' as IconName },
+      { id: 'icons', title: 'Icon 图标', desc: 'open-design-ui/icons · 3,229 个图标', icon: 'shapes-line' as IconName },
+    ];
+    for (const comp of componentEntries) {
+      if (q && `${comp.title} ${comp.id} ${comp.desc}`.toLowerCase().includes(q)) {
+        list.push({
+          key: `comp:${comp.id}`,
+          title: comp.title,
+          meta: `组件库 · ${comp.desc}`,
+          icon: comp.icon,
+          href: `/components/${comp.id}`,
+        });
+      }
+    }
+
+    if (q) {
+      for (const color of getColorEntries(theme)) {
+        if (`${color.name} ${color.label} ${color.hex} 颜色`.toLowerCase().includes(q)) {
+          list.push({
+            key: `color:${color.name}`,
+            title: `${color.label} (--${color.name})`,
+            meta: `颜色 · ${formatColorDisplay(color)}`,
+            icon: 'palette-line',
+            href: '/colors',
+            colorDetail: color.name,
+          });
+        }
+      }
+      for (const r of radiusEntries) {
+        if (`${r.name} ${r.value} 圆角 radius`.toLowerCase().includes(q)) {
+          list.push({
+            key: `radius:${r.cssVar}`,
+            title: `${r.name} (${r.cssVar})`,
+            meta: `圆角 · ${r.value} 像素`,
+            icon: 'rounded-corner',
+            href: '/radius',
+          });
+        }
+      }
+      for (const t of textEntries) {
+        if (`${t.name} ${t.value} 文本 字号 text`.toLowerCase().includes(q)) {
+          list.push({
+            key: `text:${t.cssVar}`,
+            title: `${t.name} (${t.cssVar})`,
+            meta: `文本 · ${t.value} 像素`,
+            icon: 'font-size',
+            href: '/text',
+          });
+        }
+      }
+      for (const s of spacingEntries) {
+        if (`${s.name} ${s.cssVar} ${s.value} 间距 spacing`.toLowerCase().includes(q)) {
+          list.push({
+            key: `spacing:${s.cssVar}`,
+            title: `${s.name} (${s.cssVar})`,
+            meta: `间距 · ${s.value} 像素`,
+            icon: 'space',
+            href: '/spacing',
+          });
+        }
+      }
+    }
+
+    return list.slice(0, 30);
+  }, [query, theme]);
+
+  const safeIndex = hits.length > 0 ? Math.min(selectedIndex, hits.length - 1) : -1;
+
+  useEffect(() => {
+    if (!open || safeIndex < 0) return;
+    resultsRef.current
+      ?.querySelector<HTMLElement>('.search-result.selected')
+      ?.scrollIntoView({ block: 'nearest' });
+  }, [open, safeIndex, hits.length]);
+
+  const activate = (hit: SearchHit) => {
+    onClose();
+    if (hit.colorDetail) onJumpColor(hit.colorDetail);
+    navigate(hit.href);
+  };
 
   return (
-    <>
-      <Button type="button" variant="ghost" className="search-trigger" aria-label="Search documentation" aria-haspopup="dialog" onClick={open}>
-        <DocIcon name="search-line" />
-        <span>Search documentation</span>
-        <kbd>Ctrl / ⌘ K</kbd>
-      </Button>
-      <dialog className="search-dialog" ref={dialog} aria-label="Search documentation">
-        <form
-          className="search-form"
-          onSubmit={(event) => {
-            event.preventDefault();
-            if (matches[0]) {
-              navigate(matches[0].href);
-              dialog.current?.close();
+    <dialog
+      ref={dialogRef}
+      className="od-dialog search-dialog"
+      aria-label="搜索文档"
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
+      {...backdropHandlers}
+    >
+      <div className="search-top">
+        <DocIcon name="search-line" size={16} />
+        <input
+          ref={inputRef}
+          role="combobox"
+          aria-label="搜索文档"
+          aria-expanded={hits.length > 0}
+          aria-controls="search-results-list"
+          aria-autocomplete="list"
+          aria-activedescendant={safeIndex >= 0 ? `search-hit-${safeIndex}` : undefined}
+          placeholder="搜索组件、规范或设计变量..."
+          value={query}
+          onChange={(event) => {
+            setQuery(event.currentTarget.value);
+            setSelectedIndex(0);
+          }}
+          onKeyDown={(event) => {
+            if (!hits.length) return;
+            if (event.key === 'ArrowDown') {
+              event.preventDefault();
+              setSelectedIndex((i) => (i + 1) % hits.length);
+            } else if (event.key === 'ArrowUp') {
+              event.preventDefault();
+              setSelectedIndex((i) => (i - 1 + hits.length) % hits.length);
+            } else if (event.key === 'Enter') {
+              event.preventDefault();
+              activate(hits[safeIndex]);
             }
           }}
-        >
-          <DocIcon name="search-line" size={18} />
-          <input
-            aria-label="Search documentation"
-            autoFocus
-            placeholder="Find a component or guide"
-            type="search"
-            value={query}
-            onChange={(event) => setQuery(event.currentTarget.value)}
-          />
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            aria-label="Close search"
-            icon={<DocIcon name="close-line" />}
-            onClick={() => dialog.current?.close()}
-          />
-        </form>
-        <ul className="search-results">
-          {matches.map((entry) => (
-            <li key={entry.href}>
-              <DocLink href={entry.href} onClick={() => dialog.current?.close()}>
-                <DocIcon name={entry.icon} />
-                <span>{entry.name}</span>
-                <small>{entry.group}</small>
-              </DocLink>
-            </li>
-          ))}
-          {matches.length === 0 && <li className="search-empty">No results for “{query.trim()}”.</li>}
-        </ul>
-      </dialog>
-    </>
-  );
-}
-
-function ComponentIndex() {
-  return (
-    <>
-      <header className="page-heading">
-        <h1>Components</h1>
-        <p>Shared React UI controls built with Base UI and semantic design tokens for Open Design and OpenMotion. Open a component to try it, compare states and copy usage.</p>
-      </header>
-      <section className="doc-section" id="all-components">
-        <h2>All components</h2>
-        <div className="catalog-grid">
-          {components.map((item) => {
-            const Preview = componentDocs[item.name]?.Preview;
-            return (
-              <article className="catalog-card" key={item.name}>
-                {Preview && <div className="catalog-sample" aria-hidden="true" inert><Preview /></div>}
-                <div className="catalog-meta">
-                  <div>
-                    <h3><DocLink href={componentHref(item.name)}>{item.title}</DocLink></h3>
-                    <p>{item.description}</p>
-                  </div>
-                  <DocIcon name="arrow-right-s-line" className="catalog-arrow" size={20} />
-                </div>
-              </article>
-            );
-          })}
-        </div>
-      </section>
-    </>
-  );
-}
-
-function ComponentPage({ item }: { item: Item }) {
-  const docs = componentDocs[item.name];
-  if (!docs) {
-    return (
-      <header className="page-heading">
-        <DocLink className="breadcrumb" href="/components">Components</DocLink>
-        <h1>{item.title}</h1>
-        <p>{item.description}</p>
-      </header>
-    );
-  }
-  const { Preview, code, examples, props, guidance, migration } = docs;
-  const importLine = `import { ${item.export} } from "${item.import}";`;
-  const index = components.indexOf(item);
-  const agentPrompt = [
-    `Use Open Design UI's ${item.title} in the feature I specify.`,
-    importLine,
-    `Usage: ${item.example}`,
-    'Keep feature behavior and layout intact, use shared tokens, and run the relevant UI checks.',
-  ].join('\n');
-  const migrationPrompt = [
-    `Migrate the existing control I specify to Open Design UI's ${item.title}. Keep the change scoped to that use case.`,
-    importLine,
-    migration,
-    'Preserve appearance in both themes, behavior, focus, accessible labels and keyboard interaction.',
-    'If an equivalent shared option is missing, describe the gap before replacing the control.',
-    'Run the relevant type and interaction checks for the feature.',
-  ].join('\n');
-
-  return (
-    <>
-      <header className="page-heading detail-heading">
-        <div className="breadcrumb">
-          <DocLink href="/components">Components</DocLink>
-          <DocIcon name="arrow-right-s-line" size={14} />
-          <span>{item.title}</span>
-        </div>
-        <h1>{item.title}</h1>
-        <p>{item.description}</p>
-        <div className="component-actions" role="group" aria-label="Agent prompts">
-          <CopyButton label="Copy to Agent" icon="robot-line" text={agentPrompt} />
-          <CopyButton label="Copy migration prompt" icon="refresh-line" text={migrationPrompt} />
-        </div>
-      </header>
-      <section className="doc-section demo-section" id="preview" aria-label="Component preview">
-        <Tabs.Root defaultValue="preview" className="preview-switch">
-          <Tabs.List aria-label="Preview and code" className="preview-tabs">
-            <Tabs.Tab value="preview"><DocIcon name="eye-line" size={16} />Preview</Tabs.Tab>
-            <Tabs.Tab value="code"><DocIcon name="code-s-slash-line" size={16} />Code</Tabs.Tab>
-          </Tabs.List>
-          <Tabs.Panel value="preview" className="preview-surface" keepMounted><Preview /></Tabs.Panel>
-          <Tabs.Panel value="code"><CodeBlock text={code} /></Tabs.Panel>
-        </Tabs.Root>
-      </section>
-      <section className="doc-section" id="usage">
-        <h2>Usage</h2>
-        <CodeBlock text={importLine} />
-      </section>
-      <section className="doc-section" id="examples">
-        <h2>Examples</h2>
-        <div className="example-list">
-          {examples.map(({ title, Demo, description }) => (
-            <div className="example" key={title}>
-              <h3>{title}</h3>
-              {description && <p>{description}</p>}
-              <div className="preview-surface example-surface"><Demo /></div>
-            </div>
-          ))}
-        </div>
-      </section>
-      <section className="doc-section" id="api-reference">
-        <h2>API reference</h2>
-        <div className="table-scroll" tabIndex={0} role="region" aria-label={`${item.title} properties`}>
-          <table>
-            <thead>
-              <tr>
-                <th scope="col">Prop</th>
-                <th scope="col">Type</th>
-                <th scope="col">Default</th>
-                <th scope="col">Description</th>
-              </tr>
-            </thead>
-            <tbody>
-              {props.map(([name, type, defaultValue, description]) => (
-                <tr key={name}>
-                  <th scope="row"><code>{name}</code></th>
-                  <td><code>{type}</code></td>
-                  <td>{defaultValue}</td>
-                  <td>{description}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
-      <section className="doc-section" id="accessibility">
-        <h2>Accessibility</h2>
-        <ul className="doc-list">
-          {guidance.map((text) => <li key={text}>{text}</li>)}
-        </ul>
-      </section>
-      <nav aria-label="Adjacent components" className="adjacent-links">
-        {[components[index - 1], components[index + 1]].map((neighbor, i) => neighbor && (
-          <DocLink href={componentHref(neighbor.name)} key={neighbor.name}>
-            <span>{i === 0 ? 'Previous component' : 'Next component'}</span>
-            {neighbor.title}
-          </DocLink>
-        ))}
-      </nav>
-    </>
+        />
+        <button type="button" className="key-btn" onClick={onClose}>
+          关闭
+        </button>
+      </div>
+      <div ref={resultsRef} id="search-results-list" className="search-results" role="listbox" aria-label="搜索结果">
+        {hits.length === 0 ? (
+          <div className="empty">
+            未找到结果
+            <p>试试「圆角」「错误」「N0」「Button」或「图标」。</p>
+          </div>
+        ) : (
+          hits.map((hit, idx) => (
+            <button
+              key={hit.key}
+              id={`search-hit-${idx}`}
+              type="button"
+              role="option"
+              aria-selected={idx === safeIndex}
+              className={idx === safeIndex ? 'search-result selected' : 'search-result'}
+              onMouseEnter={() => setSelectedIndex(idx)}
+              onClick={() => activate(hit)}
+            >
+              <DocIcon name={hit.icon} size={16} />
+              <span>
+                {hit.title}
+                <small>{hit.meta}</small>
+              </span>
+              <DocIcon name="arrow-right-s-line" size={15} />
+            </button>
+          ))
+        )}
+      </div>
+      <div className="search-bottom">
+        <span>↑ ↓ 选择</span>
+        <span>↵ 打开</span>
+        <span>Esc 关闭</span>
+      </div>
+    </dialog>
   );
 }
 
 function useRoute() {
-  const parts = useCatalogPath().slice(1).split('/');
-  const item = parts[0] === 'components' ? components.find((entry) => entry.name === parts[1]) : undefined;
-  const section = parts[0] === 'components' && item ? parts[2] : parts[1];
-  const page = parts[0] === 'guide' || parts[0] === 'tokens' || parts[0] === 'icons' ? parts[0] : 'components';
-  const base = item ? componentHref(item.name) : `/${page}`;
-  return { item, page, base, section };
+  const path = useCatalogPath();
+  const parts = path.slice(1).split('/').filter(Boolean);
+  const first = parts[0] as PageId | undefined;
+  const validIds: PageId[] = ['colors', 'radius', 'text', 'spacing', 'icons', 'components', 'guide'];
+  const pageId: PageId = first && validIds.includes(first) ? first : 'colors';
+  const sub = pageId === 'components' ? resolveComponentSlug(parts[1]) : undefined;
+  return { pageId, sub };
 }
 
 function Library() {
-  const { item, page, base, section } = useRoute();
-  const [mobileNav, setMobileNav] = useState(false);
-  const [theme, setTheme] = useState<'light' | 'dark'>(() =>
-    matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light',
+  const { pageId, sub } = useRoute();
+  const [mode, setMode] = useState<ThemeMode>(() => {
+    const saved = readSetting('od-theme', 'light');
+    return saved === 'system' || saved === 'light' || saved === 'dark' ? saved : 'light';
+  });
+  const [systemDark, setSystemDark] = useState(() => matchMedia('(prefers-color-scheme: dark)').matches);
+  const [isMobile, setIsMobile] = useState(() => matchMedia('(max-width: 640px)').matches);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(
+    () => readSetting('od-sidebar-collapsed', 'false') === 'true',
   );
-  const title = item?.title ?? libraryLinks.find((entry) => entry.href === base)?.name;
-  const sections = item
-    ? (componentDocs[item.name] ? componentSections : [])
-    : page === 'guide'
-      ? guideSections
-      : page === 'tokens'
-        ? tokenSections
-        : page === 'icons'
-          ? iconSections
-          : overviewSections;
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [exportOpen, setExportOpen] = useState(false);
+  const [selectedColor, setSelectedColor] = useState<string | null>(null);
+  const [activeSection, setActiveSection] = useState<string>('');
+  const sidebarExpandRef = useRef<HTMLButtonElement>(null);
+  const sidebarToggleRef = useRef<HTMLButtonElement>(null);
+  const mobileMenuRef = useRef<HTMLButtonElement>(null);
+  const sidebarRef = useRef<HTMLElement>(null);
+
+  const resolvedTheme: ResolvedTheme = mode === 'system' ? (systemDark ? 'dark' : 'light') : mode;
+  const currentNav = NAV_PAGES.find((p) => p.id === pageId) ?? NAV_PAGES[0];
+  const currentIndex = NAV_PAGES.findIndex((p) => p.id === pageId);
+  const sections = PAGE_SECTIONS[pageId] ?? [];
+  const fullWidthPage = pageId === 'icons' || pageId === 'components';
+  const isSidebarHidden = isMobile ? !mobileMenuOpen : sidebarCollapsed;
+
+  useEffect(() => {
+    const darkMq = matchMedia('(prefers-color-scheme: dark)');
+    const mobileMq = matchMedia('(max-width: 640px)');
+    const onDarkChange = (event: MediaQueryListEvent) => setSystemDark(event.matches);
+    const onMobileChange = (event: MediaQueryListEvent) => {
+      setIsMobile(event.matches);
+      if (!event.matches) setMobileMenuOpen(false);
+    };
+    darkMq.addEventListener('change', onDarkChange);
+    mobileMq.addEventListener('change', onMobileChange);
+    return () => {
+      darkMq.removeEventListener('change', onDarkChange);
+      mobileMq.removeEventListener('change', onMobileChange);
+    };
+  }, []);
 
   useLayoutEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    document.documentElement.style.colorScheme = theme;
-  }, [theme]);
+    document.documentElement.dataset.theme = resolvedTheme;
+    document.documentElement.style.colorScheme = resolvedTheme;
+    try {
+      window.localStorage.setItem('od-theme', mode);
+    } catch {
+      // ignore storage errors
+    }
+  }, [mode, resolvedTheme]);
 
   useLayoutEffect(() => {
-    document.title = `${title} · ${libraryName}`;
-    if (section) document.getElementById(section)?.scrollIntoView();
-    else window.scrollTo(0, 0);
-  }, [base, section, title]);
+    document.title = `${currentNav.title} · 开放设计`;
+    window.scrollTo(0, 0);
+    setMobileMenuOpen(false);
+    setExportOpen(false);
+    setSearchOpen(false);
+    if (pageId !== 'colors') setSelectedColor(null);
+    setActiveSection(sections[0]?.[0] ?? '');
+  }, [pageId, sub]);
+
+  useEffect(() => {
+    if (!sections.length) return;
+    const elements = sections
+      .map(([id]) => document.getElementById(id))
+      .filter((el): el is HTMLElement => Boolean(el));
+    if (!elements.length) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const hit = entries.find((e) => e.isIntersecting);
+        if (hit) setActiveSection(hit.target.id);
+      },
+      { rootMargin: '-15% 0px -65% 0px' },
+    );
+    elements.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, [pageId, sections]);
+
+  const openSearch = () => {
+    setExportOpen(false);
+    setSelectedColor(null);
+    setSearchOpen(true);
+  };
+
+  const openExport = () => {
+    setSearchOpen(false);
+    setSelectedColor(null);
+    setExportOpen(true);
+  };
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        setSearchOpen((prev) => {
+          const next = !prev;
+          if (next) {
+            setExportOpen(false);
+            setSelectedColor(null);
+          }
+          return next;
+        });
+      } else if (event.key === 'Escape' && mobileMenuOpen) {
+        setMobileMenuOpen(false);
+        if (sidebarRef.current?.contains(document.activeElement)) {
+          window.requestAnimationFrame(() => mobileMenuRef.current?.focus());
+        }
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [mobileMenuOpen]);
+
+  const toggleSidebar = (collapsed: boolean) => {
+    setSidebarCollapsed(collapsed);
+    try {
+      window.localStorage.setItem('od-sidebar-collapsed', String(collapsed));
+    } catch {
+      // ignore storage errors
+    }
+    window.requestAnimationFrame(() => {
+      (collapsed ? sidebarExpandRef : sidebarToggleRef).current?.focus();
+    });
+  };
+
+  const shellClasses = [
+    'app-shell',
+    sidebarCollapsed ? 'sidebar-collapsed' : '',
+    mobileMenuOpen ? 'menu-open' : '',
+    fullWidthPage ? 'full-width-page' : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+
+  const prevPage = currentIndex > 0 ? NAV_PAGES[currentIndex - 1] : null;
+  const nextPage = currentIndex < NAV_PAGES.length - 1 ? NAV_PAGES[currentIndex + 1] : null;
 
   return (
-    <>
+    <div className={shellClasses}>
       <link rel="alternate" type="application/json" href={registryUrl} title="Component registry" />
       <a
-        href="#main-content"
-        className="skip-link"
+        href="#main"
+        className="skip"
         onClick={(event) => {
           event.preventDefault();
-          document.getElementById('main-content')?.focus();
+          document.getElementById('main')?.focus();
         }}
       >
-        Skip to content
+        跳到内容
       </a>
-      <header className="app-header">
-        <div className="header-inner">
-          <DocLink className="wordmark" href="/components" onClick={() => setMobileNav(false)}>
-            <span className="brand-mark"><DocIcon name="layout-2-line" size={19} /></span>
-            {libraryName}
+
+      <button
+        ref={sidebarExpandRef}
+        type="button"
+        className="icon-btn sidebar-expand"
+        aria-label="展开侧边栏"
+        title="展开侧边栏"
+        aria-expanded={!sidebarCollapsed}
+        onClick={() => toggleSidebar(false)}
+      >
+        <DocIcon name="sidebar-unfold-line" size={16} />
+      </button>
+
+      <aside
+        ref={sidebarRef}
+        className="sidebar"
+        id="sidebar"
+        aria-hidden={isSidebarHidden || undefined}
+        inert={isSidebarHidden}
+      >
+        <div className="sidebar-brand">
+          <DocLink href="/colors" className="sidebar-brand-link">
+            <span className="brand-badge" aria-hidden="true">
+              <span>o</span>d
+            </span>
+            <span>Open Design UI</span>
           </DocLink>
-          <div className="toolbar">
-            <Search />
-            <Button
-              type="button"
-              variant="ghost"
-              className="toolbar-icon"
-              icon={<DocIcon name={theme === 'light' ? 'moon-line' : 'sun-line'} size={18} />}
-              aria-label={theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme'}
-              onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}
-            />
-            <Button
-              type="button"
-              variant="ghost"
-              className="toolbar-icon mobile-nav-toggle"
-              icon={<DocIcon name="menu-line" size={19} />}
-              aria-label="Toggle navigation"
-              aria-expanded={mobileNav}
-              aria-controls="library-navigation"
-              onClick={() => setMobileNav(!mobileNav)}
-            />
-          </div>
-        </div>
-      </header>
-      <div className="docs-shell">
-        <aside className="sidebar" data-open={mobileNav}>
-          <nav
-            id="library-navigation"
-            aria-label="Library"
-            onClick={(event) => {
-              if (event.target instanceof Element && event.target.closest('a')) setMobileNav(false);
-            }}
+          <button
+            ref={sidebarToggleRef}
+            type="button"
+            className="icon-btn sidebar-toggle"
+            aria-label="收起侧边栏"
+            title="收起侧边栏"
+            onClick={() => toggleSidebar(true)}
           >
-            <div className="sidebar-group">
-              <p>Library</p>
-              {libraryLinks.map((entry) => (
-                <DocLink href={entry.href} key={entry.name} aria-current={base === entry.href ? 'page' : undefined}>
-                  <DocIcon name={entry.icon} />
-                  {entry.name}
-                </DocLink>
-              ))}
-            </div>
-            <div className="sidebar-group">
-              <p>Components</p>
-              {components.map((entry) => (
+            <DocIcon name="sidebar-fold-line" size={16} />
+          </button>
+        </div>
+
+        <div className="sidebar-search-row">
+          <button type="button" className="search-trigger" onClick={openSearch}>
+            <DocIcon name="search-line" size={15} />
+            <span>搜索文档...</span>
+            <kbd>⌘ K</kbd>
+          </button>
+        </div>
+
+        <nav className="sidebar-nav" aria-label="设计系统文档">
+          {NAV_GROUPS.map((group) => (
+            <div className="nav-group" key={group.id}>
+              <div className="nav-label">{group.label}</div>
+              {NAV_PAGES.filter((p) => p.group === group.id).map((entry) => (
                 <DocLink
-                  href={componentHref(entry.name)}
-                  key={entry.name}
-                  aria-current={item === entry ? 'page' : undefined}
+                  key={entry.id}
+                  href={entry.href}
+                  className={pageId === entry.id ? 'nav-item active' : 'nav-item'}
+                  aria-current={pageId === entry.id ? 'page' : undefined}
                 >
-                  <DocIcon name={(componentDocs[entry.name]?.icon ?? 'stack-line') as IconName} />
-                  {entry.title}
+                  <DocIcon name={entry.icon} size={16} />
+                  <span>{entry.title}</span>
                 </DocLink>
               ))}
             </div>
-          </nav>
-        </aside>
-        <main className="main-content" id="main-content" tabIndex={-1}>
-          {item ? (
-            <ComponentPage key={item.name} item={item} />
-          ) : page === 'guide' ? (
-            <ContributionGuide />
-          ) : page === 'tokens' ? (
-            <TokenGuide />
-          ) : page === 'icons' ? (
-            <Suspense fallback={<p className="icon-count">Loading icons…</p>}>
-              <IconsPage />
-            </Suspense>
-          ) : (
-            <ComponentIndex />
-          )}
-        </main>
-        {sections.length > 0 && (
-          <aside className="contents">
-            <nav aria-label="On this page">
-              <p>On this page</p>
-              {sections.map(([id, label], i) => (
-                <DocLink
+          ))}
+        </nav>
+
+        <div className="sidebar-footer">
+          <ThemeControl mode={mode} onChange={setMode} />
+          <span className="version">
+            v0.1.0 <span className="live-dot" />
+          </span>
+        </div>
+      </aside>
+
+      <div className="mobile-overlay" onClick={() => setMobileMenuOpen(false)} />
+      <button
+        ref={mobileMenuRef}
+        type="button"
+        className="icon-btn mobile-menu"
+        aria-label={mobileMenuOpen ? '关闭导航' : '打开导航'}
+        aria-expanded={mobileMenuOpen}
+        onClick={() => setMobileMenuOpen((v) => !v)}
+      >
+        <DocIcon name={mobileMenuOpen ? 'close-line' : 'menu-line'} size={18} />
+      </button>
+
+      <div className="workspace">
+        <div className="page-layout">
+          <main id="main" tabIndex={-1}>
+            {pageId === 'colors' ? (
+              <ColorsPage
+                theme={resolvedTheme}
+                onSelectTheme={(next) => setMode(next)}
+                selectedColorName={selectedColor}
+                onSelectColor={setSelectedColor}
+              />
+            ) : pageId === 'radius' ? (
+              <RadiusPage />
+            ) : pageId === 'text' ? (
+              <TextPage />
+            ) : pageId === 'spacing' ? (
+              <SpacingPage />
+            ) : pageId === 'icons' ? (
+              <Suspense fallback={<p className="icon-result-count">正在加载图标库…</p>}>
+                <IconsPage />
+              </Suspense>
+            ) : pageId === 'components' ? (
+              <ComponentsPage
+                activeId={sub ?? 'overview'}
+                themeControl={<ThemeControl mode={mode} onChange={setMode} label="组件库外观" />}
+              />
+            ) : (
+              <ContributionGuide />
+            )}
+
+            <nav className="page-nav" aria-label="相邻页面">
+              {prevPage ? (
+                <DocLink href={prevPage.href}>
+                  <DocIcon name="arrow-left-s-line" size={16} />
+                  <div>
+                    <span>上一篇</span>
+                    <strong>{prevPage.title}</strong>
+                  </div>
+                </DocLink>
+              ) : null}
+              {nextPage ? (
+                <DocLink href={nextPage.href}>
+                  <div>
+                    <span>下一篇</span>
+                    <strong>{nextPage.title}</strong>
+                  </div>
+                  <DocIcon name="arrow-right-s-line" size={16} />
+                </DocLink>
+              ) : null}
+            </nav>
+          </main>
+
+          {!fullWidthPage ? (
+            <aside className="toc" aria-label="本页目录">
+              <div className="toc-title">本页目录</div>
+              {sections.map(([id, label]) => (
+                <a
                   key={id}
-                  href={`${base}/${id}`}
-                  aria-current={(section ? id === section : i === 0) ? 'location' : undefined}
+                  href={`#${id}`}
+                  className={activeSection === id ? 'active' : undefined}
+                  onClick={(event) => {
+                    event.preventDefault();
+                    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+                    setActiveSection(id);
+                  }}
                 >
                   {label}
-                </DocLink>
+                </a>
               ))}
-            </nav>
-          </aside>
-        )}
+              <div className="toc-card">
+                <strong>4 类规范，{TOTAL_PRIMITIVE_COUNT} 个变量。</strong>
+                本站界面与 <code>open-design-ui</code> 共同使用这套设计规范。
+                <button
+                  type="button"
+                  className="od-btn outline small"
+                  onClick={openExport}
+                >
+                  获取设计变量 <DocIcon name="arrow-right-s-line" size={14} />
+                </button>
+              </div>
+            </aside>
+          ) : null}
+        </div>
       </div>
-    </>
+
+      <SearchDialog
+        open={searchOpen}
+        theme={resolvedTheme}
+        onClose={() => setSearchOpen(false)}
+        onJumpColor={(name) => setSelectedColor(name)}
+      />
+      <ExportTokensDialog open={exportOpen} onClose={() => setExportOpen(false)} />
+    </div>
   );
 }
 

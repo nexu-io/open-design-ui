@@ -19,21 +19,59 @@ function stripBase(pathname: string) {
 
 export function navigate(path: string) {
   const full = withBase(path);
-  if (full === window.location.pathname && !window.location.search && !window.location.hash) return;
+  const current = window.location.pathname + window.location.search;
+  if (full === current && !window.location.hash) return;
   window.history.pushState(null, '', full);
   window.dispatchEvent(new PopStateEvent('popstate'));
 }
 
+const VALID_COMPONENT_SLUGS = new Set([...registry.items.map((item) => item.name), 'icons']);
+
+const COMPONENT_ALIASES: Record<string, string> = {
+  icon: 'icons',
+  buttons: 'button',
+  'icon-buttons': 'icon-button',
+  sliders: 'slider',
+};
+
+export function resolveComponentSlug(raw: string | null | undefined): string {
+  if (!raw || raw === 'overview') return 'overview';
+  const normalized = COMPONENT_ALIASES[raw] ?? raw;
+  return VALID_COMPONENT_SLUGS.has(normalized) ? normalized : 'overview';
+}
+
+function normalizePath(raw: string): string {
+  const [pathPart, queryPart] = raw.split('?');
+  const cleaned = pathPart.replace(/\/+/g, '/').replace(/\/$/, '') || '/colors';
+  if (cleaned === '/tokens' || cleaned === '/neutral' || cleaned === '/functional' || cleaned === '/brand') {
+    return '/colors';
+  }
+  if (cleaned === '/typography') return '/text';
+  if (cleaned === '/components' && queryPart) {
+    const slug = resolveComponentSlug(new URLSearchParams(queryPart).get('component'));
+    return slug === 'overview' ? '/components' : `/components/${slug}`;
+  }
+  if (cleaned.startsWith('/components/')) {
+    const rawSlug = cleaned.slice('/components/'.length).split('/')[0];
+    const slug = resolveComponentSlug(rawSlug);
+    return slug === 'overview' ? '/components' : `/components/${slug}`;
+  }
+  return cleaned;
+}
+
 function readPath() {
   const pathname = stripBase(window.location.pathname);
-  const { hash } = window.location;
-  if (pathname === '/' && /^#\/(?:components|icons|guide|tokens)(?:\/|$)/.test(hash)) {
-    return hash.slice(1).replace(/\/+$/, '');
+  const { hash, search } = window.location;
+  if (pathname === '/' && hash.startsWith('#/')) {
+    return normalizePath(hash.slice(1));
   }
   if (pathname === '/' && registry.items.some((item) => hash === '#' + item.name)) {
     return '/components/' + hash.slice(1);
   }
-  return pathname.replace(/\/+/g, '/').replace(/\/$/, '') || '/components';
+  if (pathname === '/' && !search) {
+    return '/colors';
+  }
+  return normalizePath(pathname + search);
 }
 
 export function useCatalogPath() {
@@ -42,8 +80,8 @@ export function useCatalogPath() {
     const syncPath = () => {
       const current = readPath();
       const target = withBase(current);
-      if (window.location.pathname !== target || window.location.hash) {
-        window.history.replaceState(null, '', target + window.location.search);
+      if (window.location.pathname !== target || window.location.hash || window.location.search) {
+        window.history.replaceState(null, '', target);
       }
       setPath(current);
     };

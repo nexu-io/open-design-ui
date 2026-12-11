@@ -1,4 +1,11 @@
 export interface DesignTokens {
+  primitives?: {
+    shared: Record<string, string>;
+    themes: {
+      light: Record<string, string>;
+      dark: Record<string, string>;
+    };
+  };
   shared: Record<string, string>;
   themes: {
     light: Record<string, string>;

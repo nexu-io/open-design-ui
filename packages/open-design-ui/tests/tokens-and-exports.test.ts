@@ -16,6 +16,34 @@ describe("design tokens and registry contract", () => {
     expect(readFileSync(path.join(pkgRoot, "src/theme.css"), "utf8")).toBe(rendered["src/theme.css"]);
   });
 
+  it("includes all 62 Open Design system primitives with light/dark neutral inversion", () => {
+    const tokens = JSON.parse(readFileSync(path.join(pkgRoot, "tokens/tokens.json"), "utf8"));
+    const sharedKeys = Object.keys(tokens.primitives.shared);
+    const lightKeys = Object.keys(tokens.primitives.themes.light);
+    const darkKeys = Object.keys(tokens.primitives.themes.dark);
+
+    expect(sharedKeys.length + lightKeys.length).toBe(62);
+    expect(lightKeys).toEqual(darkKeys);
+    expect(tokens.primitives.themes.light.N0).toBe("#FFFFFF");
+    expect(tokens.primitives.themes.light.N11).toBe("#121212");
+    expect(tokens.primitives.themes.dark.N0).toBe("#121212");
+    expect(tokens.primitives.themes.dark.N11).toBe("#FFFFFF");
+    expect(tokens.primitives.themes.light.Link).toBe("#1F68FE");
+    expect(tokens.primitives.themes.light.Error).toBe("#DE2E03");
+    expect(tokens.primitives.themes.dark.Error).toBe("rgb(222 46 3 / 0.65)");
+    expect(tokens.primitives.shared.B5).toBe("#00FF08");
+    expect(tokens.primitives.shared.full).toBe("9999px");
+  });
+
+  it("keeps dark semantic focus/status roles opaque and separate from translucent Figma primitives", () => {
+    const tokens = JSON.parse(readFileSync(path.join(pkgRoot, "tokens/tokens.json"), "utf8"));
+    for (const key of ["focus", "link", "info", "danger", "danger-ink", "error", "warning", "success"]) {
+      expect(tokens.themes.dark[key]).not.toMatch(/var\(--(?:Error|Link|Warning|Success)\)/);
+      expect(tokens.themes.dark[key]).not.toContain("/");
+    }
+    expect(tokens.theme["color-danger-ink"]).toBe("var(--motion-danger-ink)");
+  });
+
   it("merges custom text-step and ctl height scales cleanly via cn", () => {
     expect(cn("h-ctl text-step-12", "h-ctl-sm text-step-11")).toBe("h-ctl-sm text-step-11");
     expect(cn("size-ctl", "size-ctl-lg")).toBe("size-ctl-lg");

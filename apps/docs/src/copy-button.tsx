@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Button } from 'open-design-ui/button';
 import { DocIcon, type IconName } from './icons';
 
@@ -18,17 +18,60 @@ export function useCopyFeedback() {
 }
 
 export function CopyFeedback({ children }: { children: ReactNode }) {
-  const [notice, setNotice] = useState<{ message: string }>();
+  const [notice, setNotice] = useState<{ message: string; id: number }>();
+  const [shown, setShown] = useState(false);
+  const toastRef = useRef<HTMLDivElement>(null);
+
+  const notify = useCallback((message: string) => {
+    setNotice({ message, id: Date.now() });
+    setShown(true);
+  }, []);
+
   useEffect(() => {
+    const el = toastRef.current;
     if (!notice) return;
-    const timer = window.setTimeout(() => setNotice(undefined), 2500);
-    return () => window.clearTimeout(timer);
+    if (el && typeof el.showPopover === 'function') {
+      try {
+        el.hidePopover();
+      } catch {
+        // not currently open
+      }
+      try {
+        el.showPopover();
+      } catch {
+        // ignore unsupported popover errors
+      }
+    }
+    const hideTimer = window.setTimeout(() => setShown(false), 2600);
+    const clearTimer = window.setTimeout(() => {
+      if (el && typeof el.hidePopover === 'function') {
+        try {
+          el.hidePopover();
+        } catch {
+          // already hidden
+        }
+      }
+      setNotice(undefined);
+    }, 2800);
+    return () => {
+      window.clearTimeout(hideTimer);
+      window.clearTimeout(clearTimer);
+    };
   }, [notice]);
 
   return (
-    <CopyFeedbackContext.Provider value={(message) => setNotice({ message })}>
+    <CopyFeedbackContext.Provider value={notify}>
       {children}
-      <div className="docs-toast" role="status" hidden={!notice}>{notice?.message}</div>
+      <div
+        ref={toastRef}
+        popover="manual"
+        className={shown ? 'od-toast show' : 'od-toast'}
+        role="status"
+        aria-live="polite"
+      >
+        <DocIcon name="check-line" className="od-toast-icon" size={16} />
+        <span>{notice?.message ?? ''}</span>
+      </div>
     </CopyFeedbackContext.Provider>
   );
 }
@@ -39,13 +82,13 @@ export function CopyButton({
   accessibleLabel = label,
   icon = 'file-copy-line',
   compact,
-  failure = 'Could not copy.',
+  failure = '复制失败，请手动复制。',
 }: CopyButtonProps) {
-  const notify = useContext(CopyFeedbackContext);
+  const notify = useCopyFeedback();
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(text);
-      notify('Copied to clipboard');
+      notify(text.length > 60 ? `已复制 ${label}` : `已复制 ${text}`);
     } catch {
       notify(failure);
     }
