@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { IconButton } from 'open-design-ui/icon-button';
-import { DocIcon } from '../icons';
+import { RiVolumeMuteLine, RiVolumeUpLine } from 'open-design-ui/icons';
 
 export function IconButtonDemo() {
   const [muted, setMuted] = useState(false);
@@ -10,7 +10,7 @@ export function IconButtonDemo() {
       type="button"
       aria-label="Mute audio"
       aria-pressed={muted}
-      icon={<DocIcon name={muted ? 'volume-mute-line' : 'volume-up-line'} />}
+      icon={muted ? <RiVolumeMuteLine /> : <RiVolumeUpLine />}
       onClick={() => setMuted((value) => !value)}
     />
   );

@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 import { generateTokens } from '../tokens/generate.mjs';
+import { generateIcons } from '../icons/generate.mjs';
 
 const pkgRoot = fileURLToPath(new URL('../', import.meta.url));
 const repoRoot = path.resolve(pkgRoot, '../..');
@@ -34,8 +35,9 @@ function resolveColorHex(value, shared, theme, depth = 0) {
 const allowedDeps = /^(?:react|react-dom|@base-ui\/react|cn)(?:\/|$)/;
 
 async function main() {
-  // 1. Token freshness
+  // 1. Token and icon freshness
   const tokens = await generateTokens(true);
+  const iconManifest = await generateIcons({ checkOnly: true, ensureGenerated: true });
 
   // 2. Theme parity (light and dark must declare the exact same semantic keys)
   const lightKeys = Object.keys(tokens.themes.light).sort();
@@ -96,11 +98,17 @@ async function main() {
     if (/#[\da-f]{3,8}\b|\brgba?\(|\bhsla?\(/i.test(content)) {
       violations.push(`src/${rel}: UI colors must come from semantic tokens, not raw color literals.`);
     }
+    const isIconModule = rel === 'icons.ts' || rel.startsWith('icons/');
     for (const { fileName: specifier } of ts.preProcessFile(content, true, true).importedFiles) {
       if (specifier.startsWith('.')) {
         const resolved = path.resolve(path.dirname(abs), specifier.replace(/\.js$/, ''));
         if (!resolved.startsWith(srcDir + path.sep)) {
           violations.push(`src/${rel}: relative import escapes src/: ${specifier}`);
+        } else if (
+          !isIconModule &&
+          (resolved === path.join(srcDir, 'icons') || resolved.startsWith(path.join(srcDir, 'icons') + path.sep))
+        ) {
+          violations.push(`src/${rel}: core controls and index must not import icon modules (${specifier}).`);
         }
       } else if (!allowedDeps.test(specifier)) {
         violations.push(`src/${rel}: disallowed external dependency: ${specifier}`);
@@ -131,8 +139,11 @@ async function main() {
     assert.ok(keyPattern.test(docsExamples), `apps/docs/src/examples.tsx is missing documentation for "${item.name}"`);
   }
 
+  assert.ok(manifest.exports['./icons'], 'Missing package.json export for ./icons');
+  assert.equal(manifest.exports['./icons/manifest.json'], './icons-manifest.json');
+
   console.log(
-    `Checks passed: ${Object.keys(tokens.shared).length} shared tokens, ${lightKeys.length} light/dark pairs, ${registry.items.length} registered components.`,
+    `Checks passed: ${Object.keys(tokens.shared).length} shared tokens, ${lightKeys.length} light/dark pairs, ${registry.items.length} registered components, ${iconManifest.count} icons (remixicon@${iconManifest.version}).`,
   );
 }
 

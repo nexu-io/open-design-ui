@@ -1,29 +1,15 @@
 import type { ComponentType } from 'react';
 import { Button, type ButtonSize, type ButtonVariant } from 'open-design-ui/button';
 import { IconButton } from 'open-design-ui/icon-button';
+import { RiMusic2Line } from 'open-design-ui/icons';
 import { Slider } from 'open-design-ui/slider';
-import { DocIcon, type IconName } from './icons';
+import type { IconName } from './icons';
 import { ButtonDemo } from './demos/button-demo';
 import buttonCode from './demos/button-demo.tsx?raw';
 import { IconButtonDemo } from './demos/icon-button-demo';
+import iconButtonCode from './demos/icon-button-demo.tsx?raw';
 import { SliderDemo } from './demos/slider-demo';
 import sliderCode from './demos/slider-demo.tsx?raw';
-
-const iconButtonCode = `import { useState } from 'react';
-import { IconButton } from 'open-design-ui/icon-button';
-
-export function MuteButton({ icon }: { icon: React.ReactNode }) {
-  const [muted, setMuted] = useState(false);
-  return (
-    <IconButton
-      type="button"
-      aria-label="Mute audio"
-      aria-pressed={muted}
-      icon={icon}
-      onClick={() => setMuted((value) => !value)}
-    />
-  );
-}`;
 
 const buttonVariants: { variant: ButtonVariant; label: string }[] = [
   { variant: 'primary', label: 'Save' },
@@ -123,14 +109,14 @@ export const componentDocs: Partial<Record<string, ComponentDocs>> = {
         Demo: () => (
           <div className="demo-row">
             {buttonSizes.map((size) => (
-              <IconButton key={size} type="button" size={size} aria-label="Add music" icon={<DocIcon name="music-2-line" />} />
+              <IconButton key={size} type="button" size={size} aria-label="Add music" icon={<RiMusic2Line />} />
             ))}
           </div>
         ),
       },
       {
         title: 'Disabled',
-        Demo: () => <IconButton type="button" disabled aria-label="Add music" icon={<DocIcon name="music-2-line" />} />,
+        Demo: () => <IconButton type="button" disabled aria-label="Add music" icon={<RiMusic2Line />} />,
       },
     ],
     props: [

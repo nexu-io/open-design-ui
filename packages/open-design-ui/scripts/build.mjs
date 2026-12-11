@@ -8,6 +8,7 @@ import { build as esbuild } from 'esbuild';
 import tailwindcss from '@tailwindcss/vite';
 import { build as viteBuild } from 'vite';
 import { generateTokens } from '../tokens/generate.mjs';
+import { generateIcons } from '../icons/generate.mjs';
 
 const pkgRoot = fileURLToPath(new URL('../', import.meta.url));
 const repoRoot = path.resolve(pkgRoot, '../..');
@@ -15,6 +16,7 @@ const srcDir = path.join(pkgRoot, 'src');
 const distDir = path.join(pkgRoot, 'dist');
 
 await generateTokens(true);
+await generateIcons({ checkOnly: true, ensureGenerated: true });
 
 const manifest = JSON.parse(await readFile(path.join(pkgRoot, 'package.json'), 'utf8'));
 const registry = JSON.parse(await readFile(path.join(pkgRoot, 'registry.json'), 'utf8'));
@@ -25,6 +27,7 @@ assert.ok(registry.items.length > 0, 'Register at least one component before bui
 const entryPoints = {
   index: path.join(srcDir, 'index.ts'),
   cn: path.join(srcDir, 'cn.ts'),
+  icons: path.join(srcDir, 'icons.ts'),
 };
 const expectedExports = {
   '.': { types: './dist/index.d.ts', import: './dist/index.js' },
@@ -48,6 +51,8 @@ for (const item of registry.items) {
 }
 
 expectedExports['./cn'] = { types: './dist/cn.d.ts', import: './dist/cn.js' };
+expectedExports['./icons'] = { types: './dist/icons.d.ts', import: './dist/icons.js' };
+expectedExports['./icons/manifest.json'] = './icons-manifest.json';
 expectedExports['./styles.css'] = './dist/styles.css';
 expectedExports['./tokens.css'] = './dist/tokens.css';
 expectedExports['./theme.css'] = './dist/theme.css';
@@ -81,6 +86,23 @@ for (const item of registry.items) {
   assert.ok(
     bundledExports.get(entryFile)?.includes(item.export),
     `Missing named export ${item.export} from ${item.import}`,
+  );
+}
+
+const iconsEntryFile = path.resolve(pkgRoot, expectedExports['./icons'].import);
+const iconExports = bundledExports.get(iconsEntryFile) ?? [];
+for (const requiredExport of ['createIcon', 'iconSizes', 'RiSearchLine', 'RiAddLine']) {
+  assert.ok(iconExports.includes(requiredExport), `Missing named export ${requiredExport} from ${manifest.name}/icons`);
+}
+
+// Core control entries must never pull generated icon definitions into their bundles.
+for (const [outFile, data] of Object.entries(metafile.outputs)) {
+  const relOut = outFile.split(path.sep).join('/');
+  if (relOut === 'dist/icons.js') continue;
+  const inputs = Object.keys(data.inputs ?? {});
+  assert.ok(
+    !inputs.some((input) => input.endsWith('src/icons/generated.ts') || input.endsWith('src/icons/icon-base.tsx')),
+    `Core bundle ${relOut} must stay icon-dependency free, found icon inputs`,
   );
 }
 

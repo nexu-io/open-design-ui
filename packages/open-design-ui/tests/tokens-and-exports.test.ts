@@ -29,6 +29,11 @@ describe("design tokens and registry contract", () => {
       expect(item.import).toBe(`open-design-ui/${item.name}`);
     }
     expect(manifest.exports["./registry.json"]).toBe("./registry.json");
+    expect(manifest.exports["./icons"]).toEqual({
+      types: "./dist/icons.d.ts",
+      import: "./dist/icons.js",
+    });
+    expect(manifest.exports["./icons/manifest.json"]).toBe("./icons-manifest.json");
     expect(manifest.exports["./styles.css"]).toBe("./dist/styles.css");
     expect(manifest.exports["./tokens.css"]).toBe("./dist/tokens.css");
     expect(manifest.exports["./theme.css"]).toBe("./dist/theme.css");

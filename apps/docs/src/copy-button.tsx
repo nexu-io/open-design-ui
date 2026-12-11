@@ -13,6 +13,10 @@ interface CopyButtonProps {
 
 const CopyFeedbackContext = createContext<(message: string) => void>(() => {});
 
+export function useCopyFeedback() {
+  return useContext(CopyFeedbackContext);
+}
+
 export function CopyFeedback({ children }: { children: ReactNode }) {
   const [notice, setNotice] = useState<{ message: string }>();
   useEffect(() => {

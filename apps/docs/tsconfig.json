@@ -5,6 +5,7 @@
     "paths": {
       "open-design-ui": ["../../packages/open-design-ui/src/index.ts"],
       "open-design-ui/registry.json": ["../../packages/open-design-ui/registry.json"],
+      "open-design-ui/icons/manifest.json": ["../../packages/open-design-ui/icons-manifest.json"],
       "open-design-ui/*": ["../../packages/open-design-ui/src/*"]
     }
   },

@@ -1,6 +1,7 @@
 node_modules/
 dist/
 packages/*/dist/
+packages/open-design-ui/src/icons/generated.ts
 apps/*/dist/
 *.tgz
 .DS_Store

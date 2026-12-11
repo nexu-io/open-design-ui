@@ -27,7 +27,7 @@ export function navigate(path: string) {
 function readPath() {
   const pathname = stripBase(window.location.pathname);
   const { hash } = window.location;
-  if (pathname === '/' && /^#\/(?:components|guide|tokens)(?:\/|$)/.test(hash)) {
+  if (pathname === '/' && /^#\/(?:components|icons|guide|tokens)(?:\/|$)/.test(hash)) {
     return hash.slice(1).replace(/\/+$/, '');
   }
   if (pathname === '/' && registry.items.some((item) => hash === '#' + item.name)) {

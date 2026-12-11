@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Tabs } from '@base-ui/react/tabs';
 import { Button } from 'open-design-ui/button';
@@ -11,6 +11,8 @@ import { ContributionGuide, guideSections, TokenGuide, tokenSections } from './h
 import { DocIcon, type IconName } from './icons';
 import { DocLink, navigate, useCatalogPath } from './navigation';
 import './site.css';
+
+const IconsPage = lazy(() => import('./icons-page'));
 
 const libraryName = 'Open Design UI';
 const components = registry.items;
@@ -26,9 +28,15 @@ const componentSections: Section[] = [
   ['accessibility', 'Accessibility'],
 ];
 const overviewSections: Section[] = [['all-components', 'All components']];
+const iconSections: Section[] = [
+  ['usage', 'Usage'],
+  ['browse', 'Browse icons'],
+  ['api-reference', 'API reference'],
+];
 
 const libraryLinks: { name: string; href: string; icon: IconName }[] = [
   { name: 'Components', href: '/components', icon: 'stack-line' },
+  { name: 'Icons', href: '/icons', icon: 'shapes-line' },
   { name: 'Design tokens', href: '/tokens', icon: 'palette-line' },
   { name: 'Contribution guide', href: '/guide', icon: 'book-open-line' },
 ];
@@ -265,7 +273,7 @@ function useRoute() {
   const parts = useCatalogPath().slice(1).split('/');
   const item = parts[0] === 'components' ? components.find((entry) => entry.name === parts[1]) : undefined;
   const section = parts[0] === 'components' && item ? parts[2] : parts[1];
-  const page = parts[0] === 'guide' || parts[0] === 'tokens' ? parts[0] : 'components';
+  const page = parts[0] === 'guide' || parts[0] === 'tokens' || parts[0] === 'icons' ? parts[0] : 'components';
   const base = item ? componentHref(item.name) : `/${page}`;
   return { item, page, base, section };
 }
@@ -283,7 +291,9 @@ function Library() {
       ? guideSections
       : page === 'tokens'
         ? tokenSections
-        : overviewSections;
+        : page === 'icons'
+          ? iconSections
+          : overviewSections;
 
   useLayoutEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -378,6 +388,10 @@ function Library() {
             <ContributionGuide />
           ) : page === 'tokens' ? (
             <TokenGuide />
+          ) : page === 'icons' ? (
+            <Suspense fallback={<p className="icon-count">Loading icons…</p>}>
+              <IconsPage />
+            </Suspense>
           ) : (
             <ComponentIndex />
           )}

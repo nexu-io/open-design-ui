@@ -21,13 +21,31 @@ try {
 
   // Verify tarball stays clean (no docs site, no tests, no private artifacts)
   const filePaths = files.map(f => f.path);
-  for (const forbidden of ['site/', 'tests/', 'scripts/', 'tokens/']) {
+  for (const forbidden of ['site/', 'tests/', 'scripts/', 'tokens/', 'icons/']) {
     assert.ok(
       !filePaths.some(p => p.startsWith(forbidden)),
       `Tarball should not ship ${forbidden}, found: ${filePaths.join(', ')}`,
     );
   }
-  for (const required of ['LICENSE', 'README.md', 'registry.json', 'dist/styles.css', 'dist/tokens.css', 'dist/theme.css', 'dist/fonts.css', 'dist/button.js', 'dist/button.d.ts', 'dist/icon-button.js', 'dist/slider.js', 'dist/index.js']) {
+  for (const required of [
+    'LICENSE',
+    'remix-icon-LICENSE.txt',
+    'remix-icon-NOTICE.txt',
+    'README.md',
+    'registry.json',
+    'icons-manifest.json',
+    'dist/styles.css',
+    'dist/tokens.css',
+    'dist/theme.css',
+    'dist/fonts.css',
+    'dist/button.js',
+    'dist/button.d.ts',
+    'dist/icon-button.js',
+    'dist/slider.js',
+    'dist/icons.js',
+    'dist/icons.d.ts',
+    'dist/index.js',
+  ]) {
     assert.ok(filePaths.includes(required), `Tarball is missing ${required}`);
   }
 
@@ -76,18 +94,20 @@ try {
 import { Button, type ButtonProps } from 'open-design-ui/button';
 import { IconButton } from 'open-design-ui/icon-button';
 import { Slider } from 'open-design-ui/slider';
+import { RiVolumeMuteLine, type IconProps } from 'open-design-ui/icons';
+import iconManifest from 'open-design-ui/icons/manifest.json';
 import { cn } from 'open-design-ui/cn';
 import registry from 'open-design-ui/registry.json';
 import 'open-design-ui/styles.css';
 
-export function App(props: Pick<ButtonProps, 'size'>) {
+export function App(props: Pick<ButtonProps, 'size'> & { iconSize?: IconProps['size'] }) {
   const [value, setValue] = useState(50);
   return (
-    <div className={cn('p-4', registry.items.length > 0 && 'ready')}>
+    <div className={cn('p-4', registry.items.length > 0 && iconManifest.count > 0 && 'ready')}>
       <Button type="button" variant="primary" size={props.size} onClick={() => setValue(50)}>
         Reset ({registry.items.length})
       </Button>
-      <IconButton type="button" aria-label="Mute" icon={<span>M</span>} />
+      <IconButton type="button" aria-label="Mute" icon={<RiVolumeMuteLine size={props.iconSize} />} />
       <Slider label="Opacity" min={0} max={100} value={value} onCommit={setValue} />
     </div>
   );
@@ -126,6 +146,36 @@ export function App(props: Pick<ButtonProps, 'size'>) {
     `--outfile=${path.join(consumerDir, 'bundle.js')}`,
   ], { cwd: consumerDir });
 
+  // Verify single-icon import tree-shakes cleanly (< 4 kB minified, no unused icons leaked)
+  await writeFile(
+    path.join(consumerDir, 'src/icon-only.tsx'),
+    `import { RiSearchLine } from 'open-design-ui/icons';
+export const Search = () => <RiSearchLine size="sm" />;
+`,
+  );
+  const iconBundlePath = path.join(consumerDir, 'icon-only.bundle.js');
+  await run(esbuildBin, [
+    path.join(consumerDir, 'src/icon-only.tsx'),
+    '--bundle',
+    '--minify',
+    '--format=esm',
+    '--jsx=automatic',
+    '--external:react',
+    '--external:react/jsx-runtime',
+    '--external:cn',
+    `--outfile=${iconBundlePath}`,
+  ], { cwd: consumerDir });
+  const iconBundle = await readFile(iconBundlePath, 'utf8');
+  const iconBundleBytes = Buffer.byteLength(iconBundle);
+  assert.ok(
+    iconBundleBytes < 4096,
+    `Single icon bundle should tree-shake under 4 kB, got ${iconBundleBytes} bytes`,
+  );
+  assert.ok(iconBundle.includes('search-line'), 'Single icon bundle missing RiSearchLine payload');
+  for (const unused of ['24-hours-fill', 'volume-mute-line', 'arrow-right-s-line']) {
+    assert.ok(!iconBundle.includes(unused), `Tree-shaking leaked unused icon "${unused}"`);
+  }
+
   // Also verify runtime SSR render from the packed ESM exports
   await writeFile(
     path.join(consumerDir, 'src/ssr.mjs'),
@@ -135,19 +185,24 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { Button } from 'open-design-ui/button';
 import { IconButton } from 'open-design-ui/icon-button';
 import { Slider } from 'open-design-ui/slider';
+import { RiVolumeMuteLine } from 'open-design-ui/icons';
 
 const html = renderToStaticMarkup(
   React.createElement(
     React.Fragment,
     null,
     React.createElement(Button, { type: 'button', variant: 'primary' }, 'Save'),
-    React.createElement(IconButton, { type: 'button', 'aria-label': 'Mute', icon: React.createElement('span', null, 'M') }),
+    React.createElement(IconButton, { type: 'button', 'aria-label': 'Mute', icon: React.createElement(RiVolumeMuteLine) }),
     React.createElement(Slider, { label: 'Opacity', min: 0, max: 100, value: 40, onCommit: () => {} }),
   ),
 );
 assert.ok(html.includes('data-odui-component="button"'));
 assert.ok(html.includes('data-odui-component="icon-button"'));
 assert.ok(html.includes('data-odui-component="slider"'));
+assert.ok(html.includes('data-odui-component="icon"'));
+assert.ok(html.includes('data-odui-icon="volume-mute-line"'));
+assert.ok(html.includes('width="16"'));
+assert.ok(html.includes('aria-hidden="true"'));
 assert.ok(html.includes('data-slot="button"'));
 assert.ok(html.includes('Save'));
 `,
@@ -163,7 +218,9 @@ assert.ok(html.includes('Save'));
   assert.equal(packedManifest.license, 'Apache-2.0');
 
   const cssKB = (Buffer.byteLength(distCss) / 1024).toFixed(1);
-  console.log(`Smoke check passed: ${filename} (${filePaths.length} files, dist/styles.css ${cssKB} kB, consumer tsc + bundle + SSR render OK).`);
+  console.log(
+    `Smoke check passed: ${filename} (${filePaths.length} files, dist/styles.css ${cssKB} kB, single-icon bundle ${iconBundleBytes} B, consumer tsc + bundle + SSR render OK).`,
+  );
 } finally {
   await rm(tempDir, { recursive: true, force: true });
 }
