@@ -60,6 +60,7 @@ npm install open-design-ui @base-ui/react
 import { useState } from 'react';
 import { Button } from 'open-design-ui/button';
 import { IconButton } from 'open-design-ui/icon-button';
+import { RiVolumeMuteLine } from 'open-design-ui/icons';
 import { Slider } from 'open-design-ui/slider';
 import 'open-design-ui/styles.css';
 
@@ -75,7 +76,7 @@ export function Controls() {
         <IconButton
           type="button"
           aria-label="设为 50%"
-          icon={<span aria-hidden="true">½</span>}
+          icon={<RiVolumeMuteLine />}
           onClick={() => setOpacity(50)}
         />
       </div>
@@ -130,6 +131,8 @@ Token 默认在 `:root` 自动生效（同时向后兼容 `[data-odui]` 与 `[da
 | `open-design-ui/theme.css` | 已使用 Tailwind CSS v4 的宿主应用 | 引入 `tokens.css`、注册 `@theme static` 语义类（`bg-surface`、`text-text-0`、`h-ctl`、`text-step-*`）以及自动响应减少动态效果的 `@utility duration-*` |
 | `open-design-ui/fonts.css` | 需要对齐 Open Design 默认字体的应用 | 可选本地字体 `Albert Sans` 与 `IBM Plex Mono`（`woff2`，SIL OFL） |
 | `open-design-ui/cn` | 需要安全覆盖自定义字阶/控件高度类名的调用方 | 识别 `text-step-*` 与 `ctl`/`ctl-sm`/`ctl-lg` 的 `tailwind-merge` 封装 |
+| `open-design-ui/icons` | 业务与 Agent 统一图标入口 | 3,229 个按需可树摇的 `Ri*` 图标（Remix Icon 4.9.1）与定制 `Od*` 扩展口，默认 `16px`、`currentColor` 与自动无障碍语义 |
+| `open-design-ui/icons/manifest.json` | AI Agent 与图标检索 | 轻量图标索引（`export`、`name`、`category`、`style`、`source`） |
 | `open-design-ui/registry.json` | AI Agent 与运行时 UI 检查器 | 组件导入路径、源码、依赖与示例的机器可读清单 |
 
 ---
@@ -170,6 +173,7 @@ npm run dev
 | 命令 | 验证内容 |
 | --- | --- |
 | `npm run tokens:generate` | 根据 `tokens/tokens.json` 重新生成 `src/tokens.css` 与 `src/theme.css` |
+| `npm run icons:generate` | 基于 `remixicon@4.9.1` 与 `icons/custom/` 生成 `src/icons/generated.ts`（不入 Git）与 `icons-manifest.json` |
 | `npm run check` | Token 同步、深浅主题键一致、零悬空 `var(--*)`、WCAG AA 对比度、源码边界、registry/exports/docs 一致性及全仓 TypeScript 检查 |
 | `npm run test` | Vitest 单测：组件交互、无障碍、`data-[preview-state]` 同步与 Tailwind 样式类解析校验 |
 | `npm run build` | 构建 ESM、`.d.ts`、分层 CSS 与字体到 `packages/open-design-ui/dist` |
@@ -203,4 +207,4 @@ open-design-ui/
 - **设计同学与贡献者**：请阅读 [CONTRIBUTING.md](CONTRIBUTING.md) 与 [AGENTS.md](AGENTS.md)。
 - **维护者与发版流程**：请阅读 [RELEASING.md](RELEASING.md)（Changesets、Canary 快照与 npm OIDC Trusted Publishing）。
 - **项目来源**：独立拆分自 [`nexu-io/openmotion`](https://github.com/nexu-io/openmotion)（PR #655、#688、#687、#693）与 `open-design`（`20c49e75c`）。
-- **开源协议**：[Apache-2.0](LICENSE)。内置字体采用 SIL OFL 1.1（见 [`packages/open-design-ui/fonts/NOTICES.txt`](packages/open-design-ui/fonts/NOTICES.txt)）；文档站图标使用 Remix Icon 4.9.1（见 [`apps/docs/remix-icon-NOTICE.txt`](apps/docs/remix-icon-NOTICE.txt)）。
+- **开源协议**：[Apache-2.0](LICENSE)。内置字体采用 SIL OFL 1.1（见 [`packages/open-design-ui/fonts/NOTICES.txt`](packages/open-design-ui/fonts/NOTICES.txt)）；`open-design-ui/icons` 内置 Remix Icon 4.9.1，遵循 Remix Icon License v1.0（见 [`packages/open-design-ui/remix-icon-NOTICE.txt`](packages/open-design-ui/remix-icon-NOTICE.txt)）。

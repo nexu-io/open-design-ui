@@ -1,11 +1,11 @@
 {
   "name": "@open-design-ui/docs",
-  "version": "0.1.0",
+  "version": "0.0.1",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
-    "build": "vite build",
+    "build": "vite build && node scripts/prerender.mjs",
     "preview": "vite preview --host 127.0.0.1",
     "typecheck": "tsc -p tsconfig.json"
   }

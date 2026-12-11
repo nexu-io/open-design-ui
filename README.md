@@ -60,6 +60,7 @@ Supports **React 18** and **React 19** (`react: "^18.0.0 || ^19.0.0"`).
 import { useState } from 'react';
 import { Button } from 'open-design-ui/button';
 import { IconButton } from 'open-design-ui/icon-button';
+import { RiVolumeMuteLine } from 'open-design-ui/icons';
 import { Slider } from 'open-design-ui/slider';
 import 'open-design-ui/styles.css';
 
@@ -75,7 +76,7 @@ export function Controls() {
         <IconButton
           type="button"
           aria-label="Half opacity"
-          icon={<span aria-hidden="true">½</span>}
+          icon={<RiVolumeMuteLine />}
           onClick={() => setOpacity(50)}
         />
       </div>
@@ -130,6 +131,8 @@ Pick the CSS entrypoint that fits your host application:
 | `open-design-ui/theme.css` | Tailwind CSS v4 host apps | Imports `tokens.css`, registers `@theme static` semantic utilities (`bg-surface`, `text-text-0`, `h-ctl`, `text-step-*`), and reduced-motion-safe `@utility duration-*` |
 | `open-design-ui/fonts.css` | Apps matching Open Design typography | Optional bundled `Albert Sans` (variable) & `IBM Plex Mono` (`woff2`, SIL OFL) |
 | `open-design-ui/cn` | Callers merging custom control/type classes | `tailwind-merge` helper aware of `text-step-*` and `ctl`/`ctl-sm`/`ctl-lg` scales |
+| `open-design-ui/icons` | Unified icons across apps & agents | 3,229 tree-shakable `Ri*` icons (Remix Icon 4.9.1) + custom `Od*` slot, default `16px`, `currentColor`, auto ARIA |
+| `open-design-ui/icons/manifest.json` | AI agents & icon pickers | Lightweight icon metadata index (`export`, `name`, `category`, `style`, `source`) |
 | `open-design-ui/registry.json` | AI agents & runtime inspectors | Machine-readable component metadata, imports, dependencies, and examples |
 
 ---
@@ -170,6 +173,7 @@ Saving any component under [`packages/open-design-ui/src/`](packages/open-design
 | Command | What it verifies |
 | --- | --- |
 | `npm run tokens:generate` | Regenerates `src/tokens.css` and `src/theme.css` from `tokens/tokens.json` |
+| `npm run icons:generate` | Regenerates `src/icons/generated.ts` (gitignored) and `icons-manifest.json` from `remixicon@4.9.1` + `icons/custom/` |
 | `npm run check` | Token freshness, light/dark parity, zero dangling `var(--*)`, WCAG AA contrast, source boundaries, registry/exports/docs parity, and TypeScript across workspaces |
 | `npm run test` | Vitest suite: component behavior, accessibility, `data-[preview-state]` sync, and Tailwind class compilation |
 | `npm run build` | Builds ESM bundles, `.d.ts` declarations, layered CSS, and bundled fonts into `packages/open-design-ui/dist` |
@@ -203,4 +207,4 @@ open-design-ui/
 - **Contributors & designers**: See [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md).
 - **Maintainers & releases**: See [RELEASING.md](RELEASING.md) for Changesets, canary snapshots, and npm OIDC Trusted Publishing setup.
 - **Provenance**: Extracted into a standalone workspace from [`nexu-io/openmotion`](https://github.com/nexu-io/openmotion) (PRs #655, #688, #687, #693) and `open-design` (`20c49e75c`).
-- **License**: [Apache-2.0](LICENSE). Bundled fonts are licensed under SIL OFL 1.1 (see [`packages/open-design-ui/fonts/NOTICES.txt`](packages/open-design-ui/fonts/NOTICES.txt)); docs icons use Remix Icon 4.9.1 (see [`apps/docs/remix-icon-NOTICE.txt`](apps/docs/remix-icon-NOTICE.txt)).
+- **License**: [Apache-2.0](LICENSE). Bundled fonts are licensed under SIL OFL 1.1 (see [`packages/open-design-ui/fonts/NOTICES.txt`](packages/open-design-ui/fonts/NOTICES.txt)); `open-design-ui/icons` uses Remix Icon 4.9.1 under Remix Icon License v1.0 (see [`packages/open-design-ui/remix-icon-NOTICE.txt`](packages/open-design-ui/remix-icon-NOTICE.txt)).

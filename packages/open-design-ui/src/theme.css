@@ -36,15 +36,22 @@
   --color-accent-ink: var(--motion-accent);
   --color-ring: var(--motion-focus);
   --color-selection: var(--motion-selected);
+  --color-link: var(--motion-link);
+  --color-info: var(--motion-info);
+  --color-success: var(--motion-success);
   --color-danger: var(--motion-danger);
-  --color-danger-ink: var(--motion-danger);
+  --color-danger-ink: var(--motion-danger-ink);
   --color-warning-ink: var(--motion-warning);
   --color-on-danger: var(--motion-on-danger);
+  --color-tag-1: var(--motion-tag-1);
+  --color-tag-2: var(--motion-tag-2);
+  --color-tag-3: var(--motion-tag-3);
+  --color-tag-4: var(--motion-tag-4);
   --color-brand-gradient-from: #06e3fa;
   --color-brand-gradient-to: #4fdb5e;
   --radius-sm: var(--motion-radius-sm);
-  --radius-md: var(--motion-radius-sm);
-  --radius-lg: var(--motion-radius-md);
+  --radius-md: var(--motion-radius-md);
+  --radius-lg: var(--motion-radius-lg);
   --radius-button: var(--motion-radius-sm);
   --spacing-ctl-sm: 24px;
   --spacing-ctl: 28px;
@@ -182,8 +189,8 @@
   --text-lg: var(--motion-text-step-18);
   --text-xl: var(--motion-text-title);
   --text-2xl: var(--motion-text-section);
-  --radius-xl: var(--motion-radius-lg);
-  --radius-2xl: var(--motion-radius-xl);
+  --radius-xl: var(--motion-radius-xl);
+  --radius-2xl: var(--r5);
 }
 
 /* Motion durations as Tailwind utilities; zeroes automatically under reduced motion. */

@@ -9,14 +9,14 @@ Use `open-design-ui` components and semantic design tokens consistently across R
 
 ## Discovery
 
-Read `node_modules/open-design-ui/registry.json` (or `packages/open-design-ui/registry.json` inside this repository) first. It is the source of truth for every component's subpath import, named export, usage example, and adoption mode.
+Read `node_modules/open-design-ui/registry.json` (or `packages/open-design-ui/registry.json` inside this repository) first. It is the source of truth for every component's subpath import, named export, usage example, and adoption mode. For icons, look up exact `Ri*` / `Od*` export names in `node_modules/open-design-ui/icons-manifest.json` (`open-design-ui/icons/manifest.json`).
 
 ## Principles
 
 1. **Prefer subpath imports.** Import `open-design-ui/button`, `open-design-ui/icon-button`, and `open-design-ui/slider` rather than deep internal paths.
 2. **Reuse semantic tokens, not raw literals.** Never hardcode hex/rgb colors or manual `dark:` overrides when a semantic token exists. See [styling.md](./rules/styling.md).
 3. **Preserve behavior and accessibility.** Keep native button `type`, handlers, disabled/loading state, accessible labels, and keyboard interaction intact. See [composition.md](./rules/composition.md).
-4. **Keep icons decoupled.** Components accept `ReactNode` for icons; do not couple components to one icon library. See [icons.md](./rules/icons.md).
+4. **Use unified tree-shakable icons.** Import named icons from `open-design-ui/icons` (backed by Remix Icon 4.9.1 + custom `Od*` SVGs) instead of third-party icon libraries or hand-written `<svg>`. Core controls still accept `ReactNode` icons for incremental migration. See [icons.md](./rules/icons.md).
 
 ## Applying or Migrating a Control
 

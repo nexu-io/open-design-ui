@@ -33,7 +33,7 @@ export function CodeBlock({ label = 'TSX', text }: { label?: string; text: strin
     <div className="code-block">
       <div className="code-header">
         <span>{label}</span>
-        <CopyButton label="Copy" accessibleLabel="Copy code" text={text} compact failure="Select the code to copy it." />
+        <CopyButton label="复制" accessibleLabel="复制代码" text={text} compact failure="复制失败，请手动复制。" />
       </div>
       <pre tabIndex={0}><code>{code}</code></pre>
     </div>

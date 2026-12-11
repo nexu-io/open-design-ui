@@ -1,8 +1,20 @@
-import { useEffect, useState, type AnchorHTMLAttributes } from 'react';
+import { createContext, useContext, useEffect, useState, type AnchorHTMLAttributes, type ReactNode } from 'react';
 import registry from 'open-design-ui/registry.json';
 
 const rawBase = import.meta.env.BASE_URL || '/';
 const basePrefix = rawBase.endsWith('/') ? rawBase.slice(0, -1) : rawBase;
+
+const InitialPathContext = createContext<string | undefined>(undefined);
+
+export function CatalogRouterProvider({
+  initialPath,
+  children,
+}: {
+  initialPath?: string;
+  children: ReactNode;
+}) {
+  return <InitialPathContext.Provider value={initialPath}>{children}</InitialPathContext.Provider>;
+}
 
 export function withBase(route: string) {
   const normalized = route.startsWith('/') ? route : `/${route}`;
@@ -18,32 +30,78 @@ function stripBase(pathname: string) {
 }
 
 export function navigate(path: string) {
+  if (typeof window === 'undefined') return;
   const full = withBase(path);
-  if (full === window.location.pathname && !window.location.search && !window.location.hash) return;
+  const current = window.location.pathname + window.location.search;
+  if (full === current && !window.location.hash) return;
   window.history.pushState(null, '', full);
   window.dispatchEvent(new PopStateEvent('popstate'));
 }
 
-function readPath() {
+const VALID_COMPONENT_SLUGS = new Set([...registry.items.map((item) => item.name), 'icons']);
+
+const COMPONENT_ALIASES: Record<string, string> = {
+  icon: 'icons',
+  buttons: 'button',
+  'icon-buttons': 'icon-button',
+  sliders: 'slider',
+};
+
+export function resolveComponentSlug(raw: string | null | undefined): string {
+  if (!raw || raw === 'overview') return 'overview';
+  const normalized = COMPONENT_ALIASES[raw] ?? raw;
+  return VALID_COMPONENT_SLUGS.has(normalized) ? normalized : 'overview';
+}
+
+export function normalizePath(raw: string): string {
+  const [pathPart, queryPart] = raw.split('?');
+  const cleaned = pathPart.replace(/\/+/g, '/').replace(/\/$/, '') || '/';
+  if (cleaned === '/' || cleaned === '/home' || cleaned === '/overview' || cleaned === '/introduction') {
+    return '/';
+  }
+  if (cleaned === '/tokens' || cleaned === '/neutral' || cleaned === '/functional' || cleaned === '/brand') {
+    return '/colors';
+  }
+  if (cleaned === '/typography') return '/text';
+  if (cleaned === '/components' && queryPart) {
+    const slug = resolveComponentSlug(new URLSearchParams(queryPart).get('component'));
+    return slug === 'overview' ? '/components' : `/components/${slug}`;
+  }
+  if (cleaned.startsWith('/components/')) {
+    const rawSlug = cleaned.slice('/components/'.length).split('/')[0];
+    const slug = resolveComponentSlug(rawSlug);
+    return slug === 'overview' ? '/components' : `/components/${slug}`;
+  }
+  return cleaned;
+}
+
+export function readPath(fallback = '/'): string {
+  if (typeof window === 'undefined') return normalizePath(fallback);
   const pathname = stripBase(window.location.pathname);
-  const { hash } = window.location;
-  if (pathname === '/' && /^#\/(?:components|guide|tokens)(?:\/|$)/.test(hash)) {
-    return hash.slice(1).replace(/\/+$/, '');
+  const { hash, search } = window.location;
+  if (pathname === '/' && hash.startsWith('#/')) {
+    return normalizePath(hash.slice(1));
   }
   if (pathname === '/' && registry.items.some((item) => hash === '#' + item.name)) {
     return '/components/' + hash.slice(1);
   }
-  return pathname.replace(/\/+/g, '/').replace(/\/$/, '') || '/components';
+  if (pathname === '/' && !search) {
+    return '/';
+  }
+  return normalizePath(pathname + search);
 }
 
 export function useCatalogPath() {
-  const [path, setPath] = useState(readPath);
+  const initialPath = useContext(InitialPathContext);
+  const [path, setPath] = useState(() =>
+    typeof window === 'undefined' ? normalizePath(initialPath ?? '/') : readPath(initialPath ?? '/'),
+  );
   useEffect(() => {
     const syncPath = () => {
       const current = readPath();
       const target = withBase(current);
-      if (window.location.pathname !== target || window.location.hash) {
-        window.history.replaceState(null, '', target + window.location.search);
+      if (window.location.pathname !== target || window.location.hash || window.location.search) {
+        window.history.replaceState(null, '', target);
       }
       setPath(current);
     };

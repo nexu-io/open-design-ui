@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 import { generateTokens } from '../tokens/generate.mjs';
+import { generateIcons } from '../icons/generate.mjs';
 
 const pkgRoot = fileURLToPath(new URL('../', import.meta.url));
 const repoRoot = path.resolve(pkgRoot, '../..');
@@ -22,33 +23,59 @@ function contrastRatio(fgHex, bgHex) {
   return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
 }
 
-function resolveColorHex(value, shared, theme, depth = 0) {
-  if (depth > 8) return null;
+function compositeOver(fgRgb, alpha, bgHex) {
+  const bg = bgHex.slice(1).match(/../g).map(pair => Number.parseInt(pair, 16));
+  return `#${fgRgb
+    .map((channel, index) => Math.round(channel * alpha + bg[index] * (1 - alpha)).toString(16).padStart(2, '0'))
+    .join('')}`;
+}
+
+function resolveColorHex(value, lookup, fallbackBgHex = null, depth = 0) {
+  if (depth > 10 || !value) return null;
   if (/^#[\da-f]{6}$/i.test(value)) return value;
-  const match = value.match(/^var\(--motion-([\w-]+)\)$/);
+  const rgbAlpha = value.match(/^rgb\(\s*(\d+)\s+(\d+)\s+(\d+)\s*\/\s*([\d.]+)\s*\)$/i);
+  if (rgbAlpha && fallbackBgHex) {
+    const channels = [Number(rgbAlpha[1]), Number(rgbAlpha[2]), Number(rgbAlpha[3])];
+    return compositeOver(channels, Number(rgbAlpha[4]), fallbackBgHex);
+  }
+  const match = value.match(/^var\((--[\w-]+)\)$/);
   if (!match) return null;
-  const next = theme[match[1]] ?? shared[match[1]];
-  return next ? resolveColorHex(next, shared, theme, depth + 1) : null;
+  const next = lookup.get(match[1]);
+  return next ? resolveColorHex(next, lookup, fallbackBgHex, depth + 1) : null;
 }
 
 const allowedDeps = /^(?:react|react-dom|@base-ui\/react|cn)(?:\/|$)/;
 
 async function main() {
-  // 1. Token freshness
+  // 1. Token and icon freshness
   const tokens = await generateTokens(true);
+  const iconManifest = await generateIcons({ checkOnly: true, ensureGenerated: true });
 
-  // 2. Theme parity (light and dark must declare the exact same semantic keys)
+  // 2. Theme parity (light and dark must declare the exact same primitive & semantic keys)
+  const primShared = tokens.primitives?.shared ?? {};
+  const primLight = tokens.primitives?.themes?.light ?? {};
+  const primDark = tokens.primitives?.themes?.dark ?? {};
+  assert.deepEqual(
+    Object.keys(primLight).sort(),
+    Object.keys(primDark).sort(),
+    'Light and dark primitive themes must declare the exact same keys',
+  );
   const lightKeys = Object.keys(tokens.themes.light).sort();
   const darkKeys = Object.keys(tokens.themes.dark).sort();
   assert.deepEqual(lightKeys, darkKeys, 'Light and dark themes must declare the exact same semantic keys');
 
   // 3. Zero dangling var(--*) references across tokens.json
   const definedVars = new Set([
+    ...Object.keys(primShared).map(k => `--${k}`),
+    ...Object.keys(primLight).map(k => `--${k}`),
     ...Object.keys(tokens.shared).map(k => `--motion-${k}`),
     ...lightKeys.map(k => `--motion-${k}`),
     ...Object.keys(tokens.theme).map(k => `--${k}`),
   ]);
   for (const [section, entries] of [
+    ['primitives.shared', primShared],
+    ['primitives.themes.light', primLight],
+    ['primitives.themes.dark', primDark],
     ['shared', tokens.shared],
     ['themes.light', tokens.themes.light],
     ['themes.dark', tokens.themes.dark],
@@ -61,7 +88,7 @@ async function main() {
     }
   }
 
-  // 4. WCAG AA contrast check on core text and button pairs in both themes
+  // 4. WCAG AA contrast check on core text, focus, status, and button pairs in both themes
   const contrastPairs = [
     ['text', 'bg', 4.5],
     ['strong', 'bg', 4.5],
@@ -69,14 +96,40 @@ async function main() {
     ['on-action', 'action', 4.5],
     ['on-danger', 'danger', 4.5],
     ['on-brand', 'brand', 4.5],
+    ['link', 'bg', 4.5],
+    ['link', 'panel', 4.5],
+    ['focus', 'bg', 3.0],
+    ['focus', 'panel', 3.0],
+    ['danger-ink', 'bg', 4.5],
+    ['danger-ink', 'panel', 4.5],
+    ['danger-ink', 'danger-soft', 4.5],
+    ['warning', 'bg', 4.5],
+    ['warning', 'panel', 4.5],
+    ['warning', 'warning-soft', 4.5],
+    ['success', 'bg', 4.5],
+    ['success', 'panel', 4.5],
   ];
   for (const mode of ['light', 'dark']) {
     const palette = tokens.themes[mode];
+    const primPalette = mode === 'light' ? primLight : primDark;
+    const lookup = new Map([
+      ...Object.entries(primShared).map(([k, v]) => [`--${k}`, v]),
+      ...Object.entries(primPalette).map(([k, v]) => [`--${k}`, v]),
+      ...Object.entries(tokens.shared).map(([k, v]) => [`--motion-${k}`, v]),
+      ...Object.entries(palette).map(([k, v]) => [`--motion-${k}`, v]),
+    ]);
+    const pageBgHex = resolveColorHex(palette.bg, lookup);
+    assert.ok(pageBgHex, `Cannot resolve ${mode} page bg hex`);
+    // Ensure filled danger button surface stays opaque in both themes
+    assert.ok(
+      resolveColorHex(palette.danger, lookup, null),
+      `${mode} danger fill must resolve to an opaque hex color (got ${palette.danger})`,
+    );
     for (const [fgKey, bgKey, minimum] of contrastPairs) {
       const fgRaw = palette[fgKey] ?? tokens.shared[fgKey];
       const bgRaw = palette[bgKey] ?? tokens.shared[bgKey];
-      const fg = fgRaw && resolveColorHex(fgRaw, tokens.shared, palette);
-      const bg = bgRaw && resolveColorHex(bgRaw, tokens.shared, palette);
+      const bg = bgRaw && resolveColorHex(bgRaw, lookup, pageBgHex);
+      const fg = fgRaw && resolveColorHex(fgRaw, lookup, bg ?? pageBgHex);
       assert.ok(fg && bg, `Cannot resolve hex colors for ${mode} contrast pair ${fgKey}/${bgKey}`);
       const ratio = contrastRatio(fg, bg);
       assert.ok(ratio >= minimum, `${mode} contrast ${fgKey} (${fg}) on ${bgKey} (${bg}) is ${ratio.toFixed(2)} (< ${minimum})`);
@@ -96,11 +149,17 @@ async function main() {
     if (/#[\da-f]{3,8}\b|\brgba?\(|\bhsla?\(/i.test(content)) {
       violations.push(`src/${rel}: UI colors must come from semantic tokens, not raw color literals.`);
     }
+    const isIconModule = rel === 'icons.ts' || rel.startsWith('icons/');
     for (const { fileName: specifier } of ts.preProcessFile(content, true, true).importedFiles) {
       if (specifier.startsWith('.')) {
         const resolved = path.resolve(path.dirname(abs), specifier.replace(/\.js$/, ''));
         if (!resolved.startsWith(srcDir + path.sep)) {
           violations.push(`src/${rel}: relative import escapes src/: ${specifier}`);
+        } else if (
+          !isIconModule &&
+          (resolved === path.join(srcDir, 'icons') || resolved.startsWith(path.join(srcDir, 'icons') + path.sep))
+        ) {
+          violations.push(`src/${rel}: core controls and index must not import icon modules (${specifier}).`);
         }
       } else if (!allowedDeps.test(specifier)) {
         violations.push(`src/${rel}: disallowed external dependency: ${specifier}`);
@@ -131,8 +190,11 @@ async function main() {
     assert.ok(keyPattern.test(docsExamples), `apps/docs/src/examples.tsx is missing documentation for "${item.name}"`);
   }
 
+  assert.ok(manifest.exports['./icons'], 'Missing package.json export for ./icons');
+  assert.equal(manifest.exports['./icons/manifest.json'], './icons-manifest.json');
+
   console.log(
-    `Checks passed: ${Object.keys(tokens.shared).length} shared tokens, ${lightKeys.length} light/dark pairs, ${registry.items.length} registered components.`,
+    `Checks passed: ${Object.keys(tokens.shared).length} shared tokens, ${lightKeys.length} light/dark pairs, ${registry.items.length} registered components, ${iconManifest.count} icons (remixicon@${iconManifest.version}).`,
   );
 }
 

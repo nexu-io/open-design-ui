@@ -1,5 +1,9 @@
 # Icon Rules
 
-- **Components are icon-library agnostic.** `Button` (`icon`) and `IconButton` (`icon`) accept any `ReactNode` (`lucide-react`, `@remixicon/react`, inline SVG, etc.).
-- **Mark decorative icons `aria-hidden="true"`.** For `IconButton`, name the action via `aria-label` on the button itself.
-- **Do not import app-specific icon packs into `packages/open-design-ui/src/`.** Shared controls stay zero-icon-dependency at runtime.
+- **Use `open-design-ui/icons` as the single icon entrypoint.** Always import named icon components from `open-design-ui/icons` (e.g. `import { RiSearchLine } from 'open-design-ui/icons'`). Never install or import `lucide-react`, `react-icons`, `@remixicon/react`, or inline hand-written `<svg>` paths for standard UI icons.
+- **Look up real export names before importing.** Check `node_modules/open-design-ui/icons-manifest.json` (or `packages/open-design-ui/icons-manifest.json` in this repo) for exact Remix Icon 4.9.1 (`Ri*`) and custom Open Design (`Od*`) export names. Do not invent icon names.
+- **Keep imports tree-shakable.** Always use named imports (`import { RiAddLine } from 'open-design-ui/icons'`). Never use namespace imports (`import * as Icons from 'open-design-ui/icons'`) or dynamic `<Icon name={...} />` lookup maps in production app code.
+- **Sizes and color.** Icons default to `size={16}` (`"md"`), inherit `currentColor`, and support preset sizes `"xs"` (12), `"sm"` (14), `"md"` (16), `"lg"` (20), `"xl"` (24), or any numeric/CSS size.
+- **Accessibility.** Decorative icons automatically render `aria-hidden="true"`. For standalone meaningful icons, pass `aria-label` or `title` (which automatically sets `role="img"` and removes `aria-hidden`). For `IconButton`, name the action via `aria-label` on the button itself.
+- **Core controls stay decoupled.** `Button` (`icon`) and `IconButton` (`icon`) still accept any `ReactNode` so existing apps can migrate incrementally. Never import `src/icons` or third-party icon packs inside core control files (`packages/open-design-ui/src/*.tsx`).
+- **Custom brand/product icons.** When a genuinely custom icon does not exist in Remix Icon 4.9.1, add a monochrome SVG (no raw hex/rgb colors) to `packages/open-design-ui/icons/custom/` and run `npm run icons:generate` so it is exported as `Od*` through the same `open-design-ui/icons` entrypoint.

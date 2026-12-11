@@ -21,6 +21,7 @@ Import `open-design-ui/styles.css` once at your app entry, then import component
 import { useState } from 'react';
 import { Button } from 'open-design-ui/button';
 import { IconButton } from 'open-design-ui/icon-button';
+import { RiVolumeMuteLine } from 'open-design-ui/icons';
 import { Slider } from 'open-design-ui/slider';
 import 'open-design-ui/styles.css';
 
@@ -34,7 +35,7 @@ export function Controls() {
       <IconButton
         type="button"
         aria-label="Half opacity"
-        icon={<span aria-hidden="true">½</span>}
+        icon={<RiVolumeMuteLine />}
         onClick={() => setOpacity(50)}
       />
       <Slider label="Opacity" min={0} max={100} value={opacity} onCommit={setOpacity} />
@@ -59,6 +60,8 @@ Tokens activate automatically on `:root` (compatible with `[data-odui]` and `[da
 | `open-design-ui/icon-button` | Square icon-only button (`24`/`28`/`32 px`); requires `aria-label` |
 | `open-design-ui/slider` | Base UI range slider with `onPreview`, `onCommit`, Escape / right-click drag abort, and keyboard navigation |
 | `open-design-ui/cn` | `tailwind-merge` helper aware of `text-step-*` and `ctl`/`ctl-sm`/`ctl-lg` scales |
+| `open-design-ui/icons` | Tree-shakable React icons (`Ri*` from Remix Icon 4.9.1 + custom `Od*`), default `16px`, `currentColor`, auto ARIA |
+| `open-design-ui/icons/manifest.json` | Lightweight icon index (`export`, `name`, `category`, `style`, `source`) for agents & docs search |
 | `open-design-ui/styles.css` | Standalone compiled component styles + semantic tokens (component-scoped reset only) |
 | `open-design-ui/tokens.css` | Pure `--motion-*` CSS custom properties |
 | `open-design-ui/theme.css` | Tailwind CSS v4 `@theme` layer and reduced-motion-safe `@utility duration-*` |
@@ -73,3 +76,4 @@ Tokens activate automatically on `:root` (compatible with `[data-odui]` and `[da
 ## License
 
 Apache-2.0. Originated in `nexu-io/openmotion` (PRs #655, #688, #687, #693) and `open-design`.
+Icons from Remix Icon 4.9.1 are governed by Remix Icon License v1.0 (see `remix-icon-LICENSE.txt` and `remix-icon-NOTICE.txt`).
