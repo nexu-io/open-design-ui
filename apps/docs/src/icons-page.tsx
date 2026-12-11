@@ -4,7 +4,7 @@ import { Button } from 'open-design-ui/button';
 import { iconSizes, RiArrowDownSLine, RiCheckLine, RiSearchLine, type IconSize } from 'open-design-ui/icons';
 import { glyphs, manifest as iconManifest, type IconCatalogEntry, type IconGlyphData } from 'virtual:odui-icon-catalog';
 import { CodeBlock } from './code-block';
-import { CopyButton, useCopyFeedback } from './copy-button';
+import { useCopyFeedback } from './copy-button';
 import { withBase } from './navigation';
 
 const BATCH_SIZE = 96;
@@ -124,19 +124,12 @@ export function Toolbar() {
   );
 }`;
 
-const agentPrompt = [
-  'Use Open Design UI icons via named subpath imports from "open-design-ui/icons".',
-  'import { RiSearchLine } from "open-design-ui/icons";',
-  'Look up exact export names in open-design-ui/icons/manifest.json (Remix Icon 4.9.1 `Ri*` + custom `Od*`).',
-  'Do not install third-party icon packages or inline generic UI <svg> elements.',
-].join('\n');
-
 const iconPropsTable: readonly [string, string, string, string][] = [
-  ['size', '"xs" | "sm" | "md" | "lg" | "xl" | number | string', '16 ("md")', '设置图标宽高。预设档位对应 12、14、16、20、24 px，也支持任意数值或 CSS 单位。'],
-  ['title', 'string', '—', '在 <svg> 内渲染无障碍 <title>，并自动联动 role="img" 与 aria-label。'],
-  ['aria-label', 'string', '—', '为独立语义图标提供读屏名称，自动移除默认 aria-hidden="true" 并设置 role="img"。'],
-  ['className', 'string', '—', '通过 cn() 与 shrink-0 合并，颜色默认继承 currentColor。'],
-  ['ref', 'Ref<SVGSVGElement>', '—', '直接透传至底层 <svg> 元素。'],
+  ['size', '"xs" | "sm" | "md" | "lg" | "xl" | number | string', '16 ("md")', '设置图标宽高（12 / 14 / 16 / 20 / 24 px 或自定义数值）。'],
+  ['title', 'string', '—', '为图标提供无障碍标题文本。'],
+  ['aria-label', 'string', '—', '独立图标的可访问名称。'],
+  ['className', 'string', '—', '附加样式类名，颜色继承 currentColor。'],
+  ['ref', 'Ref<SVGSVGElement>', '—', '透传至底层 <svg> 元素。'],
 ];
 
 type StyleFilter = 'all' | 'line' | 'fill' | 'solid';
@@ -285,26 +278,11 @@ export default function IconsPage({ embedded = false }: { embedded?: boolean }) 
             <h2>图标</h2>
             <code>open-design-ui/icons</code>
           </div>
-          <span className="component-tag">Tree-shakable · {iconManifest.count.toLocaleString('zh-CN')} 个</span>
+          <span className="component-tag">{iconManifest.count.toLocaleString('zh-CN')} 个</span>
         </div>
       ) : (
         <div className="page-header">
           <h1>图标</h1>
-          <p className="page-description">
-            基于{' '}
-            <a href="https://remixicon.com" target="_blank" rel="noreferrer">
-              Remix Icon {iconManifest.version}
-            </a>
-            （遵循{' '}
-            <a href={withBase('/remix-icon-LICENSE.txt')} target="_blank" rel="noreferrer">
-              {iconManifest.license}
-            </a>
-            ）与自家定制 SVG 构建，共 {iconManifest.count.toLocaleString('zh-CN')} 个可按需树摇的具名 React
-            组件。从 <code>open-design-ui/icons</code> 按需引入，单图标体积仅约 1.9 kB。
-          </p>
-          <div className="component-actions" role="group" aria-label="Agent 提示词">
-            <CopyButton label="复制给 Agent" icon="robot-line" text={agentPrompt} />
-          </div>
         </div>
       )}
 
@@ -411,7 +389,6 @@ export default function IconsPage({ embedded = false }: { embedded?: boolean }) 
           {filtered.length.toLocaleString('zh-CN')} 个图标
           {category !== 'all' ? ` · ${CATEGORY_LABELS[category] ?? category}` : ''}
           {query.trim() ? ' · 搜索结果' : ''}
-          {' · 点击卡片即可复制'}
         </p>
 
         {visible.length === 0 ? (
@@ -524,11 +501,10 @@ export default function IconsPage({ embedded = false }: { embedded?: boolean }) 
           </table>
         </div>
         <p className="icon-attribution">
-          图标来自 Remix Icon {iconManifest.version}，遵循{' '}
+          Remix Icon {iconManifest.version} ·{' '}
           <a href={withBase('/remix-icon-LICENSE.txt')} target="_blank" rel="noreferrer">
             {iconManifest.license}
           </a>
-          ；索引清单位于 <code>open-design-ui/icons/manifest.json</code>。
         </p>
       </section>
     </>

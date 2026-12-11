@@ -1,8 +1,20 @@
-import { useEffect, useState, type AnchorHTMLAttributes } from 'react';
+import { createContext, useContext, useEffect, useState, type AnchorHTMLAttributes, type ReactNode } from 'react';
 import registry from 'open-design-ui/registry.json';
 
 const rawBase = import.meta.env.BASE_URL || '/';
 const basePrefix = rawBase.endsWith('/') ? rawBase.slice(0, -1) : rawBase;
+
+const InitialPathContext = createContext<string | undefined>(undefined);
+
+export function CatalogRouterProvider({
+  initialPath,
+  children,
+}: {
+  initialPath?: string;
+  children: ReactNode;
+}) {
+  return <InitialPathContext.Provider value={initialPath}>{children}</InitialPathContext.Provider>;
+}
 
 export function withBase(route: string) {
   const normalized = route.startsWith('/') ? route : `/${route}`;
@@ -18,6 +30,7 @@ function stripBase(pathname: string) {
 }
 
 export function navigate(path: string) {
+  if (typeof window === 'undefined') return;
   const full = withBase(path);
   const current = window.location.pathname + window.location.search;
   if (full === current && !window.location.hash) return;
@@ -40,9 +53,12 @@ export function resolveComponentSlug(raw: string | null | undefined): string {
   return VALID_COMPONENT_SLUGS.has(normalized) ? normalized : 'overview';
 }
 
-function normalizePath(raw: string): string {
+export function normalizePath(raw: string): string {
   const [pathPart, queryPart] = raw.split('?');
-  const cleaned = pathPart.replace(/\/+/g, '/').replace(/\/$/, '') || '/colors';
+  const cleaned = pathPart.replace(/\/+/g, '/').replace(/\/$/, '') || '/';
+  if (cleaned === '/' || cleaned === '/home' || cleaned === '/overview' || cleaned === '/introduction') {
+    return '/';
+  }
   if (cleaned === '/tokens' || cleaned === '/neutral' || cleaned === '/functional' || cleaned === '/brand') {
     return '/colors';
   }
@@ -59,7 +75,8 @@ function normalizePath(raw: string): string {
   return cleaned;
 }
 
-function readPath() {
+export function readPath(fallback = '/'): string {
+  if (typeof window === 'undefined') return normalizePath(fallback);
   const pathname = stripBase(window.location.pathname);
   const { hash, search } = window.location;
   if (pathname === '/' && hash.startsWith('#/')) {
@@ -69,13 +86,16 @@ function readPath() {
     return '/components/' + hash.slice(1);
   }
   if (pathname === '/' && !search) {
-    return '/colors';
+    return '/';
   }
   return normalizePath(pathname + search);
 }
 
 export function useCatalogPath() {
-  const [path, setPath] = useState(readPath);
+  const initialPath = useContext(InitialPathContext);
+  const [path, setPath] = useState(() =>
+    typeof window === 'undefined' ? normalizePath(initialPath ?? '/') : readPath(initialPath ?? '/'),
+  );
   useEffect(() => {
     const syncPath = () => {
       const current = readPath();

@@ -141,9 +141,6 @@ export function ColorDetailDialog({
             {darkContrast.toFixed(2)}:1 · {darkContrast >= 4.5 ? 'AA 通过' : '未通过 AA'}
           </code>
         </div>
-        <p className="docs-note">
-          对比度按颜色叠加在 {pageBg} 背景上的实际合成色（{composite}）计算；普通文本 WCAG AA 阈值为 4.5:1。
-        </p>
       </div>
       <div className="dialog-footer">
         <button type="button" className="od-btn ghost" onClick={() => copy(entry.cssValue)}>
@@ -208,10 +205,7 @@ export function ExportTokensDialog({
         </button>
       </div>
       <div className="dialog-body">
-        <p>
-          包含 4 类基础规范、共 {TOTAL_PRIMITIVE_COUNT} 个变量，与 <code>open-design-ui/tokens.css</code>{' '}
-          保持单一信源，保留浅色与深色双模式。
-        </p>
+        <p>共 {TOTAL_PRIMITIVE_COUNT} 个变量，包含浅色与深色模式。</p>
         <div className="tab-strip" role="tablist" aria-label="导出格式">
           <button
             type="button"
@@ -337,9 +331,6 @@ export function ColorsPage({
           <h2>中性色</h2>
           <span className="count">{neutrals.length}</span>
         </div>
-        <p className="section-desc">
-          12 级反转灰阶（N0–N11）。点击色块复制色值，点击「详情」查看深浅模式合成对比度。
-        </p>
         {renderGrid(neutrals)}
       </section>
 
@@ -348,9 +339,6 @@ export function ColorsPage({
           <h2>功能色</h2>
           <span className="count">{statusColors.length + tagColors.length}</span>
         </div>
-        <p className="section-desc">
-          用于状态反馈、链接与分类标签；深色模式下统一采用 65% 不透明度以柔和融入深色界面。
-        </p>
         <h3 className="color-sub-heading">状态颜色</h3>
         {renderGrid(statusColors)}
         <h3 className="color-sub-heading">标签颜色</h3>
@@ -362,9 +350,6 @@ export function ColorsPage({
           <h2>品牌色</h2>
           <span className="count">{brandColors.length}</span>
         </div>
-        <p className="section-desc">
-          10 级开放绿品牌色阶（B1–B10），明暗模式共用同一套基准色阶。
-        </p>
         {renderGrid(brandColors)}
       </section>
 
@@ -377,7 +362,7 @@ export function ColorsPage({
   );
 }
 
-function ValuesTable({ items, note }: { items: NumericEntry[]; note: string }) {
+function ValuesTable({ items }: { items: NumericEntry[] }) {
   const copy = useCopyAction();
   return (
     <section id="values" className="docs-section">
@@ -385,7 +370,6 @@ function ValuesTable({ items, note }: { items: NumericEntry[]; note: string }) {
         <h2>变量明细</h2>
         <span className="count">{items.length}</span>
       </div>
-      <p className="section-desc">{note}</p>
       <div className="table-scroll">
         <table className="property-table">
           <thead>
@@ -431,14 +415,12 @@ export function RadiusPage() {
     <>
       <div className="page-header">
         <h1>圆角</h1>
-        <p className="page-description">从细微转角到柔和容器，使用统一的圆角梯度定义界面触感。</p>
       </div>
       <section id="scale" className="docs-section">
         <div className="section-heading">
           <h2>圆角梯度</h2>
           <span className="count">{radiusEntries.length}</span>
         </div>
-        <p className="section-desc">点击任意圆角卡片复制对应 CSS 变量。</p>
         <div className="radius-grid imported-radius">
           {radiusEntries.map((entry) => (
             <button
@@ -463,10 +445,7 @@ export function RadiusPage() {
           ))}
         </div>
       </section>
-      <ValuesTable
-        items={radiusEntries}
-        note="full 为补充的全圆角变量；数值在 open-design-ui/tokens.css 中均使用像素单位。"
-      />
+      <ValuesTable items={radiusEntries} />
     </>
   );
 }
@@ -475,24 +454,22 @@ const FONT_FAMILIES = {
   product: {
     label: '产品字体',
     name: 'Albert Sans',
-    description: '内置可变字体（SIL OFL），西文清晰现代，中文由系统无衬线字体呈现。',
     sample: 'Aa Bb Cc 0123456789 · 让设计意图清晰可见',
     sampleClass: 'font-product',
     weights: [
-      { label: '常规', name: 'Regular', weight: 400, use: '正文、说明与长段文字' },
-      { label: '中等', name: 'Medium', weight: 500, use: '按钮、标签与重点信息' },
-      { label: '半粗', name: 'SemiBold', weight: 600, use: '标题、列表标题与强调内容' },
+      { label: '常规', name: 'Regular', weight: 400, use: '正文与说明' },
+      { label: '中等', name: 'Medium', weight: 500, use: '按钮与标签' },
+      { label: '半粗', name: 'SemiBold', weight: 600, use: '标题与强调' },
     ],
   },
   mono: {
     label: '等宽字体',
     name: 'IBM Plex Mono',
-    description: '内置等宽字体（SIL OFL），适用于代码、Token 名、数值、时间戳与编号。',
     sample: '0123456789 · var(--T2) · RiSearchLine',
     sampleClass: 'font-numeric',
     weights: [
-      { label: '常规', name: 'Regular', weight: 400, use: '代码片段、变量名与等宽数值' },
-      { label: '中等', name: 'Medium', weight: 500, use: '金额、统计指标与键盘快捷键' },
+      { label: '常规', name: 'Regular', weight: 400, use: '代码与变量名' },
+      { label: '中等', name: 'Medium', weight: 500, use: '数值与快捷键' },
     ],
   },
 } as const;
@@ -507,7 +484,6 @@ export function TextPage() {
     <>
       <div className="page-header">
         <h1>文本</h1>
-        <p className="page-description">用清晰的字号层级组织内容，让每一段文字都拥有合适的视觉分量。</p>
       </div>
 
       <section id="font-types" className="docs-section">
@@ -527,9 +503,6 @@ export function TextPage() {
             </button>
           ))}
         </div>
-        <p className="section-desc font-family-description">
-          <strong>{family.name}</strong> · {family.description}
-        </p>
         <div className="font-type-list">
           {family.weights.map((item) => (
             <article className="font-type-card" key={item.weight}>
@@ -584,7 +557,6 @@ export function TextPage() {
             ))}
           </div>
         </div>
-        <p className="section-desc">点击任意字号行复制对应 CSS 变量。</p>
         <div
           className="imported-type-list"
           style={{ ['--type-preview-weight' as string]: previewWeight }}
@@ -611,10 +583,7 @@ export function TextPage() {
         </div>
       </section>
 
-      <ValuesTable
-        items={textEntries}
-        note="11 档标准字号（T0–T10，12–52 px），与 open-design-ui/tokens.css 保持完全一致。"
-      />
+      <ValuesTable items={textEntries} />
     </>
   );
 }
@@ -625,14 +594,12 @@ export function SpacingPage() {
     <>
       <div className="page-header">
         <h1>间距</h1>
-        <p className="page-description">以统一的间距组织信息，让内容关系清晰，让界面节奏自然。</p>
       </div>
       <section id="scale" className="docs-section">
         <div className="section-heading">
           <h2>间距梯度</h2>
           <span className="count">{spacingEntries.length}</span>
         </div>
-        <p className="section-desc">点击任意间距行复制对应 CSS 变量。</p>
         <div className="imported-spacing-list">
           {spacingEntries.map((entry) => (
             <button
@@ -654,10 +621,7 @@ export function SpacingPage() {
           ))}
         </div>
       </section>
-      <ValuesTable
-        items={spacingEntries}
-        note="11 档标准间距（2–40 px），空格在 CSS 变量名中映射为连字符（Spacing 2 → --Spacing-2）。"
-      />
+      <ValuesTable items={spacingEntries} />
     </>
   );
 }

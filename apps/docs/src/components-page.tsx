@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useState, type ComponentType, type ReactNode } from 'react';
 import registry from 'open-design-ui/registry.json';
 import {
   RiAddLine,
@@ -8,7 +8,7 @@ import {
   RiVolumeUpLine,
 } from 'open-design-ui/icons';
 import { CodeBlock } from './code-block';
-import { CopyButton, useCopyFeedback } from './copy-button';
+import { useCopyFeedback } from './copy-button';
 import { componentDocs } from './examples';
 import { DocIcon } from './icons';
 import { DocLink, navigate } from './navigation';
@@ -19,17 +19,17 @@ const COMPONENT_META: Record<string, { label: string; group: 'controls' | 'icons
   button: {
     label: '按钮',
     group: 'controls',
-    desc: '触发主要操作、次要操作、幽灵操作与危险操作，内置 5 种变体、3 档尺寸、前置图标与加载态。',
+    desc: '主要、次要、幽灵与危险按钮，支持 3 档尺寸、图标与加载态。',
   },
   'icon-button': {
     label: '图标按钮',
     group: 'controls',
-    desc: '与 Button 共用语义样式契约的方形纯图标按钮（24 / 28 / 32 px），强制要求 aria-label。',
+    desc: '方形图标按钮，支持 24 / 28 / 32 px 尺寸与完整变体。',
   },
   slider: {
     label: '滑块',
     group: 'controls',
-    desc: '基于 Base UI 的连续数值滑块，区分 onPreview 与 onCommit，支持键盘步进及 Esc/右键取消拖拽。',
+    desc: '连续数值滑块，支持实时预览、提交回调与键盘微调。',
   },
 };
 
@@ -100,22 +100,9 @@ function ComponentDetail({ name }: { name: string }) {
 
   if (!item || !docs) return null;
 
-  const { Preview, code, examples, props, guidance, migration } = docs;
+  const { Preview, code, examples, props, guidance } = docs;
   const meta = COMPONENT_META[item.name];
   const importLine = `import { ${item.export} } from "${item.import}";`;
-  const agentPrompt = [
-    `Use Open Design UI's ${item.title} in the feature I specify.`,
-    importLine,
-    `Usage: ${item.example}`,
-    'Keep feature behavior and layout intact, use shared tokens, and run the relevant UI checks.',
-  ].join('\n');
-  const migrationPrompt = [
-    `Migrate the existing control I specify to Open Design UI's ${item.title}. Keep the change scoped to that use case.`,
-    importLine,
-    migration,
-    'Preserve appearance in both themes, behavior, focus, accessible labels and keyboard interaction.',
-    'Run the relevant type and interaction checks for the feature.',
-  ].join('\n');
 
   return (
     <>
@@ -125,21 +112,12 @@ function ComponentDetail({ name }: { name: string }) {
             <h2>{meta?.label ?? item.title}</h2>
             <code>{item.import}</code>
           </div>
-          <span className="component-tag">
-            {item.adoption.mode === 'enforced' ? '正式推广 · enforced' : '按需接入 · opt-in'}
-          </span>
-        </div>
-        <p className="section-desc">{meta?.desc ?? item.description}</p>
-        <div className="component-actions" role="group" aria-label="Agent 提示词">
-          <CopyButton label="复制给 Agent" icon="robot-line" text={agentPrompt} />
-          <CopyButton label="复制迁移提示词" icon="refresh-line" text={migrationPrompt} />
         </div>
       </section>
 
       <section className="docs-section example-cards">
         <ExampleCard
           title="基础交互预览"
-          description="实时渲染 open-design-ui 源码组件，深浅主题随全局外观实时联动。"
           code={code}
           onReset={() => setResetKey((k) => k + 1)}
         >
@@ -148,8 +126,8 @@ function ComponentDetail({ name }: { name: string }) {
           </div>
         </ExampleCard>
 
-        {examples.map(({ title, Demo, description }) => (
-          <ExampleCard key={title} title={title} description={description}>
+        {examples.map(({ title, Demo }) => (
+          <ExampleCard key={title} title={title}>
             <Demo />
           </ExampleCard>
         ))}
@@ -213,12 +191,9 @@ function ComponentOverview({ onSelect }: { onSelect: (id: string) => void }) {
           <code>open-design-ui</code>
         </div>
         <span className="catalog-count">
-          {registry.items.length} 个基础组件 · 1 套图标体系
+          {registry.items.length + 1} 个模块
         </span>
       </div>
-      <p className="section-desc">
-        仅收录当前仓库已落地并通过单元测试、状态矩阵与洁净消费烟测的真实组件。点击卡片查看交互演示、源码示例与 API。
-      </p>
 
       <div className="catalog-overview-group">
         <h3>
@@ -277,7 +252,7 @@ function ComponentOverview({ onSelect }: { onSelect: (id: string) => void }) {
                   Icon <span>图标</span>
                 </h4>
                 <code>open-design-ui/icons</code>
-                <p>3,229 个 Remix Icon 4.9.1 官方具名组件 + 自家定制 SVG 扩展口，按需树摇，默认 16px。</p>
+                <p>3,229 个矢量图标组件，支持按需引入与预设尺寸。</p>
               </div>
               <RiArrowRightSLine size={18} className="catalog-arrow" />
             </button>
@@ -291,12 +266,15 @@ function ComponentOverview({ onSelect }: { onSelect: (id: string) => void }) {
 export function ComponentsPage({
   activeId,
   themeControl,
+  IconsView,
 }: {
   activeId: string;
   themeControl: ReactNode;
+  IconsView?: ComponentType<{ embedded?: boolean }>;
 }) {
   const [controlsOpen, setControlsOpen] = useState(true);
   const [iconsOpen, setIconsOpen] = useState(true);
+  const ActiveIcons = IconsView ?? IconsPage;
 
   const select = (id: string) => {
     navigate(id === 'overview' ? '/components' : `/components/${id}`);
@@ -385,9 +363,13 @@ export function ComponentsPage({
           {activeId === 'overview' ? (
             <ComponentOverview onSelect={select} />
           ) : activeId === 'icons' ? (
-            <Suspense fallback={<p className="icon-result-count">正在加载图标库…</p>}>
-              <IconsPage embedded />
-            </Suspense>
+            IconsView ? (
+              <ActiveIcons embedded />
+            ) : (
+              <Suspense fallback={<p className="icon-result-count">正在加载图标库…</p>}>
+                <ActiveIcons embedded />
+              </Suspense>
+            )
           ) : (
             <ComponentDetail key={activeId} name={activeId} />
           )}
