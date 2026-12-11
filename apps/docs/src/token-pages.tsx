@@ -490,7 +490,16 @@ export function TextPage() {
         <div className="section-heading">
           <h2>字体家族</h2>
         </div>
-        <div className="font-family-switch" role="tablist" aria-label="字体用途">
+        <div
+          className="page-mode-control inline-section"
+          role="tablist"
+          aria-label="字体用途"
+          style={{
+            ['--seg-count' as string]: 2,
+            ['--mode-index' as string]: familyKey === 'mono' ? 1 : 0,
+          }}
+        >
+          <span className="page-mode-indicator" aria-hidden="true" />
           {(['product', 'mono'] as const).map((key) => (
             <button
               key={key}
@@ -542,18 +551,25 @@ export function TextPage() {
       <section id="scale" className="docs-section">
         <div className="section-heading">
           <h2>字号层级</h2>
-          <div className="type-weight-control" role="group" aria-label="字号预览字重">
+          <div
+            className="page-mode-control compact"
+            role="group"
+            aria-label="字号预览字重"
+            style={{
+              ['--seg-count' as string]: 3,
+              ['--mode-index' as string]: previewWeight === 400 ? 0 : previewWeight === 500 ? 1 : 2,
+            }}
+          >
+            <span className="page-mode-indicator" aria-hidden="true" />
             {([400, 500, 600] as const).map((w) => (
-              <label className="type-weight-option" key={w}>
-                <input
-                  type="radio"
-                  name="type-preview-weight"
-                  value={w}
-                  checked={previewWeight === w}
-                  onChange={() => setPreviewWeight(w)}
-                />
-                <span>{w}</span>
-              </label>
+              <button
+                key={w}
+                type="button"
+                aria-pressed={previewWeight === w}
+                onClick={() => setPreviewWeight(w)}
+              >
+                {w}
+              </button>
             ))}
           </div>
         </div>
