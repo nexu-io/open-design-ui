@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState }
 import { createRoot } from 'react-dom/client';
 import registry from 'open-design-ui/registry.json';
 import registryUrl from 'open-design-ui/registry.json?url&no-inline';
+import { version as packageVersion } from '../../../packages/open-design-ui/package.json';
 import { ComponentsPage } from './components-page';
 import { CopyFeedback } from './copy-button';
 import { ContributionGuide, guideSections } from './handbook';
@@ -600,7 +601,8 @@ function Library() {
         <div className="sidebar-brand">
           <DocLink href="/colors" className="sidebar-brand-link">
             <span className="brand-badge" aria-hidden="true">
-              <span>o</span>d
+              <span className="brand-badge-o">o</span>
+              <span className="brand-badge-d">d</span>
             </span>
             <span>Open Design UI</span>
           </DocLink>
@@ -645,8 +647,8 @@ function Library() {
 
         <div className="sidebar-footer">
           <ThemeControl mode={mode} onChange={setMode} />
-          <span className="version">
-            v0.1.0 <span className="live-dot" />
+          <span className="version" title={`open-design-ui@${packageVersion}`}>
+            v{packageVersion} <span className="live-dot" />
           </span>
         </div>
       </aside>

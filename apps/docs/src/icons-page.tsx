@@ -1,6 +1,7 @@
+import { Select } from '@base-ui/react/select';
 import { createElement, useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from 'open-design-ui/button';
-import { iconSizes, RiSearchLine, type IconSize } from 'open-design-ui/icons';
+import { iconSizes, RiArrowDownSLine, RiCheckLine, RiSearchLine, type IconSize } from 'open-design-ui/icons';
 import { glyphs, manifest as iconManifest, type IconCatalogEntry, type IconGlyphData } from 'virtual:odui-icon-catalog';
 import { CodeBlock } from './code-block';
 import { CopyButton, useCopyFeedback } from './copy-button';
@@ -161,6 +162,24 @@ const CATEGORY_ORDER = new Map<string, number>(
   iconManifest.categories.map((cat, index) => [cat, index]),
 );
 
+const CATEGORY_COUNTS = new Map<string, number>();
+for (const entry of iconManifest.icons) {
+  CATEGORY_COUNTS.set(entry.category, (CATEGORY_COUNTS.get(entry.category) ?? 0) + 1);
+}
+
+const CATEGORY_OPTIONS = [
+  { value: 'all', label: `全部（${iconManifest.categories.length}）`, count: iconManifest.count },
+  ...iconManifest.categories.map((cat) => ({
+    value: cat,
+    label: CATEGORY_LABELS[cat] ?? cat,
+    count: CATEGORY_COUNTS.get(cat) ?? 0,
+  })),
+];
+
+const CATEGORY_VALUE_LABELS: Record<string, string> = Object.fromEntries(
+  CATEGORY_OPTIONS.map((option) => [option.value, option.label]),
+);
+
 const INDEXED_ICONS_BY_CATEGORY: IndexedIcon[] = [...INDEXED_ICONS].sort((a, b) => {
   const catDiff = (CATEGORY_ORDER.get(a.category) ?? 999) - (CATEGORY_ORDER.get(b.category) ?? 999);
   return catDiff;
@@ -291,25 +310,50 @@ export default function IconsPage({ embedded = false }: { embedded?: boolean }) 
 
       <section className="docs-section" id="icon-browse">
         <div className="icons-toolbar">
-          <label className="icon-category-control">
-            <span>图标分类</span>
-            <select
-              className="od-input"
-              aria-label="图标分类"
+          <div className="icon-category-control">
+            <span id="icon-category-label">图标分类</span>
+            <Select.Root
               value={category}
-              onChange={(event) => {
-                setCategory(event.currentTarget.value);
+              items={CATEGORY_VALUE_LABELS}
+              modal={false}
+              onValueChange={(next) => {
+                if (!next) return;
+                setCategory(next);
                 setLimit(BATCH_SIZE);
               }}
             >
-              <option value="all">全部（{iconManifest.categories.length}）</option>
-              {iconManifest.categories.map((cat) => (
-                <option key={cat} value={cat}>
-                  {CATEGORY_LABELS[cat] ?? cat}
-                </option>
-              ))}
-            </select>
-          </label>
+              <Select.Trigger className="od-select-trigger" aria-labelledby="icon-category-label">
+                <Select.Value className="od-select-value" />
+                <Select.Icon className="od-select-chevron">
+                  <RiArrowDownSLine size={16} />
+                </Select.Icon>
+              </Select.Trigger>
+              <Select.Portal>
+                <Select.Positioner
+                  className="od-select-positioner"
+                  alignItemWithTrigger={false}
+                  sideOffset={6}
+                  align="start"
+                >
+                  <Select.Popup className="od-select-popup">
+                    <Select.List className="od-select-list">
+                      {CATEGORY_OPTIONS.map((option) => (
+                        <Select.Item key={option.value} value={option.value} className="od-select-item">
+                          <Select.ItemText className="od-select-item-label">{option.label}</Select.ItemText>
+                          <span className="od-select-item-meta">
+                            <span className="od-select-item-count">{option.count}</span>
+                            <Select.ItemIndicator className="od-select-check">
+                              <RiCheckLine size={14} />
+                            </Select.ItemIndicator>
+                          </span>
+                        </Select.Item>
+                      ))}
+                    </Select.List>
+                  </Select.Popup>
+                </Select.Positioner>
+              </Select.Portal>
+            </Select.Root>
+          </div>
 
           <label className="icon-search">
             <span>搜索图标</span>
