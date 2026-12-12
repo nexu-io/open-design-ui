@@ -61,9 +61,11 @@ Tokens activate automatically on `:root` (compatible with `[data-odui]` and `[da
 | `open-design-ui/slider` | Base UI range slider with `onPreview`, `onCommit`, Escape / right-click drag abort, and keyboard navigation |
 | `open-design-ui/cn` | `tailwind-merge` helper aware of `text-step-*` and `ctl`/`ctl-sm`/`ctl-lg` scales |
 | `open-design-ui/icons` | Tree-shakable React icons (`Ri*` from Remix Icon 4.9.1 + custom `Od*`), default `16px`, `currentColor`, auto ARIA |
+| `open-design-ui/icons/<name>` | Direct single-icon ESM default import (e.g. `open-design-ui/icons/sun-line`) for zero-barrel-load bundlers |
 | `open-design-ui/icons/manifest.json` | Lightweight icon index (`export`, `name`, `category`, `style`, `source`) for agents & docs search |
 | `open-design-ui/styles.css` | Standalone compiled component styles + semantic tokens (component-scoped reset only) |
 | `open-design-ui/tokens.css` | Pure `--motion-*` CSS custom properties |
+| `open-design-ui/tokens.json` | Machine-readable token catalog (62 design primitives, light/dark `--motion-*` roles, `@theme` scales) |
 | `open-design-ui/theme.css` | Tailwind CSS v4 `@theme` layer and reduced-motion-safe `@utility duration-*` |
 | `open-design-ui/fonts.css` | Optional bundled `Albert Sans` & `IBM Plex Mono` (`woff2`, SIL OFL) |
 | `open-design-ui/registry.json` | Machine-readable component manifest |

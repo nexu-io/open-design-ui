@@ -294,10 +294,12 @@ export async function collectIcons(packageRoot = getPackageRoot()) {
     .sort(compareCodeUnits);
 
   if (customFiles.length > 0) {
+    const RESERVED_ICON_NAMES = new Set(['icon-base', 'icon-entry', 'generated']);
     categorySet.add('Custom');
     for (const file of customFiles) {
       const name = file.slice(0, -4);
       assert.match(name, /^[a-z][a-z0-9-]*$/, `Custom icon filename must be lowercase kebab-case: ${file}`);
+      assert.ok(!RESERVED_ICON_NAMES.has(name), `Custom icon filename "${file}" collides with reserved module name`);
       const exportName = `Od${toPascalCase(name)}`;
       assert.ok(!seenExports.has(exportName), `Duplicate icon export ${exportName}`);
       assert.ok(!seenNames.has(name), `Duplicate icon name ${name}`);

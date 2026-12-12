@@ -192,6 +192,11 @@ async function main() {
 
   assert.ok(manifest.exports['./icons'], 'Missing package.json export for ./icons');
   assert.equal(manifest.exports['./icons/manifest.json'], './icons-manifest.json');
+  assert.deepEqual(manifest.exports['./icons/*'], {
+    types: './dist/icons/icon-entry.d.ts',
+    import: './dist/icons/*.js',
+  });
+  assert.equal(manifest.exports['./tokens.json'], './tokens/tokens.json');
 
   console.log(
     `Checks passed: ${Object.keys(tokens.shared).length} shared tokens, ${lightKeys.length} light/dark pairs, ${registry.items.length} registered components, ${iconManifest.count} icons (remixicon@${iconManifest.version}).`,

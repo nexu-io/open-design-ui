@@ -37,6 +37,21 @@ describe("open-design-ui/icons contract", () => {
     expect(svg.querySelectorAll("path").length).toBe(1);
   });
 
+  it("lets callers override data-slot while preserving data-odui-component and data-odui-icon", () => {
+    const host = mountHost(
+      <RiSearchLine
+        data-slot="leading-icon"
+        data-odui-component="custom-icon"
+        data-odui-icon="spoofed"
+      />,
+    );
+    const svg = host.querySelector("svg")!;
+
+    expect(svg.getAttribute("data-slot")).toBe("leading-icon");
+    expect(svg.getAttribute("data-odui-component")).toBe("icon");
+    expect(svg.getAttribute("data-odui-icon")).toBe("search-line");
+  });
+
   it("supports preset size tokens, numeric pixels, CSS units, and explicit width/height overrides", () => {
     for (const [token, px] of Object.entries(iconSizes)) {
       const host = mountHost(<RiAddLine size={token as keyof typeof iconSizes} />);

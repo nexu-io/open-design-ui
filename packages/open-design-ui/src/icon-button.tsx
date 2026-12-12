@@ -27,8 +27,8 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
         disabled={disabled}
         aria-disabled={disabled || undefined}
         className={classes}
-        {...props}
         data-slot="icon-button"
+        {...props}
         data-odui-component="icon-button"
       >
         {icon}

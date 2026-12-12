@@ -1,0 +1,85 @@
+{
+  "name": "open-design-ui-lint",
+  "version": "0.0.1",
+  "description": "ESLint, Stylelint, and diff-only CLI rules for open-design-ui design token and component compliance.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nexu-io/open-design-ui.git",
+    "directory": "packages/open-design-ui-lint"
+  },
+  "homepage": "https://github.com/nexu-io/open-design-ui#readme",
+  "bugs": {
+    "url": "https://github.com/nexu-io/open-design-ui/issues"
+  },
+  "keywords": [
+    "eslint",
+    "stylelint",
+    "design-tokens",
+    "design-system",
+    "tailwindcss",
+    "open-design-ui",
+    "lint"
+  ],
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "bin": {
+    "odui-lint": "./bin/odui-lint.mjs"
+  },
+  "files": [
+    "bin",
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "import": "./src/index.mjs"
+    },
+    "./eslint": {
+      "types": "./src/eslint.d.ts",
+      "import": "./src/eslint.mjs"
+    },
+    "./stylelint": {
+      "types": "./src/stylelint.d.ts",
+      "import": "./src/stylelint.mjs"
+    },
+    "./cli": {
+      "types": "./src/cli.d.ts",
+      "import": "./src/cli.mjs"
+    },
+    "./token-catalog": {
+      "types": "./src/token-catalog.d.ts",
+      "import": "./src/token-catalog.mjs"
+    },
+    "./git-diff": {
+      "types": "./src/git-diff.d.ts",
+      "import": "./src/git-diff.mjs"
+    }
+  },
+  "dependencies": {
+    "@typescript-eslint/parser": "^8.50.0",
+    "eslint": "^9.0.0 || ^10.0.0",
+    "eslint-plugin-better-tailwindcss": "^4.12.0",
+    "postcss": "^8.5.0",
+    "stylelint": "^18.0.0",
+    "stylelint-declaration-strict-value": "^1.13.0",
+    "tailwindcss": "^4.1.17"
+  },
+  "peerDependencies": {
+    "open-design-ui": ">=0.0.1"
+  },
+  "peerDependenciesMeta": {
+    "open-design-ui": {
+      "optional": true
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "node --test tests/*.test.mjs",
+    "smoke": "node scripts/smoke-host.mjs"
+  }
+}

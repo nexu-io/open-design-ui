@@ -94,8 +94,8 @@ export function createIcon(
           aria-label={computedAriaLabel}
           aria-labelledby={normalizedAriaLabelledBy}
           className={cn("shrink-0", className)}
-          {...props}
           data-slot="icon"
+          {...props}
           data-odui-component="icon"
           data-odui-icon={iconName}
         >

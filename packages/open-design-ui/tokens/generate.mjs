@@ -40,10 +40,6 @@ export function renderDesignTokens(tokens) {
   const tokensCss = `${header}
 :where(:root, [data-odui], [data-motion-ui]) {
 ${sharedBlock}
-  --motion-floating-surface: var(--motion-raised);
-  --motion-floating-backdrop: none;
-  --motion-dialog-scrim: var(--motion-overlay);
-  --motion-dialog-backdrop: none;
 }
 :where(:root, [data-odui], [data-motion-ui]) {
   color-scheme: light;

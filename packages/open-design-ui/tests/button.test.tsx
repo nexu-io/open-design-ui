@@ -153,6 +153,30 @@ describe("Button and IconButton behaviour", () => {
     expect(iconBtn.getAttribute("data-slot")).toBe("icon-button");
   });
 
+  it("lets callers override data-slot while preserving data-odui-component", () => {
+    const host = mountHost(
+      <>
+        <Button data-slot="featured" data-odui-component="custom-button">
+          Featured
+        </Button>
+        <Button data-slot={2}>Slot 2</Button>
+        <IconButton
+          aria-label="Mute"
+          icon={<svg />}
+          data-slot="compact"
+          data-odui-component="custom-icon-button"
+        />
+      </>,
+    );
+    const [featuredBtn, indexedBtn, compactIconBtn] = host.querySelectorAll("button");
+    expect(featuredBtn.getAttribute("data-slot")).toBe("featured");
+    expect(featuredBtn.getAttribute("data-odui-component")).toBe("button");
+    expect(indexedBtn.getAttribute("data-slot")).toBe("2");
+    expect(indexedBtn.getAttribute("data-odui-component")).toBe("button");
+    expect(compactIconBtn.getAttribute("data-slot")).toBe("compact");
+    expect(compactIconBtn.getAttribute("data-odui-component")).toBe("icon-button");
+  });
+
   it("does not fire a disabled click and sets aria-disabled", () => {
     let clicks = 0;
     const host = mountHost(
