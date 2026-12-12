@@ -30,6 +30,7 @@
     "dist",
     "registry.json",
     "icons-manifest.json",
+    "tokens/tokens.json",
     "README.md",
     "LICENSE",
     "remix-icon-LICENSE.txt",
@@ -67,8 +68,13 @@
       "import": "./dist/icons.js"
     },
     "./icons/manifest.json": "./icons-manifest.json",
+    "./icons/*": {
+      "types": "./dist/icons/icon-entry.d.ts",
+      "import": "./dist/icons/*.js"
+    },
     "./styles.css": "./dist/styles.css",
     "./tokens.css": "./dist/tokens.css",
+    "./tokens.json": "./tokens/tokens.json",
     "./theme.css": "./dist/theme.css",
     "./fonts.css": "./dist/fonts.css",
     "./registry.json": "./registry.json"

@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
+import { build as viteBuild } from 'vite';
 
 const run = promisify(execFile);
 const pkgRoot = fileURLToPath(new URL('../', import.meta.url));
@@ -19,14 +20,18 @@ try {
   const [{ filename, files }] = JSON.parse(packStdout);
   const tarball = path.join(tempDir, filename);
 
-  // Verify tarball stays clean (no docs site, no tests, no private artifacts)
+  // Verify tarball stays clean (no docs site, no tests, no private artifacts or generator scripts)
   const filePaths = files.map(f => f.path);
-  for (const forbidden of ['site/', 'tests/', 'scripts/', 'tokens/', 'icons/']) {
+  for (const forbidden of ['site/', 'tests/', 'scripts/', 'icons/']) {
     assert.ok(
       !filePaths.some(p => p.startsWith(forbidden)),
       `Tarball should not ship ${forbidden}, found: ${filePaths.join(', ')}`,
     );
   }
+  assert.ok(
+    !filePaths.some(p => p.startsWith('tokens/') && p !== 'tokens/tokens.json'),
+    `Tarball should only ship tokens/tokens.json under tokens/, found: ${filePaths.filter(p => p.startsWith('tokens/')).join(', ')}`,
+  );
   for (const required of [
     'LICENSE',
     'remix-icon-LICENSE.txt',
@@ -34,6 +39,7 @@ try {
     'README.md',
     'registry.json',
     'icons-manifest.json',
+    'tokens/tokens.json',
     'dist/styles.css',
     'dist/tokens.css',
     'dist/theme.css',
@@ -44,6 +50,9 @@ try {
     'dist/slider.js',
     'dist/icons.js',
     'dist/icons.d.ts',
+    'dist/icons/icon-base.js',
+    'dist/icons/icon-entry.d.ts',
+    'dist/icons/search-line.js',
     'dist/index.js',
   ]) {
     assert.ok(filePaths.includes(required), `Tarball is missing ${required}`);
@@ -95,19 +104,23 @@ import { Button, type ButtonProps } from 'open-design-ui/button';
 import { IconButton } from 'open-design-ui/icon-button';
 import { Slider } from 'open-design-ui/slider';
 import { RiVolumeMuteLine, type IconProps } from 'open-design-ui/icons';
+import RiSunLineDirect from 'open-design-ui/icons/sun-line';
 import iconManifest from 'open-design-ui/icons/manifest.json';
 import { cn } from 'open-design-ui/cn';
 import registry from 'open-design-ui/registry.json';
+import tokens from 'open-design-ui/tokens.json';
 import 'open-design-ui/styles.css';
 
 export function App(props: Pick<ButtonProps, 'size'> & { iconSize?: IconProps['size'] }) {
   const [value, setValue] = useState(50);
+  const primitiveCount = Object.keys(tokens.primitives.shared).length + Object.keys(tokens.primitives.themes.light).length;
   return (
-    <div className={cn('p-4', registry.items.length > 0 && iconManifest.count > 0 && 'ready')}>
+    <div className={cn('p-4', registry.items.length > 0 && iconManifest.count > 0 && primitiveCount === 62 && 'ready')}>
       <Button type="button" variant="primary" size={props.size} onClick={() => setValue(50)}>
         Reset ({registry.items.length})
       </Button>
       <IconButton type="button" aria-label="Mute" icon={<RiVolumeMuteLine size={props.iconSize} />} />
+      <RiSunLineDirect size="sm" />
       <Slider label="Opacity" min={0} max={100} value={value} onCommit={setValue} />
     </div>
   );
@@ -175,6 +188,42 @@ export const Search = () => <RiSearchLine size="sm" />;
   for (const unused of ['24-hours-fill', 'volume-mute-line', 'arrow-right-s-line']) {
     assert.ok(!iconBundle.includes(unused), `Tree-shaking leaked unused icon "${unused}"`);
   }
+
+  // Verify Vite/Rollup sourcemap only embeds imported icon modules (never a monolithic 2 MB dist/icons.js)
+  await writeFile(
+    path.join(consumerDir, 'src/vite-icons.js'),
+    `import { RiSearchLine, RiSunLine, RiMoonLine } from 'open-design-ui/icons';
+export const used = [RiSearchLine, RiSunLine, RiMoonLine];
+`,
+  );
+  const viteOutDir = path.join(consumerDir, 'vite-dist');
+  await viteBuild({
+    root: consumerDir,
+    configFile: false,
+    logLevel: 'silent',
+    build: {
+      outDir: viteOutDir,
+      sourcemap: true,
+      lib: { entry: path.join(consumerDir, 'src/vite-icons.js'), formats: ['es'], fileName: 'vite-icons' },
+      rollupOptions: { external: ['react', 'react-dom', 'react/jsx-runtime', 'cn', /^cn\//] },
+    },
+  });
+  const viteMapFile = (await readdir(viteOutDir)).find((f) => f.endsWith('.map'));
+  assert.ok(viteMapFile, 'Vite consumer build did not emit a sourcemap');
+  const viteMap = JSON.parse(await readFile(path.join(viteOutDir, viteMapFile), 'utf8'));
+  const iconSources = (viteMap.sources ?? []).filter((s) => s.includes('open-design-ui/dist/icons'));
+  assert.ok(
+    !iconSources.some((s) => s.endsWith('/dist/icons.js')),
+    `Sourcemap must not embed monolithic dist/icons.js, got: ${iconSources.join(', ')}`,
+  );
+  const mapSourcesContentBytes = (viteMap.sourcesContent ?? []).reduce(
+    (sum, text) => sum + Buffer.byteLength(text ?? ''),
+    0,
+  );
+  assert.ok(
+    mapSourcesContentBytes < 32 * 1024,
+    `Icon sourcemap sourcesContent should stay under 32 kB, got ${mapSourcesContentBytes} bytes`,
+  );
 
   // Also verify runtime SSR render from the packed ESM exports
   await writeFile(

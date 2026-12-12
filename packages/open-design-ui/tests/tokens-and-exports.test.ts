@@ -62,8 +62,13 @@ describe("design tokens and registry contract", () => {
       import: "./dist/icons.js",
     });
     expect(manifest.exports["./icons/manifest.json"]).toBe("./icons-manifest.json");
+    expect(manifest.exports["./icons/*"]).toEqual({
+      types: "./dist/icons/icon-entry.d.ts",
+      import: "./dist/icons/*.js",
+    });
     expect(manifest.exports["./styles.css"]).toBe("./dist/styles.css");
     expect(manifest.exports["./tokens.css"]).toBe("./dist/tokens.css");
+    expect(manifest.exports["./tokens.json"]).toBe("./tokens/tokens.json");
     expect(manifest.exports["./theme.css"]).toBe("./dist/theme.css");
   });
 });

@@ -20,10 +20,10 @@
     "icons:ensure": "node packages/open-design-ui/icons/generate.mjs --generated-only",
     "icons:check": "npm --workspace open-design-ui run icons:check",
     "postinstall": "node packages/open-design-ui/icons/generate.mjs --generated-only",
-    "typecheck": "npm run icons:ensure && npm --workspace open-design-ui run typecheck && npm --workspace @open-design-ui/docs run typecheck",
-    "test": "npm run icons:ensure && npm --workspace open-design-ui run test",
+    "typecheck": "npm run icons:ensure && npm --workspace open-design-ui run typecheck && npm --workspace @open-design-ui/docs run typecheck && npm --workspace open-design-ui-lint run typecheck",
+    "test": "npm run icons:ensure && npm --workspace open-design-ui run test && npm --workspace open-design-ui-lint run test",
     "check": "npm --workspace open-design-ui run check && npm run typecheck",
-    "smoke": "npm --workspace open-design-ui run smoke",
+    "smoke": "npm --workspace open-design-ui run smoke && npm --workspace open-design-ui-lint run smoke",
     "changeset": "changeset",
     "version-packages": "changeset version",
     "release": "npm run build && changeset publish"

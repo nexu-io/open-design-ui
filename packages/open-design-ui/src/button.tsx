@@ -124,8 +124,8 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         // the state even where native attributes are filtered.
         aria-disabled={isDisabled || undefined}
         className={classes}
-        {...props}
         data-slot="button"
+        {...props}
         data-odui-component="button"
       >
         {leading}

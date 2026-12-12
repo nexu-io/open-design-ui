@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { cp, copyFile, mkdir, readFile, rm } from 'node:fs/promises';
+import { cp, copyFile, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
@@ -8,7 +8,7 @@ import { build as esbuild } from 'esbuild';
 import tailwindcss from '@tailwindcss/vite';
 import { build as viteBuild } from 'vite';
 import { generateTokens } from '../tokens/generate.mjs';
-import { generateIcons } from '../icons/generate.mjs';
+import { collectIcons, generateIcons } from '../icons/generate.mjs';
 
 const pkgRoot = fileURLToPath(new URL('../', import.meta.url));
 const repoRoot = path.resolve(pkgRoot, '../..');
@@ -27,7 +27,6 @@ assert.ok(registry.items.length > 0, 'Register at least one component before bui
 const entryPoints = {
   index: path.join(srcDir, 'index.ts'),
   cn: path.join(srcDir, 'cn.ts'),
-  icons: path.join(srcDir, 'icons.ts'),
 };
 const expectedExports = {
   '.': { types: './dist/index.d.ts', import: './dist/index.js' },
@@ -53,8 +52,10 @@ for (const item of registry.items) {
 expectedExports['./cn'] = { types: './dist/cn.d.ts', import: './dist/cn.js' };
 expectedExports['./icons'] = { types: './dist/icons.d.ts', import: './dist/icons.js' };
 expectedExports['./icons/manifest.json'] = './icons-manifest.json';
+expectedExports['./icons/*'] = { types: './dist/icons/icon-entry.d.ts', import: './dist/icons/*.js' };
 expectedExports['./styles.css'] = './dist/styles.css';
 expectedExports['./tokens.css'] = './dist/tokens.css';
+expectedExports['./tokens.json'] = './tokens/tokens.json';
 expectedExports['./theme.css'] = './dist/theme.css';
 expectedExports['./fonts.css'] = './dist/fonts.css';
 expectedExports['./registry.json'] = './registry.json';
@@ -89,16 +90,67 @@ for (const item of registry.items) {
   );
 }
 
-const iconsEntryFile = path.resolve(pkgRoot, expectedExports['./icons'].import);
-const iconExports = bundledExports.get(iconsEntryFile) ?? [];
-for (const requiredExport of ['createIcon', 'iconSizes', 'RiSearchLine', 'RiAddLine']) {
-  assert.ok(iconExports.includes(requiredExport), `Missing named export ${requiredExport} from ${manifest.name}/icons`);
+// Build icon-base once, then emit one lightweight ESM module per icon (`dist/icons/<name>.js`)
+// re-exported from `dist/icons.js`. Keeping each icon in its own module lets Rollup/Vite skip
+// parsing unused glyphs and prevents the full 2 MB icon catalog from leaking into consumer `.js.map`.
+const distIconsDir = path.join(distDir, 'icons');
+await mkdir(distIconsDir, { recursive: true });
+const { metafile: iconBaseMeta } = await esbuild({
+  absWorkingDir: pkgRoot,
+  entryPoints: [path.join(srcDir, 'icons/icon-base.tsx')],
+  bundle: true,
+  format: 'esm',
+  jsx: 'automatic',
+  platform: 'browser',
+  outfile: path.join(distIconsDir, 'icon-base.js'),
+  external: ['react', 'react-dom', 'react/jsx-runtime', 'cn', '../cn.js'],
+  metafile: true,
+});
+
+const iconBaseExports = Object.values(iconBaseMeta.outputs)[0]?.exports ?? [];
+for (const requiredExport of ['createIcon', 'iconSizes']) {
+  assert.ok(iconBaseExports.includes(requiredExport), `Missing named export ${requiredExport} from dist/icons/icon-base.js`);
+}
+
+const { manifest: iconManifest, records: iconRecords } = await collectIcons(pkgRoot);
+const barrelLines = [
+  `/*! Remix Icon ${iconManifest.version} | Copyright (c) 2017-2026 Remix Design | Remix Icon License v1.0 (see remix-icon-LICENSE.txt) */`,
+  'export { createIcon, iconSizes } from "./icons/icon-base.js";',
+];
+
+const WRITE_BATCH_SIZE = 64;
+for (let i = 0; i < iconRecords.length; i += WRITE_BATCH_SIZE) {
+  const batch = iconRecords.slice(i, i + WRITE_BATCH_SIZE);
+  await Promise.all(
+    batch.map((record) => {
+      const contentArg = JSON.stringify(record.content);
+      const args =
+        record.viewBox === '0 0 24 24'
+          ? `${JSON.stringify(record.export)}, ${JSON.stringify(record.name)}, ${contentArg}`
+          : `${JSON.stringify(record.export)}, ${JSON.stringify(record.name)}, ${contentArg}, ${JSON.stringify(record.viewBox)}`;
+      const moduleCode = `import { createIcon } from "./icon-base.js";\nexport const ${record.export} = /* @__PURE__ */ createIcon(${args});\nexport default ${record.export};\n`;
+      return writeFile(path.join(distIconsDir, `${record.name}.js`), moduleCode);
+    }),
+  );
+}
+for (const record of iconRecords) {
+  barrelLines.push(`export { ${record.export} } from "./icons/${record.name}.js";`);
+}
+await writeFile(path.join(distDir, 'icons.js'), `${barrelLines.join('\n')}\n`);
+
+await writeFile(
+  path.join(distIconsDir, 'icon-entry.d.ts'),
+  'import type { IconComponent } from "./icon-base.js";\ndeclare const Icon: IconComponent;\nexport default Icon;\n',
+);
+
+const recordExportNames = new Set(iconRecords.map((r) => r.export));
+for (const requiredExport of ['RiSearchLine', 'RiAddLine']) {
+  assert.ok(recordExportNames.has(requiredExport), `Missing named export ${requiredExport} from ${manifest.name}/icons`);
 }
 
 // Core control entries must never pull generated icon definitions into their bundles.
 for (const [outFile, data] of Object.entries(metafile.outputs)) {
   const relOut = outFile.split(path.sep).join('/');
-  if (relOut === 'dist/icons.js') continue;
   const inputs = Object.keys(data.inputs ?? {});
   assert.ok(
     !inputs.some((input) => input.endsWith('src/icons/generated.ts') || input.endsWith('src/icons/icon-base.tsx')),
@@ -122,6 +174,7 @@ const { stdout, stderr } = await promisify(execFile)(
     '--rootDir', srcDir,
     '--outDir', distDir,
     ...Object.values(entryPoints),
+    path.join(srcDir, 'icons.ts'),
   ],
   { cwd: pkgRoot },
 );
@@ -151,6 +204,7 @@ await cp(path.join(pkgRoot, 'fonts'), path.join(distDir, 'fonts'), { recursive: 
 
 for (const entry of Object.values(expectedExports)) {
   for (const file of typeof entry === 'string' ? [entry] : Object.values(entry)) {
+    if (file.includes('*')) continue;
     await readFile(path.resolve(pkgRoot, file));
   }
 }

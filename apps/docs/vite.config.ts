@@ -68,6 +68,7 @@ export default defineConfig(({ isSsrBuild }) => ({
   resolve: {
     alias: [
       { find: /^open-design-ui\/registry\.json(\?.*)?$/, replacement: `${path.join(pkgRoot, 'registry.json')}$1` },
+      { find: /^open-design-ui\/tokens\.json(\?.*)?$/, replacement: `${path.join(pkgRoot, 'tokens/tokens.json')}$1` },
       { find: /^open-design-ui\/icons\/manifest\.json(\?.*)?$/, replacement: `${path.join(pkgRoot, 'icons-manifest.json')}$1` },
       { find: /^open-design-ui\/(.+)$/, replacement: path.join(pkgRoot, 'src/$1') },
       { find: 'open-design-ui', replacement: path.join(pkgRoot, 'src/index.ts') },
