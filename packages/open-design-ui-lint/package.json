@@ -26,7 +26,7 @@
     "node": ">=20.19.0"
   },
   "bin": {
-    "odui-lint": "./bin/odui-lint.mjs"
+    "odui-lint": "bin/odui-lint.mjs"
   },
   "files": [
     "bin",

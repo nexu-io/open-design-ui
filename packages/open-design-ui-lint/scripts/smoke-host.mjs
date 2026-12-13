@@ -24,19 +24,30 @@ async function runAllowFail(cmd, args, opts) {
   }
 }
 
+function parsePackResult(stdout) {
+  const parsed = JSON.parse(stdout);
+  if (Array.isArray(parsed)) return parsed[0];
+  if (parsed && typeof parsed.filename === 'string' && Array.isArray(parsed.files)) return parsed;
+  const entry = Object.values(parsed ?? {}).find(
+    (item) => item && typeof item.filename === 'string' && Array.isArray(item.files),
+  );
+  if (!entry) throw new Error(`Unexpected npm pack --json output: ${stdout.slice(0, 300)}`);
+  return entry;
+}
+
 const tempDir = await mkdtemp(path.join(tmpdir(), 'odui-lint-host-smoke-'));
 try {
   // 1. Pack BOTH `open-design-ui` and `open-design-ui-lint` tarballs without mutating the workspace
   const { stdout: uiPackOut } = await run('npm', ['pack', '--json', '--pack-destination', tempDir], {
     cwd: uiPkgRoot,
   });
-  const [{ filename: uiTarballName }] = JSON.parse(uiPackOut);
+  const { filename: uiTarballName } = parsePackResult(uiPackOut);
   const uiTarball = path.join(tempDir, uiTarballName);
 
   const { stdout: lintPackOut } = await run('npm', ['pack', '--json', '--pack-destination', tempDir], {
     cwd: lintPkgRoot,
   });
-  const [{ filename: lintTarballName, files: lintFiles }] = JSON.parse(lintPackOut);
+  const { filename: lintTarballName, files: lintFiles } = parsePackResult(lintPackOut);
   const lintTarball = path.join(tempDir, lintTarballName);
 
   // Verify `open-design-ui-lint` tarball hygiene
