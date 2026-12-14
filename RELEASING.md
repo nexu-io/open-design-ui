@@ -1,34 +1,34 @@
-# Releasing `open-design-ui`
+# Releasing Open Design UI
 
-This repository uses [Changesets](https://github.com/changesets/changesets) and GitHub Actions with **npm OIDC Trusted Publishing** (no long-lived `NPM_TOKEN` secret required once configured).
+This workspace publishes two independently versioned npm packages through [Changesets](https://github.com/changesets/changesets) and GitHub Actions with **npm OIDC Trusted Publishing**:
 
-## One-time setup (public repository)
+- `open-design-ui` (`packages/open-design-ui`)
+- `open-design-ui-lint` (`packages/open-design-ui-lint`)
 
-1. Make `nexu-io/open-design-ui` **Public** on GitHub.
-2. On [npmjs.com/package/open-design-ui/access](https://www.npmjs.com/package/open-design-ui/access) and [npmjs.com/package/open-design-ui-lint/access](https://www.npmjs.com/package/open-design-ui-lint/access), add a **Trusted Publisher** for GitHub Actions on each package:
-   - **Organization / user**: `nexu-io`
-   - **Repository**: `open-design-ui`
-   - **Workflow filename**: `release.yml`
-3. Configure **Cloudflare Workers (Static Assets)** deployment (`ui.open-design.ai`):
-   - Create an assets-only Cloudflare Worker named `open-design-ui` (or override via repo variable `CLOUDFLARE_WORKER_NAME`) and bind custom domain `ui.open-design.ai` in the Cloudflare Dashboard (kept intact because `apps/docs/wrangler.jsonc` intentionally omits `routes`).
-   - Set repository Actions secrets `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` (scoped to `Account -> Workers Scripts -> Edit`).
-   - `.github/workflows/docs.yml` builds `apps/docs/dist` and deploys via `wrangler deploy --config apps/docs/wrangler.jsonc` on pushes to `main` (or manual `workflow_dispatch`).
+## Versioning & compatibility policy
+
+Follow Semantic Versioning with explicit `0.x` guardrails so downstream apps (Open Design, OpenMotion, OpenGame) can upgrade safely:
+
+- **Patch (`0.x.y` → `0.x.(y+1)`)**: Bug fixes, accessibility/style refinements, and internal refactors that stay backward-compatible. Do not remove or rename public exports, props, icons, or tokens in a patch release.
+- **Minor (`0.x.y` → `0.(x+1).0`)**: New components, icons, tokens, or additive optional props. During `0.x`, any unavoidable breaking change must bump **minor** (and **major** once `1.0.0` ships) and include migration steps in the changeset / `CHANGELOG.md`.
+- **Deprecation window**: Before removing or renaming a public prop, icon export (`Ri*` / `Od*`), or CSS token, ship at least one transition release that retains the old name as a compatibility alias marked `@deprecated` (for example, `export const RiOld = RiNew` or a CSS variable alias) so consumers can migrate incrementally.
+- **Consumer pinning during `0.x`**: Downstream applications should pin exact `open-design-ui` versions in `package.json` and review `CHANGELOG.md` before upgrading.
 
 ## Stable release
 
-> By default `.github/workflows/release.yml` uses `workflow_dispatch` (manual trigger) so pushes to `main` never publish npm packages accidentally before release review.
+> `.github/workflows/release.yml` uses `workflow_dispatch` (manual trigger) so pushes to `main` never publish to npm without explicit release review.
 
-1. Include a changeset in your PR (`npm run changeset`).
-2. Merge to `main`, then trigger **Release** (`mode: stable`) in GitHub Actions (or add `push: { branches: [main] }` to `release.yml` once ready for automatic releases).
-3. The Changesets action opens or updates a **"chore(release): version packages"** PR; running Release again after merging it publishes to npm under `latest` with `--provenance`.
+1. Add a changeset in your PR (`npm run changeset`), selecting the affected package(s) and SemVer bump level.
+2. Merge the PR to `main`, then run **Actions → Release (`mode: stable`)**. CI runs `npm run check && npm run test && npm run build && npm run smoke` and opens or updates the **"chore(release): version packages"** PR.
+3. Review and merge the version PR, then run **Actions → Release (`mode: stable`)** once more to publish the updated package(s) to npm under `latest` (provenance attestations are generated automatically by npm OIDC Trusted Publishing for public packages).
+
+To switch to automated Changesets PRs and publishing later, add `push: { branches: [main] }` to `.github/workflows/release.yml`.
 
 ## Canary snapshot
 
-Trigger **Release** (`mode: canary`) from a branch that contains a changeset. CI stamps `0.0.0-canary-<timestamp>` and publishes under `--tag canary` without touching `latest`.
+Run **Actions → Release (`mode: canary`)** from a branch that contains a changeset. CI stamps `0.0.0-canary-<timestamp>` and publishes under `--tag canary` without touching `latest` or creating git tags.
 
-## Cleaning up legacy test tags (optional, after `0.1.0` ships)
+## Publishing & docs infrastructure (reference)
 
-```sh
-npm deprecate open-design-ui@0.0.0-stage "Placeholder release; upgrade to 0.1.0"
-npm deprecate open-design-ui@0.0.1-test.0 "Test build; upgrade to 0.1.0"
-```
+- **npm OIDC Trusted Publishing**: Configured on npm for both `open-design-ui` and `open-design-ui-lint` (`nexu-io/open-design-ui`, workflow `release.yml`). No `NPM_TOKEN` secret is used; `.github/workflows/release.yml` intentionally omits `registry-url` in `actions/setup-node` so no dummy `NODE_AUTH_TOKEN` overrides OIDC auth.
+- **Docs site (`ui.open-design.ai`)**: `.github/workflows/docs.yml` builds `apps/docs/dist` on pushes to `main` (or manual dispatch) and deploys to Cloudflare Workers Static Assets via `apps/docs/wrangler.jsonc` using secrets `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` (worker name defaults to `open-design-ui` or repo variable `CLOUDFLARE_WORKER_NAME`; custom domain binding is managed in the Cloudflare Dashboard).

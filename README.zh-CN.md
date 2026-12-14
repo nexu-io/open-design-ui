@@ -197,7 +197,7 @@ open-design-ui/
 ├── skills/                         # 根目录 Agent Skills（open-design-ui、odui-dev、odui-build、odui-check）
 ├── docs/assets/                    # README 深浅主题自适应矢量图
 ├── .changeset/                     # Changesets 版本与变更日志配置
-└── .github/workflows/              # CI 门禁、手动 OIDC 发版与 GitHub Pages 文档部署
+└── .github/workflows/              # CI 门禁、手动 OIDC 发版与 Cloudflare Workers 文档部署
 ```
 
 ---
@@ -205,6 +205,6 @@ open-design-ui/
 ## 贡献、发版与来源说明
 
 - **设计同学与贡献者**：请阅读 [CONTRIBUTING.md](CONTRIBUTING.md) 与 [AGENTS.md](AGENTS.md)。
-- **维护者与发版流程**：请阅读 [RELEASING.md](RELEASING.md)（Changesets、Canary 快照与 npm OIDC Trusted Publishing）。
+- **维护者与发版流程**：请阅读 [RELEASING.md](RELEASING.md)（版本兼容约定、Changesets 正式/Canary 发版与 OIDC 机制）。
 - **项目来源**：独立拆分自 [`nexu-io/openmotion`](https://github.com/nexu-io/openmotion)（PR #655、#688、#687、#693）与 `open-design`（`20c49e75c`）。
 - **开源协议**：[Apache-2.0](LICENSE)。内置字体采用 SIL OFL 1.1（见 [`packages/open-design-ui/fonts/NOTICES.txt`](packages/open-design-ui/fonts/NOTICES.txt)）；`open-design-ui/icons` 内置 Remix Icon 4.9.1，遵循 Remix Icon License v1.0（见 [`packages/open-design-ui/remix-icon-NOTICE.txt`](packages/open-design-ui/remix-icon-NOTICE.txt)）。
