@@ -28,3 +28,28 @@ Read `node_modules/open-design-ui/registry.json` (or `packages/open-design-ui/re
 3. Replace the control using its registry subpath import (`open-design-ui/button`, `open-design-ui/icon-button`, `open-design-ui/slider`). Keep feature state, domain validation, and persistence in the calling feature.
 4. For `Slider`, keep transient drag feedback in `onPreview` and durable writes in `onCommit`.
 5. Run the host project's typecheck, design/lint checks, and focused feature tests, and verify both light and dark themes plus keyboard focus.
+
+## Runtime UI Inspector (`?debug=ui`)
+
+To audit control migration at runtime without bloating the main bundle, lazy-load `open-design-ui/inspector` behind a URL query flag:
+
+```tsx
+import { lazy, Suspense, useEffect, useState } from 'react';
+
+const ComponentInspector = lazy(() => import('open-design-ui/inspector'));
+
+const [debugUi, setDebugUi] = useState(false);
+useEffect(() => {
+  setDebugUi(new URLSearchParams(window.location.search).get('debug') === 'ui');
+}, []);
+
+{debugUi ? (
+  <Suspense fallback={null}>
+    <ComponentInspector onClose={() => setDebugUi(false)} />
+  </Suspense>
+) : null}
+```
+
+- Requires only `open-design-ui/styles.css` or `open-design-ui/tokens.css` (inspector styles are self-contained and theme-aware).
+- Outlines mounted `registry.json` controls (`[data-odui-component]`) with a solid accent border and unmigrated native controls (`button`, `input[type="range"]`) with a dashed warning border.
+- Pass `labels` for host i18n, `container` or `mountLayer` for top-layer modal promotion, and `nativeControls` / `extraGroups` to customize inspected selectors.

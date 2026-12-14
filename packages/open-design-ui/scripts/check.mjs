@@ -150,6 +150,7 @@ async function main() {
       violations.push(`src/${rel}: UI colors must come from semantic tokens, not raw color literals.`);
     }
     const isIconModule = rel === 'icons.ts' || rel.startsWith('icons/');
+    const isInspectorModule = rel === 'inspector.tsx' || rel.startsWith('inspector/');
     for (const { fileName: specifier } of ts.preProcessFile(content, true, true).importedFiles) {
       if (specifier.startsWith('.')) {
         const resolved = path.resolve(path.dirname(abs), specifier.replace(/\.js$/, ''));
@@ -161,7 +162,10 @@ async function main() {
         ) {
           violations.push(`src/${rel}: core controls and index must not import icon modules (${specifier}).`);
         }
-      } else if (!allowedDeps.test(specifier)) {
+      } else if (
+        !allowedDeps.test(specifier) &&
+        !(isInspectorModule && specifier === 'open-design-ui/registry.json')
+      ) {
         violations.push(`src/${rel}: disallowed external dependency: ${specifier}`);
       }
     }
@@ -190,6 +194,10 @@ async function main() {
     assert.ok(keyPattern.test(docsExamples), `apps/docs/src/examples.tsx is missing documentation for "${item.name}"`);
   }
 
+  assert.deepEqual(manifest.exports['./inspector'], {
+    types: './dist/inspector.d.ts',
+    import: './dist/inspector.js',
+  });
   assert.ok(manifest.exports['./icons'], 'Missing package.json export for ./icons');
   assert.equal(manifest.exports['./icons/manifest.json'], './icons-manifest.json');
   assert.deepEqual(manifest.exports['./icons/*'], {

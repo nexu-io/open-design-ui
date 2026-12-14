@@ -29,9 +29,17 @@ function stripBase(pathname: string) {
   return pathname;
 }
 
+function withDebugQuery(url: string): string {
+  if (typeof window === 'undefined') return url;
+  if (new URLSearchParams(window.location.search).get('debug') !== 'ui') return url;
+  const parsed = new URL(url, window.location.origin);
+  parsed.searchParams.set('debug', 'ui');
+  return `${parsed.pathname}${parsed.search}${parsed.hash}`;
+}
+
 export function navigate(path: string) {
   if (typeof window === 'undefined') return;
-  const full = withBase(path);
+  const full = withDebugQuery(withBase(path));
   const current = window.location.pathname + window.location.search;
   if (full === current && !window.location.hash) return;
   window.history.pushState(null, '', full);
@@ -99,8 +107,9 @@ export function useCatalogPath() {
   useEffect(() => {
     const syncPath = () => {
       const current = readPath();
-      const target = withBase(current);
-      if (window.location.pathname !== target || window.location.hash || window.location.search) {
+      const target = withDebugQuery(withBase(current));
+      const currentFull = window.location.pathname + window.location.search;
+      if (currentFull !== target || window.location.hash) {
         window.history.replaceState(null, '', target);
       }
       setPath(current);

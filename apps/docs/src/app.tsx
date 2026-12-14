@@ -28,6 +28,7 @@ import {
 import './site.css';
 
 const LazyIconsPage = lazy(() => import('./icons-page'));
+const LazyComponentInspector = lazy(() => import('open-design-ui/inspector'));
 
 const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
@@ -114,8 +115,8 @@ const NAV_PAGES: NavPage[] = [
     href: '/guide',
     icon: 'book-open-line',
     group: 'guide',
-    summary: '安装、样式与主题',
-    keywords: '使用 指南 安装 npm styles theme tokens',
+    summary: '安装、样式、主题与检查器',
+    keywords: '使用 指南 安装 npm styles theme tokens inspector 检查器 debug ui',
   },
 ];
 
@@ -454,6 +455,11 @@ function Library({ IconsView }: { IconsView?: ComponentType<{ embedded?: boolean
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
+  const [inspectorState, setInspectorState] = useState<{
+    open: boolean;
+    defaultOpen: boolean;
+    localized: boolean;
+  }>({ open: false, defaultOpen: false, localized: false });
   const [selectedColor, setSelectedColor] = useState<string | null>(null);
   const [activeSection, setActiveSection] = useState<string>('');
   const sidebarExpandRef = useRef<HTMLButtonElement>(null);
@@ -513,6 +519,38 @@ function Library({ IconsView }: { IconsView?: ComponentType<{ embedded?: boolean
     if (pageId !== 'colors') setSelectedColor(null);
     setActiveSection(sections[0]?.[0] ?? '');
   }, [pageId, sub, canonicalPath]);
+
+  useEffect(() => {
+    const syncDebugQuery = () => {
+      if (new URLSearchParams(window.location.search).get('debug') === 'ui') {
+        setInspectorState((prev) =>
+          prev.open ? prev : { open: true, defaultOpen: false, localized: false },
+        );
+      }
+    };
+    syncDebugQuery();
+    window.addEventListener('popstate', syncDebugQuery);
+    return () => window.removeEventListener('popstate', syncDebugQuery);
+  }, []);
+
+  const closeInspector = () => {
+    setInspectorState((prev) => (prev.open ? { ...prev, open: false } : prev));
+    if (typeof window !== 'undefined') {
+      const url = new URL(window.location.href);
+      if (url.searchParams.get('debug') === 'ui') {
+        url.searchParams.delete('debug');
+        window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
+      }
+    }
+  };
+
+  const toggleGuideInspector = () => {
+    if (inspectorState.open) {
+      closeInspector();
+    } else {
+      setInspectorState({ open: true, defaultOpen: true, localized: true });
+    }
+  };
 
   useEffect(() => {
     if (!sections.length) return;
@@ -722,7 +760,10 @@ function Library({ IconsView }: { IconsView?: ComponentType<{ embedded?: boolean
                 themeControl={<ThemeControl mode={mode} onChange={setMode} label="组件库外观" />}
               />
             ) : (
-              <ContributionGuide />
+              <ContributionGuide
+                inspectorOpen={inspectorState.open}
+                onToggleInspector={toggleGuideInspector}
+              />
             )}
 
             <nav className="page-nav" aria-label="相邻页面">
@@ -785,6 +826,26 @@ function Library({ IconsView }: { IconsView?: ComponentType<{ embedded?: boolean
         onJumpColor={(name) => setSelectedColor(name)}
       />
       <ExportTokensDialog open={exportOpen} onClose={() => setExportOpen(false)} />
+      {inspectorState.open ? (
+        <Suspense fallback={null}>
+          <LazyComponentInspector
+            defaultOpen={inspectorState.defaultOpen}
+            onClose={closeInspector}
+            labels={
+              inspectorState.localized
+                ? {
+                    title: 'UI 检查器',
+                    hint: '点击切换高亮：实线为共享控件，虚线为原生控件。',
+                    close: '关闭',
+                    dragHint: '拖拽或按方向键移动',
+                    nativeButtons: '原生按钮',
+                    nativeSliders: '原生滑块',
+                  }
+                : undefined
+            }
+          />
+        </Suspense>
+      ) : null}
     </div>
   );
 }

@@ -27,6 +27,7 @@ assert.ok(registry.items.length > 0, 'Register at least one component before bui
 const entryPoints = {
   index: path.join(srcDir, 'index.ts'),
   cn: path.join(srcDir, 'cn.ts'),
+  inspector: path.join(srcDir, 'inspector.tsx'),
 };
 const expectedExports = {
   '.': { types: './dist/index.d.ts', import: './dist/index.js' },
@@ -50,6 +51,7 @@ for (const item of registry.items) {
 }
 
 expectedExports['./cn'] = { types: './dist/cn.d.ts', import: './dist/cn.js' };
+expectedExports['./inspector'] = { types: './dist/inspector.d.ts', import: './dist/inspector.js' };
 expectedExports['./icons'] = { types: './dist/icons.d.ts', import: './dist/icons.js' };
 expectedExports['./icons/manifest.json'] = './icons-manifest.json';
 expectedExports['./icons/*'] = { types: './dist/icons/icon-entry.d.ts', import: './dist/icons/*.js' };
@@ -87,6 +89,13 @@ for (const item of registry.items) {
   assert.ok(
     bundledExports.get(entryFile)?.includes(item.export),
     `Missing named export ${item.export} from ${item.import}`,
+  );
+}
+const inspectorEntryFile = path.resolve(pkgRoot, expectedExports['./inspector'].import);
+for (const requiredExport of ['default', 'ComponentInspector', 'DEFAULT_INSPECTOR_LABELS']) {
+  assert.ok(
+    bundledExports.get(inspectorEntryFile)?.includes(requiredExport),
+    `Missing export ${requiredExport} from ${manifest.name}/inspector`,
   );
 }
 
@@ -148,7 +157,7 @@ for (const requiredExport of ['RiSearchLine', 'RiAddLine']) {
   assert.ok(recordExportNames.has(requiredExport), `Missing named export ${requiredExport} from ${manifest.name}/icons`);
 }
 
-// Core control entries must never pull generated icon definitions into their bundles.
+// Core control entries must never pull generated icon definitions or optional inspector code into their bundles.
 for (const [outFile, data] of Object.entries(metafile.outputs)) {
   const relOut = outFile.split(path.sep).join('/');
   const inputs = Object.keys(data.inputs ?? {});
@@ -156,6 +165,12 @@ for (const [outFile, data] of Object.entries(metafile.outputs)) {
     !inputs.some((input) => input.endsWith('src/icons/generated.ts') || input.endsWith('src/icons/icon-base.tsx')),
     `Core bundle ${relOut} must stay icon-dependency free, found icon inputs`,
   );
+  if (relOut !== 'dist/inspector.js') {
+    assert.ok(
+      !inputs.some((input) => input.endsWith('src/inspector.tsx') || input.includes('src/inspector/')),
+      `Bundle ${relOut} must not pull optional inspector code`,
+    );
+  }
 }
 
 const tsc = path.join(repoRoot, 'node_modules/typescript/bin/tsc');
@@ -175,6 +190,7 @@ const { stdout, stderr } = await promisify(execFile)(
     '--outDir', distDir,
     ...Object.values(entryPoints),
     path.join(srcDir, 'icons.ts'),
+    path.join(pkgRoot, 'scripts/registry-json.d.ts'),
   ],
   { cwd: pkgRoot },
 );
