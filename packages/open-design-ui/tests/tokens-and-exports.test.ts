@@ -16,14 +16,17 @@ describe("design tokens and registry contract", () => {
     expect(readFileSync(path.join(pkgRoot, "src/theme.css"), "utf8")).toBe(rendered["src/theme.css"]);
   });
 
-  it("includes all 62 Open Design system primitives with light/dark neutral inversion", () => {
+  it("keeps Open Design system primitives consistent with light/dark parity and neutral inversion", () => {
     const tokens = JSON.parse(readFileSync(path.join(pkgRoot, "tokens/tokens.json"), "utf8"));
     const sharedKeys = Object.keys(tokens.primitives.shared);
     const lightKeys = Object.keys(tokens.primitives.themes.light);
     const darkKeys = Object.keys(tokens.primitives.themes.dark);
+    const sharedSet = new Set(sharedKeys);
 
-    expect(sharedKeys.length + lightKeys.length).toBe(62);
-    expect(lightKeys).toEqual(darkKeys);
+    expect(sharedKeys.length).toBeGreaterThan(0);
+    expect(lightKeys.length).toBeGreaterThan(0);
+    expect([...lightKeys].sort()).toEqual([...darkKeys].sort());
+    expect(lightKeys.filter((k) => sharedSet.has(k))).toEqual([]);
     expect(tokens.primitives.themes.light.N0).toBe("#FFFFFF");
     expect(tokens.primitives.themes.light.N11).toBe("#121212");
     expect(tokens.primitives.themes.dark.N0).toBe("#121212");
@@ -33,6 +36,19 @@ describe("design tokens and registry contract", () => {
     expect(tokens.primitives.themes.dark.Error).toBe("rgb(222 46 3 / 0.65)");
     expect(tokens.primitives.shared.B5).toBe("#00FF08");
     expect(tokens.primitives.shared.full).toBe("9999px");
+  });
+
+  it("emits newly added primitives dynamically in rendered tokens.css without code changes", () => {
+    const baseTokens = JSON.parse(readFileSync(path.join(pkgRoot, "tokens/tokens.json"), "utf8"));
+    const extended = structuredClone(baseTokens);
+    extended.primitives.shared.B999 = "#072108";
+    extended.primitives.themes.light.Tags999 = "#FF4D94";
+    extended.primitives.themes.dark.Tags999 = "rgb(255 77 148 / 0.65)";
+
+    const rendered = renderDesignTokens(extended);
+    expect(rendered["src/tokens.css"]).toContain("--B999: #072108;");
+    expect(rendered["src/tokens.css"]).toContain("--Tags999: #FF4D94;");
+    expect(rendered["src/tokens.css"]).toContain("--Tags999: rgb(255 77 148 / 0.65);");
   });
 
   it("keeps dark semantic focus/status roles opaque and separate from translucent Figma primitives", () => {

@@ -66,7 +66,7 @@ Tokens activate automatically on `:root` (compatible with `[data-odui]` and `[da
 | `open-design-ui/icons/manifest.json` | Lightweight icon index (`export`, `name`, `category`, `style`, `source`) for agents & docs search |
 | `open-design-ui/styles.css` | Standalone compiled component styles + semantic tokens (component-scoped reset only) |
 | `open-design-ui/tokens.css` | Pure `--motion-*` CSS custom properties |
-| `open-design-ui/tokens.json` | Machine-readable token catalog (62 design primitives, light/dark `--motion-*` roles, `@theme` scales) |
+| `open-design-ui/tokens.json` | Machine-readable token catalog (design primitives, light/dark `--motion-*` roles, `@theme` scales) |
 | `open-design-ui/theme.css` | Tailwind CSS v4 `@theme` layer and reduced-motion-safe `@utility duration-*` |
 | `open-design-ui/fonts.css` | Optional bundled `Albert Sans` & `IBM Plex Mono` (`woff2`, SIL OFL) |
 | `open-design-ui/registry.json` | Machine-readable component manifest |

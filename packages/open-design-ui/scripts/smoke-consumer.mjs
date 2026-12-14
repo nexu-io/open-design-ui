@@ -136,9 +136,20 @@ export function App(
   },
 ) {
   const [value, setValue] = useState(50);
-  const primitiveCount = Object.keys(tokens.primitives.shared).length + Object.keys(tokens.primitives.themes.light).length;
+  const lightPrimitiveCount = Object.keys(tokens.primitives.themes.light).length;
+  const darkPrimitiveCount = Object.keys(tokens.primitives.themes.dark).length;
+  const primitiveCount = Object.keys(tokens.primitives.shared).length + lightPrimitiveCount;
   return (
-    <div className={cn('p-4', registry.items.length > 0 && iconManifest.count > 0 && primitiveCount === 62 && 'ready')}>
+    <div
+      className={cn(
+        'p-4',
+        registry.items.length > 0 &&
+          iconManifest.count > 0 &&
+          primitiveCount > 0 &&
+          lightPrimitiveCount === darkPrimitiveCount &&
+          'ready',
+      )}
+    >
       <Button type="button" variant="primary" size={props.size} onClick={() => setValue(50)}>
         Reset ({registry.items.length})
       </Button>

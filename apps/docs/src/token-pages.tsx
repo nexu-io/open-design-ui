@@ -80,9 +80,17 @@ export function ColorDetailDialog({
   if (!entry) return <dialog ref={dialogRef} className="od-dialog" aria-label="颜色详情" />;
 
   const pageBg = getPageBackgroundHex(theme);
-  const composite = compositeColor(entry.hex, entry.alpha, pageBg);
-  const whiteContrast = contrastRatio(composite, '#FFFFFF');
-  const darkContrast = contrastRatio(composite, '#121212');
+  const composite = entry.hex ? compositeColor(entry.hex, entry.alpha, pageBg) : null;
+  const whiteContrast = composite ? contrastRatio(composite, '#FFFFFF') : null;
+  const darkContrast = composite ? contrastRatio(composite, '#121212') : null;
+  const swatchInk =
+    whiteContrast !== null && darkContrast !== null
+      ? whiteContrast > darkContrast
+        ? '#FFFFFF'
+        : '#121212'
+      : theme === 'dark'
+        ? '#FFFFFF'
+        : '#121212';
 
   return (
     <dialog
@@ -107,10 +115,10 @@ export function ColorDetailDialog({
             className="dialog-color"
             style={{
               background: entry.cssValue,
-              color: whiteContrast > darkContrast ? '#FFFFFF' : '#121212',
+              color: swatchInk,
             }}
           >
-            <code>{entry.hex}</code>
+            <code>{entry.hex ?? entry.cssValue}</code>
           </div>
         </div>
         <div className="detail-row">
@@ -132,13 +140,17 @@ export function ColorDetailDialog({
         <div className="detail-row">
           <span>白色文字对比度</span>
           <code>
-            {whiteContrast.toFixed(2)}:1 · {whiteContrast >= 4.5 ? 'AA 通过' : '未通过 AA'}
+            {whiteContrast !== null
+              ? `${whiteContrast.toFixed(2)}:1 · ${whiteContrast >= 4.5 ? 'AA 通过' : '未通过 AA'}`
+              : '—（非 sRGB/Hex）'}
           </code>
         </div>
         <div className="detail-row">
           <span>深色文字对比度</span>
           <code>
-            {darkContrast.toFixed(2)}:1 · {darkContrast >= 4.5 ? 'AA 通过' : '未通过 AA'}
+            {darkContrast !== null
+              ? `${darkContrast.toFixed(2)}:1 · ${darkContrast >= 4.5 ? 'AA 通过' : '未通过 AA'}`
+              : '—（非 sRGB/Hex）'}
           </code>
         </div>
       </div>

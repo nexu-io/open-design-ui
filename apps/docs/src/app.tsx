@@ -10,6 +10,7 @@ import { CatalogRouterProvider, DocLink, navigate, resolveComponentSlug, useCata
 import { getRouteMeta } from './routes';
 import {
   formatColorDisplay,
+  formatNumericRange,
   getColorEntries,
   radiusEntries,
   spacingEntries,
@@ -70,7 +71,7 @@ const NAV_PAGES: NavPage[] = [
     href: '/radius',
     icon: 'rounded-corner',
     group: 'foundation',
-    summary: '10 档圆角 · 4–40 像素',
+    summary: `${radiusEntries.length} 档圆角 · ${formatNumericRange(radiusEntries, true)}`,
     keywords: '圆角 radius r1 r2 r3 r4 full',
   },
   {
@@ -79,7 +80,7 @@ const NAV_PAGES: NavPage[] = [
     href: '/text',
     icon: 'font-size',
     group: 'foundation',
-    summary: '11 档字号 · 12–52 像素',
+    summary: `${textEntries.length} 档字号 · ${formatNumericRange(textEntries)}`,
     keywords: '文本 字体 字号 字重 Typography Albert Sans IBM Plex Mono T0 T10',
   },
   {
@@ -88,7 +89,7 @@ const NAV_PAGES: NavPage[] = [
     href: '/spacing',
     icon: 'space',
     group: 'foundation',
-    summary: '11 档间距 · 2–40 像素',
+    summary: `${spacingEntries.length} 档间距 · ${formatNumericRange(spacingEntries)}`,
     keywords: '间距 spacing 2 4 6 8 10 12 18 22 26 32 40',
   },
   {
@@ -282,7 +283,7 @@ function SearchDialog({
 
     if (q) {
       for (const color of getColorEntries(theme)) {
-        if (`${color.name} ${color.label} ${color.hex} 颜色`.toLowerCase().includes(q)) {
+        if (`${color.name} ${color.label} ${color.hex ?? ''} ${color.cssValue} 颜色`.toLowerCase().includes(q)) {
           list.push({
             key: `color:${color.name}`,
             title: `${color.label} (--${color.name})`,

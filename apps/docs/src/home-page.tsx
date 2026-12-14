@@ -29,7 +29,13 @@ import { Slider } from 'open-design-ui/slider';
 import { CodeBlock } from './code-block';
 import { useCopyFeedback } from './copy-button';
 import { DocLink, navigate } from './navigation';
-import { TOTAL_PRIMITIVE_COUNT } from './token-data';
+import {
+  COLOR_PRIMITIVE_COUNT,
+  radiusEntries,
+  spacingEntries,
+  textEntries,
+  TOTAL_PRIMITIVE_COUNT,
+} from './token-data';
 
 const INSTALL_CMD = 'npm install open-design-ui';
 
@@ -338,7 +344,7 @@ export function HomePage({
             </div>
             <div className="home-foundation-meta">
               <h3>
-                颜色 <span>30</span>
+                颜色 <span>{COLOR_PRIMITIVE_COUNT}</span>
               </h3>
             </div>
           </DocLink>
@@ -353,7 +359,7 @@ export function HomePage({
             </div>
             <div className="home-foundation-meta">
               <h3>
-                圆角 <span>10</span>
+                圆角 <span>{radiusEntries.length}</span>
               </h3>
             </div>
           </DocLink>
@@ -361,11 +367,13 @@ export function HomePage({
           <DocLink href="/text" className="home-foundation-card">
             <div className="home-foundation-visual home-visual-text" aria-hidden="true">
               <span className="home-type-aa">Aa</span>
-              <span className="home-type-mono">T0 – T10</span>
+              <span className="home-type-mono">
+                {textEntries[0]?.name} – {textEntries[textEntries.length - 1]?.name}
+              </span>
             </div>
             <div className="home-foundation-meta">
               <h3>
-                文本 <span>11</span>
+                文本 <span>{textEntries.length}</span>
               </h3>
             </div>
           </DocLink>
@@ -378,7 +386,7 @@ export function HomePage({
             </div>
             <div className="home-foundation-meta">
               <h3>
-                间距 <span>11</span>
+                间距 <span>{spacingEntries.length}</span>
               </h3>
             </div>
           </DocLink>

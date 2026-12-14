@@ -219,7 +219,7 @@ function ingestTokenJson(json, { varValues, primitiveTokens, sharedMotionTokens,
 
   const extra = extraTarget ? [extraTarget] : [];
 
-  // Open Design 62 primitives
+  // Open Design primitives
   addGroup(json.primitives?.shared, '--', [primitiveTokens, allCssTokens, ...extra]);
   addGroup(json.primitives?.themes?.light, '--', [primitiveTokens, allCssTokens, ...extra]);
   addGroup(json.primitives?.themes?.dark, '--', [primitiveTokens, allCssTokens, ...extra]);

@@ -22,7 +22,7 @@
   font-display: swap;
 }
 
-/* 对齐设计站 site-theme.css，完全建立在 open-design-ui/tokens.css 的 62 个设计变量之上 */
+/* 对齐设计站 site-theme.css，完全建立在 open-design-ui/tokens.css 的设计变量之上 */
 :root {
   --sidebar-width: 228px;
   --theme-btn-w: 32px;
