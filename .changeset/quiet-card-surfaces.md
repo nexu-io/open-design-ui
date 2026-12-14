@@ -1,5 +1,5 @@
 ---
-"open-design-ui": minor
+"open-design-ui": patch
 "open-design-ui-lint": patch
 ---
 
