@@ -580,6 +580,10 @@ main { min-width: 0; outline: none; }
   font: 500 var(--T0) var(--motion-font-mono);
   color: var(--foreground-tertiary);
 }
+#colors-borders .swatch-token {
+  min-width: min(100%, 22ch);
+  overflow-wrap: anywhere;
+}
 .detail-trigger {
   display: inline-flex;
   align-items: center;

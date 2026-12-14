@@ -265,6 +265,7 @@ export function ColorsPage({
   const copy = useCopyAction();
   const all = getColorEntries(theme);
   const surfaces = all.filter((e) => e.group === 'surface');
+  const borders = all.filter((e) => e.group === 'border');
   const neutrals = all.filter((e) => e.group === 'neutral');
   const statusColors = all.filter((e) => e.subGroup === 'status');
   const tagColors = all.filter((e) => e.subGroup === 'tags');
@@ -345,6 +346,17 @@ export function ColorsPage({
           <span className="count">{surfaces.length}</span>
         </div>
         {renderGrid(surfaces)}
+      </section>
+
+      <section id="colors-borders" className="docs-section">
+        <div className="section-heading">
+          <h2>边框层级</h2>
+          <span className="count">{borders.length}</span>
+        </div>
+        <p className="section-desc">
+          极弱边框用于面板和卡片的装饰性轮廓。需要标识控件边界、键盘焦点或选中状态时，请使用对应的控件样式。
+        </p>
+        {renderGrid(borders)}
       </section>
 
       <section id="colors-neutral" className="docs-section">

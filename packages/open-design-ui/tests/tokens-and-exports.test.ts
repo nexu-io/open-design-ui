@@ -62,6 +62,18 @@ describe("design tokens and registry contract", () => {
     expect(tokens.theme["color-card"]).toBe("var(--design-card)");
   });
 
+  it("adds a decorative border below subtle without changing the existing border scale", () => {
+    const tokens = JSON.parse(readFileSync(path.join(pkgRoot, "tokens/tokens.json"), "utf8"));
+    const { light, dark } = tokens.themes;
+    expect(tokens.borderRoles.map((role: string) => light[role])).toEqual([
+      "var(--N2)", "var(--N3)", "var(--N4)", "var(--N5)",
+    ]);
+    expect(tokens.borderRoles.map((role: string) => dark[role])).toEqual([
+      "#282828", "var(--N1)", "var(--N2)", "var(--N4)",
+    ]);
+    expect(tokens.theme["color-border-faint"]).toBe("var(--motion-border-faint)");
+  });
+
   it("keeps dark semantic focus/status roles opaque and separate from translucent Figma primitives", () => {
     const tokens = JSON.parse(readFileSync(path.join(pkgRoot, "tokens/tokens.json"), "utf8"));
     for (const key of ["focus", "link", "info", "danger", "danger-ink", "error", "warning", "success"]) {

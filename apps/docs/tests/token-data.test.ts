@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import tokens from '../../../packages/open-design-ui/tokens/tokens.json';
 import {
+  buildExportCss,
+  buildExportJson,
   buildTokenCatalog,
   COLOR_COUNT,
   compositeColor,
@@ -25,13 +27,16 @@ describe('docs dynamic token catalog', () => {
 
     expect(lightColors.length).toBe(COLOR_COUNT);
     expect(lightColors.map((c) => c.name)).toEqual(darkColors.map((c) => c.name));
-    // Every themed primitive key and surface role is represented in the color catalog.
+    // Every themed primitive, surface and border role appears in the color catalog.
     const colorNameSet = new Set(lightColors.map((c) => c.name));
     for (const key of themeLightKeys) {
       expect(colorNameSet.has(key)).toBe(true);
     }
     for (const role of tokens.surfaceRoles) {
       expect(colorNameSet.has(`design-${role}`)).toBe(true);
+    }
+    for (const role of tokens.borderRoles) {
+      expect(colorNameSet.has(`motion-${role}`)).toBe(true);
     }
 
     // Numeric scales stay strictly ordered, with `full` always last in radius.
@@ -57,8 +62,23 @@ describe('docs dynamic token catalog', () => {
     expect(TOTAL_TOKEN_COUNT).toBe(
       Object.keys(tokens.primitives.shared).length +
         themeLightKeys.length +
-        tokens.surfaceRoles.length,
+        tokens.surfaceRoles.length +
+        tokens.borderRoles.length,
     );
+  });
+
+  it('shows borders from faint to strong and exports the themed values', () => {
+    const borders = (theme: 'light' | 'dark') =>
+      getColorEntries(theme).filter((entry) => entry.group === 'border');
+    expect(borders('dark').map((entry) => entry.name)).toEqual(tokens.borderRoles.map((role) => `motion-${role}`));
+    expect(borders('dark').map((entry) => entry.hex)).toEqual(['#282828', '#353535', '#494949', '#848484']);
+    expect(borders('light')[0].hex).toBe(tokens.primitives.themes.light.N2);
+    const css = buildExportCss();
+    expect(css).toContain('--motion-border-faint: var(--N2);');
+    expect(css).toContain('--motion-border-faint: #282828;');
+    const exported = JSON.parse(buildExportJson());
+    expect(exported.borderRoles).toEqual(tokens.borderRoles);
+    expect(buildTokenCatalog(exported).getColorEntries('dark')).toEqual(getColorEntries('dark'));
   });
 
   it('automatically classifies newly added colors (including uppercase R-scale), surfaces, and scales without collisions', () => {

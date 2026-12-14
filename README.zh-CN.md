@@ -138,6 +138,8 @@ Token 默认在 `:root` 自动生效（同时向后兼容 `[data-odui]` 与 `[da
 
 导航使用 `--design-shell`，页面使用 `--design-bg`，内嵌卡片和提示词输入框使用 `--design-card`（Tailwind 类名为 `bg-card`），菜单与浮层使用 `--design-raised`。深色模式下，页面、卡片、浮层依次为 `#121212`、`#242424`、`#353535`。这四个背景色保留对应的 `--motion-*` 兼容别名。
 
+当间距或底色已能区分内容时，面板和卡片的装饰性轮廓可使用极弱边框 `--motion-border-faint`（Tailwind 类名为 `border-border-faint`）。深色模式下为 `#282828`，浅色模式下为 N2（`#F7F7F7`）。需要更明显的边框时，由弱到强依次使用 `--motion-border-subtle`、`--motion-border` 和 `--motion-border-strong`。控件边界、键盘焦点和选中状态保留各自的专用样式。
+
 ---
 
 ## Agent Skills 与组件清单

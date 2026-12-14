@@ -19,6 +19,7 @@
   --color-on: var(--motion-chrome-active);
   --color-on-hover: var(--motion-hover);
   --color-border: var(--motion-border);
+  --color-border-faint: var(--motion-border-faint);
   --color-hairline: var(--motion-border);
   --color-border-strong: var(--motion-border-strong);
   --color-border-input: var(--motion-border);
