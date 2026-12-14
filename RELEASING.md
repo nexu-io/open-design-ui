@@ -16,13 +16,13 @@ Follow Semantic Versioning with explicit `0.x` guardrails so downstream apps (Op
 
 ## Stable release
 
-> `.github/workflows/release.yml` uses `workflow_dispatch` (manual trigger) so pushes to `main` never publish to npm without explicit release review.
+> `.github/workflows/release.yml` runs automatically on pushes to `main` (and still supports manual `workflow_dispatch` re-runs). Merging normal feature PRs with changesets only opens or updates the version PR; npm publishing happens only after that version PR is reviewed and merged.
 
 1. Add a changeset in your PR (`npm run changeset`), selecting the affected package(s) and SemVer bump level.
-2. Merge the PR to `main`, then run **Actions → Release (`mode: stable`)**. CI runs `npm run check && npm run test && npm run build && npm run smoke` and opens or updates the **"chore(release): version packages"** PR.
-3. Review and merge the version PR, then run **Actions → Release (`mode: stable`)** once more to publish the updated package(s) to npm under `latest` (provenance attestations are generated automatically by npm OIDC Trusted Publishing for public packages).
+2. Merge the PR to `main`. CI automatically runs `npm run check && npm run test && npm run build && npm run smoke` and opens or updates the **"chore(release): version packages"** PR.
+3. Review and merge the version PR. The merge push to `main` automatically verifies and publishes the updated package(s) to npm under `latest` (provenance attestations are generated automatically by npm OIDC Trusted Publishing for public packages).
 
-To switch to automated Changesets PRs and publishing later, add `push: { branches: [main] }` to `.github/workflows/release.yml`.
+You can also manually trigger **Actions → Release (`mode: stable`)** at any time to re-run verification, version PR sync, or publishing.
 
 ## Canary snapshot
 
