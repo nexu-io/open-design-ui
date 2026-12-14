@@ -64,12 +64,17 @@ async function main() {
   const darkKeys = Object.keys(tokens.themes.dark).sort();
   assert.deepEqual(lightKeys, darkKeys, 'Light and dark themes must declare the exact same semantic keys');
 
+  for (const role of tokens.surfaceRoles) {
+    assert.ok(lightKeys.includes(role), `Unknown design surface ${role}`);
+  }
+
   // 3. Zero dangling var(--*) references across tokens.json
   const definedVars = new Set([
     ...Object.keys(primShared).map(k => `--${k}`),
     ...Object.keys(primLight).map(k => `--${k}`),
     ...Object.keys(tokens.shared).map(k => `--motion-${k}`),
     ...lightKeys.map(k => `--motion-${k}`),
+    ...tokens.surfaceRoles.map(k => `--design-${k}`),
     ...Object.keys(tokens.theme).map(k => `--${k}`),
   ]);
   for (const [section, entries] of [
@@ -91,23 +96,30 @@ async function main() {
   // 4. WCAG AA contrast check on core text, focus, status, and button pairs in both themes
   const contrastPairs = [
     ['text', 'bg', 4.5],
+    ['text', 'raised', 4.5],
     ['strong', 'bg', 4.5],
     ['text', 'panel', 4.5],
+    ['text', 'card', 4.5],
     ['on-action', 'action', 4.5],
     ['on-danger', 'danger', 4.5],
     ['on-brand', 'brand', 4.5],
     ['link', 'bg', 4.5],
     ['link', 'panel', 4.5],
+    ['link', 'card', 4.5],
     ['focus', 'bg', 3.0],
     ['focus', 'panel', 3.0],
+    ['focus', 'card', 3.0],
     ['danger-ink', 'bg', 4.5],
     ['danger-ink', 'panel', 4.5],
+    ['danger-ink', 'card', 4.5],
     ['danger-ink', 'danger-soft', 4.5],
     ['warning', 'bg', 4.5],
     ['warning', 'panel', 4.5],
+    ['warning', 'card', 4.5],
     ['warning', 'warning-soft', 4.5],
     ['success', 'bg', 4.5],
     ['success', 'panel', 4.5],
+    ['success', 'card', 4.5],
   ];
   for (const mode of ['light', 'dark']) {
     const palette = tokens.themes[mode];
@@ -116,6 +128,7 @@ async function main() {
       ...Object.entries(primShared).map(([k, v]) => [`--${k}`, v]),
       ...Object.entries(primPalette).map(([k, v]) => [`--${k}`, v]),
       ...Object.entries(tokens.shared).map(([k, v]) => [`--motion-${k}`, v]),
+      ...tokens.surfaceRoles.map(k => [`--design-${k}`, palette[k]]),
       ...Object.entries(palette).map(([k, v]) => [`--motion-${k}`, v]),
     ]);
     const pageBgHex = resolveColorHex(palette.bg, lookup);

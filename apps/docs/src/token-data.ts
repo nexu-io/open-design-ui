@@ -5,16 +5,18 @@ export type ThemeMode = 'system' | 'light' | 'dark';
 
 export interface TokenPrimitiveSource {
   $schemaVersion?: string;
+  surfaceRoles?: readonly string[];
   primitives: {
     shared: Record<string, string>;
     themes: Record<ResolvedTheme, Record<string, string>>;
   };
+  themes?: Record<ResolvedTheme, Record<string, string>>;
 }
 
 export interface ColorEntry {
   name: string;
   label: string;
-  group: 'neutral' | 'functional' | 'brand';
+  group: 'surface' | 'neutral' | 'functional' | 'brand';
   subGroup?: 'status' | 'tags';
   cssValue: string;
   /** Normalized `#RRGGBB` hex for sRGB colors, or `null` for non-sRGB formats (e.g. `oklch()`). */
@@ -28,6 +30,13 @@ export interface NumericEntry {
   value: number;
   usage?: string;
 }
+
+const SURFACE_LABELS: Record<string, string> = {
+  shell: '导航背景',
+  bg: '页面背景',
+  card: '卡片背景',
+  raised: '浮层背景',
+};
 
 const COLOR_LABELS: Record<string, string> = {
   Error: '错误',
@@ -170,7 +179,9 @@ export function parseColor(cssValue: string): { hex: string | null; alpha: numbe
 
 export function buildTokenCatalog(source: TokenPrimitiveSource) {
   const shared = source.primitives.shared;
-  const themes = source.primitives.themes;
+  const primThemes = source.primitives.themes;
+  const semanticThemes = source.themes;
+  const surfaceRoles = source.surfaceRoles ?? [];
   const sharedKeys = Object.keys(shared);
 
   const isNumericShared = (key: string) => {
@@ -210,7 +221,7 @@ export function buildTokenCatalog(source: TokenPrimitiveSource) {
   const brandKeys = [...brandScaleKeys, ...extraSharedColorKeys];
 
   const getColorEntries = (theme: ResolvedTheme): ColorEntry[] => {
-    const palette = themes[theme];
+    const palette = primThemes[theme];
     const paletteKeys = Object.keys(palette);
     const neutralKeys = paletteKeys
       .filter(isNeutralKey)
@@ -225,11 +236,12 @@ export function buildTokenCatalog(source: TokenPrimitiveSource) {
       group: ColorEntry['group'],
       cssValue: string,
       subGroup?: ColorEntry['subGroup'],
+      labelOverride?: string,
     ): ColorEntry => {
       const { hex, alpha } = parseColor(cssValue);
       return {
         name,
-        label: formatColorLabel(name),
+        label: labelOverride ?? formatColorLabel(name),
         group,
         subGroup,
         cssValue,
@@ -238,7 +250,21 @@ export function buildTokenCatalog(source: TokenPrimitiveSource) {
       };
     };
 
+    const surfaceEntries: ColorEntry[] = [];
+    for (const role of surfaceRoles) {
+      const value = semanticThemes?.[theme]?.[role];
+      if (!value) continue;
+      const resolved = value.replace(
+        /^var\(--([\w-]+)\)$/,
+        (full, key: string) => palette[key] ?? shared[key] ?? full,
+      );
+      surfaceEntries.push(
+        make(`design-${role}`, 'surface', resolved, undefined, SURFACE_LABELS[role] ?? role),
+      );
+    }
+
     return [
+      ...surfaceEntries,
       ...neutralKeys.map((k) => make(k, 'neutral', palette[k])),
       ...statusKeys.map((k) => make(k, 'functional', palette[k], 'status')),
       ...tagKeys.map((k) => make(k, 'functional', palette[k], 'tags')),
@@ -266,7 +292,7 @@ export function buildTokenCatalog(source: TokenPrimitiveSource) {
   }));
 
   const colorCount = getColorEntries('light').length;
-  const totalPrimitiveCount = sharedKeys.length + Object.keys(themes.light).length;
+  const totalTokenCount = sharedKeys.length + Object.keys(primThemes.light).length + surfaceRoles.length;
 
   return {
     getColorEntries,
@@ -274,18 +300,18 @@ export function buildTokenCatalog(source: TokenPrimitiveSource) {
     textEntries,
     spacingEntries,
     colorCount,
-    totalPrimitiveCount,
+    totalTokenCount,
   };
 }
 
-const catalog = buildTokenCatalog(tokens as TokenPrimitiveSource);
+const catalog = buildTokenCatalog(tokens as unknown as TokenPrimitiveSource);
 
 export const getColorEntries = catalog.getColorEntries;
 export const radiusEntries = catalog.radiusEntries;
 export const textEntries = catalog.textEntries;
 export const spacingEntries = catalog.spacingEntries;
-export const COLOR_PRIMITIVE_COUNT = catalog.colorCount;
-export const TOTAL_PRIMITIVE_COUNT = catalog.totalPrimitiveCount;
+export const COLOR_COUNT = catalog.colorCount;
+export const TOTAL_TOKEN_COUNT = catalog.totalTokenCount;
 
 export function formatNumericRange(entries: readonly NumericEntry[], excludeFull = false): string {
   const values = entries
@@ -297,6 +323,13 @@ export function formatNumericRange(entries: readonly NumericEntry[], excludeFull
 
 const primShared = tokens.primitives.shared as Record<string, string>;
 const primThemes = tokens.primitives.themes as Record<ResolvedTheme, Record<string, string>>;
+const semanticThemes = tokens.themes as Record<ResolvedTheme, Record<string, string>>;
+
+function surfaceTokens(theme: ResolvedTheme, prefix = ''): Record<string, string> {
+  return Object.fromEntries(
+    tokens.surfaceRoles.map((role) => [prefix + role, semanticThemes[theme][role]]),
+  );
+}
 
 function hexToRgbChannels(hex: string): [number, number, number] | null {
   if (!HEX6_RE.test(hex)) return null;
@@ -354,11 +387,11 @@ export function buildExportCss(): string {
       .map(([k, v]) => `  --${k}: ${v};`)
       .join('\n');
 
-  const lightAll = { ...primShared, ...primThemes.light };
-  const darkAll = { ...primShared, ...primThemes.dark };
+  const lightAll = { ...primShared, ...primThemes.light, ...surfaceTokens('light', 'design-') };
+  const darkAll = { ...primShared, ...primThemes.dark, ...surfaceTokens('dark', 'design-') };
 
   return [
-    `/* 开放设计 · ${TOTAL_PRIMITIVE_COUNT} 个设计变量（与 open-design-ui/tokens.css 保持单一信源） */`,
+    `/* 开放设计 · ${TOTAL_TOKEN_COUNT} 个设计变量（与 open-design-ui/tokens.css 保持单一信源） */`,
     ':root {',
     block(lightAll),
     '}',
@@ -376,6 +409,8 @@ export function buildExportJson(): string {
       name: 'Open Design UI',
       schemaVersion: tokens.$schemaVersion,
       primitives: tokens.primitives,
+      surfaceRoles: tokens.surfaceRoles,
+      themes: { light: surfaceTokens('light'), dark: surfaceTokens('dark') },
     },
     null,
     2,

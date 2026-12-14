@@ -30,11 +30,11 @@ import { CodeBlock } from './code-block';
 import { useCopyFeedback } from './copy-button';
 import { DocLink, navigate } from './navigation';
 import {
-  COLOR_PRIMITIVE_COUNT,
+  COLOR_COUNT,
   radiusEntries,
   spacingEntries,
   textEntries,
-  TOTAL_PRIMITIVE_COUNT,
+  TOTAL_TOKEN_COUNT,
 } from './token-data';
 
 const INSTALL_CMD = 'npm install open-design-ui';
@@ -320,7 +320,7 @@ export function HomePage({
         <div className="home-section-head">
           <h2 id="home-foundations-heading">设计基础</h2>
           <button type="button" className="home-section-link" onClick={onOpenExport}>
-            导出 {TOTAL_PRIMITIVE_COUNT} 个变量 <RiArrowRightLine size={14} />
+            导出 {TOTAL_TOKEN_COUNT} 个变量 <RiArrowRightLine size={14} />
           </button>
         </div>
 
@@ -344,7 +344,7 @@ export function HomePage({
             </div>
             <div className="home-foundation-meta">
               <h3>
-                颜色 <span>{COLOR_PRIMITIVE_COUNT}</span>
+                颜色 <span>{COLOR_COUNT}</span>
               </h3>
             </div>
           </DocLink>

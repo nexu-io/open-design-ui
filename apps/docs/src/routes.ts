@@ -16,7 +16,7 @@ const STATIC_ROUTES: RouteMeta[] = [
   {
     path: '/colors',
     title: '颜色 · Open Design UI',
-    description: '中性色、功能色与品牌色变量。',
+    description: '背景层级、中性色、功能色与品牌色变量。',
   },
   {
     path: '/radius',

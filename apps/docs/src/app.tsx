@@ -62,8 +62,8 @@ const NAV_PAGES: NavPage[] = [
     href: '/colors',
     icon: 'palette-line',
     group: 'foundation',
-    summary: '中性色、功能色与品牌色',
-    keywords: '颜色 中性色 功能色 品牌色 灰阶 标签 状态 Error Link Warning Success Tags',
+    summary: '背景层级、中性色、功能色与品牌色',
+    keywords: '颜色 背景层级 中性色 功能色 品牌色 灰阶 标签 状态 Error Link Warning Success Tags',
   },
   {
     id: 'radius',
@@ -130,6 +130,7 @@ const NAV_GROUPS: { id: NavPage['group']; label: string }[] = [
 
 const PAGE_SECTIONS: Partial<Record<PageId, readonly Section[]>> = {
   colors: [
+    ['colors-surfaces', '背景层级'],
     ['colors-neutral', '中性色'],
     ['colors-functional', '功能色'],
     ['colors-brand', '品牌色'],

@@ -51,6 +51,17 @@ describe("design tokens and registry contract", () => {
     expect(rendered["src/tokens.css"]).toContain("--Tags999: rgb(255 77 148 / 0.65);");
   });
 
+  it("exposes a card surface between the dark page and floating layers", () => {
+    const tokens = JSON.parse(readFileSync(path.join(pkgRoot, "tokens/tokens.json"), "utf8"));
+    const { light, dark } = tokens.themes;
+    expect(light.card).toBe("var(--N1)");
+    expect(dark.bg).toBe("var(--N0)");
+    expect(dark.card).toBe("#242424");
+    expect(dark.raised).toBe("var(--N1)");
+    expect(tokens.shared["floating-surface"]).toBe("var(--motion-raised)");
+    expect(tokens.theme["color-card"]).toBe("var(--design-card)");
+  });
+
   it("keeps dark semantic focus/status roles opaque and separate from translucent Figma primitives", () => {
     const tokens = JSON.parse(readFileSync(path.join(pkgRoot, "tokens/tokens.json"), "utf8"));
     for (const key of ["focus", "link", "info", "danger", "danger-ink", "error", "warning", "success"]) {

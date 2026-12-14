@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import tokens from '../../../packages/open-design-ui/tokens/tokens.json';
 import {
   buildTokenCatalog,
-  COLOR_PRIMITIVE_COUNT,
+  COLOR_COUNT,
   compositeColor,
   formatColorDisplay,
   formatNumericRange,
@@ -13,7 +13,7 @@ import {
   radiusEntries,
   spacingEntries,
   textEntries,
-  TOTAL_PRIMITIVE_COUNT,
+  TOTAL_TOKEN_COUNT,
   type TokenPrimitiveSource,
 } from '../src/token-data';
 
@@ -23,12 +23,15 @@ describe('docs dynamic token catalog', () => {
     const darkColors = getColorEntries('dark');
     const themeLightKeys = Object.keys(tokens.primitives.themes.light);
 
-    expect(lightColors.length).toBe(COLOR_PRIMITIVE_COUNT);
+    expect(lightColors.length).toBe(COLOR_COUNT);
     expect(lightColors.map((c) => c.name)).toEqual(darkColors.map((c) => c.name));
-    // Every themed primitive key is represented in the color catalog.
+    // Every themed primitive key and surface role is represented in the color catalog.
     const colorNameSet = new Set(lightColors.map((c) => c.name));
     for (const key of themeLightKeys) {
       expect(colorNameSet.has(key)).toBe(true);
+    }
+    for (const role of tokens.surfaceRoles) {
+      expect(colorNameSet.has(`design-${role}`)).toBe(true);
     }
 
     // Numeric scales stay strictly ordered, with `full` always last in radius.
@@ -51,13 +54,18 @@ describe('docs dynamic token catalog', () => {
       `${Math.min(...spacingVals)}–${Math.max(...spacingVals)} 像素`,
     );
 
-    expect(TOTAL_PRIMITIVE_COUNT).toBe(
-      Object.keys(tokens.primitives.shared).length + themeLightKeys.length,
+    expect(TOTAL_TOKEN_COUNT).toBe(
+      Object.keys(tokens.primitives.shared).length +
+        themeLightKeys.length +
+        tokens.surfaceRoles.length,
     );
   });
 
-  it('automatically classifies newly added colors (including uppercase R-scale) and scales without collisions', () => {
+  it('automatically classifies newly added colors (including uppercase R-scale), surfaces, and scales without collisions', () => {
     const extended = structuredClone(tokens) as unknown as TokenPrimitiveSource;
+    extended.surfaceRoles = [...(extended.surfaceRoles ?? []), 'canvas-alt'];
+    extended.themes!.light['canvas-alt'] = 'var(--N2)';
+    extended.themes!.dark['canvas-alt'] = '#1C1C1C';
     extended.primitives.shared.r999 = '48px';
     extended.primitives.shared.T999 = '64px';
     extended.primitives.shared['Spacing-999'] = '48px';
@@ -74,7 +82,7 @@ describe('docs dynamic token catalog', () => {
     extended.primitives.themes.dark.OklchSwatch = 'oklch(72% 0.16 250 / 0.5)';
 
     const next = buildTokenCatalog(extended);
-    expect(next.totalPrimitiveCount).toBe(TOTAL_PRIMITIVE_COUNT + 10);
+    expect(next.totalTokenCount).toBe(TOTAL_TOKEN_COUNT + 11);
     expect(next.radiusEntries.map((r) => r.name).slice(-2)).toEqual(['r999', 'full']);
     // Uppercase `R1` color scale must NOT be misclassified as a radius token.
     expect(next.radiusEntries.some((r) => r.name === 'R1')).toBe(false);
@@ -90,6 +98,10 @@ describe('docs dynamic token catalog', () => {
     });
 
     const darkColors = next.getColorEntries('dark');
+    expect(darkColors.find((c) => c.name === 'design-canvas-alt')).toMatchObject({
+      group: 'surface',
+      hex: '#1C1C1C',
+    });
     expect(darkColors.filter((c) => c.group === 'neutral').at(-1)?.name).toBe('N999');
     expect(darkColors.find((c) => c.name === 'CustomInfo')).toMatchObject({
       group: 'functional',

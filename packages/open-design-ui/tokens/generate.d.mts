@@ -1,4 +1,5 @@
 export interface DesignTokens {
+  surfaceRoles?: string[];
   primitives?: {
     shared: Record<string, string>;
     themes: {
