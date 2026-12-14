@@ -60,6 +60,7 @@ Tokens activate automatically on `:root` (compatible with `[data-odui]` and `[da
 | `open-design-ui/icon-button` | Square icon-only button (`24`/`28`/`32 px`); requires `aria-label` |
 | `open-design-ui/slider` | Base UI range slider with `onPreview`, `onCommit`, Escape / right-click drag abort, and keyboard navigation |
 | `open-design-ui/cn` | `tailwind-merge` helper aware of `text-step-*` and `ctl`/`ctl-sm`/`ctl-lg` scales |
+| `open-design-ui/inspector` | Optional lazy-loadable runtime UI inspector (`?debug=ui`) outlining mounted `open-design-ui` controls (solid) and unmigrated native controls (dashed) |
 | `open-design-ui/icons` | Tree-shakable React icons (`Ri*` from Remix Icon 4.9.1 + custom `Od*`), default `16px`, `currentColor`, auto ARIA |
 | `open-design-ui/icons/<name>` | Direct single-icon ESM default import (e.g. `open-design-ui/icons/sun-line`) for zero-barrel-load bundlers |
 | `open-design-ui/icons/manifest.json` | Lightweight icon index (`export`, `name`, `category`, `style`, `source`) for agents & docs search |
@@ -69,6 +70,39 @@ Tokens activate automatically on `:root` (compatible with `[data-odui]` and `[da
 | `open-design-ui/theme.css` | Tailwind CSS v4 `@theme` layer and reduced-motion-safe `@utility duration-*` |
 | `open-design-ui/fonts.css` | Optional bundled `Albert Sans` & `IBM Plex Mono` (`woff2`, SIL OFL) |
 | `open-design-ui/registry.json` | Machine-readable component manifest |
+
+## Runtime UI Inspector
+
+Mount the optional runtime UI inspector on demand (for example gated by `?debug=ui`) so it stays completely out of your main bundle:
+
+```tsx
+import { lazy, Suspense, useEffect, useState } from 'react';
+
+const ComponentInspector = lazy(() => import('open-design-ui/inspector'));
+
+export function App() {
+  const [debugUi, setDebugUi] = useState(false);
+
+  useEffect(() => {
+    setDebugUi(new URLSearchParams(window.location.search).get('debug') === 'ui');
+  }, []);
+
+  return (
+    <>
+      {/* Your app */}
+      {debugUi ? (
+        <Suspense fallback={null}>
+          <ComponentInspector onClose={() => setDebugUi(false)} />
+        </Suspense>
+      ) : null}
+    </>
+  );
+}
+```
+
+- **Self-contained themed styles**: Uses only `--motion-*` semantic tokens (works with `open-design-ui/styles.css` or `open-design-ui/tokens.css` in both light and dark themes).
+- **Live counts & outlines**: Reads the built-in `registry.json` (`[data-odui-component="<name>"]`, solid accent outline) alongside unmigrated native controls (`button` and `input[type="range"]`, dashed warning outline) with live `MutationObserver` updates.
+- **Extensible & host-decoupled**: Supports `labels` (i18n overrides for `title`, `hint`, `close`, `dragHint`, `nativeButtons`, `nativeSliders`), `container`, `mountLayer` (for top-layer modal/popover promotion), `nativeControls`, `extraGroups`, `defaultOpen`, and `onClose`.
 
 ## Repository & Agent Skills
 

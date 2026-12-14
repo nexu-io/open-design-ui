@@ -63,6 +63,10 @@
       "types": "./dist/cn.d.ts",
       "import": "./dist/cn.js"
     },
+    "./inspector": {
+      "types": "./dist/inspector.d.ts",
+      "import": "./dist/inspector.js"
+    },
     "./icons": {
       "types": "./dist/icons.d.ts",
       "import": "./dist/icons.js"

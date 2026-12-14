@@ -59,6 +59,8 @@ try {
     'dist/button.d.ts',
     'dist/icon-button.js',
     'dist/slider.js',
+    'dist/inspector.js',
+    'dist/inspector.d.ts',
     'dist/icons.js',
     'dist/icons.d.ts',
     'dist/icons/icon-base.js',
@@ -110,10 +112,11 @@ try {
   );
   await writeFile(
     path.join(consumerDir, 'src/App.tsx'),
-    `import { useState } from 'react';
+    `import { lazy, Suspense, useState, type ComponentProps } from 'react';
 import { Button, type ButtonProps } from 'open-design-ui/button';
 import { IconButton } from 'open-design-ui/icon-button';
 import { Slider } from 'open-design-ui/slider';
+import { ComponentInspector, type ComponentInspectorProps } from 'open-design-ui/inspector';
 import { RiVolumeMuteLine, type IconProps } from 'open-design-ui/icons';
 import RiSunLineDirect from 'open-design-ui/icons/sun-line';
 import iconManifest from 'open-design-ui/icons/manifest.json';
@@ -122,7 +125,16 @@ import registry from 'open-design-ui/registry.json';
 import tokens from 'open-design-ui/tokens.json';
 import 'open-design-ui/styles.css';
 
-export function App(props: Pick<ButtonProps, 'size'> & { iconSize?: IconProps['size'] }) {
+const LazyInspector = lazy(() => import('open-design-ui/inspector'));
+type VerifiedLabels = ComponentProps<typeof ComponentInspector>['labels'] & ComponentProps<typeof LazyInspector>['labels'];
+
+export function App(
+  props: Pick<ButtonProps, 'size'> & {
+    iconSize?: IconProps['size'];
+    inspectorLabels?: ComponentInspectorProps['labels'] & VerifiedLabels;
+    debugUi?: boolean;
+  },
+) {
   const [value, setValue] = useState(50);
   const primitiveCount = Object.keys(tokens.primitives.shared).length + Object.keys(tokens.primitives.themes.light).length;
   return (
@@ -133,6 +145,12 @@ export function App(props: Pick<ButtonProps, 'size'> & { iconSize?: IconProps['s
       <IconButton type="button" aria-label="Mute" icon={<RiVolumeMuteLine size={props.iconSize} />} />
       <RiSunLineDirect size="sm" />
       <Slider label="Opacity" min={0} max={100} value={value} onCommit={setValue} />
+      {props.debugUi ? (
+        <Suspense fallback={null}>
+          <LazyInspector labels={props.inspectorLabels} />
+        </Suspense>
+      ) : null}
+      {false && <ComponentInspector labels={props.inspectorLabels} />}
     </div>
   );
 }
@@ -165,10 +183,35 @@ export function App(props: Pick<ButtonProps, 'size'> & { iconSize?: IconProps['s
   await run(esbuildBin, [
     path.join(consumerDir, 'src/App.tsx'),
     '--bundle',
+    '--splitting',
     '--format=esm',
     '--jsx=automatic',
-    `--outfile=${path.join(consumerDir, 'bundle.js')}`,
+    `--outdir=${path.join(consumerDir, 'bundle')}`,
   ], { cwd: consumerDir });
+
+  // Verify consumers using only core controls never pull optional inspector code
+  await writeFile(
+    path.join(consumerDir, 'src/core-only.tsx'),
+    `import { Button } from 'open-design-ui';
+export const CoreOnly = () => <Button type="button">Save</Button>;
+`,
+  );
+  const coreOnlyBundlePath = path.join(consumerDir, 'core-only.bundle.js');
+  await run(esbuildBin, [
+    path.join(consumerDir, 'src/core-only.tsx'),
+    '--bundle',
+    '--format=esm',
+    '--jsx=automatic',
+    '--external:react',
+    '--external:react-dom',
+    '--external:react/jsx-runtime',
+    '--external:@base-ui/react',
+    '--external:@base-ui/react/*',
+    '--external:cn',
+    `--outfile=${coreOnlyBundlePath}`,
+  ], { cwd: consumerDir });
+  const coreOnlyBundle = await readFile(coreOnlyBundlePath, 'utf8');
+  assert.ok(!coreOnlyBundle.includes('odui-inspector'), 'Main barrel must not pull optional inspector code');
 
   // Verify single-icon import tree-shakes cleanly (< 4 kB minified, no unused icons leaked)
   await writeFile(
@@ -245,6 +288,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { Button } from 'open-design-ui/button';
 import { IconButton } from 'open-design-ui/icon-button';
 import { Slider } from 'open-design-ui/slider';
+import ComponentInspector from 'open-design-ui/inspector';
 import { RiVolumeMuteLine } from 'open-design-ui/icons';
 
 const html = renderToStaticMarkup(
@@ -254,8 +298,10 @@ const html = renderToStaticMarkup(
     React.createElement(Button, { type: 'button', variant: 'primary' }, 'Save'),
     React.createElement(IconButton, { type: 'button', 'aria-label': 'Mute', icon: React.createElement(RiVolumeMuteLine) }),
     React.createElement(Slider, { label: 'Opacity', min: 0, max: 100, value: 40, onCommit: () => {} }),
+    React.createElement(ComponentInspector),
   ),
 );
+assert.ok(!html.includes('odui-inspector'));
 assert.ok(html.includes('data-odui-component="button"'));
 assert.ok(html.includes('data-odui-component="icon-button"'));
 assert.ok(html.includes('data-odui-component="slider"'));

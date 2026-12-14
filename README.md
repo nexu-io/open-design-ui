@@ -131,6 +131,7 @@ Pick the CSS entrypoint that fits your host application:
 | `open-design-ui/theme.css` | Tailwind CSS v4 host apps | Imports `tokens.css`, registers `@theme static` semantic utilities (`bg-surface`, `text-text-0`, `h-ctl`, `text-step-*`), and reduced-motion-safe `@utility duration-*` |
 | `open-design-ui/fonts.css` | Apps matching Open Design typography | Optional bundled `Albert Sans` (variable) & `IBM Plex Mono` (`woff2`, SIL OFL) |
 | `open-design-ui/cn` | Callers merging custom control/type classes | `tailwind-merge` helper aware of `text-step-*` and `ctl`/`ctl-sm`/`ctl-lg` scales |
+| `open-design-ui/inspector` | On-demand `?debug=ui` migration auditing | Optional lazy-loadable runtime overlay outlining mounted `open-design-ui` controls (solid) and native controls (dashed), with self-contained themed styles, `labels`, `mountLayer`, `nativeControls`, and `extraGroups` |
 | `open-design-ui/icons` | Unified icons across apps & agents | 3,229 tree-shakable `Ri*` icons (Remix Icon 4.9.1) + custom `Od*` slot, default `16px`, `currentColor`, auto ARIA |
 | `open-design-ui/icons/manifest.json` | AI agents & icon pickers | Lightweight icon metadata index (`export`, `name`, `category`, `style`, `source`) |
 | `open-design-ui/registry.json` | AI agents & runtime inspectors | Machine-readable component metadata, imports, dependencies, and examples |

@@ -131,6 +131,7 @@ Token 默认在 `:root` 自动生效（同时向后兼容 `[data-odui]` 与 `[da
 | `open-design-ui/theme.css` | 已使用 Tailwind CSS v4 的宿主应用 | 引入 `tokens.css`、注册 `@theme static` 语义类（`bg-surface`、`text-text-0`、`h-ctl`、`text-step-*`）以及自动响应减少动态效果的 `@utility duration-*` |
 | `open-design-ui/fonts.css` | 需要对齐 Open Design 默认字体的应用 | 可选本地字体 `Albert Sans` 与 `IBM Plex Mono`（`woff2`，SIL OFL） |
 | `open-design-ui/cn` | 需要安全覆盖自定义字阶/控件高度类名的调用方 | 识别 `text-step-*` 与 `ctl`/`ctl-sm`/`ctl-lg` 的 `tailwind-merge` 封装 |
+| `open-design-ui/inspector` | 按需开启的 `?debug=ui` 迁移巡检 | 可懒加载的运行时控件检查器，实线高亮已接入控件、虚线高亮未迁移原生控件，样式自包含并支持 `labels`、`mountLayer`、`nativeControls`、`extraGroups` |
 | `open-design-ui/icons` | 业务与 Agent 统一图标入口 | 3,229 个按需可树摇的 `Ri*` 图标（Remix Icon 4.9.1）与定制 `Od*` 扩展口，默认 `16px`、`currentColor` 与自动无障碍语义 |
 | `open-design-ui/icons/manifest.json` | AI Agent 与图标检索 | 轻量图标索引（`export`、`name`、`category`、`style`、`source`） |
 | `open-design-ui/registry.json` | AI Agent 与运行时 UI 检查器 | 组件导入路径、源码、依赖与示例的机器可读清单 |

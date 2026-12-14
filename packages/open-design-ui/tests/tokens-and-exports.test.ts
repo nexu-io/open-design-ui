@@ -57,6 +57,10 @@ describe("design tokens and registry contract", () => {
       expect(item.import).toBe(`open-design-ui/${item.name}`);
     }
     expect(manifest.exports["./registry.json"]).toBe("./registry.json");
+    expect(manifest.exports["./inspector"]).toEqual({
+      types: "./dist/inspector.d.ts",
+      import: "./dist/inspector.js",
+    });
     expect(manifest.exports["./icons"]).toEqual({
       types: "./dist/icons.d.ts",
       import: "./dist/icons.js",
