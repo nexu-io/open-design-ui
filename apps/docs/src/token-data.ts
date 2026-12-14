@@ -6,7 +6,7 @@ export type ThemeMode = 'system' | 'light' | 'dark';
 export interface ColorEntry {
   name: string;
   label: string;
-  group: 'neutral' | 'functional' | 'brand';
+  group: 'surface' | 'neutral' | 'functional' | 'brand';
   subGroup?: 'status' | 'tags';
   cssValue: string;
   hex: string;
@@ -19,6 +19,13 @@ export interface NumericEntry {
   value: number;
   usage?: string;
 }
+
+const SURFACES = [
+  ['shell', '导航背景'],
+  ['bg', '页面背景'],
+  ['card', '卡片背景'],
+  ['raised', '浮层背景'],
+] as const;
 
 const COLOR_LABELS: Record<string, string> = {
   Error: '错误',
@@ -97,6 +104,11 @@ export function getColorEntries(theme: ResolvedTheme): ColorEntry[] {
   };
 
   return [
+    ...SURFACES.map(([role, label]) => {
+      const value = tokens.themes[theme][role];
+      const color = value.replace(/^var\(--(N\d+)\)$/, (_, key: string) => palette[key]);
+      return { ...make(`motion-${role}`, 'surface', color), label };
+    }),
     ...NEUTRAL_KEYS.map((k) => make(k, 'neutral', palette[k])),
     ...STATUS_KEYS.map((k) => make(k, 'functional', palette[k], 'status')),
     ...TAG_KEYS.map((k) => make(k, 'functional', palette[k], 'tags')),
@@ -123,8 +135,12 @@ export const spacingEntries: NumericEntry[] = SPACING_KEYS.map((name) => ({
   value: Number.parseInt(primShared[name], 10),
 }));
 
-export const TOTAL_PRIMITIVE_COUNT =
-  Object.keys(primShared).length + Object.keys(primThemes.light).length;
+export const TOTAL_TOKEN_COUNT =
+  Object.keys(primShared).length + Object.keys(primThemes.light).length + SURFACES.length;
+
+function surfaceTokens(theme: ResolvedTheme, prefix = '') {
+  return Object.fromEntries(SURFACES.map(([role]) => [prefix + role, tokens.themes[theme][role]]));
+}
 
 export function compositeColor(hex: string, alpha: number, bgHex: string): string {
   const base = bgHex.slice(1).match(/../g)!.map((x) => Number.parseInt(x, 16));
@@ -170,11 +186,11 @@ export function buildExportCss(): string {
       .map(([k, v]) => `  --${k}: ${v};`)
       .join('\n');
 
-  const lightAll = { ...primShared, ...primThemes.light };
-  const darkAll = { ...primShared, ...primThemes.dark };
+  const lightAll = { ...primShared, ...primThemes.light, ...surfaceTokens('light', 'motion-') };
+  const darkAll = { ...primShared, ...primThemes.dark, ...surfaceTokens('dark', 'motion-') };
 
   return [
-    `/* 开放设计 · ${TOTAL_PRIMITIVE_COUNT} 个设计变量（与 open-design-ui/tokens.css 保持单一信源） */`,
+    `/* 开放设计 · ${TOTAL_TOKEN_COUNT} 个设计变量（与 open-design-ui/tokens.css 保持单一信源） */`,
     ':root {',
     block(lightAll),
     '}',
@@ -192,6 +208,7 @@ export function buildExportJson(): string {
       name: 'Open Design UI',
       schemaVersion: tokens.$schemaVersion,
       primitives: tokens.primitives,
+      themes: { light: surfaceTokens('light'), dark: surfaceTokens('dark') },
     },
     null,
     2,

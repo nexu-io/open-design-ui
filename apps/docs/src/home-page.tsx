@@ -29,7 +29,7 @@ import { Slider } from 'open-design-ui/slider';
 import { CodeBlock } from './code-block';
 import { useCopyFeedback } from './copy-button';
 import { DocLink, navigate } from './navigation';
-import { TOTAL_PRIMITIVE_COUNT } from './token-data';
+import { TOTAL_TOKEN_COUNT } from './token-data';
 
 const INSTALL_CMD = 'npm install open-design-ui';
 
@@ -314,7 +314,7 @@ export function HomePage({
         <div className="home-section-head">
           <h2 id="home-foundations-heading">设计基础</h2>
           <button type="button" className="home-section-link" onClick={onOpenExport}>
-            导出 {TOTAL_PRIMITIVE_COUNT} 个变量 <RiArrowRightLine size={14} />
+            导出 {TOTAL_TOKEN_COUNT} 个变量 <RiArrowRightLine size={14} />
           </button>
         </div>
 

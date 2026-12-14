@@ -191,6 +191,7 @@
   --motion-bg: var(--N0);
   --motion-inset: var(--N3);
   --motion-panel: var(--N1);
+  --motion-card: var(--N1);
   --motion-raised: var(--N0);
   --motion-hover: var(--N3);
   --motion-border: var(--N4);
@@ -276,6 +277,7 @@
   --motion-bg: var(--N0);
   --motion-inset: var(--N0);
   --motion-panel: var(--N1);
+  --motion-card: #242424;
   --motion-raised: var(--N1);
   --motion-hover: var(--N2);
   --motion-border: var(--N2);
@@ -361,6 +363,7 @@
   --motion-bg: var(--N0);
   --motion-inset: var(--N3);
   --motion-panel: var(--N1);
+  --motion-card: var(--N1);
   --motion-raised: var(--N0);
   --motion-hover: var(--N3);
   --motion-border: var(--N4);
@@ -447,6 +450,7 @@
     --motion-bg: var(--N0);
     --motion-inset: var(--N0);
     --motion-panel: var(--N1);
+    --motion-card: #242424;
     --motion-raised: var(--N1);
     --motion-hover: var(--N2);
     --motion-border: var(--N2);
