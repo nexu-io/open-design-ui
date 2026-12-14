@@ -16,12 +16,12 @@ permissions:
   deployments: write
 
 concurrency:
-  group: docs-cloudflare-pages
+  group: docs-cloudflare-workers
   cancel-in-progress: false
 
 jobs:
   deploy:
-    name: Deploy docs to Cloudflare Pages
+    name: Deploy docs to Cloudflare Workers
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -39,9 +39,10 @@ jobs:
           SITE_URL: https://ui.open-design.ai
         run: npm run build:docs
 
-      - name: Publish to Cloudflare Pages
+      - name: Publish to Cloudflare Workers
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy apps/docs/dist --project-name=${{ vars.CLOUDFLARE_PAGES_PROJECT || 'open-design-ui' }} --branch=main --commit-dirty=true
+          wranglerVersion: '4.173.1'
+          command: deploy --config apps/docs/wrangler.jsonc --name=${{ vars.CLOUDFLARE_WORKER_NAME || 'open-design-ui' }}
