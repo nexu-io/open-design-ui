@@ -1,4 +1,5 @@
 import registry from 'open-design-ui/registry.json';
+import { radiusEntries, spacingEntries, textEntries } from './token-data';
 
 export interface RouteMeta {
   path: string;
@@ -20,17 +21,17 @@ const STATIC_ROUTES: RouteMeta[] = [
   {
     path: '/radius',
     title: '圆角 · Open Design UI',
-    description: '10 档圆角设计变量。',
+    description: `${radiusEntries.length} 档圆角设计变量。`,
   },
   {
     path: '/text',
     title: '文本 · Open Design UI',
-    description: '字体家族与 11 档字号设计变量。',
+    description: `字体家族与 ${textEntries.length} 档字号设计变量。`,
   },
   {
     path: '/spacing',
     title: '间距 · Open Design UI',
-    description: '11 档间距设计变量。',
+    description: `${spacingEntries.length} 档间距设计变量。`,
   },
   {
     path: '/icons',

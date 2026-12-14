@@ -40,11 +40,18 @@ function initGit(dir, branch = 'main') {
   return git;
 }
 
-test('loadTokenCatalog reads open-design-ui/tokens.json & registry.json with 62 primitives and 8/12/16/20px radius scale', () => {
+test('loadTokenCatalog reads open-design-ui/tokens.json & registry.json primitives dynamically with 8/12/16/20px radius scale', () => {
   clearTokenCatalogCache();
   const catalog = loadTokenCatalog();
+  const rawTokens = JSON.parse(readFileSync(catalog.tokensPath, 'utf8'));
+  const expectedPrimitives = new Set([
+    ...Object.keys(rawTokens.primitives.shared),
+    ...Object.keys(rawTokens.primitives.themes.light),
+    ...Object.keys(rawTokens.primitives.themes.dark),
+  ]);
 
-  assert.equal(catalog.primitiveTokens.size, 62);
+  assert.ok(expectedPrimitives.size > 0);
+  assert.equal(catalog.primitiveTokens.size, expectedPrimitives.size);
   for (const prim of ['--N0', '--N11', '--B5', '--T0', '--T10', '--r1', '--r2', '--r3', '--r4', '--r5', '--full', '--Spacing', '--Spacing-11', '--Error', '--Link', '--Tags1']) {
     assert.ok(catalog.primitiveTokens.has(prim), `Missing primitive ${prim}`);
   }
@@ -199,7 +206,7 @@ export function Good({ width }: { width: number }) {
   assert.deepEqual(good.messages, []);
 });
 
-test('Stylelint preset enforces tokens, 62 primitives, !important, updated lengths, and canonical color-mix without duplicates', async (t) => {
+test('Stylelint preset enforces tokens, primitives, !important, updated lengths, and canonical color-mix without duplicates', async (t) => {
   const dir = createTempProject(t);
   const config = createStylelintConfig({ rootDir: dir });
 
@@ -262,10 +269,37 @@ test('Stylelint preset enforces tokens, 62 primitives, !important, updated lengt
   assert.ok(byLine.get(13)?.some((w) => w.rule === 'odui/valid-design-token' && w.text.includes('--N99')));
   assert.ok(byLine.get(14)?.some((w) => w.rule === 'odui/valid-design-token' && w.text.includes('--N0')));
 
-  // Lines 16-28 (.good using --motion-* tokens, 62 primitives, and canonical 10% color-mix) produce 0 warnings.
+  // Lines 16-28 (.good using --motion-* tokens, primitives, and canonical 10% color-mix) produce 0 warnings.
   for (let line = 16; line <= 28; line++) {
     assert.equal(byLine.has(line), false, `Unexpected warning on valid CSS line ${line}: ${JSON.stringify(byLine.get(line))}`);
   }
+});
+
+test('newly added primitives in tokensFile are dynamically accepted by loadTokenCatalog and Stylelint', async (t) => {
+  const dir = createTempProject(t);
+  const baseCatalog = loadTokenCatalog();
+  const extendedTokens = JSON.parse(readFileSync(baseCatalog.tokensPath, 'utf8'));
+  extendedTokens.primitives.shared.B999 = '#072108';
+  extendedTokens.primitives.themes.light.Tags999 = '#FF4D94';
+  extendedTokens.primitives.themes.dark.Tags999 = 'rgb(255 77 148 / 0.65)';
+
+  const customTokensPath = path.join(dir, 'tokens.extended.json');
+  writeFileSync(customTokensPath, JSON.stringify(extendedTokens, null, 2));
+
+  clearTokenCatalogCache();
+  const extendedCatalog = loadTokenCatalog({ rootDir: dir, tokensFile: customTokensPath });
+  assert.equal(extendedCatalog.primitiveTokens.size, baseCatalog.primitiveTokens.size + 2);
+  assert.ok(extendedCatalog.primitiveTokens.has('--B999'));
+  assert.ok(extendedCatalog.primitiveTokens.has('--Tags999'));
+
+  const stylelintConfig = createStylelintConfig({ rootDir: dir, tokensFile: customTokensPath });
+  const res = await stylelint.lint({
+    cwd: dir,
+    config: stylelintConfig,
+    codeFilename: path.join(dir, 'src/features/ExtendedTokens.css'),
+    code: `.badge {\n  color: var(--B999);\n  background: var(--Tags999);\n}\n`,
+  });
+  assert.deepEqual(res.results[0].warnings, []);
 });
 
 test('custom registryFile, extraTokenFiles, and domainsDir overlays work dynamically', async (t) => {
