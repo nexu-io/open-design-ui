@@ -11,13 +11,24 @@ const run = promisify(execFile);
 const pkgRoot = fileURLToPath(new URL('../', import.meta.url));
 const repoRoot = path.resolve(pkgRoot, '../..');
 
+function parsePackResult(stdout) {
+  const parsed = JSON.parse(stdout);
+  if (Array.isArray(parsed)) return parsed[0];
+  if (parsed && typeof parsed.filename === 'string' && Array.isArray(parsed.files)) return parsed;
+  const entry = Object.values(parsed ?? {}).find(
+    (item) => item && typeof item.filename === 'string' && Array.isArray(item.files),
+  );
+  if (!entry) throw new Error(`Unexpected npm pack --json output: ${stdout.slice(0, 300)}`);
+  return entry;
+}
+
 const tempDir = await mkdtemp(path.join(tmpdir(), 'odui-smoke-'));
 try {
   // Pack the library tarball without mutating the workspace
   const { stdout: packStdout } = await run('npm', ['pack', '--json', '--pack-destination', tempDir], {
     cwd: pkgRoot,
   });
-  const [{ filename, files }] = JSON.parse(packStdout);
+  const { filename, files } = parsePackResult(packStdout);
   const tarball = path.join(tempDir, filename);
 
   // Verify tarball stays clean (no docs site, no tests, no private artifacts or generator scripts)
