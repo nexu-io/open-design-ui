@@ -5,14 +5,14 @@ This repository uses [Changesets](https://github.com/changesets/changesets) and 
 ## One-time setup (public repository)
 
 1. Make `nexu-io/open-design-ui` **Public** on GitHub.
-2. On [npmjs.com/package/open-design-ui/access](https://www.npmjs.com/package/open-design-ui/access), add a **Trusted Publisher** for GitHub Actions:
+2. On [npmjs.com/package/open-design-ui/access](https://www.npmjs.com/package/open-design-ui/access) and [npmjs.com/package/open-design-ui-lint/access](https://www.npmjs.com/package/open-design-ui-lint/access), add a **Trusted Publisher** for GitHub Actions on each package:
    - **Organization / user**: `nexu-io`
    - **Repository**: `open-design-ui`
    - **Workflow filename**: `release.yml`
-3. Configure **Cloudflare Pages** deployment (`ui.open-design.ai`):
-   - Create a Direct Upload Cloudflare Pages project named `open-design-ui` (or override via repo variable `CLOUDFLARE_PAGES_PROJECT`) and bind custom domain `ui.open-design.ai`.
-   - Set repository Actions secrets `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` (scoped to `Account -> Cloudflare Pages -> Edit`).
-   - `.github/workflows/docs.yml` builds `apps/docs/dist` and deploys on pushes to `main` (or manual `workflow_dispatch`).
+3. Configure **Cloudflare Workers (Static Assets)** deployment (`ui.open-design.ai`):
+   - Create an assets-only Cloudflare Worker named `open-design-ui` (or override via repo variable `CLOUDFLARE_WORKER_NAME`) and bind custom domain `ui.open-design.ai` in the Cloudflare Dashboard (kept intact because `apps/docs/wrangler.jsonc` intentionally omits `routes`).
+   - Set repository Actions secrets `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` (scoped to `Account -> Workers Scripts -> Edit`).
+   - `.github/workflows/docs.yml` builds `apps/docs/dist` and deploys via `wrangler deploy --config apps/docs/wrangler.jsonc` on pushes to `main` (or manual `workflow_dispatch`).
 
 ## Stable release
 
