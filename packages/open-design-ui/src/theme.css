@@ -12,6 +12,7 @@
   --color-input: var(--motion-panel);
   --color-surface: var(--motion-panel);
   --color-surface-alt: var(--motion-panel);
+  --color-card: var(--design-card);
   --color-raised: var(--motion-raised);
   --color-hover: var(--motion-hover);
   --color-press: var(--motion-border);

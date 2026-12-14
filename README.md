@@ -127,7 +127,7 @@ Pick the CSS entrypoint that fits your host application:
 | Entrypoint | Best for | What it contains |
 | --- | --- | --- |
 | `open-design-ui/styles.css` | Standalone React apps (with or without Tailwind) | Compiled component utilities + semantic tokens + `[data-odui-component]` scoped reset (no global preflight) |
-| `open-design-ui/tokens.css` | Any web/CSS consumer needing raw design variables | Pure `--motion-*` custom properties (99 shared + 52 light/dark pairs + floating surface & scrim variables) |
+| `open-design-ui/tokens.css` | Any web/CSS consumer needing raw design variables | Shared and themed `--motion-*` properties, including surfaces and scrims |
 | `open-design-ui/theme.css` | Tailwind CSS v4 host apps | Imports `tokens.css`, registers `@theme static` semantic utilities (`bg-surface`, `text-text-0`, `h-ctl`, `text-step-*`), and reduced-motion-safe `@utility duration-*` |
 | `open-design-ui/fonts.css` | Apps matching Open Design typography | Optional bundled `Albert Sans` (variable) & `IBM Plex Mono` (`woff2`, SIL OFL) |
 | `open-design-ui/cn` | Callers merging custom control/type classes | `tailwind-merge` helper aware of `text-step-*` and `ctl`/`ctl-sm`/`ctl-lg` scales |
@@ -135,6 +135,8 @@ Pick the CSS entrypoint that fits your host application:
 | `open-design-ui/icons` | Unified icons across apps & agents | 3,229 tree-shakable `Ri*` icons (Remix Icon 4.9.1) + custom `Od*` slot, default `16px`, `currentColor`, auto ARIA |
 | `open-design-ui/icons/manifest.json` | AI agents & icon pickers | Lightweight icon metadata index (`export`, `name`, `category`, `style`, `source`) |
 | `open-design-ui/registry.json` | AI agents & runtime inspectors | Machine-readable component metadata, imports, dependencies, and examples |
+
+Use `--design-shell` for navigation and `--design-bg` for the page. Inline cards and prompt composers use `--design-card` (Tailwind `bg-card`). Menus and popovers use `--design-raised`. In dark mode, the page, card and raised surfaces resolve to `#121212`, `#242424` and `#353535` respectively. The corresponding `--motion-*` surface names remain available as compatibility aliases.
 
 ---
 

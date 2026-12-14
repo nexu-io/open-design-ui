@@ -22,7 +22,7 @@
   font-display: swap;
 }
 
-/* 对齐设计站 site-theme.css，完全建立在 open-design-ui/tokens.css 的 62 个设计变量之上 */
+/* Use the same theme tokens as the published component library. */
 :root {
   --sidebar-width: 228px;
   --theme-btn-w: 32px;
@@ -32,7 +32,7 @@
   --page: var(--N0);
   --shell: var(--N2);
   --container: var(--N0);
-  --card: var(--N1);
+  --card: var(--design-card);
   --sunken: var(--N3);
   --modal: var(--N0);
   --foreground: var(--N11);
@@ -71,7 +71,7 @@
   --page: var(--N0);
   --shell: var(--N0);
   --container: var(--N1);
-  --card: var(--N1);
+  --card: var(--design-card);
   --sunken: var(--N0);
   --modal: var(--N1);
   --foreground: var(--N11);
@@ -570,6 +570,7 @@ main { min-width: 0; outline: none; }
 .swatch-value { font: 500 var(--T0) var(--motion-font-mono); color: var(--foreground-tertiary); }
 .swatch-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--Spacing-4);

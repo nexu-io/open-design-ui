@@ -20,21 +20,30 @@ export function renderDesignTokens(tokens) {
   const primLight = tokens.primitives?.themes?.light ?? {};
   const primDark = tokens.primitives?.themes?.dark ?? {};
 
+  // Keep existing consumers on the same values at every theme boundary.
+  const surfaceRoles = new Set(tokens.surfaceRoles ?? []);
+  function themedDeclarations(theme, indent = '  ') {
+    return Object.entries(theme).map(([role, value]) => {
+      if (!surfaceRoles.has(role)) return `${indent}--motion-${role}: ${value};`;
+      return `${indent}--design-${role}: ${value};\n${indent}--motion-${role}: var(--design-${role});`;
+    }).join('\n');
+  }
+
   const sharedBlock = joinBlocks([
     declarations(primShared, '  ', ''),
     declarations(tokens.shared, '  ', 'motion-'),
   ]);
   const lightBlock = joinBlocks([
     declarations(primLight, '  ', ''),
-    declarations(tokens.themes.light, '  ', 'motion-'),
+    themedDeclarations(tokens.themes.light),
   ]);
   const darkBlock = joinBlocks([
     declarations(primDark, '  ', ''),
-    declarations(tokens.themes.dark, '  ', 'motion-'),
+    themedDeclarations(tokens.themes.dark),
   ]);
   const darkMediaBlock = joinBlocks([
     declarations(primDark, '    ', ''),
-    declarations(tokens.themes.dark, '    ', 'motion-'),
+    themedDeclarations(tokens.themes.dark, '    '),
   ]);
 
   const tokensCss = `${header}

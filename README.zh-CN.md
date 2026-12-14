@@ -127,7 +127,7 @@ Token 默认在 `:root` 自动生效（同时向后兼容 `[data-odui]` 与 `[da
 | 入口 | 适用场景 | 包含内容 |
 | --- | --- | --- |
 | `open-design-ui/styles.css` | 开箱即用的 React 应用（无论是否使用 Tailwind） | 预编译组件工具类 + 语义 Token + `[data-odui-component]` 局部重置（无全局 Preflight） |
-| `open-design-ui/tokens.css` | 只需要原始 CSS 变量的任意项目 | 纯 `--motion-*` 变量（99 项基础 + 52 组深浅主题 + 浮层/遮罩变量） |
+| `open-design-ui/tokens.css` | 只需要原始 CSS 变量的任意项目 | 共享与深浅主题 `--motion-*` 变量，包含背景层级和遮罩 |
 | `open-design-ui/theme.css` | 已使用 Tailwind CSS v4 的宿主应用 | 引入 `tokens.css`、注册 `@theme static` 语义类（`bg-surface`、`text-text-0`、`h-ctl`、`text-step-*`）以及自动响应减少动态效果的 `@utility duration-*` |
 | `open-design-ui/fonts.css` | 需要对齐 Open Design 默认字体的应用 | 可选本地字体 `Albert Sans` 与 `IBM Plex Mono`（`woff2`，SIL OFL） |
 | `open-design-ui/cn` | 需要安全覆盖自定义字阶/控件高度类名的调用方 | 识别 `text-step-*` 与 `ctl`/`ctl-sm`/`ctl-lg` 的 `tailwind-merge` 封装 |
@@ -135,6 +135,8 @@ Token 默认在 `:root` 自动生效（同时向后兼容 `[data-odui]` 与 `[da
 | `open-design-ui/icons` | 业务与 Agent 统一图标入口 | 3,229 个按需可树摇的 `Ri*` 图标（Remix Icon 4.9.1）与定制 `Od*` 扩展口，默认 `16px`、`currentColor` 与自动无障碍语义 |
 | `open-design-ui/icons/manifest.json` | AI Agent 与图标检索 | 轻量图标索引（`export`、`name`、`category`、`style`、`source`） |
 | `open-design-ui/registry.json` | AI Agent 与运行时 UI 检查器 | 组件导入路径、源码、依赖与示例的机器可读清单 |
+
+导航使用 `--design-shell`，页面使用 `--design-bg`，内嵌卡片和提示词输入框使用 `--design-card`（Tailwind 类名为 `bg-card`），菜单与浮层使用 `--design-raised`。深色模式下，页面、卡片、浮层依次为 `#121212`、`#242424`、`#353535`。这四个背景色保留对应的 `--motion-*` 兼容别名。
 
 ---
 

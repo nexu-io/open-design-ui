@@ -48,6 +48,10 @@ test('loadTokenCatalog reads open-design-ui/tokens.json & registry.json with 62 
   for (const prim of ['--N0', '--N11', '--B5', '--T0', '--T10', '--r1', '--r2', '--r3', '--r4', '--r5', '--full', '--Spacing', '--Spacing-11', '--Error', '--Link', '--Tags1']) {
     assert.ok(catalog.primitiveTokens.has(prim), `Missing primitive ${prim}`);
   }
+  for (const role of ['shell', 'bg', 'card', 'raised']) {
+    assert.ok(catalog.allCssTokens.has(`--design-${role}`));
+    assert.ok(catalog.sharedMotionTokens.has(`--motion-${role}`));
+  }
   for (const motion of ['--motion-panel', '--motion-text', '--motion-floating-surface', '--motion-dialog-scrim', '--motion-radius-md', '--motion-space-12']) {
     assert.ok(catalog.sharedMotionTokens.has(motion), `Missing motion token ${motion}`);
   }

@@ -12,7 +12,7 @@ import {
   radiusEntries,
   spacingEntries,
   textEntries,
-  TOTAL_PRIMITIVE_COUNT,
+  TOTAL_TOKEN_COUNT,
   type ColorEntry,
   type NumericEntry,
   type ResolvedTheme,
@@ -205,7 +205,7 @@ export function ExportTokensDialog({
         </button>
       </div>
       <div className="dialog-body">
-        <p>共 {TOTAL_PRIMITIVE_COUNT} 个变量，包含浅色与深色模式。</p>
+        <p>共 {TOTAL_TOKEN_COUNT} 个变量，包含基础变量和背景层级的浅色与深色值。</p>
         <div className="tab-strip" role="tablist" aria-label="导出格式">
           <button
             type="button"
@@ -252,6 +252,7 @@ export function ColorsPage({
 }) {
   const copy = useCopyAction();
   const all = getColorEntries(theme);
+  const surfaces = all.filter((e) => e.group === 'surface');
   const neutrals = all.filter((e) => e.group === 'neutral');
   const statusColors = all.filter((e) => e.subGroup === 'status');
   const tagColors = all.filter((e) => e.subGroup === 'tags');
@@ -325,6 +326,14 @@ export function ColorsPage({
           </button>
         </div>
       </div>
+
+      <section id="colors-surfaces" className="docs-section">
+        <div className="section-heading">
+          <h2>背景层级</h2>
+          <span className="count">{surfaces.length}</span>
+        </div>
+        {renderGrid(surfaces)}
+      </section>
 
       <section id="colors-neutral" className="docs-section">
         <div className="section-heading">
