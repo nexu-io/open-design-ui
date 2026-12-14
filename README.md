@@ -198,7 +198,7 @@ open-design-ui/
 ├── skills/                         # Root Agent Skills (open-design-ui, odui-dev, odui-build, odui-check)
 ├── docs/assets/                    # README light/dark vector artwork
 ├── .changeset/                     # Changesets versioning & changelog config
-└── .github/workflows/              # CI gate, manual OIDC release & Cloudflare Workers docs deploy
+└── .github/workflows/              # CI gate, Changesets OIDC release & Cloudflare Workers docs deploy
 ```
 
 ---

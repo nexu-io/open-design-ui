@@ -1,8 +1,12 @@
 name: Release
 
-# Manual trigger by default so pushes to `main` never publish npm packages before release review.
-# Add `push: { branches: [main] }` when ready for automatic Changesets version PRs and publishing.
+# Automatically opens/updates the Changesets version PR on pushes to `main` and publishes to npm
+# once that version PR is merged. Manual `workflow_dispatch` remains available for stable re-runs
+# and canary snapshots.
 on:
+  push:
+    branches:
+      - main
   workflow_dispatch:
     inputs:
       mode:
@@ -26,7 +30,7 @@ concurrency:
 jobs:
   release:
     name: Version & publish stable
-    if: inputs.mode == 'stable'
+    if: github.event_name == 'push' || inputs.mode == 'stable'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -61,7 +65,7 @@ jobs:
 
   canary:
     name: Publish canary snapshot
-    if: inputs.mode == 'canary'
+    if: github.event_name == 'workflow_dispatch' && inputs.mode == 'canary'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

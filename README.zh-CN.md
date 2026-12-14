@@ -198,7 +198,7 @@ open-design-ui/
 ├── skills/                         # 根目录 Agent Skills（open-design-ui、odui-dev、odui-build、odui-check）
 ├── docs/assets/                    # README 深浅主题自适应矢量图
 ├── .changeset/                     # Changesets 版本与变更日志配置
-└── .github/workflows/              # CI 门禁、手动 OIDC 发版与 Cloudflare Workers 文档部署
+└── .github/workflows/              # CI 门禁、Changesets OIDC 发版与 Cloudflare Workers 文档部署
 ```
 
 ---
