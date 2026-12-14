@@ -91,8 +91,8 @@ async function main() {
     await writeFile(path.join(distDir, 'sitemap.xml'), buildSitemap(PRERENDER_ROUTES, siteUrl), 'utf8');
 
     // Only GitHub Pages uses 404.html fallback (write empty shell template so client routes cleanly without mismatch);
-    // Cloudflare Pages serves static route HTML natively with 200.
-    if (process.env.GITHUB_ACTIONS) {
+    // Cloudflare Pages serves static route HTML natively with 200 and falls back to index.html when 404.html is absent.
+    if (process.env.GITHUB_PAGES === 'true') {
       await writeFile(path.join(distDir, '404.html'), template, 'utf8');
     }
 
