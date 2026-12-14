@@ -43,7 +43,7 @@ describe("design tokens and registry contract", () => {
     expect(dark.card).toBe("#242424");
     expect(dark.raised).toBe("var(--N1)");
     expect(tokens.shared["floating-surface"]).toBe("var(--motion-raised)");
-    expect(tokens.theme["color-card"]).toBe("var(--motion-card)");
+    expect(tokens.theme["color-card"]).toBe("var(--design-card)");
   });
 
   it("keeps dark semantic focus/status roles opaque and separate from translucent Figma primitives", () => {

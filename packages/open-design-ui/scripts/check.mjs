@@ -64,12 +64,17 @@ async function main() {
   const darkKeys = Object.keys(tokens.themes.dark).sort();
   assert.deepEqual(lightKeys, darkKeys, 'Light and dark themes must declare the exact same semantic keys');
 
+  for (const role of tokens.surfaceRoles) {
+    assert.ok(lightKeys.includes(role), `Unknown design surface ${role}`);
+  }
+
   // 3. Zero dangling var(--*) references across tokens.json
   const definedVars = new Set([
     ...Object.keys(primShared).map(k => `--${k}`),
     ...Object.keys(primLight).map(k => `--${k}`),
     ...Object.keys(tokens.shared).map(k => `--motion-${k}`),
     ...lightKeys.map(k => `--motion-${k}`),
+    ...tokens.surfaceRoles.map(k => `--design-${k}`),
     ...Object.keys(tokens.theme).map(k => `--${k}`),
   ]);
   for (const [section, entries] of [
@@ -123,6 +128,7 @@ async function main() {
       ...Object.entries(primShared).map(([k, v]) => [`--${k}`, v]),
       ...Object.entries(primPalette).map(([k, v]) => [`--${k}`, v]),
       ...Object.entries(tokens.shared).map(([k, v]) => [`--motion-${k}`, v]),
+      ...tokens.surfaceRoles.map(k => [`--design-${k}`, palette[k]]),
       ...Object.entries(palette).map(([k, v]) => [`--motion-${k}`, v]),
     ]);
     const pageBgHex = resolveColorHex(palette.bg, lookup);

@@ -32,7 +32,7 @@
   --page: var(--N0);
   --shell: var(--N2);
   --container: var(--N0);
-  --card: var(--motion-card);
+  --card: var(--design-card);
   --sunken: var(--N3);
   --modal: var(--N0);
   --foreground: var(--N11);
@@ -71,7 +71,7 @@
   --page: var(--N0);
   --shell: var(--N0);
   --container: var(--N1);
-  --card: var(--motion-card);
+  --card: var(--design-card);
   --sunken: var(--N0);
   --modal: var(--N1);
   --foreground: var(--N11);

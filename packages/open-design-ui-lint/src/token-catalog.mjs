@@ -224,6 +224,10 @@ function ingestTokenJson(json, { varValues, primitiveTokens, sharedMotionTokens,
   addGroup(json.primitives?.themes?.light, '--', [primitiveTokens, allCssTokens, ...extra]);
   addGroup(json.primitives?.themes?.dark, '--', [primitiveTokens, allCssTokens, ...extra]);
 
+  for (const role of json.surfaceRoles ?? []) {
+    recordVar(`--design-${role}`, json.themes?.light?.[role], [allCssTokens, ...extra]);
+  }
+
   // Semantic `--motion-*` tokens
   addGroup(json.shared, '--motion-', [sharedMotionTokens, allCssTokens, ...extra]);
   addGroup(json.themes?.light, '--motion-', [sharedMotionTokens, allCssTokens, ...extra]);

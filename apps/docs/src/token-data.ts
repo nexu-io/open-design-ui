@@ -107,7 +107,7 @@ export function getColorEntries(theme: ResolvedTheme): ColorEntry[] {
     ...SURFACES.map(([role, label]) => {
       const value = tokens.themes[theme][role];
       const color = value.replace(/^var\(--(N\d+)\)$/, (_, key: string) => palette[key]);
-      return { ...make(`motion-${role}`, 'surface', color), label };
+      return { ...make(`design-${role}`, 'surface', color), label };
     }),
     ...NEUTRAL_KEYS.map((k) => make(k, 'neutral', palette[k])),
     ...STATUS_KEYS.map((k) => make(k, 'functional', palette[k], 'status')),
@@ -186,8 +186,8 @@ export function buildExportCss(): string {
       .map(([k, v]) => `  --${k}: ${v};`)
       .join('\n');
 
-  const lightAll = { ...primShared, ...primThemes.light, ...surfaceTokens('light', 'motion-') };
-  const darkAll = { ...primShared, ...primThemes.dark, ...surfaceTokens('dark', 'motion-') };
+  const lightAll = { ...primShared, ...primThemes.light, ...surfaceTokens('light', 'design-') };
+  const darkAll = { ...primShared, ...primThemes.dark, ...surfaceTokens('dark', 'design-') };
 
   return [
     `/* 开放设计 · ${TOTAL_TOKEN_COUNT} 个设计变量（与 open-design-ui/tokens.css 保持单一信源） */`,
@@ -208,6 +208,7 @@ export function buildExportJson(): string {
       name: 'Open Design UI',
       schemaVersion: tokens.$schemaVersion,
       primitives: tokens.primitives,
+      surfaceRoles: tokens.surfaceRoles,
       themes: { light: surfaceTokens('light'), dark: surfaceTokens('dark') },
     },
     null,

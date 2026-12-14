@@ -136,7 +136,7 @@ Pick the CSS entrypoint that fits your host application:
 | `open-design-ui/icons/manifest.json` | AI agents & icon pickers | Lightweight icon metadata index (`export`, `name`, `category`, `style`, `source`) |
 | `open-design-ui/registry.json` | AI agents & runtime inspectors | Machine-readable component metadata, imports, dependencies, and examples |
 
-Use `--motion-shell` for navigation and `--motion-bg` for the page. Inline cards and prompt composers use `--motion-card` (Tailwind `bg-card`). Menus and popovers use `--motion-raised`. In dark mode, the page, card and raised surfaces resolve to `#121212`, `#242424` and `#353535` respectively.
+Use `--design-shell` for navigation and `--design-bg` for the page. Inline cards and prompt composers use `--design-card` (Tailwind `bg-card`). Menus and popovers use `--design-raised`. In dark mode, the page, card and raised surfaces resolve to `#121212`, `#242424` and `#353535` respectively. The corresponding `--motion-*` surface names remain available as compatibility aliases.
 
 ---
 

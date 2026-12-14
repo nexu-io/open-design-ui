@@ -136,7 +136,7 @@ Token 默认在 `:root` 自动生效（同时向后兼容 `[data-odui]` 与 `[da
 | `open-design-ui/icons/manifest.json` | AI Agent 与图标检索 | 轻量图标索引（`export`、`name`、`category`、`style`、`source`） |
 | `open-design-ui/registry.json` | AI Agent 与运行时 UI 检查器 | 组件导入路径、源码、依赖与示例的机器可读清单 |
 
-导航使用 `--motion-shell`，页面使用 `--motion-bg`，内嵌卡片和提示词输入框使用 `--motion-card`（Tailwind 类名为 `bg-card`），菜单与浮层使用 `--motion-raised`。深色模式下，页面、卡片、浮层依次为 `#121212`、`#242424`、`#353535`。
+导航使用 `--design-shell`，页面使用 `--design-bg`，内嵌卡片和提示词输入框使用 `--design-card`（Tailwind 类名为 `bg-card`），菜单与浮层使用 `--design-raised`。深色模式下，页面、卡片、浮层依次为 `#121212`、`#242424`、`#353535`。这四个背景色保留对应的 `--motion-*` 兼容别名。
 
 ---
 
