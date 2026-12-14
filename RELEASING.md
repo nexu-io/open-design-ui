@@ -9,11 +9,14 @@ This repository uses [Changesets](https://github.com/changesets/changesets) and 
    - **Organization / user**: `nexu-io`
    - **Repository**: `open-design-ui`
    - **Workflow filename**: `release.yml`
-3. Enable **GitHub Pages** (`Settings -> Pages -> Source: GitHub Actions`) to publish `apps/docs` automatically on pushes to `main`.
+3. Configure **Cloudflare Pages** deployment (`ui.open-design.ai`):
+   - Create a Direct Upload Cloudflare Pages project named `open-design-ui` (or override via repo variable `CLOUDFLARE_PAGES_PROJECT`) and bind custom domain `ui.open-design.ai`.
+   - Set repository Actions secrets `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` (scoped to `Account -> Cloudflare Pages -> Edit`).
+   - `.github/workflows/docs.yml` builds `apps/docs/dist` and deploys on pushes to `main` (or manual `workflow_dispatch`).
 
 ## Stable release
 
-> By default `.github/workflows/release.yml` and `.github/workflows/docs.yml` use `workflow_dispatch` (manual trigger) so pushes to `main` never publish accidentally before npm Trusted Publishing and GitHub Pages are configured.
+> By default `.github/workflows/release.yml` uses `workflow_dispatch` (manual trigger) so pushes to `main` never publish npm packages accidentally before release review.
 
 1. Include a changeset in your PR (`npm run changeset`).
 2. Merge to `main`, then trigger **Release** (`mode: stable`) in GitHub Actions (or add `push: { branches: [main] }` to `release.yml` once ready for automatic releases).
