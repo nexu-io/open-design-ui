@@ -1,8 +1,7 @@
 name: Release
 
-# Manual trigger while the repository is private / before npm publishing is enabled.
-# Once nexu-io/open-design-ui is public and bound as an npm Trusted Publisher,
-# you can also add `push: { branches: [main] }` for automatic Changesets releases.
+# Manual trigger by default so pushes to `main` never publish npm packages before release review.
+# Add `push: { branches: [main] }` when ready for automatic Changesets version PRs and publishing.
 on:
   workflow_dispatch:
     inputs:

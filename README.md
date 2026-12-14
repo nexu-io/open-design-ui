@@ -197,7 +197,7 @@ open-design-ui/
 ├── skills/                         # Root Agent Skills (open-design-ui, odui-dev, odui-build, odui-check)
 ├── docs/assets/                    # README light/dark vector artwork
 ├── .changeset/                     # Changesets versioning & changelog config
-└── .github/workflows/              # CI gate, manual OIDC release & GitHub Pages docs deploy
+└── .github/workflows/              # CI gate, manual OIDC release & Cloudflare Workers docs deploy
 ```
 
 ---
@@ -205,6 +205,6 @@ open-design-ui/
 ## Contributing, Releasing & Provenance
 
 - **Contributors & designers**: See [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md).
-- **Maintainers & releases**: See [RELEASING.md](RELEASING.md) for Changesets, canary snapshots, and npm OIDC Trusted Publishing setup.
+- **Maintainers & releases**: See [RELEASING.md](RELEASING.md) for versioning/compatibility policy, Changesets releases, and canary snapshots.
 - **Provenance**: Extracted into a standalone workspace from [`nexu-io/openmotion`](https://github.com/nexu-io/openmotion) (PRs #655, #688, #687, #693) and `open-design` (`20c49e75c`).
 - **License**: [Apache-2.0](LICENSE). Bundled fonts are licensed under SIL OFL 1.1 (see [`packages/open-design-ui/fonts/NOTICES.txt`](packages/open-design-ui/fonts/NOTICES.txt)); `open-design-ui/icons` uses Remix Icon 4.9.1 under Remix Icon License v1.0 (see [`packages/open-design-ui/remix-icon-NOTICE.txt`](packages/open-design-ui/remix-icon-NOTICE.txt)).
