@@ -31,6 +31,61 @@ const COMPONENT_META: Record<string, { label: string; group: 'controls' | 'icons
     group: 'controls',
     desc: '连续数值滑块，支持实时预览、提交回调与键盘微调。',
   },
+  alert: {
+    label: '警告提示',
+    group: 'controls',
+    desc: '支持 5 种语义变体、标题与描述、自定义操作槽及可关闭交互。',
+  },
+  avatar: {
+    label: '头像',
+    group: 'controls',
+    desc: '支持图片自动回退、5 档预设或像素尺寸、圆形/圆角方形与头像组折叠。',
+  },
+  badge: {
+    label: '徽标',
+    group: 'controls',
+    desc: '数字角标、溢出上限与状态圆点，支持包裹元素或独立展示。',
+  },
+  divider: {
+    label: '分割线',
+    group: 'controls',
+    desc: '水平/垂直细线，支持实线与虚线、4 档线色阶与内嵌标题位置。',
+  },
+  space: {
+    label: '间距',
+    group: 'controls',
+    desc: '基于间距 Token 的弹性排版容器，支持换行、对齐与子项分隔符。',
+  },
+  typography: {
+    label: '排版',
+    group: 'controls',
+    desc: '统一的标题、段落、行内文本与链接排版原语，覆盖字阶与行高节奏。',
+  },
+  tabs: {
+    label: '标签页',
+    group: 'controls',
+    desc: '基于 Base UI 的标签切换，支持线条/胶囊/卡片变体、横纵方向与滑动指示器。',
+  },
+  breadcrumb: {
+    label: '面包屑',
+    group: 'controls',
+    desc: '层级路径导航，支持自定义分隔符、省略折叠与当前页无障碍语义。',
+  },
+  pagination: {
+    label: '分页',
+    group: 'controls',
+    desc: '支持自动省略折叠、受控/非受控页码、简洁模式与每页条数切换。',
+  },
+  dropdown: {
+    label: '下拉菜单',
+    group: 'controls',
+    desc: '基于 Base UI Menu 的操作菜单，支持分组、快捷键、子菜单与危险项。',
+  },
+  popover: {
+    label: '气泡卡片',
+    group: 'controls',
+    desc: '基于 Base UI Popover 的锚定浮层，支持 12 方向定位与可选指向箭头。',
+  },
 };
 
 function ExampleCard({

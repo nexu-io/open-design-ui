@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, 
 import registry from 'open-design-ui/registry.json';
 import { version as packageVersion } from '../../../packages/open-design-ui/package.json';
 import { ComponentsPage } from './components-page';
+import { componentDocs } from './examples';
 import { CopyFeedback } from './copy-button';
 import { ContributionGuide, guideSections } from './handbook';
 import { HomePage } from './home-page';
@@ -266,9 +267,12 @@ function SearchDialog({
     }
 
     const componentEntries = [
-      { id: 'button', title: 'Button 按钮', desc: 'open-design-ui/button', icon: 'cursor-line' as IconName },
-      { id: 'icon-button', title: 'IconButton 图标按钮', desc: 'open-design-ui/icon-button', icon: 'music-2-line' as IconName },
-      { id: 'slider', title: 'Slider 滑块', desc: 'open-design-ui/slider', icon: 'equalizer-line' as IconName },
+      ...registry.items.map((item) => ({
+        id: item.name,
+        title: item.title,
+        desc: item.import,
+        icon: (componentDocs[item.name]?.icon ?? 'apps-2-line') as IconName,
+      })),
       { id: 'icons', title: 'Icon 图标', desc: 'open-design-ui/icons', icon: 'shapes-line' as IconName },
     ];
     for (const comp of componentEntries) {
