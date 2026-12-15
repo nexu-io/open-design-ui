@@ -1,5 +1,17 @@
 # open-design-ui
 
+## 0.2.0
+
+### Minor Changes
+
+- 10da1bc: Add 11 new foundation React components from OpenDesign Components v33 with subpath exports, registry entries, docs demos, and full unit/a11y/Tailwind coverage: `Alert`, `Avatar` (+ `AvatarGroup`), `Badge`, `Divider`, `Space`, `Typography` (`Title`/`Paragraph`/`Text`/`Link`), `Tabs`, `Breadcrumb`, `Pagination`, `Dropdown`, and `Popover`.
+- 361fbfd: Add `--od-border-faint` (with `--motion-border-faint` compatibility alias) and the Tailwind utility `border-border-faint` for decorative panel and card outlines. The new role uses `#282828` in dark mode and N2 in light mode. Existing border colors stay unchanged.
+- 85bb7ec: Unify semantic CSS design tokens under the canonical `--od-*` prefix and add `[data-od-ui]` root selector support to align with `od-platform`, while retaining transitional `--motion-*` and `--design-*` compatibility aliases across every theme boundary.
+
+  Migration note: compatibility aliases are one-way (`--motion-*` / `--design-*` resolve to `var(--od-*)`), and `open-design-ui/theme.css` plus component/inspector styles now read `--od-*` directly. Existing consumers that only _read_ `var(--motion-*)` or `var(--design-*)` continue working without changes; hosts that previously customized themes by _overriding_ `--motion-*` or `--design-*` should update those overrides to `--od-*`.
+
+  Also updates `open-design-ui-lint` (`sharedOdTokens`, `--od-*` / `--design-*` validation, domain-prefix overlap protection, and `var(--od-*)` suggestions), inspector styles, and docs exports.
+
 ## 0.1.1
 
 ### Patch Changes
