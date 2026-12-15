@@ -71,6 +71,14 @@ try {
     'dist/pagination.js',
     'dist/dropdown.js',
     'dist/popover.js',
+    'dist/flex.js',
+    'dist/grid.js',
+    'dist/layout.js',
+    'dist/masonry.js',
+    'dist/splitter.js',
+    'dist/menu.js',
+    'dist/blur.js',
+    'dist/dark-mode.js',
     'dist/inspector.js',
     'dist/inspector.d.ts',
     'dist/icons.js',
@@ -153,6 +161,14 @@ import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbP
 import { Pagination } from 'open-design-ui/pagination';
 import { Dropdown, DropdownContent, DropdownItem, DropdownTrigger } from 'open-design-ui/dropdown';
 import { Popover, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger } from 'open-design-ui/popover';
+import { Flex } from 'open-design-ui/flex';
+import { Col, Grid } from 'open-design-ui/grid';
+import { Layout } from 'open-design-ui/layout';
+import { Masonry } from 'open-design-ui/masonry';
+import { Splitter } from 'open-design-ui/splitter';
+import { Menu } from 'open-design-ui/menu';
+import { Blur } from 'open-design-ui/blur';
+import { DarkMode } from 'open-design-ui/dark-mode';
 import { ComponentInspector, type ComponentInspectorProps } from 'open-design-ui/inspector';
 import { RiVolumeMuteLine, type IconProps } from 'open-design-ui/icons';
 import RiSunLineDirect from 'open-design-ui/icons/sun-line';
@@ -203,6 +219,14 @@ export function App(
       <Pagination total={40} defaultPage={1} />
       <Dropdown><DropdownTrigger>Menu</DropdownTrigger><DropdownContent><DropdownItem>Item</DropdownItem></DropdownContent></Dropdown>
       <Popover><PopoverTrigger>Info</PopoverTrigger><PopoverContent><PopoverTitle>Tip</PopoverTitle><PopoverDescription>Details</PopoverDescription></PopoverContent></Popover>
+      <Flex gap="sm"><span /><span /></Flex>
+      <Grid gutter="sm"><Col span={12}>A</Col><Col span={12}>B</Col></Grid>
+      <Layout><Layout.Header>H</Layout.Header><Layout.Content as="div">C</Layout.Content></Layout>
+      <Masonry columns={2}><Masonry.Item>1</Masonry.Item><Masonry.Item>2</Masonry.Item></Masonry>
+      <Splitter defaultSizes={[50, 50]}><Splitter.Panel>L</Splitter.Panel><Splitter.Panel>R</Splitter.Panel></Splitter>
+      <Menu defaultValue="a"><Menu.Item value="a">Home</Menu.Item></Menu>
+      <Blur variant="progressive" direction="bottom">Overlay</Blur>
+      <DarkMode defaultValue="system" />
       {props.debugUi ? (
         <Suspense fallback={null}>
           <LazyInspector labels={props.inspectorLabels} />
@@ -357,6 +381,14 @@ import { Breadcrumb, BreadcrumbItem, BreadcrumbList, BreadcrumbPage } from 'open
 import { Pagination } from 'open-design-ui/pagination';
 import { Dropdown, DropdownTrigger } from 'open-design-ui/dropdown';
 import { Popover, PopoverTrigger } from 'open-design-ui/popover';
+import { Flex } from 'open-design-ui/flex';
+import { Col, Grid } from 'open-design-ui/grid';
+import { Layout } from 'open-design-ui/layout';
+import { Masonry } from 'open-design-ui/masonry';
+import { Splitter } from 'open-design-ui/splitter';
+import { Menu } from 'open-design-ui/menu';
+import { Blur } from 'open-design-ui/blur';
+import { DarkMode } from 'open-design-ui/dark-mode';
 import ComponentInspector from 'open-design-ui/inspector';
 import { RiVolumeMuteLine } from 'open-design-ui/icons';
 
@@ -386,6 +418,19 @@ const html = renderToStaticMarkup(
     React.createElement(Pagination, { total: 30, defaultPage: 1 }),
     React.createElement(Dropdown, null, React.createElement(DropdownTrigger, null, 'Actions')),
     React.createElement(Popover, null, React.createElement(PopoverTrigger, null, 'Info')),
+    React.createElement(Flex, { gap: 'sm' }, React.createElement('span', null, 'F')),
+    React.createElement(Grid, { gutter: 'sm' }, React.createElement(Col, { span: 12 }, 'G')),
+    React.createElement(Layout, null, React.createElement(Layout.Content, { as: 'div' }, 'L')),
+    React.createElement(Masonry, { columns: 2 }, React.createElement(Masonry.Item, null, 'M')),
+    React.createElement(
+      Splitter,
+      { defaultSizes: [50, 50] },
+      React.createElement(Splitter.Panel, null, 'S1'),
+      React.createElement(Splitter.Panel, null, 'S2'),
+    ),
+    React.createElement(Menu, { defaultValue: 'a' }, React.createElement(Menu.Item, { value: 'a' }, 'Nav')),
+    React.createElement(Blur, { variant: 'backdrop' }, 'Glass'),
+    React.createElement(DarkMode, { defaultValue: 'system' }),
     React.createElement(ComponentInspector),
   ),
 );
@@ -404,6 +449,14 @@ assert.ok(html.includes('data-odui-component="breadcrumb"'));
 assert.ok(html.includes('data-odui-component="pagination"'));
 assert.ok(html.includes('data-odui-component="dropdown"'));
 assert.ok(html.includes('data-odui-component="popover"'));
+assert.ok(html.includes('data-odui-component="flex"'));
+assert.ok(html.includes('data-odui-component="grid"'));
+assert.ok(html.includes('data-odui-component="layout"'));
+assert.ok(html.includes('data-odui-component="masonry"'));
+assert.ok(html.includes('data-odui-component="splitter"'));
+assert.ok(html.includes('data-odui-component="menu"'));
+assert.ok(html.includes('data-odui-component="blur"'));
+assert.ok(html.includes('data-odui-component="dark-mode"'));
 assert.ok(html.includes('data-odui-component="icon"'));
 assert.ok(html.includes('data-odui-icon="volume-mute-line"'));
 assert.ok(html.includes('width="16"'));
