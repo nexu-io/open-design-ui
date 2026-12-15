@@ -29,11 +29,11 @@
       "name": "icon-button",
       "type": "registry:ui",
       "title": "IconButton",
-      "description": "Trigger an action with a square, icon-only button.",
+      "description": "[Deprecated] Circular icon-only button compatibility wrapper. Prefer Button with icon and aria-label.",
       "source": "src/icon-button.tsx",
       "export": "IconButton",
       "import": "open-design-ui/icon-button",
-      "example": "<IconButton type=\"button\" aria-label=\"Add music\" icon={musicIcon} onClick={chooseFile} />",
+      "example": "<Button type=\"button\" variant=\"ghost\" aria-label=\"Add music\" icon={musicIcon} onClick={chooseFile} />",
       "dependencies": ["cn"],
       "files": [
         { "path": "src/icon-button.tsx", "type": "registry:ui" },
@@ -42,7 +42,7 @@
       ],
       "adoption": {
         "mode": "opt-in",
-        "review": "Check focus and hit areas in compact toolbars before enforcing IconButton globally."
+        "review": "Deprecated in favor of icon-only Button (<Button icon={...} aria-label=\"...\" />). Keep existing call sites working until major-version migration."
       }
     },
     {
@@ -218,14 +218,15 @@
       "name": "pagination",
       "type": "registry:ui",
       "title": "Pagination",
-      "description": "Navigate paged datasets with stable ellipsis folding, simple mode, and an optional page-size selector.",
+      "description": "Navigate paged datasets with circular active state, stable ellipsis folding, and a pill Dropdown page-size selector.",
       "source": "src/pagination.tsx",
       "export": "Pagination",
       "import": "open-design-ui/pagination",
       "example": "<Pagination total={200} page={page} pageSize={pageSize} showSizeChanger onChange={(p, s) => { setPage(p); setPageSize(s); }} />",
-      "dependencies": ["cn"],
+      "dependencies": ["@base-ui/react", "cn"],
       "files": [
         { "path": "src/pagination.tsx", "type": "registry:ui" },
+        { "path": "src/dropdown.tsx", "type": "registry:ui" },
         { "path": "src/cn.ts", "type": "registry:lib" }
       ],
       "adoption": {
@@ -408,7 +409,7 @@
       "name": "dark-mode",
       "type": "registry:ui",
       "title": "DarkMode",
-      "description": "Switch between system, light, and dark appearance modes with keyboard radiogroup semantics and optional document sync.",
+      "description": "Switch between system, light, and dark appearance modes with sliding indicator pill, keyboard radiogroup semantics, and optional document sync.",
       "source": "src/dark-mode.tsx",
       "export": "DarkMode",
       "import": "open-design-ui/dark-mode",
@@ -421,6 +422,25 @@
       "adoption": {
         "mode": "opt-in",
         "review": "Confirm document target opt-in, localStorage key coordination, and SSR flash prevention before enforcing DarkMode globally."
+      }
+    },
+    {
+      "name": "bend-slider",
+      "type": "registry:ui",
+      "title": "BendSlider",
+      "description": "Elastic curved-ruler slider with damped spring bend physics, serif readout, and full pointer/keyboard accessibility.",
+      "source": "src/bend-slider.tsx",
+      "export": "BendSlider",
+      "import": "open-design-ui/bend-slider",
+      "example": "<BendSlider label=\"Team seats\" min={0} max={60} value={seats} unit=\"seats\" onValueChange={setSeats} />",
+      "dependencies": ["cn"],
+      "files": [
+        { "path": "src/bend-slider.tsx", "type": "registry:ui" },
+        { "path": "src/cn.ts", "type": "registry:lib" }
+      ],
+      "adoption": {
+        "mode": "opt-in",
+        "review": "Use BendSlider for hero/pricing numeric pickers where vertical ruler space is available; keep standard Slider for dense inspector rows."
       }
     }
   ]

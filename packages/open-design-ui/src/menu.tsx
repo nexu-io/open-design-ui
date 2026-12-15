@@ -2,10 +2,11 @@
  * Menu — primary application navigation for horizontal top bars and vertical
  * sidebars, wearing Open Design UI's semantic tokens.
  *
- * Supports three visual variants (`pill`, `line`, `subtle`), two density sizes
- * (`sm`, `md`), optional leading icons and trailing badges, labeled groups,
- * collapsible sub-navigation (`MenuSub` / `MenuSubTrigger`), compact collapsed
- * vertical sidebars, and full arrow-key navigation.
+ * Supports four visual variants (`minimal` default matching v33 `.top-menu`,
+ * plus opt-in `pill`, `line`, and `subtle`), two density sizes (`sm`, `md`),
+ * optional leading icons and trailing badges, labeled groups, collapsible
+ * sub-navigation (`MenuSub` / `MenuSubTrigger`), compact collapsed vertical
+ * sidebars, and full arrow-key navigation.
  *
  * Every interactive state (`hover`, `active`, `focus-visible`) on `MenuItem`
  * and `MenuSubTrigger` is paired 1:1 with `data-[preview-state=hover|active|focus]`.
@@ -39,7 +40,7 @@ import type { PreviewState } from "./button.js";
 import { cn } from "./cn.js";
 
 export type MenuMode = "horizontal" | "vertical";
-export type MenuVariant = "pill" | "line" | "subtle";
+export type MenuVariant = "minimal" | "pill" | "line" | "subtle";
 export type MenuSize = "sm" | "md";
 
 interface IndicatorMetrics {
@@ -62,7 +63,7 @@ interface MenuContextValue {
 
 const MenuContext = createContext<MenuContextValue>({
   mode: "horizontal",
-  variant: "pill",
+  variant: "minimal",
   size: "md",
   collapsed: false,
   activeValue: undefined,
@@ -86,8 +87,8 @@ const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffec
 
 const menuFocus = cn(
   "outline-hidden",
-  "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent",
-  "data-[preview-state=focus]:outline-solid data-[preview-state=focus]:outline-2 data-[preview-state=focus]:outline-offset-1 data-[preview-state=focus]:outline-accent",
+  "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring",
+  "data-[preview-state=focus]:outline-solid data-[preview-state=focus]:outline-2 data-[preview-state=focus]:outline-offset-1 data-[preview-state=focus]:outline-ring",
 );
 
 const menuControlBase = cn(
@@ -103,18 +104,51 @@ const menuItemSizes: Record<MenuSize, string> = {
   md: "h-ctl-lg px-3 gap-2 text-step-14 leading-normal",
 };
 
+const menuMinimalHorizontalSizes: Record<MenuSize, string> = {
+  sm: "py-2 px-0 gap-1.5 text-step-12 leading-normal",
+  md: "py-2.5 px-0 gap-2 text-step-13 leading-normal",
+};
+
 const menuCollapsedItemSizes: Record<MenuSize, string> = {
   sm: "size-ctl px-0 justify-center text-step-12 leading-normal",
   md: "size-ctl-lg px-0 justify-center text-step-14 leading-normal",
 };
 
-function getListClasses(mode: MenuMode, variant: MenuVariant, collapsed: boolean): string {
+function hasMenuSubChild(nodes: ReactNode): boolean {
+  let found = false;
+  Children.forEach(nodes, (child) => {
+    if (found || !isValidElement(child)) return;
+    if (child.type === MenuSub) {
+      found = true;
+      return;
+    }
+    const childProps = child.props as { children?: ReactNode };
+    if (childProps?.children !== undefined && hasMenuSubChild(childProps.children)) {
+      found = true;
+    }
+  });
+  return found;
+}
+
+function getListClasses(
+  mode: MenuMode,
+  variant: MenuVariant,
+  collapsed: boolean,
+  hasSubmenu: boolean,
+): string {
   const isVertical = mode === "vertical";
   if (isVertical) {
     return cn(
       "relative m-0 p-0 list-none flex flex-col min-w-0 font-sans",
       collapsed ? "items-center gap-1" : "items-stretch gap-0.5",
       variant === "line" && !collapsed && "border-l border-border",
+    );
+  }
+
+  if (variant === "minimal") {
+    return cn(
+      "relative m-0 p-0 list-none flex flex-row items-stretch min-w-0 font-sans gap-6 sm:gap-8",
+      hasSubmenu ? "flex-wrap" : "overflow-x-auto",
     );
   }
 
@@ -139,6 +173,31 @@ function getItemClasses(
   const sizeClass = isCollapsedVertical ? menuCollapsedItemSizes[size] : menuItemSizes[size];
   const layoutClass = isVertical && !collapsed ? "w-full justify-start" : "justify-center";
   const indentClass = isVertical && !collapsed && depth > 0 ? "pl-8" : undefined;
+
+  if (variant === "minimal") {
+    if (isVertical) {
+      return cn(
+        menuControlBase,
+        sizeClass,
+        layoutClass,
+        indentClass,
+        "rounded-sm bg-transparent text-text-2 font-normal",
+        "not-data-[disabled]:hover:bg-(--od-nav-hover) not-data-[disabled]:hover:text-text-0",
+        "data-[preview-state=hover]:bg-(--od-nav-hover) data-[preview-state=hover]:text-text-0",
+        "not-data-[disabled]:active:scale-[0.98] data-[preview-state=active]:scale-[0.98]",
+        "data-[active]:bg-hover data-[active]:text-text-0 data-[active]:font-medium",
+      );
+    }
+
+    return cn(
+      menuControlBase,
+      menuMinimalHorizontalSizes[size],
+      "justify-center rounded-none bg-transparent text-text-2 font-normal",
+      "not-data-[disabled]:hover:text-text-0 data-[preview-state=hover]:text-text-0",
+      "not-data-[disabled]:active:text-text-0 data-[preview-state=active]:text-text-0",
+      "data-[active]:text-text-0 data-[active]:font-medium",
+    );
+  }
 
   if (variant === "pill") {
     if (isVertical) {
@@ -220,7 +279,19 @@ function getSubTriggerClasses(
   const isCollapsedVertical = isVertical && collapsed;
   const sizeClass = isCollapsedVertical ? menuCollapsedItemSizes[size] : menuItemSizes[size];
   const layoutClass = isVertical && !collapsed ? "w-full justify-start" : "justify-center";
-  const radiusClass = variant === "pill" ? "rounded-full" : "rounded-md";
+
+  if (variant === "minimal" && !isVertical) {
+    return cn(
+      menuControlBase,
+      menuMinimalHorizontalSizes[size],
+      "justify-center rounded-none bg-transparent text-text-2 font-normal",
+      "not-data-[disabled]:hover:text-text-0 data-[preview-state=hover]:text-text-0",
+      "not-data-[disabled]:active:text-text-0 data-[preview-state=active]:text-text-0",
+      "data-[open=true]:text-text-0 data-[open=true]:font-medium",
+    );
+  }
+
+  const radiusClass = variant === "pill" ? "rounded-full" : variant === "minimal" ? "rounded-sm" : "rounded-md";
 
   return cn(
     menuControlBase,
@@ -228,8 +299,9 @@ function getSubTriggerClasses(
     layoutClass,
     radiusClass,
     "bg-transparent text-text-2 font-normal",
-    "not-data-[disabled]:hover:bg-hover not-data-[disabled]:hover:text-text-0",
-    "data-[preview-state=hover]:bg-hover data-[preview-state=hover]:text-text-0",
+    variant === "minimal"
+      ? "not-data-[disabled]:hover:bg-(--od-nav-hover) not-data-[disabled]:hover:text-text-0 data-[preview-state=hover]:bg-(--od-nav-hover) data-[preview-state=hover]:text-text-0"
+      : "not-data-[disabled]:hover:bg-hover not-data-[disabled]:hover:text-text-0 data-[preview-state=hover]:bg-hover data-[preview-state=hover]:text-text-0",
     "not-data-[disabled]:active:scale-[0.98] data-[preview-state=active]:scale-[0.98]",
     "data-[open=true]:text-text-0 data-[open=true]:font-medium",
   );
@@ -310,7 +382,7 @@ const MenuRoot = forwardRef<HTMLElement, MenuProps>(
   (
     {
       mode = "horizontal",
-      variant = "pill",
+      variant = "minimal",
       size = "md",
       value: controlledValue,
       defaultValue,
@@ -355,6 +427,43 @@ const MenuRoot = forwardRef<HTMLElement, MenuProps>(
 
     const supportsSlidingIndicator = mode === "horizontal" && (variant === "pill" || variant === "line");
 
+    const measureIndicator = useCallback(() => {
+      const list = listRef.current;
+      if (!supportsSlidingIndicator || !list || !activeValue) {
+        setIndicator(null);
+        return;
+      }
+
+      const items = list.querySelectorAll<HTMLElement>('[data-odui-menu-control="item"]');
+      let activeEl: HTMLElement | null = null;
+      for (const item of items) {
+        if (item.closest("[data-odui-menu-sub-list]")) continue;
+        if (item.dataset.value === activeValue) {
+          activeEl = item;
+          break;
+        }
+      }
+      if (!activeEl || activeEl.offsetWidth === 0 || activeEl.offsetHeight === 0) {
+        setIndicator(null);
+        return;
+      }
+      const listRect = list.getBoundingClientRect();
+      const itemRect = activeEl.getBoundingClientRect();
+      const width = itemRect.width || activeEl.offsetWidth;
+      const height = itemRect.height || activeEl.offsetHeight;
+      if (width <= 0 || height <= 0) {
+        setIndicator(null);
+        return;
+      }
+      const left = itemRect.width > 0 ? itemRect.left - listRect.left : activeEl.offsetLeft;
+      const top = itemRect.height > 0 ? itemRect.top - listRect.top : activeEl.offsetTop;
+      setIndicator((prev) =>
+        prev && prev.left === left && prev.top === top && prev.width === width && prev.height === height
+          ? prev
+          : { left, top, width, height },
+      );
+    }, [activeValue, supportsSlidingIndicator]);
+
     useIsomorphicLayoutEffect(() => {
       const list = listRef.current;
       if (!supportsSlidingIndicator || !list || !activeValue) {
@@ -362,40 +471,19 @@ const MenuRoot = forwardRef<HTMLElement, MenuProps>(
         return;
       }
 
-      const measure = () => {
-        const items = list.querySelectorAll<HTMLElement>('[data-odui-menu-control="item"]');
-        let activeEl: HTMLElement | null = null;
-        for (const item of items) {
-          if (item.closest("[data-odui-menu-sub-list]")) continue;
-          if (item.dataset.value === activeValue) {
-            activeEl = item;
-            break;
-          }
-        }
-        if (!activeEl || activeEl.offsetWidth === 0 || activeEl.offsetHeight === 0) {
-          setIndicator(null);
-          return;
-        }
-        const listRect = list.getBoundingClientRect();
-        const itemRect = activeEl.getBoundingClientRect();
-        const width = itemRect.width || activeEl.offsetWidth;
-        const height = itemRect.height || activeEl.offsetHeight;
-        if (width <= 0 || height <= 0) {
-          setIndicator(null);
-          return;
-        }
-        const left = itemRect.width > 0 ? itemRect.left - listRect.left : activeEl.offsetLeft;
-        const top = itemRect.height > 0 ? itemRect.top - listRect.top : activeEl.offsetTop;
-        setIndicator({ left, top, width, height });
-      };
-
-      measure();
+      measureIndicator();
 
       if (typeof ResizeObserver === "undefined") return;
-      const observer = new ResizeObserver(measure);
+      const observer = new ResizeObserver(measureIndicator);
       observer.observe(list);
       return () => observer.disconnect();
-    }, [activeValue, supportsSlidingIndicator, size, variant, children]);
+    }, [activeValue, supportsSlidingIndicator, size, variant, measureIndicator]);
+
+    useIsomorphicLayoutEffect(() => {
+      if (supportsSlidingIndicator && activeValue) {
+        measureIndicator();
+      }
+    }, [children, supportsSlidingIndicator, activeValue, measureIndicator]);
 
     const handleKeyDown = (event: KeyboardEvent<HTMLElement>) => {
       onKeyDown?.(event);
@@ -483,7 +571,9 @@ const MenuRoot = forwardRef<HTMLElement, MenuProps>(
             "font-sans min-w-0",
             mode === "vertical"
               ? cn("flex flex-col gap-2", isCollapsed ? "w-fit items-center" : "w-full")
-              : "flex items-center gap-3",
+              : variant === "minimal"
+                ? "flex items-center bg-bg-0 gap-6 sm:gap-12 px-4 sm:px-8"
+                : "flex items-center gap-3",
             className,
           )}
           {...props}
@@ -500,7 +590,10 @@ const MenuRoot = forwardRef<HTMLElement, MenuProps>(
             data-slot="menu-list"
             data-mode={mode}
             data-variant={variant}
-            className={cn(getListClasses(mode, variant, isCollapsed), listClassName)}
+            className={cn(
+              getListClasses(mode, variant, isCollapsed, hasMenuSubChild(children)),
+              listClassName,
+            )}
           >
             {hasLiveIndicator && supportsSlidingIndicator ? (
               <li
@@ -918,6 +1011,16 @@ export const MenuSub = forwardRef<HTMLLIElement, MenuSubProps>(
     const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultOpen);
     const isOpen = isControlled ? controlledOpen : uncontrolledOpen;
     const listId = useId();
+    const subRef = useRef<HTMLLIElement | null>(null);
+
+    const setSubRefs = useCallback(
+      (node: HTMLLIElement | null) => {
+        subRef.current = node;
+        if (typeof ref === "function") ref(node);
+        else if (ref) ref.current = node;
+      },
+      [ref],
+    );
 
     const setOpen = useCallback(
       (next: boolean) => {
@@ -933,9 +1036,44 @@ export const MenuSub = forwardRef<HTMLLIElement, MenuSubProps>(
 
     const showList = isOpen && !parentContext.collapsed;
 
+    useEffect(() => {
+      if (!showList || parentContext.mode !== "horizontal") return;
+      const doc = subRef.current?.ownerDocument ?? document;
+      const handlePointerDown = (event: PointerEvent) => {
+        if (
+          subRef.current &&
+          event.target instanceof Node &&
+          !subRef.current.contains(event.target)
+        ) {
+          setOpen(false);
+        }
+      };
+      const handleKeyDown = (event: globalThis.KeyboardEvent) => {
+        if (event.key === "Escape") {
+          event.preventDefault();
+          setOpen(false);
+          subRef.current?.querySelector<HTMLButtonElement>('[data-slot="menu-sub-trigger"]')?.focus();
+        }
+      };
+      doc.addEventListener("pointerdown", handlePointerDown);
+      doc.addEventListener("keydown", handleKeyDown);
+      return () => {
+        doc.removeEventListener("pointerdown", handlePointerDown);
+        doc.removeEventListener("keydown", handleKeyDown);
+      };
+    }, [showList, parentContext.mode, setOpen]);
+
     const subContextValue = useMemo<MenuSubContextValue>(
       () => ({ open: isOpen, expanded: showList, disabled, controlsId: listId, toggle, setOpen }),
       [isOpen, showList, disabled, listId, toggle, setOpen],
+    );
+
+    const selectFromHorizontalSub = useCallback(
+      (nextValue: string) => {
+        parentContext.selectValue(nextValue);
+        setOpen(false);
+      },
+      [parentContext, setOpen],
     );
 
     const nestedMenuContext = useMemo<MenuContextValue>(
@@ -947,9 +1085,10 @@ export const MenuSub = forwardRef<HTMLLIElement, MenuSubProps>(
               variant: "subtle",
               hasLiveIndicator: false,
               depth: 0,
+              selectValue: selectFromHorizontalSub,
             }
           : { ...parentContext, depth: parentContext.depth + 1 },
-      [parentContext],
+      [parentContext, selectFromHorizontalSub],
     );
 
     const hasLabel = label !== undefined && label !== null && label !== false;
@@ -971,7 +1110,7 @@ export const MenuSub = forwardRef<HTMLLIElement, MenuSubProps>(
     return (
       <MenuSubContext.Provider value={subContextValue}>
         <li
-          ref={ref}
+          ref={setSubRefs}
           data-slot="menu-sub"
           data-value={value}
           data-open={showList ? "true" : "false"}

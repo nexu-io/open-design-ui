@@ -5,12 +5,12 @@ import { fileURLToPath } from "node:url";
 import { act } from "react";
 import { compile } from "tailwindcss";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
-import { Button, type ButtonSize, type ButtonVariant } from "../src/button.js";
-import { IconButton } from "../src/icon-button.js";
+import { Button, buttonIconSizes, type ButtonSize, type ButtonVariant } from "../src/button.js";
+import { IconButton, iconSizes, iconSizeStyles } from "../src/icon-button.js";
 import { cleanupMounted, mountHost } from "./mountHost.js";
 
-const VARIANTS: ButtonVariant[] = ["primary", "secondary", "danger", "ghost"];
-const SIZES: ButtonSize[] = ["sm", "md", "lg"];
+const STYLED_VARIANTS: ButtonVariant[] = ["primary", "secondary", "outline", "danger", "ghost"];
+const SIZES: ButtonSize[] = ["xs", "sm", "md", "lg"];
 
 afterEach(cleanupMounted);
 
@@ -48,28 +48,53 @@ function unresolved(candidates: string[]): string[] {
   return candidates.filter((candidate) => !css.includes(CSS.escape(candidate)));
 }
 
+function undefinedCssVars(candidates: string[]): string[] {
+  const tokensCss = readFileSync(path.join(SRC_DIR, "tokens.css"), "utf8");
+  const missing: string[] = [];
+  for (const candidate of candidates) {
+    for (const match of candidate.matchAll(/--[A-Za-z0-9-]+/g)) {
+      if (!tokensCss.includes(`${match[0]}:`)) missing.push(match[0]);
+    }
+  }
+  return missing;
+}
+
 describe("Button and IconButton classes", () => {
   it("emits only classes defined by the library stylesheet", () => {
     const emitted = new Set<string>();
-    for (const variant of VARIANTS) {
+    for (const variant of STYLED_VARIANTS) {
       for (const size of SIZES) {
         const host = mountHost(
           <>
-            <Button variant={variant} size={size}>
+            <Button variant={variant} size={size} icon={<svg />}>
               Export
+            </Button>
+            <Button variant={variant} size={size} icon={<svg />} aria-label="Icon only" />
+            <Button variant={variant} size={size} loading>
+              Saving
+            </Button>
+            <Button variant={variant} wide icon={<svg />}>
+              Continue
             </Button>
             <IconButton variant={variant} size={size} icon={null} aria-label="Zoom out" />
           </>,
         );
-        for (const el of host.querySelectorAll("button")) {
+        for (const el of host.querySelectorAll("*")) {
           for (const cls of el.classList) emitted.add(cls);
         }
         cleanupMounted();
       }
     }
 
-    expect(emitted.size).toBeGreaterThan(20);
+    const plainHost = mountHost(<Button variant="plain">Plain</Button>);
+    for (const el of plainHost.querySelectorAll("*")) {
+      for (const cls of el.classList) emitted.add(cls);
+    }
+    cleanupMounted();
+
+    expect(emitted.size).toBeGreaterThan(30);
     expect(unresolved([...emitted])).toEqual([]);
+    expect(undefinedCssVars([...emitted])).toEqual([]);
   });
 
   it("fails an undefined class so the stylesheet check is not vacuous", () => {
@@ -83,7 +108,7 @@ describe("Button and IconButton classes", () => {
     const classes = classesOf(mountHost(<Button size="md" className="text-step-11" />));
 
     expect(classes).toContain("text-step-11");
-    expect(classes).not.toContain("text-step-12");
+    expect(classes).not.toContain("text-step-14");
   });
 
   it("keeps every interactive state paired with data-preview-state", () => {
@@ -93,7 +118,7 @@ describe("Button and IconButton classes", () => {
       focus: ["focus-visible:"],
     };
 
-    for (const variant of VARIANTS) {
+    for (const variant of STYLED_VARIANTS) {
       const classes = classesOf(mountHost(<Button variant={variant}>Export</Button>));
       cleanupMounted();
 
@@ -110,6 +135,17 @@ describe("Button and IconButton classes", () => {
         expect(preview.length, `${variant} ${state}`).toBeGreaterThan(0);
       }
     }
+
+    // Plain button also maintains focus-visible parity
+    const plainClasses = classesOf(mountHost(<Button variant="plain">Plain</Button>));
+    const plainPreviewFocus = plainClasses
+      .filter((cls) => cls.startsWith("data-[preview-state=focus]:"))
+      .map((cls) => cls.slice("data-[preview-state=focus]:".length));
+    const plainRealFocus = plainClasses
+      .filter((cls) => cls.startsWith("focus-visible:"))
+      .map((cls) => cls.slice(cls.lastIndexOf(":") + 1));
+    expect([...plainPreviewFocus].sort()).toEqual([...plainRealFocus].sort());
+    expect(plainPreviewFocus.length).toBeGreaterThan(0);
   });
 
   it("uses a motion token that zeroes itself under prefers-reduced-motion", () => {
@@ -120,7 +156,92 @@ describe("Button and IconButton classes", () => {
   });
 });
 
-describe("Button and IconButton behaviour", () => {
+describe("Button and IconButton v33 alignment and behaviour", () => {
+  it("applies v33 pill geometry, semantic variants, outline border, and disabled tokens", () => {
+    const host = mountHost(
+      <>
+        <Button variant="primary">Primary</Button>
+        <Button variant="secondary">Secondary</Button>
+        <Button variant="outline">Outline</Button>
+        <Button variant="ghost">Ghost</Button>
+        <Button variant="danger">Danger</Button>
+      </>,
+    );
+    const [primary, secondary, outline, ghost, danger] = host.querySelectorAll("button");
+
+    for (const el of [primary, secondary, outline, ghost, danger]) {
+      expect(el.classList.contains("rounded-full")).toBe(true);
+      expect(el.classList.contains("disabled:bg-disabled")).toBe(true);
+      expect(el.classList.contains("disabled:text-foreground-disabled")).toBe(true);
+      expect(el.classList.contains("disabled:border-transparent")).toBe(true);
+      expect(el.classList.contains("disabled:opacity-40")).toBe(false);
+      expect(el.classList.contains("focus-visible:outline-ring")).toBe(true);
+      expect(el.classList.contains("enabled:active:translate-y-px")).toBe(true);
+    }
+
+    expect(primary.classList.contains("hf-od-primary")).toBe(true);
+    expect(primary.classList.contains("bg-accent")).toBe(true);
+    expect(primary.classList.contains("text-on-accent")).toBe(true);
+    expect(primary.classList.contains("enabled:hover:bg-accent-hover")).toBe(true);
+
+    expect(secondary.classList.contains("bg-hover")).toBe(true);
+    expect(secondary.classList.contains("text-text-0")).toBe(true);
+
+    expect(outline.classList.contains("border-outline-border")).toBe(true);
+    expect(outline.classList.contains("enabled:hover:bg-hover")).toBe(true);
+
+    expect(ghost.classList.contains("bg-transparent")).toBe(true);
+    expect(danger.classList.contains("bg-danger")).toBe(true);
+  });
+
+  it("supports xs/sm/md/lg responsive sizes, wide CTA mode, and circular IconButton sizes", () => {
+    expect(iconSizes).toBe(iconSizeStyles);
+
+    const host = mountHost(
+      <>
+        <Button size="xs">XS</Button>
+        <Button size="sm">SM</Button>
+        <Button size="md">MD</Button>
+        <Button size="lg">LG</Button>
+        <Button variant="primary" wide icon={<svg />}>
+          Continue with Google
+        </Button>
+        <IconButton size="xs" aria-label="XS icon" icon={<svg />} />
+        <IconButton size="sm" aria-label="SM icon" icon={<svg />} />
+        <IconButton size="md" aria-label="MD icon" icon={<svg />} />
+        <IconButton size="lg" aria-label="LG icon" icon={<svg />} />
+      </>,
+    );
+    const [xs, sm, md, lg, wide, iconXs, iconSm, iconMd, iconLg] =
+      host.querySelectorAll("button");
+
+    expect(xs.classList.contains("h-ctl")).toBe(true);
+    expect(sm.classList.contains("h-9")).toBe(true);
+    expect(sm.classList.contains("md:h-8")).toBe(true);
+    expect(md.classList.contains("h-10")).toBe(true);
+    expect(md.classList.contains("md:h-9")).toBe(true);
+    expect(lg.classList.contains("h-11")).toBe(true);
+    expect(lg.classList.contains("md:h-10")).toBe(true);
+
+    expect(wide.getAttribute("data-wide")).toBe("true");
+    expect(wide.classList.contains("w-56")).toBe(true);
+    expect(wide.classList.contains("h-12")).toBe(true);
+    expect(wide.classList.contains("md:h-9")).toBe(false);
+    expect(wide.classList.contains("px-(--Spacing-9)")).toBe(true);
+    expect(wide.classList.contains("text-step-16")).toBe(true);
+
+    for (const [el, sizeClass] of [
+      [iconXs, "size-ctl"],
+      [iconSm, "size-8"],
+      [iconMd, "size-9"],
+      [iconLg, "size-10"],
+    ] as const) {
+      expect(el.classList.contains("rounded-full")).toBe(true);
+      expect(el.classList.contains("p-0")).toBe(true);
+      expect(el.classList.contains(sizeClass)).toBe(true);
+    }
+  });
+
   it("keeps keyboard focus without imposing dimensions on variant=plain", () => {
     const host = mountHost(
       <>
@@ -132,8 +253,11 @@ describe("Button and IconButton behaviour", () => {
     );
     const [text, icon] = host.querySelectorAll("button");
     for (const control of [text, icon]) {
-      expect(control.classList.contains("focus-visible:outline-accent")).toBe(true);
-      expect(control.className).not.toMatch(/(?:h-ctl|size-ctl|whitespace-nowrap|inline-flex)/);
+      expect(control.classList.contains("focus-visible:outline-ring")).toBe(true);
+      expect(control.classList.contains("data-[preview-state=focus]:outline-ring")).toBe(true);
+      expect(control.className).not.toMatch(
+        /(?:h-ctl|size-ctl|size-8|size-9|size-10|whitespace-nowrap|inline-flex)/,
+      );
     }
     expect(text.classList.contains("text-left")).toBe(true);
     expect(icon.classList.contains("size-4")).toBe(true);
@@ -207,19 +331,74 @@ describe("Button and IconButton behaviour", () => {
     expect(button.getAttribute("data-preview-state")).toBe("hover");
   });
 
-  it("disables a loading Button and marks disabled IconButton for assistive tech", () => {
+  it("sets aria-busy and renders spinner on loading Button including outline loading surface", () => {
     const host = mountHost(
       <>
         <Button loading>Save</Button>
+        <Button variant="outline" loading>
+          Loading
+        </Button>
         <IconButton aria-label="Undo" icon={<svg />} disabled />
       </>,
     );
-    const [loadingBtn, disabledIconBtn] = host.querySelectorAll("button");
+    const [loadingBtn, outlineLoadingBtn, disabledIconBtn] = host.querySelectorAll("button");
 
     expect(loadingBtn.disabled).toBe(true);
     expect(loadingBtn.getAttribute("aria-disabled")).toBe("true");
+    expect(loadingBtn.getAttribute("aria-busy")).toBe("true");
+    expect(loadingBtn.querySelector('[data-slot="button-spinner"]')?.classList.contains("animate-spin")).toBe(
+      true,
+    );
+
+    expect(outlineLoadingBtn.disabled).toBe(true);
+    expect(outlineLoadingBtn.getAttribute("aria-busy")).toBe("true");
+    expect(outlineLoadingBtn.classList.contains("disabled:bg-bg-0")).toBe(true);
+    expect(outlineLoadingBtn.classList.contains("disabled:text-text-2")).toBe(true);
+    expect(outlineLoadingBtn.classList.contains("disabled:border-outline-border")).toBe(true);
+
     expect(disabledIconBtn.disabled).toBe(true);
     expect(disabledIconBtn.getAttribute("aria-disabled")).toBe("true");
+  });
+
+  it("renders circular icon-only geometry on Button when icon/loading is provided without children", () => {
+    expect(buttonIconSizes.md).toBe("size-10 md:size-9 p-0");
+
+    const host = mountHost(
+      <>
+        <Button variant="outline" size="xs" aria-label="XS" icon={<svg />} />
+        <Button variant="outline" size="sm" aria-label="SM" icon={<svg />} />
+        <Button variant="outline" size="md" aria-label="MD" icon={<svg />} />
+        <Button variant="ghost" size="lg" aria-label="Home" icon={<svg />} />
+        <Button variant="primary" size="md" aria-label="Loading" loading />
+        <Button variant="outline" size="md" icon={<svg />}>
+          With text
+        </Button>
+      </>,
+    );
+    const [xs, sm, md, lg, loadingOnly, withText] = host.querySelectorAll("button");
+
+    expect(xs.getAttribute("data-icon-only")).toBe("true");
+    expect(xs.classList.contains("size-ctl")).toBe(true);
+    expect(xs.classList.contains("p-0")).toBe(true);
+
+    expect(sm.getAttribute("data-icon-only")).toBe("true");
+    expect(sm.classList.contains("size-9")).toBe(true);
+    expect(sm.classList.contains("md:size-8")).toBe(true);
+
+    expect(md.getAttribute("data-icon-only")).toBe("true");
+    expect(md.classList.contains("size-10")).toBe(true);
+    expect(md.classList.contains("md:size-9")).toBe(true);
+
+    expect(lg.getAttribute("data-icon-only")).toBe("true");
+    expect(lg.classList.contains("size-11")).toBe(true);
+    expect(lg.classList.contains("md:size-10")).toBe(true);
+    expect(lg.querySelector("span")?.classList.contains("[&>svg]:size-(--T4)")).toBe(true);
+
+    expect(loadingOnly.getAttribute("data-icon-only")).toBe("true");
+    expect(loadingOnly.classList.contains("p-0")).toBe(true);
+
+    expect(withText.getAttribute("data-icon-only")).toBeNull();
+    expect(withText.classList.contains("px-4")).toBe(true);
   });
 
   it("keeps label and shortcut as direct flex children", () => {

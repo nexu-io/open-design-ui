@@ -56,9 +56,11 @@ Tokens activate automatically on `:root` (compatible with `[data-od-ui]`, `[data
 
 | Import | Purpose |
 | --- | --- |
-| `open-design-ui/button` | Native `<button>` with `primary`, `secondary`, `ghost`, `danger`, `plain` variants, `sm`/`md`/`lg` sizes, `icon`, and `loading` |
-| `open-design-ui/icon-button` | Square icon-only button (`24`/`28`/`32 px`); requires `aria-label` |
+| `open-design-ui/button` | Full-pill native `<button>` (`primary`, `secondary`, `outline`, `ghost`, `danger`, `plain`), sizes `xs`/`sm`/`md`/`lg` + `wide`, `icon`, and `loading` |
+| `open-design-ui/icon-button` | Circular icon-only button (`xs`/`sm`/`md`/`lg`: `28`/`32`/`36`/`40 px`); requires `aria-label` |
 | `open-design-ui/slider` | Base UI range slider with `onPreview`, `onCommit`, Escape / right-click drag abort, and keyboard navigation |
+| `open-design-ui/bend-slider` | Tactile 61-tick elastic SVG curve slider with spring lift, `DM Serif Text` readout, pointer capture, and keyboard navigation |
+| `open-design-ui/<component>` | 20 foundation components aligned with OpenDesign v33 (`alert`, `avatar`, `badge`, `blur`, `breadcrumb`, `dark-mode`, `divider`, `dropdown`, `flex`, `grid`, `layout`, `masonry`, `menu`, `pagination`, `popover`, `space`, `splitter`, `tabs`, `typography`) |
 | `open-design-ui/cn` | `tailwind-merge` helper aware of `text-step-*` and `ctl`/`ctl-sm`/`ctl-lg` scales |
 | `open-design-ui/inspector` | Optional lazy-loadable runtime UI inspector (`?debug=ui`) outlining mounted `open-design-ui` controls (solid) and unmigrated native controls (dashed) |
 | `open-design-ui/icons` | Tree-shakable React icons (`Ri*` from Remix Icon 4.9.1 + custom `Od*`), default `16px`, `currentColor`, auto ARIA |
@@ -68,7 +70,7 @@ Tokens activate automatically on `:root` (compatible with `[data-od-ui]`, `[data
 | `open-design-ui/tokens.css` | Canonical `--od-*` CSS custom properties (with transitional `--motion-*` and `--design-*` compatibility aliases) |
 | `open-design-ui/tokens.json` | Machine-readable token catalog (design primitives, light/dark `--od-*` roles, `@theme` scales) |
 | `open-design-ui/theme.css` | Tailwind CSS v4 `@theme` layer and reduced-motion-safe `@utility duration-*` |
-| `open-design-ui/fonts.css` | Optional bundled `Albert Sans` & `IBM Plex Mono` (`woff2`, SIL OFL) |
+| `open-design-ui/fonts.css` | Optional bundled `Albert Sans`, `JetBrains Mono` (500), and `DM Serif Text` (400) (SIL OFL) |
 | `open-design-ui/registry.json` | Machine-readable component manifest |
 
 ## Runtime UI Inspector

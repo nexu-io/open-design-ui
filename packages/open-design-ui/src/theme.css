@@ -72,8 +72,16 @@
   --text-step-18: var(--od-text-step-18);
   --font-sans: var(--od-font-sans);
   --font-mono: var(--od-font-mono);
+  --font-display: var(--od-font-display);
+  --color-disabled: var(--od-disabled);
+  --color-foreground-disabled: var(--od-foreground-disabled);
+  --color-border-selected: var(--od-border-selected);
+  --color-component-active: var(--od-component-active);
+  --color-outline-border: var(--od-outline-border);
   --shadow-menu: var(--od-shadow-md);
   --shadow-popover: var(--od-shadow-lg);
+  --shadow-dropdown: var(--od-shadow-dropdown);
+  --shadow-popover-v33: var(--od-shadow-popover-v33);
   --shadow-btn-primary: none;
   --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-out-expo: cubic-bezier(0.23, 1, 0.32, 1);

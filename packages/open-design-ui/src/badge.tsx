@@ -1,15 +1,28 @@
 /**
  * Badge — displays a numeric count or status dot, either anchored to the
  * top-right corner of a wrapped child element or rendered standalone.
+ *
+ * Defaults follow Open Design v33: numeric counts render inverted
+ * (`--od-action` / `--od-on-action`) in a 22x24px pill, while dot indicators
+ * render a 12px red (`--Error`) dot. Anchored badges carry a 2px page-colored
+ * cutout border offset by `(35%, -40%)`.
  */
 
 import { forwardRef, type HTMLAttributes, type ReactNode } from "react";
 import { cn } from "./cn.js";
 
-export type BadgeVariant = "danger" | "brand" | "success" | "warning" | "info" | "neutral";
+export type BadgeVariant =
+  | "inverted"
+  | "danger"
+  | "brand"
+  | "success"
+  | "warning"
+  | "info"
+  | "neutral";
 export type BadgeSize = "sm" | "md";
 
 export const badgeVariants: Record<BadgeVariant, string> = {
+  inverted: "bg-(--od-action) text-(--od-on-action)",
   danger: "bg-danger text-on-danger",
   brand: "bg-(--od-brand) text-(--od-on-brand)",
   success: "bg-success text-(--od-on-action)",
@@ -20,12 +33,12 @@ export const badgeVariants: Record<BadgeVariant, string> = {
 
 export const badgeSizes: Record<BadgeSize, string> = {
   sm: "min-w-4 h-4 px-1 text-step-10",
-  md: "min-w-5 h-5 px-1.5 text-step-11",
+  md: "min-w-[22px] h-6 px-[5px] py-px text-step-12",
 };
 
 const badgeDotSizes: Record<BadgeSize, string> = {
   sm: "size-2",
-  md: "size-2.5",
+  md: "size-3",
 };
 
 export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
@@ -37,7 +50,7 @@ export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
   showZero?: boolean;
   /** Renders a compact status dot instead of a count pill. */
   dot?: boolean;
-  /** Semantic color variant. */
+  /** Semantic color variant. Defaults to `"danger"` for dots and `"inverted"` for counts. */
   variant?: BadgeVariant;
   /** Indicator size. */
   size?: BadgeSize;
@@ -56,7 +69,7 @@ export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(
       overflowCount = 99,
       showZero = false,
       dot = false,
-      variant = "danger",
+      variant,
       size = "md",
       label,
       badgeClassName,
@@ -69,6 +82,7 @@ export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(
     },
     ref,
   ) => {
+    const resolvedVariant: BadgeVariant = variant ?? (dot ? "danger" : "inverted");
     const normalizedCount =
       count !== undefined && Number.isFinite(count) ? Math.trunc(count) : undefined;
     const safeOverflowCount = Number.isFinite(overflowCount) ? Math.trunc(overflowCount) : 99;
@@ -84,9 +98,12 @@ export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(
           ? `${safeOverflowCount}+`
           : String(Math.max(0, normalizedCount));
 
+    const variantClass =
+      dot && resolvedVariant === "danger" ? "bg-(--Error)" : badgeVariants[resolvedVariant];
+
     const indicatorBase = cn(
-      "font-sans inline-flex items-center justify-center rounded-full font-semibold whitespace-nowrap select-none tabular-nums",
-      badgeVariants[variant],
+      "font-sans inline-flex items-center justify-center rounded-full font-medium whitespace-nowrap select-none tabular-nums",
+      variantClass,
       dot ? badgeDotSizes[size] : badgeSizes[size],
       "leading-none",
     );
@@ -106,7 +123,7 @@ export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(
           aria-label={accessibleLabel}
           aria-hidden={ariaHidden ?? (!accessibleLabel && dot ? true : undefined)}
           data-slot="badge"
-          data-variant={variant}
+          data-variant={resolvedVariant}
           data-dot={dot ? "true" : undefined}
           className={cn(indicatorBase, badgeClassName, className)}
           {...props}
@@ -134,14 +151,14 @@ export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(
         {showIndicator ? (
           <span
             data-slot="badge-indicator"
-            data-variant={variant}
+            data-variant={resolvedVariant}
             data-dot={dot ? "true" : undefined}
             role={indicatorLabel ? "status" : undefined}
             aria-label={indicatorLabel}
             aria-hidden={!indicatorLabel && dot ? true : undefined}
             className={cn(
               indicatorBase,
-              "pointer-events-none absolute top-0 right-0 translate-x-[35%] -translate-y-[40%] ring-2 ring-bg-0",
+              "pointer-events-none absolute top-0 right-0 translate-x-[35%] -translate-y-[40%] border-2 border-bg-0",
               badgeClassName,
             )}
           >

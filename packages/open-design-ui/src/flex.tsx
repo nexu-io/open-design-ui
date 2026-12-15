@@ -1,7 +1,8 @@
 /**
  * Flex — one-dimensional flexbox layout container aligned with Open Design UI's
- * spacing scale (`--od-space-4`, `--od-space-8`, `--od-space-12`,
- * `--od-space-18`, `--od-space-32`).
+ * 11-step spacing scale (`--Spacing` through `--Spacing-11`: 2 / 4 / 6 / 8 / 10
+ * / 12 / 18 / 22 / 26 / 32 / 40 px) and semantic gap aliases (`none`, `xs`,
+ * `sm`, `md`, `lg`, `xl`).
  *
  * Unlike `Space`, which focuses on uniform spacing and optional dividers,
  * `Flex` exposes full main-axis distribution, cross-axis alignment, wrapping,
@@ -19,9 +20,43 @@ export type FlexDirection = "horizontal" | "vertical";
 export type FlexWrap = boolean | "wrap" | "nowrap" | "wrap-reverse";
 export type FlexJustify = "start" | "center" | "end" | "between" | "around" | "evenly";
 export type FlexAlign = "start" | "center" | "end" | "baseline" | "stretch";
-export type FlexGap = "none" | "xs" | "sm" | "md" | "lg" | "xl";
+export type FlexNamedGap = "none" | "xs" | "sm" | "md" | "lg" | "xl";
+export type FlexSpacingStep =
+  | "1"
+  | "2"
+  | "3"
+  | "4"
+  | "5"
+  | "6"
+  | "7"
+  | "8"
+  | "9"
+  | "10"
+  | "11";
+export type FlexGap = FlexNamedGap | FlexSpacingStep;
 export type FlexGapValue = FlexGap | number;
 export type FlexElement = "div" | "section" | "nav" | "ul" | "ol" | "span";
+
+export interface FlexSpacingStepSpec {
+  readonly step: FlexSpacingStep;
+  readonly token: string;
+  readonly px: number;
+}
+
+/** Complete 11-step Open Design spacing scale (`--Spacing` .. `--Spacing-11`). */
+export const FLEX_SPACING_STEPS: readonly FlexSpacingStepSpec[] = [
+  { step: "1", token: "--Spacing", px: 2 },
+  { step: "2", token: "--Spacing-2", px: 4 },
+  { step: "3", token: "--Spacing-3", px: 6 },
+  { step: "4", token: "--Spacing-4", px: 8 },
+  { step: "5", token: "--Spacing-5", px: 10 },
+  { step: "6", token: "--Spacing-6", px: 12 },
+  { step: "7", token: "--Spacing-7", px: 18 },
+  { step: "8", token: "--Spacing-8", px: 22 },
+  { step: "9", token: "--Spacing-9", px: 26 },
+  { step: "10", token: "--Spacing-10", px: 32 },
+  { step: "11", token: "--Spacing-11", px: 40 },
+] as const;
 
 export interface FlexProps extends HTMLAttributes<HTMLElement> {
   /** Shorthand for `direction="vertical"`. Takes precedence over `direction` when defined. */
@@ -34,7 +69,7 @@ export interface FlexProps extends HTMLAttributes<HTMLElement> {
   justify?: FlexJustify;
   /** Cross-axis alignment (`align-items`). */
   align?: FlexAlign;
-  /** Spacing between items: a token step, pixel number, or `[column, row]` tuple. */
+  /** Spacing between items: a named alias, 11-step token (`"1"`–`"11"`), pixel number, or `[column, row]` tuple. Defaults to `"md"` (`12px` = `--Spacing-6`). */
   gap?: FlexGapValue | readonly [FlexGapValue, FlexGapValue];
   /** Renders as `inline-flex` instead of `flex`. */
   inline?: boolean;
@@ -44,7 +79,7 @@ export interface FlexProps extends HTMLAttributes<HTMLElement> {
   as?: FlexElement;
 }
 
-/** Named gap steps mapped to Open Design spacing tokens (0 / 4 / 8 / 12 / 18 / 32 px). */
+/** Named gap aliases and 11-step Open Design spacing tokens mapped to Tailwind utilities. */
 export const flexGaps: Record<FlexGap, string> = {
   none: "gap-0",
   xs: "gap-(--od-space-4)",
@@ -52,6 +87,17 @@ export const flexGaps: Record<FlexGap, string> = {
   md: "gap-(--od-space-12)",
   lg: "gap-(--od-space-18)",
   xl: "gap-(--od-space-32)",
+  "1": "gap-(--Spacing)",
+  "2": "gap-(--Spacing-2)",
+  "3": "gap-(--Spacing-3)",
+  "4": "gap-(--Spacing-4)",
+  "5": "gap-(--Spacing-5)",
+  "6": "gap-(--Spacing-6)",
+  "7": "gap-(--Spacing-7)",
+  "8": "gap-(--Spacing-8)",
+  "9": "gap-(--Spacing-9)",
+  "10": "gap-(--Spacing-10)",
+  "11": "gap-(--Spacing-11)",
 };
 
 const flexColumnGaps: Record<FlexGap, string> = {
@@ -61,6 +107,17 @@ const flexColumnGaps: Record<FlexGap, string> = {
   md: "gap-x-(--od-space-12)",
   lg: "gap-x-(--od-space-18)",
   xl: "gap-x-(--od-space-32)",
+  "1": "gap-x-(--Spacing)",
+  "2": "gap-x-(--Spacing-2)",
+  "3": "gap-x-(--Spacing-3)",
+  "4": "gap-x-(--Spacing-4)",
+  "5": "gap-x-(--Spacing-5)",
+  "6": "gap-x-(--Spacing-6)",
+  "7": "gap-x-(--Spacing-7)",
+  "8": "gap-x-(--Spacing-8)",
+  "9": "gap-x-(--Spacing-9)",
+  "10": "gap-x-(--Spacing-10)",
+  "11": "gap-x-(--Spacing-11)",
 };
 
 const flexRowGaps: Record<FlexGap, string> = {
@@ -70,6 +127,17 @@ const flexRowGaps: Record<FlexGap, string> = {
   md: "gap-y-(--od-space-12)",
   lg: "gap-y-(--od-space-18)",
   xl: "gap-y-(--od-space-32)",
+  "1": "gap-y-(--Spacing)",
+  "2": "gap-y-(--Spacing-2)",
+  "3": "gap-y-(--Spacing-3)",
+  "4": "gap-y-(--Spacing-4)",
+  "5": "gap-y-(--Spacing-5)",
+  "6": "gap-y-(--Spacing-6)",
+  "7": "gap-y-(--Spacing-7)",
+  "8": "gap-y-(--Spacing-8)",
+  "9": "gap-y-(--Spacing-9)",
+  "10": "gap-y-(--Spacing-10)",
+  "11": "gap-y-(--Spacing-11)",
 };
 
 const justifyClasses: Record<FlexJustify, string> = {
@@ -168,7 +236,7 @@ export const Flex = forwardRef<HTMLElement, FlexProps>(
       wrap,
       justify,
       align,
-      gap,
+      gap = "md",
       inline = false,
       flex,
       as = "div",

@@ -1,12 +1,15 @@
 /**
- * Masonry — responsive multi-column masonry layout aligned with the Open Design
- * spacing scale (`--od-space-4`, `--od-space-8`, `--od-space-12`,
- * `--od-space-18`, `--od-space-32`).
+ * Masonry — responsive multi-column masonry layout aligned with Open Design
+ * v33's `grid-auto-rows: 1px` real-DOM height packing (`data-masonry-packed`),
+ * `--Spacing-4` (8px = `"sm"`) default gap, and container-responsive column
+ * reduction (`<= 500px -> min(cols, 2)`, `<= 300px -> 1`).
  *
- * Distributes variable-height items across columns in row-first reading order
- * (or balanced by optional `MasonryItem` `estimatedHeight` hints when
- * `sequential` is `false`), with SSR-safe container-responsive column reduction
- * via breakpoint maps or `minColumnWidth`.
+ * In browsers where child heights are measurable, measures each item's real
+ * `getBoundingClientRect().height` via `ResizeObserver` and image `load` events
+ * to pack cards seamlessly into the shortest column without requiring manual
+ * `estimatedHeight` hints. On SSR or zero-layout DOM environments, falls back
+ * gracefully to balanced column placement (honoring `estimatedHeight` and
+ * `sequential`) without remounting children.
  */
 
 import {
@@ -16,6 +19,7 @@ import {
   isValidElement,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -43,7 +47,12 @@ export interface MasonryProps extends HTMLAttributes<HTMLDivElement> {
   columns?: MasonryColumns;
   /** Minimum column width in pixels for automatic container-fit column reduction. */
   minColumnWidth?: number;
-  /** Spacing between columns and items: token step, pixel number, or `[column, row]` tuple. Defaults to `"md"`. */
+  /**
+   * Enables v33's default container-responsive column reduction (`<= 500px -> min(cols, 2)`,
+   * `<= 300px -> 1`) when `columns` is a number and `minColumnWidth` is not set. Defaults to `true`.
+   */
+  responsive?: boolean;
+  /** Spacing between columns and items: token step, pixel number, or `[column, row]` tuple. Defaults to `"sm"` (`8px` = `--Spacing-4`). */
   gap?: MasonryGap | readonly [MasonryGap, MasonryGap];
   /** Distribute items strictly round-robin (`0..N-1`) in row-first reading order. */
   sequential?: boolean;
@@ -53,7 +62,7 @@ export interface MasonryProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 export interface MasonryItemProps extends HTMLAttributes<HTMLDivElement> {
-  /** Optional estimated height (in pixels or relative units) for shortest-column balancing when `sequential` is false. */
+  /** Optional estimated height (in pixels or relative units) for SSR / fallback column balancing when `sequential` is false. */
   estimatedHeight?: number;
 }
 
@@ -99,7 +108,12 @@ const MASONRY_BREAKPOINTS: ReadonlyArray<readonly [MasonryBreakpoint, number]> =
 ];
 
 const DEFAULT_COLUMNS = 3;
-const DEFAULT_GAP_PX = MASONRY_GAP_PX.md;
+const DEFAULT_GAP: MasonryGapToken = "sm";
+const DEFAULT_GAP_PX = MASONRY_GAP_PX[DEFAULT_GAP];
+const V33_NARROW_2COL_MAX_WIDTH = 500;
+const V33_NARROW_1COL_MAX_WIDTH = 300;
+
+const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 function sanitizeColumns(value: number | undefined, fallback = DEFAULT_COLUMNS): number {
   if (value === undefined || !Number.isFinite(value)) return Math.max(1, Math.floor(fallback));
@@ -123,8 +137,9 @@ function resolveGapConfig(gap: MasonryProps["gap"]): {
   rowGapClass?: string;
   rowGapStyle?: CSSProperties;
   columnGapPx: number;
+  rowGapPx: number;
 } {
-  const raw = gap ?? "md";
+  const raw = gap ?? DEFAULT_GAP;
   const [rawCol, rawRow]: readonly [MasonryGap, MasonryGap] = Array.isArray(raw)
     ? [raw[0], raw[1]]
     : [raw as MasonryGap, raw as MasonryGap];
@@ -140,7 +155,7 @@ function resolveGapConfig(gap: MasonryProps["gap"]): {
   } else if (isGapToken(rawCol)) {
     columnGapClass = masonryColumnGaps[rawCol];
   } else {
-    columnGapClass = masonryColumnGaps.md;
+    columnGapClass = masonryColumnGaps[DEFAULT_GAP];
   }
 
   if (typeof rawRow === "number") {
@@ -149,7 +164,7 @@ function resolveGapConfig(gap: MasonryProps["gap"]): {
   } else if (isGapToken(rawRow)) {
     rowGapClass = masonryRowGaps[rawRow];
   } else {
-    rowGapClass = masonryRowGaps.md;
+    rowGapClass = masonryRowGaps[DEFAULT_GAP];
   }
 
   return {
@@ -158,19 +173,22 @@ function resolveGapConfig(gap: MasonryProps["gap"]): {
     rowGapClass,
     rowGapStyle,
     columnGapPx: sanitizeGapPx(rawCol),
+    rowGapPx: sanitizeGapPx(rawRow),
   };
 }
 
 /**
  * Resolves the active column count from a numeric or breakpoint `columns`
- * configuration, an optional measured container width, and an optional
- * `minColumnWidth` constraint.
+ * configuration, an optional measured container width, an optional
+ * `minColumnWidth` constraint, and v33's default container-responsive reduction
+ * (`<= 500px -> min(cols, 2)`, `<= 300px -> 1`).
  */
 export function resolveMasonryColumns(
   columns: MasonryColumns | undefined,
   containerWidth: number | null,
   minColumnWidth?: number,
   gapPx = DEFAULT_GAP_PX,
+  responsive = true,
 ): number {
   const safeGap = Number.isFinite(gapPx) ? Math.max(0, gapPx) : DEFAULT_GAP_PX;
   const hasMeasuredWidth =
@@ -179,7 +197,8 @@ export function resolveMasonryColumns(
     minColumnWidth !== undefined && Number.isFinite(minColumnWidth) && minColumnWidth > 0;
 
   let target: number;
-  if (typeof columns === "number" || columns === undefined) {
+  const isNumericColumns = typeof columns === "number" || columns === undefined;
+  if (isNumericColumns) {
     target = sanitizeColumns(columns, DEFAULT_COLUMNS);
   } else if (!hasMeasuredWidth) {
     const fallback =
@@ -201,6 +220,15 @@ export function resolveMasonryColumns(
   if (hasMeasuredWidth && hasMinWidth) {
     const maxFitting = Math.floor((containerWidth + safeGap) / (minColumnWidth + safeGap));
     return Math.max(1, Math.min(target, maxFitting));
+  }
+
+  if (hasMeasuredWidth && isNumericColumns && responsive !== false) {
+    if (containerWidth <= V33_NARROW_1COL_MAX_WIDTH) {
+      return 1;
+    }
+    if (containerWidth <= V33_NARROW_2COL_MAX_WIDTH) {
+      return Math.min(target, 2);
+    }
   }
 
   return target;
@@ -304,6 +332,26 @@ function setRef<T>(ref: ForwardedRef<T> | undefined, value: T | null): void {
   }
 }
 
+interface PackedCellPlacement {
+  col: number;
+  start: number;
+  span: number;
+}
+
+function placementsEqual(
+  a: readonly PackedCellPlacement[] | null,
+  b: readonly PackedCellPlacement[] | null,
+): boolean {
+  if (a === b) return true;
+  if (!a || !b || a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i += 1) {
+    if (a[i].col !== b[i].col || a[i].start !== b[i].start || a[i].span !== b[i].span) {
+      return false;
+    }
+  }
+  return true;
+}
+
 export const MasonryItem = forwardRef<HTMLDivElement, MasonryItemProps>(
   ({ estimatedHeight: _estimatedHeight, className, children, ...props }, ref) => {
     return (
@@ -325,7 +373,8 @@ const MasonryRoot = forwardRef<HTMLDivElement, MasonryProps>(
     {
       columns = DEFAULT_COLUMNS,
       minColumnWidth,
-      gap = "md",
+      responsive = true,
+      gap = DEFAULT_GAP,
       sequential = false,
       onColumnsChange,
       children,
@@ -336,7 +385,9 @@ const MasonryRoot = forwardRef<HTMLDivElement, MasonryProps>(
     ref,
   ) => {
     const containerRef = useRef<HTMLDivElement | null>(null);
+    const cellRefs = useRef<Array<HTMLDivElement | null>>([]);
     const [containerWidth, setContainerWidth] = useState<number | null>(null);
+    const [packedPlacements, setPackedPlacements] = useState<PackedCellPlacement[] | null>(null);
 
     const handleRef = useCallback(
       (element: HTMLDivElement | null) => {
@@ -346,47 +397,22 @@ const MasonryRoot = forwardRef<HTMLDivElement, MasonryProps>(
       [ref],
     );
 
-    const needsObserver =
-      (typeof columns === "object" && columns !== null) ||
-      (minColumnWidth !== undefined && Number.isFinite(minColumnWidth) && minColumnWidth > 0);
+    const items = useMemo(() => flattenChildren(children), [children]);
+    cellRefs.current.length = items.length;
 
-    useEffect(() => {
-      if (!needsObserver || typeof window === "undefined") return;
-      const element = containerRef.current;
-      if (!element) return;
-
-      const updateWidth = (rawWidth: number) => {
-        if (!Number.isFinite(rawWidth) || rawWidth <= 0) return;
-        setContainerWidth((prev) => (prev === rawWidth ? prev : rawWidth));
-      };
-
-      const initialWidth = element.getBoundingClientRect().width;
-      updateWidth(initialWidth);
-
-      if (typeof ResizeObserver === "undefined") return;
-      const observer = new ResizeObserver((entries) => {
-        const entry = entries[0];
-        if (!entry) return;
-        updateWidth(entry.contentRect.width);
-      });
-      observer.observe(element);
-      return () => observer.disconnect();
-    }, [needsObserver]);
-
-    const { columnGapClass, columnGapStyle, rowGapClass, rowGapStyle, columnGapPx } = useMemo(
-      () => resolveGapConfig(gap),
-      [gap],
-    );
+    const { columnGapClass, columnGapStyle, rowGapClass, rowGapStyle, columnGapPx, rowGapPx } =
+      useMemo(() => resolveGapConfig(gap), [gap]);
 
     const resolvedColumns = useMemo(
       () =>
         resolveMasonryColumns(
           columns,
-          needsObserver ? containerWidth : null,
+          containerWidth,
           minColumnWidth,
           columnGapPx,
+          responsive,
         ),
-      [columns, needsObserver, containerWidth, minColumnWidth, columnGapPx],
+      [columns, containerWidth, minColumnWidth, columnGapPx, responsive],
     );
 
     const prevColumnsRef = useRef<number>(resolvedColumns);
@@ -400,19 +426,157 @@ const MasonryRoot = forwardRef<HTMLDivElement, MasonryProps>(
       }
     }, [resolvedColumns]);
 
-    const distributed = useMemo(() => {
-      const items = flattenChildren(children);
+    // Deterministic SSR / zero-height fallback placement (preserves balanced estimatedHeight & sequential order).
+    const fallbackPlacements = useMemo(() => {
+      const indexed = items.map((entry, index) => ({ entry, index }));
       const hasHeightHints =
         !sequential && items.some((entry) => getEstimatedHeight(entry.node) !== undefined);
-      return distributeMasonryColumns(items, resolvedColumns, {
+      const distributed = distributeMasonryColumns(indexed, resolvedColumns, {
         sequential: sequential || !hasHeightHints,
-        getWeight: hasHeightHints ? (entry) => getEstimatedHeight(entry.node) ?? 1 : undefined,
+        getWeight: hasHeightHints
+          ? (item) => getEstimatedHeight(item.entry.node) ?? 1
+          : undefined,
       });
-    }, [children, resolvedColumns, sequential]);
+
+      const placementByIndex: Array<{ col: number; rowIndex: number }> = new Array(items.length);
+      distributed.forEach((colItems, col) => {
+        colItems.forEach((item, rowIndex) => {
+          placementByIndex[item.index] = { col, rowIndex };
+        });
+      });
+      return placementByIndex;
+    }, [items, resolvedColumns, sequential]);
+
+    const packMetricsRef = useRef({
+      resolvedColumns,
+      rowGapPx,
+      sequential,
+      itemCount: items.length,
+    });
+    packMetricsRef.current = {
+      resolvedColumns,
+      rowGapPx,
+      sequential,
+      itemCount: items.length,
+    };
+
+    const measureAndPack = useCallback(() => {
+      const wall = containerRef.current;
+      if (!wall || !wall.isConnected) return;
+
+      const {
+        resolvedColumns: colCount,
+        rowGapPx: gapY,
+        sequential: isSequential,
+        itemCount,
+      } = packMetricsRef.current;
+
+      if (itemCount === 0) {
+        setPackedPlacements((prev) => (prev === null ? prev : null));
+        return;
+      }
+
+      const heights: number[] = [];
+      let anyMeasurable = false;
+      for (let i = 0; i < itemCount; i += 1) {
+        const cell = cellRefs.current[i];
+        const height = cell ? cell.getBoundingClientRect().height : 0;
+        if (Number.isFinite(height) && height > 0) {
+          anyMeasurable = true;
+          heights.push(height);
+        } else {
+          heights.push(0);
+        }
+      }
+
+      if (!anyMeasurable) {
+        setPackedPlacements((prev) => (prev === null ? prev : null));
+        return;
+      }
+
+      const nextRows = new Array<number>(colCount).fill(1);
+      const next: PackedCellPlacement[] = new Array(itemCount);
+      for (let i = 0; i < itemCount; i += 1) {
+        const span = Math.max(1, Math.ceil(heights[i] + gapY));
+        let col: number;
+        if (isSequential) {
+          col = i % colCount;
+        } else {
+          const minRow = Math.min(...nextRows);
+          col = nextRows.indexOf(minRow);
+        }
+        const start = nextRows[col];
+        next[i] = { col, start, span };
+        nextRows[col] += span;
+      }
+
+      setPackedPlacements((prev) => (placementsEqual(prev, next) ? prev : next));
+    }, []);
+
+    const itemKeysSignature = items.map((item) => item.key).join("\0");
+
+    useIsomorphicLayoutEffect(() => {
+      if (typeof window === "undefined") return;
+      const element = containerRef.current;
+      if (!element) return;
+
+      const initialWidth = element.getBoundingClientRect().width;
+      if (Number.isFinite(initialWidth) && initialWidth > 0) {
+        setContainerWidth((prev) => (prev === initialWidth ? prev : initialWidth));
+      }
+
+      measureAndPack();
+    }, [measureAndPack, resolvedColumns, rowGapPx, sequential, itemKeysSignature]);
+
+    useEffect(() => {
+      if (typeof window === "undefined") return;
+      const element = containerRef.current;
+      if (!element) return;
+
+      const handleImageLoad = (event: Event) => {
+        if ((event.target as HTMLElement | null)?.tagName === "IMG") {
+          measureAndPack();
+        }
+      };
+      element.addEventListener("load", handleImageLoad, true);
+
+      let observer: ResizeObserver | null = null;
+      if (typeof ResizeObserver !== "undefined") {
+        observer = new ResizeObserver((entries) => {
+          let shouldPack = false;
+          for (const entry of entries) {
+            if (entry.target === element) {
+              const nextWidth = entry.contentRect.width;
+              if (Number.isFinite(nextWidth) && nextWidth > 0) {
+                setContainerWidth((prev) => (prev === nextWidth ? prev : nextWidth));
+              }
+              shouldPack = true;
+            } else {
+              shouldPack = true;
+            }
+          }
+          if (shouldPack) {
+            measureAndPack();
+          }
+        });
+        observer.observe(element);
+        for (const cell of cellRefs.current) {
+          if (cell) observer.observe(cell);
+        }
+      }
+
+      return () => {
+        element.removeEventListener("load", handleImageLoad, true);
+        observer?.disconnect();
+      };
+    }, [measureAndPack, itemKeysSignature]);
+
+    const isPacked = packedPlacements !== null && packedPlacements.length === items.length;
 
     const mergedStyle: CSSProperties = {
       gridTemplateColumns: `repeat(${resolvedColumns}, minmax(0, 1fr))`,
       ...columnGapStyle,
+      ...(isPacked ? { gridAutoRows: "1px", rowGap: "0px" } : rowGapStyle),
       ...style,
     };
 
@@ -420,25 +584,47 @@ const MasonryRoot = forwardRef<HTMLDivElement, MasonryProps>(
       <div
         ref={handleRef}
         data-columns={resolvedColumns}
-        className={cn("grid w-full min-w-0 items-start", columnGapClass, className)}
+        data-masonry-packed={isPacked ? "true" : undefined}
+        className={cn(
+          "grid w-full min-w-0 items-start",
+          columnGapClass,
+          !isPacked ? rowGapClass : undefined,
+          className,
+        )}
         style={mergedStyle}
         data-slot="masonry"
         {...props}
         data-odui-component="masonry"
       >
-        {distributed.map((columnItems, columnIndex) => (
-          <div
-            key={columnIndex}
-            data-column-index={columnIndex}
-            data-slot="masonry-column"
-            className={cn("flex min-w-0 flex-col", rowGapClass)}
-            style={rowGapStyle}
-          >
-            {columnItems.map(({ node, key }) => (
-              <Fragment key={key}>{node}</Fragment>
-            ))}
-          </div>
-        ))}
+        {items.map(({ node, key }, index) => {
+          const packed = isPacked ? packedPlacements[index] : undefined;
+          const fallback = fallbackPlacements[index];
+          const colIndex = packed ? packed.col : (fallback?.col ?? index % resolvedColumns);
+          const cellStyle: CSSProperties = packed
+            ? {
+                gridColumn: String(packed.col + 1),
+                gridRow: `${packed.start} / span ${packed.span}`,
+              }
+            : {
+                gridColumn: String(colIndex + 1),
+                gridRow: String((fallback?.rowIndex ?? Math.floor(index / resolvedColumns)) + 1),
+              };
+
+          return (
+            <div
+              key={key}
+              ref={(el) => {
+                cellRefs.current[index] = el;
+              }}
+              data-slot="masonry-cell"
+              data-column-index={colIndex}
+              className="min-w-0 self-start"
+              style={cellStyle}
+            >
+              {node}
+            </div>
+          );
+        })}
       </div>
     );
   },

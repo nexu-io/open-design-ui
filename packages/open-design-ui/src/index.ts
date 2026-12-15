@@ -2,17 +2,31 @@ export {
   Button,
   buttonBase,
   buttonClasses,
+  buttonIconSizes,
   buttonSizes,
   buttonVariants,
+  buttonWide,
   type ButtonBaseProps,
   type ButtonProps,
   type ButtonSize,
   type ButtonVariant,
   type PreviewState,
 } from "./button.js";
-export { IconButton, type IconButtonProps } from "./icon-button.js";
+/** @deprecated Use `Button` (`open-design-ui/button`) with `icon` and `aria-label` instead. */
+export {
+  IconButton,
+  iconSizes,
+  iconSizeStyles,
+  type IconButtonProps,
+} from "./icon-button.js";
 export { Slider, type SliderProps } from "./slider.js";
-export { Alert, alertVariants, type AlertProps, type AlertVariant } from "./alert.js";
+export {
+  Alert,
+  alertActionClasses,
+  alertVariants,
+  type AlertProps,
+  type AlertVariant,
+} from "./alert.js";
 export {
   Avatar,
   AvatarGroup,
@@ -22,6 +36,7 @@ export {
   type AvatarProps,
   type AvatarShape,
   type AvatarSize,
+  type AvatarTriggerMode,
   type AvatarVariant,
 } from "./avatar.js";
 export {
@@ -44,12 +59,16 @@ export {
 export {
   Space,
   spaceSizes,
+  spaceSteps,
   type SpaceAlign,
   type SpaceDirection,
   type SpaceJustify,
+  type SpaceNamedSize,
   type SpaceProps,
   type SpaceSize,
   type SpaceSizeValue,
+  type SpaceStep,
+  type SpaceStepToken,
 } from "./space.js";
 export {
   Link,
@@ -61,7 +80,9 @@ export {
   titleLevels,
   typographyTones,
   type LinkProps,
+  type LinkTone,
   type ParagraphEllipsis,
+  type ParagraphEllipsisConfig,
   type ParagraphProps,
   type ParagraphSpacing,
   type TextProps,
@@ -83,19 +104,24 @@ export {
   type TabsListProps,
   type TabsOrientation,
   type TabsPanelProps,
+  type TabsPosition,
   type TabsProps,
+  type TabsScrollAlign,
   type TabsSize,
   type TabsTriggerProps,
   type TabsVariant,
 } from "./tabs.js";
 export {
   Breadcrumb,
+  BreadcrumbDropdown,
   BreadcrumbEllipsis,
   BreadcrumbItem,
   BreadcrumbLink,
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
+  type BreadcrumbDropdownItem,
+  type BreadcrumbDropdownProps,
   type BreadcrumbEllipsisProps,
   type BreadcrumbItemProps,
   type BreadcrumbLinkProps,
@@ -117,8 +143,11 @@ export {
   DropdownGroup,
   DropdownGroupLabel,
   DropdownItem,
+  DropdownRadioGroup,
+  DropdownRadioItem,
   DropdownSeparator,
   DropdownShortcut,
+  DropdownSplit,
   DropdownSub,
   DropdownSubTrigger,
   DropdownTrigger,
@@ -130,10 +159,14 @@ export {
   type DropdownItemTone,
   type DropdownPlacement,
   type DropdownProps,
+  type DropdownRadioGroupProps,
+  type DropdownRadioItemProps,
   type DropdownSeparatorProps,
   type DropdownShortcutProps,
+  type DropdownSplitProps,
   type DropdownSubProps,
   type DropdownSubTriggerProps,
+  type DropdownTriggerMode,
   type DropdownTriggerProps,
 } from "./dropdown.js";
 export {
@@ -151,11 +184,15 @@ export {
   type PopoverDescriptionProps,
   type PopoverPlacement,
   type PopoverProps,
+  type PopoverSize,
   type PopoverTitleProps,
+  type PopoverTriggerMode,
   type PopoverTriggerProps,
+  type PopoverVariant,
 } from "./popover.js";
 export {
   Flex,
+  FLEX_SPACING_STEPS,
   flexGaps,
   type FlexAlign,
   type FlexDirection,
@@ -163,7 +200,10 @@ export {
   type FlexGap,
   type FlexGapValue,
   type FlexJustify,
+  type FlexNamedGap,
   type FlexProps,
+  type FlexSpacingStep,
+  type FlexSpacingStepSpec,
   type FlexWrap,
 } from "./flex.js";
 export {
@@ -172,7 +212,10 @@ export {
   GridCol,
   GridRow,
   gridGutters,
+  resolveResponsiveGridMetrics,
   Row,
+  V33_GRID_BREAKPOINTS,
+  V33_GRID_SPEC,
   type ColBreakpointValue,
   type ColProps,
   type ColResponsiveSpec,
@@ -183,7 +226,11 @@ export {
   type GridJustify,
   type GridProps,
   type GridRowProps,
+  type ResponsiveGridMetrics,
+  type ResponsiveGridOptions,
   type RowProps,
+  type V33GridBreakpoint,
+  type V33GridBreakpointId,
 } from "./grid.js";
 export {
   Layout,
@@ -259,4 +306,5 @@ export {
   type ResolvedTheme,
   type ThemeMode,
 } from "./dark-mode.js";
+export { BendSlider, type BendSliderProps } from "./bend-slider.js";
 export { cn } from "./cn.js";

@@ -1,10 +1,8 @@
 /**
- * Space — unified flex spacing container aligned with the Open Design spacing
- * scale (`--od-space-4`, `--od-space-8`, `--od-space-12`, `--od-space-18`,
- * `--od-space-32`).
- *
- * Accepts named size steps, explicit pixel numbers, or `[column, row]` tuples,
- * plus an optional `split` separator rendered only between non-empty children.
+ * Space — unified flex spacing container aligned with all 11 Open Design
+ * spacing scale steps (`--Spacing` through `--Spacing-11`, 2px–40px) plus
+ * named aliases (`xs`, `sm`, `md`, `lg`, `xl`), explicit pixel numbers, and
+ * `[column, row]` tuples. Defaults to `"md"` (`var(--Spacing-6)`, 12px).
  */
 
 import {
@@ -18,15 +16,20 @@ import {
 } from "react";
 import { cn } from "./cn.js";
 
-export type SpaceSize = "xs" | "sm" | "md" | "lg" | "xl";
+export type SpaceStep = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11;
+export type SpaceStepToken = "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | "11";
+export type SpaceNamedSize = "xs" | "sm" | "md" | "lg" | "xl";
+export type SpaceSize = SpaceNamedSize | SpaceStepToken;
 export type SpaceSizeValue = SpaceSize | number;
 export type SpaceDirection = "horizontal" | "vertical";
 export type SpaceAlign = "start" | "center" | "end" | "baseline" | "stretch";
 export type SpaceJustify = "start" | "center" | "end" | "between";
 
 export interface SpaceProps extends HTMLAttributes<HTMLDivElement> {
-  /** Spacing between items: a token step, pixel number, or `[column, row]` tuple. */
+  /** Spacing between items: a named/step token (`"xs"`–`"xl"` or `"1"`–`"11"`), pixel number, or `[column, row]` tuple. */
   size?: SpaceSizeValue | readonly [SpaceSizeValue, SpaceSizeValue];
+  /** Shorthand for selecting one of the 11 Open Design spacing tokens (`1`–`11`) when `size` is omitted. */
+  step?: SpaceStep;
   /** Flex layout direction. */
   direction?: SpaceDirection;
   /** Cross-axis alignment. Defaults to `"center"` for horizontal and `"start"` for vertical. */
@@ -39,29 +42,77 @@ export interface SpaceProps extends HTMLAttributes<HTMLDivElement> {
   split?: ReactNode;
 }
 
-/** Named gap steps mapped to Open Design spacing tokens (4 / 8 / 12 / 18 / 32 px). */
+/** All 11 Open Design spacing steps mapped to `--Spacing` … `--Spacing-11` (2–40 px). */
+export const spaceSteps: Record<SpaceStep, string> = {
+  1: "gap-(--Spacing)",
+  2: "gap-(--Spacing-2)",
+  3: "gap-(--Spacing-3)",
+  4: "gap-(--Spacing-4)",
+  5: "gap-(--Spacing-5)",
+  6: "gap-(--Spacing-6)",
+  7: "gap-(--Spacing-7)",
+  8: "gap-(--Spacing-8)",
+  9: "gap-(--Spacing-9)",
+  10: "gap-(--Spacing-10)",
+  11: "gap-(--Spacing-11)",
+};
+
+/** Named and 11-step gap classes mapped to Open Design spacing tokens. */
 export const spaceSizes: Record<SpaceSize, string> = {
-  xs: "gap-(--od-space-4)",
-  sm: "gap-(--od-space-8)",
-  md: "gap-(--od-space-12)",
-  lg: "gap-(--od-space-18)",
-  xl: "gap-(--od-space-32)",
+  xs: "gap-(--Spacing-2)",
+  sm: "gap-(--Spacing-4)",
+  md: "gap-(--Spacing-6)",
+  lg: "gap-(--Spacing-7)",
+  xl: "gap-(--Spacing-10)",
+  "1": "gap-(--Spacing)",
+  "2": "gap-(--Spacing-2)",
+  "3": "gap-(--Spacing-3)",
+  "4": "gap-(--Spacing-4)",
+  "5": "gap-(--Spacing-5)",
+  "6": "gap-(--Spacing-6)",
+  "7": "gap-(--Spacing-7)",
+  "8": "gap-(--Spacing-8)",
+  "9": "gap-(--Spacing-9)",
+  "10": "gap-(--Spacing-10)",
+  "11": "gap-(--Spacing-11)",
 };
 
 const spaceColumnSizes: Record<SpaceSize, string> = {
-  xs: "gap-x-(--od-space-4)",
-  sm: "gap-x-(--od-space-8)",
-  md: "gap-x-(--od-space-12)",
-  lg: "gap-x-(--od-space-18)",
-  xl: "gap-x-(--od-space-32)",
+  xs: "gap-x-(--Spacing-2)",
+  sm: "gap-x-(--Spacing-4)",
+  md: "gap-x-(--Spacing-6)",
+  lg: "gap-x-(--Spacing-7)",
+  xl: "gap-x-(--Spacing-10)",
+  "1": "gap-x-(--Spacing)",
+  "2": "gap-x-(--Spacing-2)",
+  "3": "gap-x-(--Spacing-3)",
+  "4": "gap-x-(--Spacing-4)",
+  "5": "gap-x-(--Spacing-5)",
+  "6": "gap-x-(--Spacing-6)",
+  "7": "gap-x-(--Spacing-7)",
+  "8": "gap-x-(--Spacing-8)",
+  "9": "gap-x-(--Spacing-9)",
+  "10": "gap-x-(--Spacing-10)",
+  "11": "gap-x-(--Spacing-11)",
 };
 
 const spaceRowSizes: Record<SpaceSize, string> = {
-  xs: "gap-y-(--od-space-4)",
-  sm: "gap-y-(--od-space-8)",
-  md: "gap-y-(--od-space-12)",
-  lg: "gap-y-(--od-space-18)",
-  xl: "gap-y-(--od-space-32)",
+  xs: "gap-y-(--Spacing-2)",
+  sm: "gap-y-(--Spacing-4)",
+  md: "gap-y-(--Spacing-6)",
+  lg: "gap-y-(--Spacing-7)",
+  xl: "gap-y-(--Spacing-10)",
+  "1": "gap-y-(--Spacing)",
+  "2": "gap-y-(--Spacing-2)",
+  "3": "gap-y-(--Spacing-3)",
+  "4": "gap-y-(--Spacing-4)",
+  "5": "gap-y-(--Spacing-5)",
+  "6": "gap-y-(--Spacing-6)",
+  "7": "gap-y-(--Spacing-7)",
+  "8": "gap-y-(--Spacing-8)",
+  "9": "gap-y-(--Spacing-9)",
+  "10": "gap-y-(--Spacing-10)",
+  "11": "gap-y-(--Spacing-11)",
 };
 
 const alignClasses: Record<SpaceAlign, string> = {
@@ -111,10 +162,17 @@ function hasSplit(split: ReactNode): boolean {
   return split !== undefined && split !== null && typeof split !== "boolean" && split !== "";
 }
 
-function resolveGap(size: SpaceProps["size"]): {
+function resolveGap(
+  size: SpaceProps["size"],
+  step: SpaceStep | undefined,
+): {
   gapClass?: string;
   gapStyle?: CSSProperties;
 } {
+  if (size === undefined && step !== undefined) {
+    return { gapClass: spaceSteps[step] };
+  }
+
   const resolved = size ?? "md";
   if (Array.isArray(resolved)) {
     const [columnGap, rowGap] = resolved;
@@ -143,7 +201,8 @@ function resolveGap(size: SpaceProps["size"]): {
 export const Space = forwardRef<HTMLDivElement, SpaceProps>(
   (
     {
-      size = "md",
+      size,
+      step,
       direction = "horizontal",
       align,
       justify,
@@ -157,7 +216,7 @@ export const Space = forwardRef<HTMLDivElement, SpaceProps>(
     ref,
   ) => {
     const resolvedAlign: SpaceAlign = align ?? (direction === "vertical" ? "start" : "center");
-    const { gapClass, gapStyle } = resolveGap(size);
+    const { gapClass, gapStyle } = resolveGap(size, step);
     const mergedStyle = gapStyle ? { ...gapStyle, ...style } : style;
 
     let content: ReactNode = children;

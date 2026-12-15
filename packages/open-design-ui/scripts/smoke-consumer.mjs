@@ -55,6 +55,9 @@ try {
     'dist/tokens.css',
     'dist/theme.css',
     'dist/fonts.css',
+    'dist/fonts/AlbertSans-VariableFont_wght.woff2',
+    'dist/fonts/JetBrainsMono-Medium.ttf',
+    'dist/fonts/DMSerifText-Regular.ttf',
     'dist/button.js',
     'dist/button.d.ts',
     'dist/icon-button.js',
@@ -79,6 +82,8 @@ try {
     'dist/menu.js',
     'dist/blur.js',
     'dist/dark-mode.js',
+    'dist/bend-slider.js',
+    'dist/bend-slider.d.ts',
     'dist/inspector.js',
     'dist/inspector.d.ts',
     'dist/icons.js',
@@ -169,6 +174,7 @@ import { Splitter } from 'open-design-ui/splitter';
 import { Menu } from 'open-design-ui/menu';
 import { Blur } from 'open-design-ui/blur';
 import { DarkMode } from 'open-design-ui/dark-mode';
+import { BendSlider } from 'open-design-ui/bend-slider';
 import { ComponentInspector, type ComponentInspectorProps } from 'open-design-ui/inspector';
 import { RiVolumeMuteLine, type IconProps } from 'open-design-ui/icons';
 import RiSunLineDirect from 'open-design-ui/icons/sun-line';
@@ -227,6 +233,7 @@ export function App(
       <Menu defaultValue="a"><Menu.Item value="a">Home</Menu.Item></Menu>
       <Blur variant="progressive" direction="bottom">Overlay</Blur>
       <DarkMode defaultValue="system" />
+      <BendSlider label="Seats" min={0} max={60} defaultValue={44} unit="seats" />
       {props.debugUi ? (
         <Suspense fallback={null}>
           <LazyInspector labels={props.inspectorLabels} />
@@ -389,6 +396,7 @@ import { Splitter } from 'open-design-ui/splitter';
 import { Menu } from 'open-design-ui/menu';
 import { Blur } from 'open-design-ui/blur';
 import { DarkMode } from 'open-design-ui/dark-mode';
+import { BendSlider } from 'open-design-ui/bend-slider';
 import ComponentInspector from 'open-design-ui/inspector';
 import { RiVolumeMuteLine } from 'open-design-ui/icons';
 
@@ -431,6 +439,7 @@ const html = renderToStaticMarkup(
     React.createElement(Menu, { defaultValue: 'a' }, React.createElement(Menu.Item, { value: 'a' }, 'Nav')),
     React.createElement(Blur, { variant: 'backdrop' }, 'Glass'),
     React.createElement(DarkMode, { defaultValue: 'system' }),
+    React.createElement(BendSlider, { label: 'Seats', min: 0, max: 60, defaultValue: 44, unit: 'seats' }),
     React.createElement(ComponentInspector),
   ),
 );
@@ -457,6 +466,7 @@ assert.ok(html.includes('data-odui-component="splitter"'));
 assert.ok(html.includes('data-odui-component="menu"'));
 assert.ok(html.includes('data-odui-component="blur"'));
 assert.ok(html.includes('data-odui-component="dark-mode"'));
+assert.ok(html.includes('data-odui-component="bend-slider"'));
 assert.ok(html.includes('data-odui-component="icon"'));
 assert.ok(html.includes('data-odui-icon="volume-mute-line"'));
 assert.ok(html.includes('width="16"'));

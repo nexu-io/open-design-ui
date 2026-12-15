@@ -50,7 +50,7 @@ export interface SplitterProps extends Omit<HTMLAttributes<HTMLDivElement>, "onR
   onResize?: (sizes: number[]) => void;
   /** Fired once when a resize interaction finishes (pointer release, keyboard step, or reset). */
   onResizeEnd?: (sizes: number[]) => void;
-  /** Keyboard step percentage per arrow press. Defaults to `5`. */
+  /** Keyboard step percentage per arrow press. Defaults to `2`. */
   step?: number;
   /** Disables pointer and keyboard resizing on all handles. */
   disabled?: boolean;
@@ -72,8 +72,9 @@ export interface SplitterPanelProps extends HTMLAttributes<HTMLDivElement> {
 
 const DEFAULT_PANEL_MIN = 10;
 const DEFAULT_PANEL_MAX = 90;
-const DEFAULT_STEP = 5;
+const DEFAULT_STEP = 2;
 const EPSILON = 1e-6;
+const HANDLE_VISUAL_GAP_PX = 4;
 
 function roundPercent(value: number): number {
   return Math.round(value * 100) / 100;
@@ -350,25 +351,38 @@ function setRef<T>(ref: ForwardedRef<T> | undefined, value: T | null): void {
 
 const handleFocus = cn(
   "outline-hidden",
-  "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent",
-  "data-[preview-state=focus]:outline-solid data-[preview-state=focus]:outline-2 data-[preview-state=focus]:outline-offset-1 data-[preview-state=focus]:outline-accent",
-);
-
-const handleInteractive = cn(
-  "not-data-[disabled]:hover:bg-hover not-data-[disabled]:hover:text-text-2",
-  "data-[preview-state=hover]:bg-hover data-[preview-state=hover]:text-text-2",
-  "not-data-[disabled]:active:bg-on not-data-[disabled]:active:text-accent",
-  "data-[preview-state=active]:bg-on data-[preview-state=active]:text-accent",
+  "not-data-[pointer-focus]:focus-visible:outline-solid not-data-[pointer-focus]:focus-visible:outline-1 not-data-[pointer-focus]:focus-visible:-outline-offset-1 not-data-[pointer-focus]:focus-visible:outline-ring not-data-[pointer-focus]:focus-visible:text-text-0",
+  "data-[preview-state=focus]:outline-solid data-[preview-state=focus]:outline-1 data-[preview-state=focus]:-outline-offset-1 data-[preview-state=focus]:outline-ring data-[preview-state=focus]:text-text-0",
 );
 
 const handleBase = cn(
-  "relative z-10 flex shrink-0 items-center justify-center self-stretch select-none touch-none",
-  "bg-transparent text-border",
-  "transition-[background-color,color] ease-out-quint duration-press",
-  "data-[dragging]:bg-on data-[dragging]:text-accent",
+  "relative z-10 flex shrink-0 self-stretch select-none touch-none",
+  "bg-transparent text-transparent",
+  "before:content-[''] before:pointer-events-none before:absolute before:bg-current",
+  "after:content-[''] after:pointer-events-none after:absolute after:bg-current",
+  "not-data-[disabled]:not-data-[released]:hover:text-border-strong",
+  "data-[preview-state=hover]:text-border-strong",
+  "data-[dragging=true]:text-text-2",
   "data-[disabled]:opacity-40 data-[disabled]:cursor-not-allowed",
   handleFocus,
-  handleInteractive,
+);
+
+const handleHorizontalClasses = cn(
+  "w-3 -mx-1 cursor-col-resize",
+  "before:inset-y-0 before:left-1 before:w-px",
+  "after:inset-y-0 after:right-1 after:w-px",
+  "not-data-[disabled]:active:text-text-2 not-data-[disabled]:active:before:bg-transparent not-data-[disabled]:active:before:bg-linear-to-b not-data-[disabled]:active:before:from-transparent not-data-[disabled]:active:before:via-current not-data-[disabled]:active:before:to-transparent not-data-[disabled]:active:before:opacity-80 not-data-[disabled]:active:after:bg-transparent not-data-[disabled]:active:after:bg-linear-to-b not-data-[disabled]:active:after:from-transparent not-data-[disabled]:active:after:via-current not-data-[disabled]:active:after:to-transparent not-data-[disabled]:active:after:opacity-80",
+  "data-[preview-state=active]:text-text-2 data-[preview-state=active]:before:bg-transparent data-[preview-state=active]:before:bg-linear-to-b data-[preview-state=active]:before:from-transparent data-[preview-state=active]:before:via-current data-[preview-state=active]:before:to-transparent data-[preview-state=active]:before:opacity-80 data-[preview-state=active]:after:bg-transparent data-[preview-state=active]:after:bg-linear-to-b data-[preview-state=active]:after:from-transparent data-[preview-state=active]:after:via-current data-[preview-state=active]:after:to-transparent data-[preview-state=active]:after:opacity-80",
+  "data-[dragging=true]:before:bg-transparent data-[dragging=true]:before:bg-linear-to-b data-[dragging=true]:before:from-transparent data-[dragging=true]:before:via-current data-[dragging=true]:before:to-transparent data-[dragging=true]:before:opacity-80 data-[dragging=true]:after:bg-transparent data-[dragging=true]:after:bg-linear-to-b data-[dragging=true]:after:from-transparent data-[dragging=true]:after:via-current data-[dragging=true]:after:to-transparent data-[dragging=true]:after:opacity-80",
+);
+
+const handleVerticalClasses = cn(
+  "h-3 -my-1 cursor-row-resize",
+  "before:inset-x-0 before:top-1 before:h-px",
+  "after:inset-x-0 after:bottom-1 after:h-px",
+  "not-data-[disabled]:active:text-text-2 not-data-[disabled]:active:before:bg-transparent not-data-[disabled]:active:before:bg-linear-to-r not-data-[disabled]:active:before:from-transparent not-data-[disabled]:active:before:via-current not-data-[disabled]:active:before:to-transparent not-data-[disabled]:active:before:opacity-80 not-data-[disabled]:active:after:bg-transparent not-data-[disabled]:active:after:bg-linear-to-r not-data-[disabled]:active:after:from-transparent not-data-[disabled]:active:after:via-current not-data-[disabled]:active:after:to-transparent not-data-[disabled]:active:after:opacity-80",
+  "data-[preview-state=active]:text-text-2 data-[preview-state=active]:before:bg-transparent data-[preview-state=active]:before:bg-linear-to-r data-[preview-state=active]:before:from-transparent data-[preview-state=active]:before:via-current data-[preview-state=active]:before:to-transparent data-[preview-state=active]:before:opacity-80 data-[preview-state=active]:after:bg-transparent data-[preview-state=active]:after:bg-linear-to-r data-[preview-state=active]:after:from-transparent data-[preview-state=active]:after:via-current data-[preview-state=active]:after:to-transparent data-[preview-state=active]:after:opacity-80",
+  "data-[dragging=true]:before:bg-transparent data-[dragging=true]:before:bg-linear-to-r data-[dragging=true]:before:from-transparent data-[dragging=true]:before:via-current data-[dragging=true]:before:to-transparent data-[dragging=true]:before:opacity-80 data-[dragging=true]:after:bg-transparent data-[dragging=true]:after:bg-linear-to-r data-[dragging=true]:after:from-transparent data-[dragging=true]:after:via-current data-[dragging=true]:after:to-transparent data-[dragging=true]:after:opacity-80",
 );
 
 export const SplitterPanel = forwardRef<HTMLDivElement, SplitterPanelProps>(
@@ -483,6 +497,8 @@ const SplitterRoot = forwardRef<HTMLDivElement, SplitterProps>(
     const isControlled = controlledSizes !== undefined;
     const [uncontrolledSizes, setUncontrolledSizes] = useState<number[]>(() => initialSizes);
     const [draggingIndex, setDraggingIndex] = useState<number | null>(null);
+    const [releasedIndex, setReleasedIndex] = useState<number | null>(null);
+    const [pointerFocusIndex, setPointerFocusIndex] = useState<number | null>(null);
 
     useEffect(() => {
       if (!isControlled && uncontrolledSizes.length !== panelCount) {
@@ -547,6 +563,19 @@ const SplitterRoot = forwardRef<HTMLDivElement, SplitterProps>(
         }
       }
 
+      // A stationary pointer still matches :hover after release. Re-arm on the next entry.
+      if (emitEnd && drag.handleEl) {
+        let hovered = false;
+        try {
+          hovered = drag.handleEl.matches(":hover");
+        } catch {
+          hovered = false;
+        }
+        if (hovered) {
+          setReleasedIndex(drag.handleIndex);
+        }
+      }
+
       if (emitEnd && drag.moved) {
         onResizeEndRef.current?.(drag.latestSizes);
       }
@@ -595,6 +624,8 @@ const SplitterRoot = forwardRef<HTMLDivElement, SplitterProps>(
             // Synthetic pointer events in tests may not map to an active native pointer.
           }
         }
+        setReleasedIndex((prev) => (prev === handleIndex ? null : prev));
+        setPointerFocusIndex(handleIndex);
         target.focus({ preventScroll: true });
 
         const isHorizontal = orientationRef.current === "horizontal";
@@ -605,7 +636,8 @@ const SplitterRoot = forwardRef<HTMLDivElement, SplitterProps>(
           const h = handleRefs.current[i];
           if (!h) continue;
           const hRect = h.getBoundingClientRect();
-          handlesExtent += isHorizontal ? hRect.width : hRect.height;
+          const rawExtent = isHorizontal ? hRect.width : hRect.height;
+          handlesExtent += rawExtent > HANDLE_VISUAL_GAP_PX ? HANDLE_VISUAL_GAP_PX : rawExtent;
         }
         const availableExtent = Math.max(0, containerExtent - handlesExtent);
         const startPos = isHorizontal ? event.clientX : event.clientY;
@@ -677,6 +709,7 @@ const SplitterRoot = forwardRef<HTMLDivElement, SplitterProps>(
 
     const handleKeyDown = useCallback(
       (handleIndex: number, event: KeyboardEvent<HTMLDivElement>) => {
+        setPointerFocusIndex((prev) => (prev === handleIndex ? null : prev));
         if (disabled) return;
         const current = activeSizesRef.current;
         if (handleIndex < 0 || handleIndex >= current.length - 1) return;
@@ -769,6 +802,8 @@ const SplitterRoot = forwardRef<HTMLDivElement, SplitterProps>(
             const ariaMax = roundAriaValue(Math.min(100, Math.max(rawMax, size)));
             const ariaNow = roundAriaValue(size);
             const isDragging = draggingIndex === index;
+            const isReleased = !isDragging && releasedIndex === index;
+            const isPointerFocused = pointerFocusIndex === index;
             const handleLabel =
               panelCount === 2
                 ? "Resize panels"
@@ -791,36 +826,37 @@ const SplitterRoot = forwardRef<HTMLDivElement, SplitterProps>(
                 aria-disabled={disabled || undefined}
                 data-orientation={isHorizontal ? "vertical" : "horizontal"}
                 data-dragging={isDragging ? "true" : undefined}
+                data-released={isReleased ? "" : undefined}
+                data-pointer-focus={isPointerFocused ? "" : undefined}
                 data-disabled={disabled ? "true" : undefined}
                 data-preview-state={disabled ? undefined : previewState}
                 data-slot="splitter-handle"
                 className={cn(
                   handleBase,
-                  isHorizontal ? "w-2.5 cursor-col-resize" : "h-2.5 cursor-row-resize",
+                  isHorizontal ? handleHorizontalClasses : handleVerticalClasses,
                 )}
                 onPointerDown={(event) => handlePointerDown(index, event)}
+                onLostPointerCapture={() => {
+                  if (dragRef.current?.handleIndex === index) {
+                    teardownDrag(true);
+                  } else {
+                    const el = handleRefs.current[index];
+                    try {
+                      if (el?.matches(":hover")) setReleasedIndex(index);
+                    } catch {
+                      // ignore unsupported :hover match
+                    }
+                  }
+                }}
+                onPointerLeave={() => {
+                  setReleasedIndex((prev) => (prev === index ? null : prev));
+                }}
+                onBlur={() => {
+                  setPointerFocusIndex((prev) => (prev === index ? null : prev));
+                }}
                 onKeyDown={(event) => handleKeyDown(index, event)}
                 onDoubleClick={handleDoubleClick}
-              >
-                <span
-                  aria-hidden="true"
-                  data-slot="splitter-handle-line"
-                  className={cn(
-                    "pointer-events-none absolute bg-current",
-                    isHorizontal
-                      ? "inset-y-0 left-1/2 w-px -translate-x-1/2"
-                      : "inset-x-0 top-1/2 h-px -translate-y-1/2",
-                  )}
-                />
-                <span
-                  aria-hidden="true"
-                  data-slot="splitter-handle-grip"
-                  className={cn(
-                    "pointer-events-none relative z-10 rounded-full bg-current",
-                    isHorizontal ? "h-6 w-1" : "h-1 w-6",
-                  )}
-                />
-              </div>
+              />
             );
           }
 

@@ -2,9 +2,10 @@
  * Divider — horizontal or vertical semantic hairline wearing Open Design UI's
  * border and spacing tokens.
  *
- * Horizontal dividers support an optional inline label (`children`) aligned to
- * `"start"`, `"center"`, or `"end"`. Both solid and dashed styles are supported
- * via `variant="dashed"` or the `dashed` shorthand.
+ * Defaults to Open Design v33's `"subtle"` hairline (`--od-border-subtle`),
+ * 16px (`gap-4`) labeled divider spacing with foreground text (`text-text-0`),
+ * and 18px (`--Spacing-7`) vertical rule height. Supports solid and dashed
+ * styles via `variant="dashed"` or the `dashed` shorthand.
  */
 
 import { forwardRef, type HTMLAttributes, type ReactNode } from "react";
@@ -22,7 +23,7 @@ export interface DividerProps extends HTMLAttributes<HTMLDivElement> {
   variant?: DividerVariant;
   /** Convenience shorthand for `variant="dashed"`. */
   dashed?: boolean;
-  /** Hairline border token strength. */
+  /** Hairline border token strength. Defaults to `"subtle"` (`--od-border-subtle`). */
   hairline?: DividerHairline;
   /** Position of optional label text on a horizontal divider. */
   titlePlacement?: DividerTitlePlacement;
@@ -64,7 +65,7 @@ export const Divider = forwardRef<HTMLDivElement, DividerProps>(
       orientation = "horizontal",
       variant = "solid",
       dashed = false,
-      hairline = "default",
+      hairline = "subtle",
       titlePlacement = "center",
       children,
       className,
@@ -85,7 +86,7 @@ export const Divider = forwardRef<HTMLDivElement, DividerProps>(
           data-orientation="vertical"
           data-variant={resolvedVariant}
           className={cn(
-            "inline-block h-(--od-space-18) shrink-0 align-middle border-s",
+            "inline-block h-(--Spacing-7) shrink-0 align-middle border-s",
             lineStyle,
             hairlineClass,
             className,
@@ -108,7 +109,7 @@ export const Divider = forwardRef<HTMLDivElement, DividerProps>(
           data-variant={resolvedVariant}
           data-title-placement={titlePlacement}
           className={cn(
-            "flex w-full items-center gap-(--od-space-16) font-sans text-step-14 text-text-2",
+            "flex w-full items-center gap-4 text-center font-sans text-step-14 text-text-0",
             className,
           )}
           data-slot="divider"

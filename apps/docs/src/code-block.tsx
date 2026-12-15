@@ -15,7 +15,7 @@ const highlighter = tagHighlighter([
   { tag: tags.string, class: 'syntax-string' },
 ]);
 
-function highlightTsx(source: string) {
+export function highlightTsx(source: string) {
   const parts: ReactNode[] = [];
   let cursor = 0;
   highlightTree(tsx.parse(source), highlighter, (from, to, className) => {

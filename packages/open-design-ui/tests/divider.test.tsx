@@ -113,14 +113,14 @@ describe("Divider classes", () => {
     );
     const [horizontal, vertical] = host.querySelectorAll('[role="separator"]');
     expect(horizontal.classList.contains("border-danger")).toBe(true);
-    expect(horizontal.classList.contains("border-border")).toBe(false);
+    expect(horizontal.classList.contains("border-(--od-border-subtle)")).toBe(false);
     expect(vertical.classList.contains("h-6")).toBe(true);
-    expect(vertical.classList.contains("h-(--od-space-18)")).toBe(false);
+    expect(vertical.classList.contains("h-(--Spacing-7)")).toBe(false);
   });
 });
 
 describe("Divider behaviour and accessibility", () => {
-  it("renders a horizontal solid separator by default", () => {
+  it("renders a horizontal solid subtle separator by default (v33 parity)", () => {
     const host = mountHost(<Divider />);
     const sep = host.querySelector('[role="separator"]')!;
 
@@ -130,7 +130,7 @@ describe("Divider behaviour and accessibility", () => {
     expect(sep.getAttribute("data-variant")).toBe("solid");
     expect(sep.classList.contains("border-t")).toBe(true);
     expect(sep.classList.contains("border-solid")).toBe(true);
-    expect(sep.classList.contains("border-border")).toBe(true);
+    expect(sep.classList.contains("border-(--od-border-subtle)")).toBe(true);
   });
 
   it("supports dashed line style via both variant='dashed' and dashed prop", () => {
@@ -148,19 +148,20 @@ describe("Divider behaviour and accessibility", () => {
     }
   });
 
-  it("renders vertical orientation with inline-start border and aria-orientation=vertical", () => {
-    const host = mountHost(<Divider orientation="vertical" hairline="subtle" dashed />);
+  it("renders vertical orientation with inline-start border, 18px Spacing-7 height, and aria-orientation=vertical", () => {
+    const host = mountHost(<Divider orientation="vertical" hairline="default" dashed />);
     const sep = host.querySelector('[role="separator"]')!;
 
     expect(sep.getAttribute("aria-orientation")).toBe("vertical");
     expect(sep.getAttribute("data-orientation")).toBe("vertical");
+    expect(sep.classList.contains("h-(--Spacing-7)")).toBe(true);
     expect(sep.classList.contains("border-s")).toBe(true);
     expect(sep.classList.contains("border-dashed")).toBe(true);
-    expect(sep.classList.contains("border-(--od-border-subtle)")).toBe(true);
+    expect(sep.classList.contains("border-border")).toBe(true);
     expect(sep.children.length).toBe(0);
   });
 
-  it("renders labeled horizontal dividers with start, center, and end titlePlacement", () => {
+  it("renders labeled horizontal dividers with 16px gap, text-text-0, and start/center/end titlePlacement", () => {
     const host = mountHost(
       <>
         <Divider titlePlacement="start">Start</Divider>
@@ -170,6 +171,10 @@ describe("Divider behaviour and accessibility", () => {
       </>,
     );
     const [startEl, centerEl, endEl, zeroEl] = host.querySelectorAll('[role="separator"]');
+
+    expect(centerEl.classList.contains("gap-4")).toBe(true);
+    expect(centerEl.classList.contains("text-center")).toBe(true);
+    expect(centerEl.classList.contains("text-text-0")).toBe(true);
 
     const [startBefore, startAfter] = startEl.querySelectorAll('[data-slot="divider-line"]');
     expect(startBefore.classList.contains("w-6")).toBe(true);

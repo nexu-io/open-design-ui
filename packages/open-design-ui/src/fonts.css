@@ -1,4 +1,4 @@
-/* Redistributable local fonts; license notices travel with the font files. */
+/* Redistributable local fonts aligned with OpenDesign v33; license notices travel with the font files. */
 @font-face {
   font-family: 'Albert Sans';
   src: url('./fonts/AlbertSans-VariableFont_wght.woff2') format('woff2');
@@ -8,8 +8,16 @@
 }
 
 @font-face {
-  font-family: 'IBM Plex Mono';
-  src: url('./fonts/IBMPlexMono-Regular.woff2') format('woff2');
+  font-family: 'JetBrains Mono';
+  src: url('./fonts/JetBrainsMono-Medium.ttf') format('truetype');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'DM Serif Text';
+  src: url('./fonts/DMSerifText-Regular.ttf') format('truetype');
   font-weight: 400;
   font-style: normal;
   font-display: swap;

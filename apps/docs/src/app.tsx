@@ -7,7 +7,7 @@ import { CopyFeedback } from './copy-button';
 import { ContributionGuide, guideSections } from './handbook';
 import { HomePage } from './home-page';
 import { DocIcon, type IconName } from './icons';
-import { CatalogRouterProvider, DocLink, navigate, resolveComponentSlug, useCatalogPath } from './navigation';
+import { CatalogRouterProvider, DocLink, navigate, resolveComponentSlug, useCatalogPath, withBase } from './navigation';
 import { getRouteMeta } from './routes';
 import {
   formatColorDisplay,
@@ -29,7 +29,6 @@ import {
 } from './token-pages';
 import './site.css';
 
-const LazyIconsPage = lazy(() => import('./icons-page'));
 const LazyComponentInspector = lazy(() => import('open-design-ui/inspector'));
 
 const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
@@ -82,7 +81,7 @@ const NAV_PAGES: NavPage[] = [
     icon: 'font-size',
     group: 'foundation',
     summary: `${textEntries.length} 档字号 · ${formatNumericRange(textEntries)}`,
-    keywords: '文本 字体 字号 字重 Typography Albert Sans IBM Plex Mono T0 T10',
+    keywords: '文本 字体 字号 字重 Typography Albert Sans JetBrains Mono DM Serif Text T0 T10',
   },
   {
     id: 'spacing',
@@ -108,8 +107,8 @@ const NAV_PAGES: NavPage[] = [
     href: '/components',
     icon: 'apps-2-line',
     group: 'library',
-    summary: `${registry.items.length + 1} 个模块`,
-    keywords: '组件 组件库 Button IconButton Slider Icon 按钮 图标按钮 滑块',
+    summary: `${registry.items.filter((item) => item.name !== 'icon-button').length + 1} 个模块`,
+    keywords: '组件 组件库 Button Slider BendSlider Icon Tabs Dropdown Popover Alert Badge Avatar Breadcrumb Pagination Menu Splitter Layout Grid Flex Space Masonry Blur DarkMode Typography Divider 按钮 图标按钮 滑块 弹性滑块',
   },
   {
     id: 'guide',
@@ -122,11 +121,13 @@ const NAV_PAGES: NavPage[] = [
   },
 ];
 
-const NAV_GROUPS: { id: NavPage['group']; label: string }[] = [
-  { id: 'overview', label: '' },
-  { id: 'foundation', label: '设计基础' },
-  { id: 'library', label: '组件与图标' },
-  { id: 'guide', label: '使用' },
+const FOUNDATION_LINKS: { id: PageId; title: string; href: string }[] = [
+  { id: 'home', title: '概览', href: '/' },
+  { id: 'colors', title: '颜色', href: '/colors' },
+  { id: 'radius', title: '圆角', href: '/radius' },
+  { id: 'text', title: '文本', href: '/text' },
+  { id: 'spacing', title: '间距', href: '/spacing' },
+  { id: 'guide', title: '使用指南', href: '/guide' },
 ];
 
 const PAGE_SECTIONS: Partial<Record<PageId, readonly Section[]>> = {
@@ -177,7 +178,7 @@ function ThemeControl({
       <span
         className="theme-indicator"
         aria-hidden="true"
-        style={{ transform: `translateX(calc(${index} * (var(--theme-btn-w) + var(--Spacing))))` }}
+        style={{ transform: `translateX(calc(${index} * (32px + var(--Spacing))))` }}
       />
       <button
         type="button"
@@ -267,16 +268,28 @@ function SearchDialog({
     }
 
     const componentEntries = [
-      ...registry.items.map((item) => ({
-        id: item.name,
-        title: item.title,
-        desc: item.import,
-        icon: (componentDocs[item.name]?.icon ?? 'apps-2-line') as IconName,
-      })),
-      { id: 'icons', title: 'Icon 图标', desc: 'open-design-ui/icons', icon: 'shapes-line' as IconName },
+      ...registry.items
+        .filter((item) => item.name !== 'icon-button')
+        .map((item) => {
+        const doc = componentDocs[item.name];
+        return {
+          id: item.name,
+          title: doc?.label ? `${item.title} ${doc.label}` : item.title,
+          desc: item.import,
+          summary: doc?.summary ?? '',
+          icon: (doc?.icon ?? 'apps-2-line') as IconName,
+        };
+      }),
+      {
+        id: 'icons',
+        title: 'Icon 图标',
+        desc: 'open-design-ui/icons',
+        summary: '3,229 个矢量图标组件',
+        icon: 'shapes-line' as IconName,
+      },
     ];
     for (const comp of componentEntries) {
-      if (q && `${comp.title} ${comp.id} ${comp.desc}`.toLowerCase().includes(q)) {
+      if (q && `${comp.title} ${comp.id} ${comp.desc} ${comp.summary}`.toLowerCase().includes(q)) {
         list.push({
           key: `comp:${comp.id}`,
           title: comp.title,
@@ -456,10 +469,7 @@ function Library({ IconsView }: { IconsView?: ComponentType<{ embedded?: boolean
   // Deterministic initial values matching SSG HTML; real client preferences hydrate before first paint below.
   const [mode, setMode] = useState<ThemeMode>('light');
   const [systemDark, setSystemDark] = useState(false);
-  const [isMobile, setIsMobile] = useState(false);
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [prefsHydrated, setPrefsHydrated] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
   const [inspectorState, setInspectorState] = useState<{
@@ -469,46 +479,34 @@ function Library({ IconsView }: { IconsView?: ComponentType<{ embedded?: boolean
   }>({ open: false, defaultOpen: false, localized: false });
   const [selectedColor, setSelectedColor] = useState<string | null>(null);
   const [activeSection, setActiveSection] = useState<string>('');
-  const sidebarExpandRef = useRef<HTMLButtonElement>(null);
-  const sidebarToggleRef = useRef<HTMLButtonElement>(null);
-  const mobileMenuRef = useRef<HTMLButtonElement>(null);
-  const sidebarRef = useRef<HTMLElement>(null);
 
   const resolvedTheme: ResolvedTheme = mode === 'system' ? (systemDark ? 'dark' : 'light') : mode;
-  const currentIndex = NAV_PAGES.findIndex((p) => p.id === pageId);
   const sections = PAGE_SECTIONS[pageId] ?? [];
-  const fullWidthPage = pageId === 'home' || pageId === 'icons' || pageId === 'components';
-  const isSidebarHidden = isMobile ? !mobileMenuOpen : sidebarCollapsed;
-  const ActiveIcons = IconsView ?? LazyIconsPage;
+  const isComponentsSection = pageId === 'components' || pageId === 'icons';
+  const isFoundationsSection =
+    pageId === 'colors' || pageId === 'radius' || pageId === 'text' || pageId === 'spacing';
+  const isGuideSection = pageId === 'guide';
 
   useIsomorphicLayoutEffect(() => {
     const savedTheme = readSetting('od-theme', 'light');
     if (savedTheme === 'system' || savedTheme === 'light' || savedTheme === 'dark') {
       setMode(savedTheme);
     }
-    setSidebarCollapsed(readSetting('od-sidebar-collapsed', 'false') === 'true');
     const darkMq = matchMedia('(prefers-color-scheme: dark)');
-    const mobileMq = matchMedia('(max-width: 640px)');
     setSystemDark(darkMq.matches);
-    setIsMobile(mobileMq.matches);
     setPrefsHydrated(true);
 
     const onDarkChange = (event: MediaQueryListEvent) => setSystemDark(event.matches);
-    const onMobileChange = (event: MediaQueryListEvent) => {
-      setIsMobile(event.matches);
-      if (!event.matches) setMobileMenuOpen(false);
-    };
     darkMq.addEventListener('change', onDarkChange);
-    mobileMq.addEventListener('change', onMobileChange);
     return () => {
       darkMq.removeEventListener('change', onDarkChange);
-      mobileMq.removeEventListener('change', onMobileChange);
     };
   }, []);
 
   useIsomorphicLayoutEffect(() => {
     if (!prefsHydrated) return;
     document.documentElement.dataset.theme = resolvedTheme;
+    document.documentElement.classList.toggle('dark', resolvedTheme === 'dark');
     document.documentElement.style.colorScheme = resolvedTheme;
     try {
       window.localStorage.setItem('od-theme', mode);
@@ -520,7 +518,6 @@ function Library({ IconsView }: { IconsView?: ComponentType<{ embedded?: boolean
   useIsomorphicLayoutEffect(() => {
     document.title = getRouteMeta(canonicalPath).title;
     window.scrollTo(0, 0);
-    setMobileMenuOpen(false);
     setExportOpen(false);
     setSearchOpen(false);
     if (pageId !== 'colors') setSelectedColor(null);
@@ -600,43 +597,14 @@ function Library({ IconsView }: { IconsView?: ComponentType<{ embedded?: boolean
           }
           return next;
         });
-      } else if (event.key === 'Escape' && mobileMenuOpen) {
-        setMobileMenuOpen(false);
-        if (sidebarRef.current?.contains(document.activeElement)) {
-          window.requestAnimationFrame(() => mobileMenuRef.current?.focus());
-        }
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [mobileMenuOpen]);
-
-  const toggleSidebar = (collapsed: boolean) => {
-    setSidebarCollapsed(collapsed);
-    try {
-      window.localStorage.setItem('od-sidebar-collapsed', String(collapsed));
-    } catch {
-      // ignore storage errors
-    }
-    window.requestAnimationFrame(() => {
-      (collapsed ? sidebarExpandRef : sidebarToggleRef).current?.focus();
-    });
-  };
-
-  const shellClasses = [
-    'app-shell',
-    sidebarCollapsed ? 'sidebar-collapsed' : '',
-    mobileMenuOpen ? 'menu-open' : '',
-    fullWidthPage ? 'full-width-page' : '',
-  ]
-    .filter(Boolean)
-    .join(' ');
-
-  const prevPage = currentIndex > 0 ? NAV_PAGES[currentIndex - 1] : null;
-  const nextPage = currentIndex < NAV_PAGES.length - 1 ? NAV_PAGES[currentIndex + 1] : null;
+  }, []);
 
   return (
-    <div className={shellClasses}>
+    <div className="component-site">
       <a
         href="#main"
         className="skip"
@@ -645,186 +613,136 @@ function Library({ IconsView }: { IconsView?: ComponentType<{ embedded?: boolean
           document.getElementById('main')?.focus();
         }}
       >
-        跳到内容
+        跳到组件内容
       </a>
 
-      <button
-        ref={sidebarExpandRef}
-        type="button"
-        className="icon-btn sidebar-expand"
-        aria-label="展开侧边栏"
-        title="展开侧边栏"
-        aria-expanded={!sidebarCollapsed}
-        onClick={() => toggleSidebar(false)}
-      >
-        <DocIcon name="sidebar-unfold-line" size={16} />
-      </button>
-
-      <aside
-        ref={sidebarRef}
-        className="sidebar"
-        id="sidebar"
-        aria-hidden={isSidebarHidden || undefined}
-        inert={isSidebarHidden}
-      >
-        <div className="sidebar-brand">
-          <DocLink href="/" className="sidebar-brand-link">
-            <span className="brand-badge" aria-hidden="true">
-              <span className="brand-badge-o">o</span>
-              <span className="brand-badge-d">d</span>
-            </span>
-            <span>Open Design UI</span>
+      <header className="library-header">
+        <div className="library-header-inner">
+          <DocLink href="/" className="library-home" aria-label="OpenDesign 首页">
+            <img
+              className="library-mark"
+              src={withBase('/assets/library-mark.svg')}
+              alt=""
+              width={28}
+              height={28}
+            />
+            <span className="library-brand">OpenDesign</span>
           </DocLink>
-          <button
-            ref={sidebarToggleRef}
-            type="button"
-            className="icon-btn sidebar-toggle"
-            aria-label="收起侧边栏"
-            title="收起侧边栏"
-            onClick={() => toggleSidebar(true)}
-          >
-            <DocIcon name="sidebar-fold-line" size={16} />
-          </button>
-        </div>
 
-        <div className="sidebar-search-row">
-          <button type="button" className="search-trigger" onClick={openSearch}>
-            <DocIcon name="search-line" size={15} />
-            <span>搜索文档...</span>
-            <kbd>⌘ K</kbd>
-          </button>
-        </div>
+          <nav className="library-sections" aria-label="站点导航">
+            <DocLink href="/components" aria-current={isComponentsSection ? 'page' : undefined}>
+              组件库
+            </DocLink>
+            <DocLink
+              href="/colors"
+              aria-current={isFoundationsSection || pageId === 'home' ? 'page' : undefined}
+            >
+              设计基础
+            </DocLink>
+            <DocLink href="/guide" aria-current={isGuideSection ? 'page' : undefined}>
+              使用指南
+            </DocLink>
+          </nav>
 
-        <nav className="sidebar-nav" aria-label="设计系统文档">
-          {NAV_GROUPS.map((group) => (
-            <div className="nav-group" key={group.id}>
-              {group.label ? <div className="nav-label">{group.label}</div> : null}
-              {NAV_PAGES.filter((p) => p.group === group.id).map((entry) => (
-                <DocLink
-                  key={entry.id}
-                  href={entry.href}
-                  className={pageId === entry.id ? 'nav-item active' : 'nav-item'}
-                  aria-current={pageId === entry.id ? 'page' : undefined}
-                >
-                  <DocIcon name={entry.icon} size={16} />
-                  <span>{entry.title}</span>
-                </DocLink>
-              ))}
+          <div className="library-tools">
+            <button
+              type="button"
+              className="search-trigger"
+              aria-label="搜索组件和设计基础"
+              aria-haspopup="dialog"
+              aria-keyshortcuts="Meta+K Control+K"
+              onClick={openSearch}
+            >
+              <DocIcon name="search-line" size={15} />
+              <span>搜索组件和设计基础</span>
+              <kbd aria-hidden="true">⌘ K</kbd>
+            </button>
+            <ThemeControl mode={mode} onChange={setMode} label="外观" />
+          </div>
+        </div>
+      </header>
+
+      <main id="main" className="library-main" tabIndex={-1}>
+        {isComponentsSection ? (
+          <ComponentsPage
+            activeId={pageId === 'icons' ? 'icons' : (sub ?? 'overview')}
+            IconsView={IconsView}
+          />
+        ) : pageId === 'home' ? (
+          <HomePage packageVersion={packageVersion} onOpenExport={openExport} />
+        ) : (
+          <div className="catalog-layout foundations">
+            <div className="catalog-rail" id="catalog-rail">
+              <nav className="catalog-tabs" aria-label="设计基础">
+                {FOUNDATION_LINKS.map((link) => (
+                  <DocLink
+                    key={link.id}
+                    href={link.href}
+                    className="catalog-nav-link"
+                    aria-current={pageId === link.id ? 'page' : undefined}
+                  >
+                    {link.title}
+                  </DocLink>
+                ))}
+                <div className="foundation-rail-footer">
+                  <button type="button" className="od-btn outline small" onClick={openExport}>
+                    导出变量 <DocIcon name="arrow-right-s-line" size={14} />
+                  </button>
+                  <span className="version" title={`open-design-ui@${packageVersion}`}>
+                    v{packageVersion} <span className="live-dot" />
+                  </span>
+                </div>
+              </nav>
             </div>
-          ))}
-        </nav>
 
-        <div className="sidebar-footer">
-          <ThemeControl mode={mode} onChange={setMode} />
-          <span className="version" title={`open-design-ui@${packageVersion}`}>
-            v{packageVersion} <span className="live-dot" />
-          </span>
-        </div>
-      </aside>
+            <div id="catalog-panel" className="foundations-panel">
+              <div className={sections.length ? 'foundations-content-grid' : undefined}>
+                <div className="foundations-content-body">
+                  {pageId === 'colors' ? (
+                    <ColorsPage
+                      theme={resolvedTheme}
+                      onSelectTheme={(next) => setMode(next)}
+                      selectedColorName={selectedColor}
+                      onSelectColor={setSelectedColor}
+                    />
+                  ) : pageId === 'radius' ? (
+                    <RadiusPage />
+                  ) : pageId === 'text' ? (
+                    <TextPage />
+                  ) : pageId === 'spacing' ? (
+                    <SpacingPage />
+                  ) : (
+                    <ContributionGuide
+                      inspectorOpen={inspectorState.open}
+                      onToggleInspector={toggleGuideInspector}
+                    />
+                  )}
+                </div>
 
-      <div className="mobile-overlay" onClick={() => setMobileMenuOpen(false)} />
-      <button
-        ref={mobileMenuRef}
-        type="button"
-        className="icon-btn mobile-menu"
-        aria-label={mobileMenuOpen ? '关闭导航' : '打开导航'}
-        aria-expanded={mobileMenuOpen}
-        onClick={() => setMobileMenuOpen((v) => !v)}
-      >
-        <DocIcon name={mobileMenuOpen ? 'close-line' : 'menu-line'} size={18} />
-      </button>
-
-      <div className="workspace">
-        <div className="page-layout">
-          <main id="main" tabIndex={-1}>
-            {pageId === 'home' ? (
-              <HomePage packageVersion={packageVersion} onOpenExport={openExport} />
-            ) : pageId === 'colors' ? (
-              <ColorsPage
-                theme={resolvedTheme}
-                onSelectTheme={(next) => setMode(next)}
-                selectedColorName={selectedColor}
-                onSelectColor={setSelectedColor}
-              />
-            ) : pageId === 'radius' ? (
-              <RadiusPage />
-            ) : pageId === 'text' ? (
-              <TextPage />
-            ) : pageId === 'spacing' ? (
-              <SpacingPage />
-            ) : pageId === 'icons' ? (
-              IconsView ? (
-                <ActiveIcons />
-              ) : (
-                <Suspense fallback={<p className="icon-result-count">正在加载图标库…</p>}>
-                  <ActiveIcons />
-                </Suspense>
-              )
-            ) : pageId === 'components' ? (
-              <ComponentsPage
-                activeId={sub ?? 'overview'}
-                IconsView={IconsView}
-                themeControl={<ThemeControl mode={mode} onChange={setMode} label="组件库外观" />}
-              />
-            ) : (
-              <ContributionGuide
-                inspectorOpen={inspectorState.open}
-                onToggleInspector={toggleGuideInspector}
-              />
-            )}
-
-            <nav className="page-nav" aria-label="相邻页面">
-              {prevPage ? (
-                <DocLink href={prevPage.href}>
-                  <DocIcon name="arrow-left-s-line" size={16} />
-                  <div>
-                    <span>上一篇</span>
-                    <strong>{prevPage.title}</strong>
-                  </div>
-                </DocLink>
-              ) : null}
-              {nextPage ? (
-                <DocLink href={nextPage.href}>
-                  <div>
-                    <span>下一篇</span>
-                    <strong>{nextPage.title}</strong>
-                  </div>
-                  <DocIcon name="arrow-right-s-line" size={16} />
-                </DocLink>
-              ) : null}
-            </nav>
-          </main>
-
-          {!fullWidthPage ? (
-            <aside className="toc" aria-label="本页目录">
-              <div className="toc-title">本页目录</div>
-              {sections.map(([id, label]) => (
-                <a
-                  key={id}
-                  href={`#${id}`}
-                  className={activeSection === id ? 'active' : undefined}
-                  onClick={(event) => {
-                    event.preventDefault();
-                    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
-                    setActiveSection(id);
-                  }}
-                >
-                  {label}
-                </a>
-              ))}
-              <div className="toc-card">
-                <button
-                  type="button"
-                  className="od-btn outline small"
-                  onClick={openExport}
-                >
-                  导出变量 <DocIcon name="arrow-right-s-line" size={14} />
-                </button>
+                {sections.length ? (
+                  <aside className="toc" aria-label="本页目录">
+                    <div className="toc-title">本页目录</div>
+                    {sections.map(([id, label]) => (
+                      <a
+                        key={id}
+                        href={`#${id}`}
+                        className={activeSection === id ? 'active' : undefined}
+                        onClick={(event) => {
+                          event.preventDefault();
+                          document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+                          setActiveSection(id);
+                        }}
+                      >
+                        {label}
+                      </a>
+                    ))}
+                  </aside>
+                ) : null}
               </div>
-            </aside>
-          ) : null}
-        </div>
-      </div>
+            </div>
+          </div>
+        )}
+      </main>
 
       <SearchDialog
         open={searchOpen}

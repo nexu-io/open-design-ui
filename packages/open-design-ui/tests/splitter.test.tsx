@@ -195,9 +195,9 @@ describe("Splitter classes and preview-state parity", () => {
 
   it("keeps every interactive state paired with data-preview-state on resize handles", () => {
     const realPrefix = {
-      hover: ["not-data-[disabled]:hover:", "hover:"],
+      hover: ["not-data-[disabled]:not-data-[released]:hover:", "not-data-[disabled]:hover:", "hover:"],
       active: ["not-data-[disabled]:active:", "active:"],
-      focus: ["focus-visible:"],
+      focus: ["not-data-[pointer-focus]:focus-visible:", "focus-visible:"],
     };
 
     for (const orientation of ORIENTATIONS) {
@@ -219,7 +219,10 @@ describe("Splitter classes and preview-state parity", () => {
             .map((cls) => cls.slice(previewPrefix.length));
           const real = classes
             .filter((cls) => prefixes.some((prefix) => cls.startsWith(prefix)))
-            .map((cls) => cls.slice(cls.lastIndexOf(":") + 1));
+            .map((cls) => {
+              const matched = prefixes.find((prefix) => cls.startsWith(prefix))!;
+              return cls.slice(matched.length);
+            });
 
           expect([...preview].sort(), `${orientation} handle ${state}`).toEqual([...real].sort());
           expect(preview.length, `${orientation} handle ${state}`).toBeGreaterThan(0);
@@ -227,6 +230,50 @@ describe("Splitter classes and preview-state parity", () => {
       }
       cleanupMounted();
     }
+  });
+
+  it("matches v33 invisible-at-rest dual-hairline divider geometry, data-released lifecycle, and blue outline-ring focus", () => {
+    const host = mountHost(
+      <Splitter defaultSizes={[50, 50]}>
+        <Splitter.Panel>Left</Splitter.Panel>
+        <Splitter.Panel>Right</Splitter.Panel>
+      </Splitter>,
+    );
+
+    const root = host.querySelector('[data-odui-component="splitter"]')!;
+    const handle = host.querySelector<HTMLElement>('[data-slot="splitter-handle"]')!;
+    stubRect(root, { width: 1000, height: 300 });
+
+    // Invisible at rest with 12px hit target / -4px overhang and no pill grip
+    expect(handle.classList.contains("w-3")).toBe(true);
+    expect(handle.classList.contains("-mx-1")).toBe(true);
+    expect(handle.classList.contains("bg-transparent")).toBe(true);
+    expect(handle.classList.contains("text-transparent")).toBe(true);
+    expect(handle.classList.contains("not-data-[pointer-focus]:focus-visible:outline-ring")).toBe(true);
+    expect(handle.querySelector('[data-slot="splitter-handle-grip"]')).toBeNull();
+
+    // Pointer release while cursor still hovers sets data-released; pointerleave re-arms
+    vi.spyOn(handle, "matches").mockImplementation((sel) => sel === ":hover");
+    act(() => {
+      handle.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true, button: 0, clientX: 500 }));
+    });
+    expect(handle.getAttribute("data-pointer-focus")).toBe("");
+    expect(handle.getAttribute("data-released")).toBeNull();
+
+    act(() => {
+      window.dispatchEvent(new MouseEvent("pointerup", { clientX: 500 }));
+    });
+    expect(handle.getAttribute("data-released")).toBe("");
+
+    act(() => {
+      handle.dispatchEvent(new MouseEvent("pointerout", { bubbles: true, relatedTarget: null }));
+    });
+    expect(handle.getAttribute("data-released")).toBeNull();
+
+    // Keyboard input clears data-pointer-focus so blue focus ring appears
+    fireKey(handle, "ArrowRight");
+    expect(handle.getAttribute("data-pointer-focus")).toBeNull();
+    expect(handle.getAttribute("aria-valuenow")).toBe("52");
   });
 
   it("forwards data-preview-state to enabled handles and omits it when disabled", () => {
@@ -372,7 +419,7 @@ describe("Splitter accessibility, keyboard, pointer drag, and lifecycle", () => 
     expect(ended).toEqual(resized);
     cleanupMounted();
 
-    // Vertical keyboard support
+    // Vertical keyboard support (default v33 step = 2, Shift = 4)
     const vertSizes: number[][] = [];
     const vertHost = mountHost(
       <Splitter orientation="vertical" defaultSizes={[50, 50]} onResize={(s) => vertSizes.push(s)}>
@@ -385,8 +432,8 @@ describe("Splitter accessibility, keyboard, pointer drag, and lifecycle", () => 
     fireKey(vertHandle, "ArrowUp", { shiftKey: true });
     fireKey(vertHandle, "ArrowRight"); // ignored in vertical mode
     expect(vertSizes).toEqual([
-      [55, 45],
-      [45, 55],
+      [52, 48],
+      [48, 52],
     ]);
     cleanupMounted();
 
@@ -513,7 +560,7 @@ describe("Splitter accessibility, keyboard, pointer drag, and lifecycle", () => 
     );
     const handle = host.querySelector<HTMLElement>('[role="separator"]')!;
     fireKey(handle, "ArrowRight");
-    expect(controlledChanges).toEqual([[35, 65]]);
+    expect(controlledChanges).toEqual([[32, 68]]);
     // Controlled prop was not updated, so aria-valuenow stays at 30
     expect(handle.getAttribute("aria-valuenow")).toBe("30");
     cleanupMounted();
@@ -535,7 +582,7 @@ describe("Splitter accessibility, keyboard, pointer drag, and lifecycle", () => 
     const panelSizes = [...threeHost.querySelectorAll('[data-slot="splitter-panel"]')].map((p) =>
       p.getAttribute("data-panel-size"),
     );
-    expect(panelSizes).toEqual(["25", "55", "20"]);
+    expect(panelSizes).toEqual(["25", "52", "23"]);
     cleanupMounted();
 
     // Dynamic panel count reconciliation
@@ -626,5 +673,10 @@ describe("Splitter accessibility, keyboard, pointer drag, and lifecycle", () => 
     fireKey(handle, "Enter");
     expect(rightPanel.hidden).toBe(false);
     expect(leftPanel.hidden).toBe(false);
+
+    // Hover uses dark-mode visible border-strong, dragging/active clears solid bg-current so gradient fades cleanly
+    expect(handle.classList.contains("data-[preview-state=hover]:text-border-strong")).toBe(true);
+    expect(handle.classList.contains("data-[dragging=true]:before:bg-transparent")).toBe(true);
+    expect(handle.classList.contains("data-[dragging=true]:after:bg-transparent")).toBe(true);
   });
 });

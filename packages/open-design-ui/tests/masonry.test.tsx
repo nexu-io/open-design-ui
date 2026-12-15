@@ -69,6 +69,16 @@ function collectClasses(host: HTMLElement): string[] {
   return [...emitted];
 }
 
+function groupCellsByColumn(host: HTMLElement, colCount: number): string[] {
+  const buckets = Array.from({ length: colCount }, () => "");
+  const cells = host.querySelectorAll<HTMLElement>('[data-slot="masonry-cell"]');
+  for (const cell of cells) {
+    const col = Number(cell.getAttribute("data-column-index"));
+    buckets[col] += cell.textContent ?? "";
+  }
+  return buckets;
+}
+
 describe("distributeMasonryColumns", () => {
   it("returns empty column arrays when items is empty", () => {
     expect(distributeMasonryColumns([], 3)).toEqual([[], [], []]);
@@ -99,7 +109,6 @@ describe("distributeMasonryColumns", () => {
       ["s2", "s4"],
     ]);
 
-    // `sequential: true` overrides weights and preserves strict round-robin order.
     const sequential = distributeMasonryColumns(items, 3, {
       sequential: true,
       getWeight: (item) => item.h,
@@ -135,15 +144,26 @@ describe("resolveMasonryColumns", () => {
     expect(resolveMasonryColumns(3.8, null)).toBe(3);
   });
 
+  it("applies v33 default container-responsive column reduction (<=500 -> min(cols,2), <=300 -> 1) unless responsive=false", () => {
+    expect(resolveMasonryColumns(4, 600)).toBe(4);
+    expect(resolveMasonryColumns(4, 500)).toBe(2);
+    expect(resolveMasonryColumns(4, 350)).toBe(2);
+    expect(resolveMasonryColumns(1, 450)).toBe(1);
+    expect(resolveMasonryColumns(4, 300)).toBe(1);
+    expect(resolveMasonryColumns(4, 180)).toBe(1);
+    // Opt-out via responsive = false keeps fixed count
+    expect(resolveMasonryColumns(4, 180, undefined, 8, false)).toBe(4);
+  });
+
   it("reduces columns with minColumnWidth when container shrinks and falls back cleanly on SSR", () => {
     expect(resolveMasonryColumns(4, null, 200, 12)).toBe(4);
     expect(resolveMasonryColumns(4, 0, 200, 12)).toBe(4);
     expect(resolveMasonryColumns(4, 900, 200, 12)).toBe(4);
     expect(resolveMasonryColumns(4, 450, 200, 12)).toBe(2);
     expect(resolveMasonryColumns(4, 180, 200, 12)).toBe(1);
-    // Invalid minColumnWidth is safely ignored
-    expect(resolveMasonryColumns(4, 180, Number.NaN, 12)).toBe(4);
-    expect(resolveMasonryColumns(4, 180, 0, 12)).toBe(4);
+    // Invalid minColumnWidth with responsive=false is safely ignored
+    expect(resolveMasonryColumns(4, 180, Number.NaN, 12, false)).toBe(4);
+    expect(resolveMasonryColumns(4, 180, 0, 12, false)).toBe(4);
   });
 
   it("resolves responsive breakpoint maps and combines with minColumnWidth", () => {
@@ -154,9 +174,7 @@ describe("resolveMasonryColumns", () => {
     expect(resolveMasonryColumns(map, 768)).toBe(3);
     expect(resolveMasonryColumns(map, 1024)).toBe(4);
     expect(resolveMasonryColumns(map, 1440)).toBe(4);
-    // minColumnWidth further caps breakpoint columns
     expect(resolveMasonryColumns(map, 768, 360, 12)).toBe(2);
-    // Missing base falls back to 1 on narrow measured widths
     expect(resolveMasonryColumns({ md: 3 }, 400)).toBe(1);
     expect(resolveMasonryColumns({ md: 3 }, null)).toBe(3);
   });
@@ -192,20 +210,28 @@ describe("Masonry classes", () => {
     expect(unresolved(["gap-x-not-a-token"])).toEqual(["gap-x-not-a-token"]);
   });
 
-  it("lets callers override gap classes via cn", () => {
+  it("defaults gap to v33 --Spacing-4 (sm / 8px) and lets callers override gap classes via cn", () => {
     const host = mountHost(
-      <Masonry gap="md" className="gap-x-6">
-        <Masonry.Item>Item</Masonry.Item>
-      </Masonry>,
+      <>
+        <Masonry>
+          <Masonry.Item>Default</Masonry.Item>
+        </Masonry>
+        <Masonry gap="md" className="gap-x-6">
+          <Masonry.Item>Override</Masonry.Item>
+        </Masonry>
+      </>,
     );
-    const root = host.querySelector('[data-odui-component="masonry"]')!;
-    expect(root.classList.contains("gap-x-6")).toBe(true);
-    expect(root.classList.contains("gap-x-(--od-space-12)")).toBe(false);
+    const [defaultRoot, overrideRoot] = host.querySelectorAll('[data-odui-component="masonry"]');
+    expect(defaultRoot.classList.contains("gap-x-(--od-space-8)")).toBe(true);
+    expect(defaultRoot.classList.contains("gap-y-(--od-space-8)")).toBe(true);
+
+    expect(overrideRoot.classList.contains("gap-x-6")).toBe(true);
+    expect(overrideRoot.classList.contains("gap-x-(--od-space-12)")).toBe(false);
   });
 });
 
-describe("Masonry behaviour and responsive layout", () => {
-  it("distributes items across columns in reading order and honors estimatedHeight vs sequential", () => {
+describe("Masonry behaviour, real DOM packing, and responsive layout", () => {
+  it("falls back deterministically in zero-height DOM honoring estimatedHeight vs sequential", () => {
     const host = mountHost(
       <Masonry columns={3}>
         <Masonry.Item estimatedHeight={300}>Tall</Masonry.Item>
@@ -215,20 +241,16 @@ describe("Masonry behaviour and responsive layout", () => {
       </Masonry>,
     );
 
-    const columns = host.querySelectorAll('[data-slot="masonry-column"]');
-    expect(columns).toHaveLength(3);
-    expect(columns[0].textContent).toBe("Tall");
-    expect(columns[1].textContent).toBe("Short 1Short 3");
-    expect(columns[2].textContent).toBe("Short 2");
+    const root = host.querySelector('[data-odui-component="masonry"]')!;
+    expect(root.getAttribute("data-masonry-packed")).toBeNull();
+    expect(groupCellsByColumn(host, 3)).toEqual(["Tall", "Short 1Short 3", "Short 2"]);
 
-    // estimatedHeight must not leak onto the DOM node
     const firstItem = host.querySelector('[data-slot="masonry-item"]')!;
     expect(firstItem.hasAttribute("estimatedheight")).toBe(false);
     expect(firstItem.classList.contains("min-w-0")).toBe(true);
     expect(firstItem.classList.contains("break-inside-avoid")).toBe(true);
     cleanupMounted();
 
-    // sequential forces round-robin distribution even with estimatedHeight
     const seqHost = mountHost(
       <Masonry columns={3} sequential>
         <Masonry.Item estimatedHeight={300}>Tall</Masonry.Item>
@@ -237,10 +259,82 @@ describe("Masonry behaviour and responsive layout", () => {
         <Masonry.Item estimatedHeight={100}>Short 3</Masonry.Item>
       </Masonry>,
     );
-    const seqCols = seqHost.querySelectorAll('[data-slot="masonry-column"]');
-    expect(seqCols[0].textContent).toBe("TallShort 3");
-    expect(seqCols[1].textContent).toBe("Short 1");
-    expect(seqCols[2].textContent).toBe("Short 2");
+    expect(groupCellsByColumn(seqHost, 3)).toEqual(["TallShort 3", "Short 1", "Short 2"]);
+  });
+
+  it("packs items via CSS Grid grid-auto-rows:1px using real measured DOM heights and repacks on image load", () => {
+    const heightByText: Record<string, number> = {
+      "Card 1": 240,
+      "Card 2": 100,
+      "Card 3": 120,
+      "Card 4": 90,
+    };
+    const rectSpy = vi
+      .spyOn(HTMLElement.prototype, "getBoundingClientRect")
+      .mockImplementation(function (this: HTMLElement) {
+        const text = this.textContent?.trim() ?? "";
+        const h = this.getAttribute("data-slot") === "masonry-cell" ? (heightByText[text] ?? 0) : 0;
+        const w = this.getAttribute("data-slot") === "masonry" ? 720 : 220;
+        return {
+          left: 0,
+          top: 0,
+          right: w,
+          bottom: h,
+          width: w,
+          height: h,
+          x: 0,
+          y: 0,
+          toJSON: () => ({}),
+        };
+      });
+
+    try {
+      const host = mountHost(
+        <Masonry columns={3} gap="sm">
+          <Masonry.Item>
+            <img alt="" />
+            Card 1
+          </Masonry.Item>
+          <Masonry.Item>Card 2</Masonry.Item>
+          <Masonry.Item>Card 3</Masonry.Item>
+          <Masonry.Item>Card 4</Masonry.Item>
+        </Masonry>,
+      );
+
+      const root = host.querySelector<HTMLElement>('[data-odui-component="masonry"]')!;
+      const cells = host.querySelectorAll<HTMLElement>('[data-slot="masonry-cell"]');
+
+      expect(root.getAttribute("data-masonry-packed")).toBe("true");
+      expect(root.style.gridAutoRows).toBe("1px");
+      expect(root.style.rowGap).toBe("0px");
+
+      // gap="sm" = 8px:
+      // Card 1 -> col 1, 1 / span 248 (next col0=249)
+      // Card 2 -> col 2, 1 / span 108 (next col1=109)
+      // Card 3 -> col 3, 1 / span 128 (next col2=129)
+      // Card 4 -> shortest is col 2 (109), 109 / span 98
+      expect(cells[0].style.gridColumn).toBe("1");
+      expect(cells[0].style.gridRow).toBe("1 / span 248");
+      expect(cells[1].style.gridColumn).toBe("2");
+      expect(cells[1].style.gridRow).toBe("1 / span 108");
+      expect(cells[2].style.gridColumn).toBe("3");
+      expect(cells[2].style.gridRow).toBe("1 / span 128");
+      expect(cells[3].style.gridColumn).toBe("2");
+      expect(cells[3].style.gridRow).toBe("109 / span 98");
+
+      // Image finishes loading and changes Card 1 height -> capture load triggers repack
+      heightByText["Card 1"] = 60;
+      const img = host.querySelector("img")!;
+      act(() => {
+        img.dispatchEvent(new Event("load", { bubbles: false }));
+      });
+      expect(cells[0].style.gridRow).toBe("1 / span 68");
+      // Card 4 now packs under Card 1 in col 1 (row 69)!
+      expect(cells[3].style.gridColumn).toBe("1");
+      expect(cells[3].style.gridRow).toBe("69 / span 98");
+    } finally {
+      rectSpy.mockRestore();
+    }
   });
 
   it("supports numeric gaps, zero gap, [column, row] tuples, and guards NaN gaps", () => {
@@ -264,21 +358,16 @@ describe("Masonry behaviour and responsive layout", () => {
 
     const roots = host.querySelectorAll<HTMLElement>('[data-odui-component="masonry"]');
     expect(roots[0].style.columnGap).toBe("20px");
-    expect(
-      roots[0].querySelector<HTMLElement>('[data-slot="masonry-column"]')!.style.rowGap,
-    ).toBe("20px");
+    expect(roots[0].style.rowGap).toBe("20px");
 
     expect(roots[1].style.columnGap).toBe("0px");
+    expect(roots[1].style.rowGap).toBe("0px");
 
     expect(roots[2].classList.contains("gap-x-(--od-space-8)")).toBe(true);
-    expect(
-      roots[2].querySelector<HTMLElement>('[data-slot="masonry-column"]')!.style.rowGap,
-    ).toBe("16px");
+    expect(roots[2].style.rowGap).toBe("16px");
 
-    expect(roots[3].style.columnGap).toBe("12px");
-    expect(
-      roots[3].querySelector<HTMLElement>('[data-slot="masonry-column"]')!.style.rowGap,
-    ).toBe("0px");
+    expect(roots[3].style.columnGap).toBe("8px");
+    expect(roots[3].style.rowGap).toBe("0px");
   });
 
   it("scopes data-odui-component to root only, forwards refs, and allows overriding data-slot", () => {
@@ -322,16 +411,14 @@ describe("Masonry behaviour and responsive layout", () => {
           {""}
         </Masonry>,
       );
-      const cols = host.querySelectorAll('[data-slot="masonry-column"]');
-      expect(cols[0].textContent).toBe("A0");
-      expect(cols[1].textContent).toBe("B");
+      expect(groupCellsByColumn(host, 2)).toEqual(["A0", "B"]);
       expect(errorSpy).not.toHaveBeenCalled();
     } finally {
       errorSpy.mockRestore();
     }
   });
 
-  it("adapts column count via ResizeObserver and disconnects on unmount", () => {
+  it("adapts column count via ResizeObserver (both minColumnWidth and v33 responsive defaults) and disconnects on unmount", () => {
     const originalRO = globalThis.ResizeObserver;
     let observerCallback: ResizeObserverCallback | null = null;
     const disconnectSpy = vi.fn();
@@ -351,7 +438,7 @@ describe("Masonry behaviour and responsive layout", () => {
     try {
       const changed: number[] = [];
       const host = mountHost(
-        <Masonry columns={4} minColumnWidth={180} gap={12} onColumnsChange={(n) => changed.push(n)}>
+        <Masonry columns={4} gap="sm" onColumnsChange={(n) => changed.push(n)}>
           <Masonry.Item>1</Masonry.Item>
           <Masonry.Item>2</Masonry.Item>
           <Masonry.Item>3</Masonry.Item>
@@ -363,36 +450,34 @@ describe("Masonry behaviour and responsive layout", () => {
       expect(observeSpy).toHaveBeenCalledWith(root);
       expect(root.getAttribute("data-columns")).toBe("4");
 
-      // Shrink container to 400px -> floor((400 + 12) / (180 + 12)) = 2
+      // Shrink container to 480px (<= 500px) -> min(4, 2) = 2
       act(() => {
         observerCallback?.(
           [
             {
               target: root,
-              contentRect: { width: 400 } as DOMRectReadOnly,
+              contentRect: { width: 480 } as DOMRectReadOnly,
             } as ResizeObserverEntry,
           ],
           {} as ResizeObserver,
         );
       });
       expect(root.getAttribute("data-columns")).toBe("2");
-      expect(host.querySelectorAll('[data-slot="masonry-column"]')).toHaveLength(2);
       expect(changed).toEqual([2]);
 
-      // Shrink further to 160px -> 1 column
+      // Shrink further to 280px (<= 300px) -> 1 column
       act(() => {
         observerCallback?.(
           [
             {
               target: root,
-              contentRect: { width: 160 } as DOMRectReadOnly,
+              contentRect: { width: 280 } as DOMRectReadOnly,
             } as ResizeObserverEntry,
           ],
           {} as ResizeObserver,
         );
       });
       expect(root.getAttribute("data-columns")).toBe("1");
-      expect(host.querySelectorAll('[data-slot="masonry-column"]')).toHaveLength(1);
       expect(changed).toEqual([2, 1]);
 
       cleanupMounted();
@@ -416,7 +501,7 @@ describe("Masonry behaviour and responsive layout", () => {
     expect(html).toContain("Three");
   });
 
-  it("preserves keyed item mount identity when earlier siblings are removed", () => {
+  it("preserves keyed item mount identity when earlier siblings are removed or column count changes", () => {
     const mounts: string[] = [];
     function TrackedCard({ id }: { id: string }) {
       useEffect(() => {
@@ -426,11 +511,14 @@ describe("Masonry behaviour and responsive layout", () => {
     }
 
     let setIdsExternal!: (ids: string[]) => void;
+    let setColsExternal!: (cols: number) => void;
     function DynamicList() {
       const [ids, setIds] = useState(["a", "b"]);
+      const [cols, setCols] = useState(3);
       setIdsExternal = setIds;
+      setColsExternal = setCols;
       return (
-        <Masonry columns={1}>
+        <Masonry columns={cols}>
           {ids.map((id) => (
             <TrackedCard key={id} id={id} />
           ))}
@@ -441,8 +529,9 @@ describe("Masonry behaviour and responsive layout", () => {
     mountHost(<DynamicList />);
     expect(mounts).toEqual(["a", "b"]);
 
+    act(() => setColsExternal(2));
     act(() => setIdsExternal(["b"]));
-    // Card "b" must NOT remount when "a" is deleted
+    // Card "b" must NOT remount on column changes or when "a" is deleted
     expect(mounts).toEqual(["a", "b"]);
   });
 });

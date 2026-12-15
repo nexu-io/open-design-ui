@@ -11,6 +11,7 @@ import {
   avatarSizes,
   type AvatarShape,
   type AvatarSize,
+  type AvatarTriggerMode,
   type AvatarVariant,
 } from "../src/avatar.js";
 import { cleanupMounted, mountHost } from "./mountHost.js";
@@ -18,6 +19,7 @@ import { cleanupMounted, mountHost } from "./mountHost.js";
 const SIZES: AvatarSize[] = ["xs", "sm", "md", "lg", "xl"];
 const SHAPES: AvatarShape[] = ["circle", "square"];
 const VARIANTS: AvatarVariant[] = ["neutral", "accent", "inverted"];
+const TRIGGER_MODES: AvatarTriggerMode[] = ["none", "badge", "mask"];
 
 afterEach(cleanupMounted);
 
@@ -49,8 +51,29 @@ function unresolved(candidates: string[]): string[] {
   return candidates.filter((candidate) => !css.includes(CSS.escape(candidate)));
 }
 
+function assertPreviewParity(el: Element, label: string) {
+  const realPrefix = {
+    hover: ["enabled:hover:", "hover:"],
+    active: ["enabled:active:", "active:"],
+    focus: ["focus-visible:"],
+  };
+  const classes = [...el.classList];
+  for (const [state, prefixes] of Object.entries(realPrefix)) {
+    const previewPrefix = `data-[preview-state=${state}]:`;
+    const preview = classes
+      .filter((cls) => cls.startsWith(previewPrefix))
+      .map((cls) => cls.slice(previewPrefix.length));
+    const real = classes
+      .filter((cls) => prefixes.some((prefix) => cls.startsWith(prefix)))
+      .map((cls) => cls.slice(cls.lastIndexOf(":") + 1));
+
+    expect([...preview].sort(), `${label} ${state}`).toEqual([...real].sort());
+    expect(preview.length, `${label} ${state}`).toBeGreaterThan(0);
+  }
+}
+
 describe("Avatar and AvatarGroup classes", () => {
-  it("emits only classes defined by the library stylesheet", () => {
+  it("emits only classes defined by the library stylesheet across sizes, shapes, triggerModes, and overflow menu", () => {
     const emitted = new Set<string>();
     for (const size of SIZES) {
       for (const shape of SHAPES) {
@@ -70,19 +93,36 @@ describe("Avatar and AvatarGroup classes", () => {
       }
     }
 
+    for (const mode of TRIGGER_MODES) {
+      const modeHost = mountHost(
+        <Avatar
+          size="xl"
+          triggerMode={mode}
+          src="https://example.com/a.png"
+          alt={`Trigger ${mode}`}
+        />,
+      );
+      for (const el of modeHost.querySelectorAll("*")) {
+        for (const cls of el.classList) emitted.add(cls);
+      }
+      cleanupMounted();
+    }
+
     const groupHost = mountHost(
       <AvatarGroup max={2} size="sm">
-        <Avatar fallback="A" alt="A" />
-        <Avatar fallback="B" alt="B" />
-        <Avatar fallback="C" alt="C" />
+        <Avatar fallback="A" alt="Alice" />
+        <Avatar fallback="B" alt="Bob" />
+        <Avatar fallback="C" alt="Chen" />
       </AvatarGroup>,
     );
+    const overflowBtn = groupHost.querySelector<HTMLButtonElement>('[data-slot="avatar-overflow"]')!;
+    act(() => overflowBtn.click());
     for (const el of groupHost.querySelectorAll("*")) {
       for (const cls of el.classList) emitted.add(cls);
     }
 
     expect(Object.keys(avatarSizes)).toEqual(SIZES);
-    expect(emitted.size).toBeGreaterThan(20);
+    expect(emitted.size).toBeGreaterThan(25);
     expect(unresolved([...emitted])).toEqual([]);
   });
 
@@ -93,29 +133,48 @@ describe("Avatar and AvatarGroup classes", () => {
     ]);
   });
 
-  it("keeps every interactive state paired with data-preview-state on interactive Avatar", () => {
-    const realPrefix = {
-      hover: ["enabled:hover:", "hover:"],
-      active: ["enabled:active:", "active:"],
-      focus: ["focus-visible:"],
+  it("keeps every interactive state paired with data-preview-state and uses blue outline-ring", () => {
+    for (const mode of TRIGGER_MODES) {
+      const host = mountHost(
+        <Avatar
+          interactive={mode === "none"}
+          triggerMode={mode}
+          alt="Change photo"
+          fallback="AL"
+        />,
+      );
+      const button = host.querySelector("button")!;
+      assertPreviewParity(button, `avatar triggerMode=${mode}`);
+      expect(button.classList.contains("focus-visible:outline-ring")).toBe(true);
+      expect(button.classList.contains("data-[preview-state=focus]:outline-ring")).toBe(true);
+      cleanupMounted();
+    }
+
+    const groupHost = mountHost(
+      <AvatarGroup max={1}>
+        <Avatar fallback="A" alt="Alice" />
+        <Avatar fallback="B" alt="Bob" />
+      </AvatarGroup>,
+    );
+    const overflowBtn = groupHost.querySelector<HTMLButtonElement>('[data-slot="avatar-overflow"]')!;
+    assertPreviewParity(overflowBtn, "avatar-group overflow");
+    expect(overflowBtn.classList.contains("focus-visible:outline-ring")).toBe(true);
+  });
+
+  it("maps square radii to exact v33 --r2..--r6 scale", () => {
+    const expected: Record<AvatarSize, string> = {
+      xs: "rounded-(--r2)",
+      sm: "rounded-(--r3)",
+      md: "rounded-(--r4)",
+      lg: "rounded-(--r5)",
+      xl: "rounded-(--r6)",
     };
 
-    const host = mountHost(<Avatar interactive alt="Change photo" fallback="AL" />);
-    const button = host.querySelector("button");
-    expect(button).not.toBeNull();
-    const classes = [...button!.classList];
-
-    for (const [state, prefixes] of Object.entries(realPrefix)) {
-      const previewPrefix = `data-[preview-state=${state}]:`;
-      const preview = classes
-        .filter((cls) => cls.startsWith(previewPrefix))
-        .map((cls) => cls.slice(previewPrefix.length));
-      const real = classes
-        .filter((cls) => prefixes.some((prefix) => cls.startsWith(prefix)))
-        .map((cls) => cls.slice(cls.lastIndexOf(":") + 1));
-
-      expect([...preview].sort(), `avatar ${state}`).toEqual([...real].sort());
-      expect(preview.length, `avatar ${state}`).toBeGreaterThan(0);
+    for (const size of SIZES) {
+      const host = mountHost(<Avatar size={size} shape="square" fallback="A" alt="Square" />);
+      const avatar = host.querySelector('[data-odui-component="avatar"]')!;
+      expect(avatar.classList.contains(expected[size]), `square ${size}`).toBe(true);
+      cleanupMounted();
     }
   });
 });
@@ -176,6 +235,57 @@ describe("Avatar and AvatarGroup behaviour", () => {
     expect(avatars[3].querySelector("svg")).not.toBeNull();
   });
 
+  it("supports v33 triggerMode badge and mask with default camera glyph or custom actionIcon", () => {
+    const onBadgeClick = vi.fn();
+    const onMaskClick = vi.fn();
+    const host = mountHost(
+      <>
+        <Avatar
+          size="xl"
+          src="https://example.com/portrait.png"
+          alt="Update photo"
+          triggerMode="badge"
+          onClick={onBadgeClick}
+        />
+        <Avatar
+          size="xl"
+          src="https://example.com/portrait.png"
+          alt="Edit photo"
+          triggerMode="mask"
+          actionIcon={<span data-testid="custom-action">Edit</span>}
+          onClick={onMaskClick}
+        />
+      </>,
+    );
+
+    const buttons = host.querySelectorAll<HTMLButtonElement>("button");
+    expect(buttons).toHaveLength(2);
+
+    const badgeBtn = buttons[0];
+    expect(badgeBtn.getAttribute("data-trigger-mode")).toBe("badge");
+    expect(badgeBtn.classList.contains("overflow-visible")).toBe(true);
+    const badgeFrame = badgeBtn.querySelector('[data-slot="avatar-frame"]')!;
+    expect(badgeFrame.classList.contains("overflow-hidden")).toBe(true);
+    expect(badgeFrame.querySelector("img")).not.toBeNull();
+    const badgeAction = badgeBtn.querySelector('[data-slot="avatar-action"]')!;
+    expect(badgeAction.getAttribute("data-trigger-mode")).toBe("badge");
+    expect(badgeAction.classList.contains("size-[22px]")).toBe(true);
+    expect(badgeAction.querySelector("svg")).not.toBeNull();
+    act(() => badgeBtn.click());
+    expect(onBadgeClick).toHaveBeenCalledTimes(1);
+
+    const maskBtn = buttons[1];
+    expect(maskBtn.getAttribute("data-trigger-mode")).toBe("mask");
+    expect(maskBtn.classList.contains("overflow-hidden")).toBe(true);
+    const maskAction = maskBtn.querySelector('[data-slot="avatar-action"]')!;
+    expect(maskAction.getAttribute("data-trigger-mode")).toBe("mask");
+    expect(maskAction.classList.contains("bg-(--od-avatar-mask)")).toBe(true);
+    expect(maskAction.classList.contains("text-(--od-overlay-ink)")).toBe(true);
+    expect(maskAction.querySelector('[data-testid="custom-action"]')?.textContent).toBe("Edit");
+    act(() => maskBtn.click());
+    expect(onMaskClick).toHaveBeenCalledTimes(1);
+  });
+
   it("supports custom numeric pixel sizes and interactive button mode", () => {
     const onClick = vi.fn();
     const ref = createRef<HTMLElement>();
@@ -189,6 +299,7 @@ describe("Avatar and AvatarGroup behaviour", () => {
     const sized = host.querySelector<HTMLElement>('[data-shape="square"]')!;
     expect(sized.style.width).toBe("64px");
     expect(sized.style.height).toBe("64px");
+    expect(sized.classList.contains("rounded-(--r6)")).toBe(true);
 
     const btn = host.querySelector("button")!;
     expect(ref.current).toBe(btn);
@@ -197,20 +308,25 @@ describe("Avatar and AvatarGroup behaviour", () => {
     expect(onClick).toHaveBeenCalledTimes(1);
   });
 
-  it("caps visible avatars in AvatarGroup with max, ring cutout, and +N overflow counter", () => {
+  it("caps visible avatars in AvatarGroup with interactive +N overflow menu, Escape, and outside-click close", () => {
     const host = mountHost(
-      <AvatarGroup
-        max={3}
-        size="sm"
-        aria-label="Project members"
-        renderOverflowLabel={(n) => `${n} more members`}
-      >
-        <Avatar fallback="A" alt="Alice" />
-        <Avatar fallback="B" alt="Bob" />
-        <Avatar fallback="C" alt="Chen" />
-        <Avatar fallback="D" alt="Dana" />
-        <Avatar fallback="E" alt="Eli" />
-      </AvatarGroup>,
+      <div>
+        <AvatarGroup
+          max={3}
+          size="sm"
+          aria-label="Project members"
+          renderOverflowLabel={(n) => `${n} more members`}
+        >
+          <Avatar fallback="A" alt="Alice" />
+          <Avatar fallback="B" alt="Bob" />
+          <Avatar fallback="C" alt="Chen" />
+          <Avatar fallback="D" alt="Dana" />
+          <Avatar fallback="E" alt="Eli" />
+        </AvatarGroup>
+        <button type="button" data-testid="outside">
+          Outside
+        </button>
+      </div>,
     );
 
     const group = host.querySelector('[data-odui-component="avatar-group"]')!;
@@ -225,11 +341,64 @@ describe("Avatar and AvatarGroup behaviour", () => {
       expect(avatar.classList.contains("size-8")).toBe(true);
     }
 
-    const overflow = host.querySelector('[data-slot="avatar-overflow"]')!;
+    const overflow = host.querySelector<HTMLButtonElement>('[data-slot="avatar-overflow"]')!;
+    expect(overflow.tagName).toBe("BUTTON");
     expect(overflow.textContent).toBe("+2");
     expect(overflow.getAttribute("aria-label")).toBe("2 more members");
+    expect(overflow.getAttribute("aria-expanded")).toBe("false");
     expect(overflow.classList.contains("ring-2")).toBe(true);
     expect(overflow.classList.contains("ring-bg-0")).toBe(true);
+    expect(host.querySelector('[data-slot="avatar-overflow-menu"]')).toBeNull();
+
+    act(() => overflow.click());
+    expect(overflow.getAttribute("aria-expanded")).toBe("true");
+    const menu = host.querySelector('[data-slot="avatar-overflow-menu"]')!;
+    expect(menu).not.toBeNull();
+    const listItems = [...menu.querySelectorAll("li")].map((li) => li.textContent);
+    expect(listItems).toEqual(["Dana", "Eli"]);
+
+    // Escape closes and returns focus to trigger
+    act(() => {
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    });
+    expect(host.querySelector('[data-slot="avatar-overflow-menu"]')).toBeNull();
+    expect(overflow.getAttribute("aria-expanded")).toBe("false");
+    expect(document.activeElement).toBe(overflow);
+
+    // Re-open and close on outside pointerdown
+    act(() => overflow.click());
+    expect(host.querySelector('[data-slot="avatar-overflow-menu"]')).not.toBeNull();
+    const outside = host.querySelector('[data-testid="outside"]')!;
+    act(() => {
+      outside.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+    });
+    expect(host.querySelector('[data-slot="avatar-overflow-menu"]')).toBeNull();
+  });
+
+  it("supports explicit overflowItems and custom overflowContent in AvatarGroup", () => {
+    const host = mountHost(
+      <>
+        <AvatarGroup max={1} overflowItems={["Fang Ning", "Sam Wu"]}>
+          <Avatar fallback="A" />
+          <Avatar />
+          <Avatar />
+        </AvatarGroup>
+        <AvatarGroup max={1} overflowContent={<div data-testid="custom-overflow">Custom list</div>}>
+          <Avatar fallback="A" />
+          <Avatar />
+        </AvatarGroup>
+      </>,
+    );
+
+    const triggers = host.querySelectorAll<HTMLButtonElement>('[data-slot="avatar-overflow"]');
+    act(() => triggers[0].click());
+    expect([...host.querySelectorAll('[data-slot="avatar-overflow-menu"] li')].map((li) => li.textContent)).toEqual([
+      "Fang Ning",
+      "Sam Wu",
+    ]);
+
+    act(() => triggers[1].click());
+    expect(host.querySelector('[data-testid="custom-overflow"]')?.textContent).toBe("Custom list");
   });
 
   it("omits the overflow counter when item count does not exceed max", () => {

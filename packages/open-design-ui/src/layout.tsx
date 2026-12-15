@@ -3,9 +3,11 @@
  * `LayoutContent`, `LayoutFooter`) wearing Open Design UI's semantic tokens.
  *
  * `Layout` switches automatically between vertical (`flex-col`) and horizontal
- * (`flex-row`) flow when it directly contains a `LayoutSider`, or via the
- * explicit `hasSider` prop. `LayoutSider` supports controlled/uncontrolled
- * collapse and accessible pointer + keyboard width resizing.
+ * (`flex-row`) flow when it directly contains one or more `LayoutSider`s, or
+ * via the explicit `hasSider` prop. `LayoutSider` supports controlled/uncontrolled
+ * collapse, container-width responsive auto-collapse (`collapseAt`), drag-past-edge
+ * collapse when both `collapsible` and `resizable` are enabled, double-left sider
+ * compositions, and v33's invisible-at-rest dual-hairline `splitter-divider`.
  */
 
 import {
@@ -22,10 +24,12 @@ import {
   useRef,
   useState,
   type CSSProperties,
+  type ForwardedRef,
   type HTMLAttributes,
   type KeyboardEvent,
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
+  type RefObject,
 } from "react";
 import type { PreviewState } from "./button.js";
 import { cn } from "./cn.js";
@@ -43,7 +47,7 @@ export type LayoutHeaderProps = HTMLAttributes<HTMLElement>;
 export interface LayoutSiderProps extends HTMLAttributes<HTMLElement> {
   /** Expanded sidebar width in pixels. Defaults to `220`. */
   width?: number;
-  /** Collapsed sidebar width in pixels. Defaults to `64`. */
+  /** Collapsed sidebar width in pixels. Defaults to `60` (matching v33 `responsiveCollapsedSidebarWidth`). */
   collapsedWidth?: number;
   /** Enables collapsible behaviour and renders the built-in collapse button unless `trigger={null}`. */
   collapsible?: boolean;
@@ -53,6 +57,11 @@ export interface LayoutSiderProps extends HTMLAttributes<HTMLElement> {
   defaultCollapsed?: boolean;
   /** Invoked when the sidebar collapse state toggles. */
   onCollapse?: (collapsed: boolean) => void;
+  /**
+   * Parent container width threshold (in pixels) at or below which the sider
+   * automatically collapses via `ResizeObserver` and expands back once wider.
+   */
+  collapseAt?: number;
   /** Enables interactive pointer and keyboard drag resizing. */
   resizable?: boolean;
   /** Minimum resizable width in pixels. Defaults to `160`. */
@@ -85,6 +94,7 @@ export type LayoutFooterProps = HTMLAttributes<HTMLElement>;
 interface LayoutContextValue {
   inLayout: boolean;
   registerSider?: () => () => void;
+  containerRef?: RefObject<HTMLDivElement | null>;
 }
 
 const DEFAULT_LAYOUT_CONTEXT: LayoutContextValue = { inLayout: false };
@@ -92,7 +102,7 @@ const SUBTREE_LAYOUT_CONTEXT: LayoutContextValue = { inLayout: true };
 const LayoutContext = createContext<LayoutContextValue>(DEFAULT_LAYOUT_CONTEXT);
 
 const DEFAULT_SIDER_WIDTH = 220;
-const DEFAULT_COLLAPSED_WIDTH = 64;
+const DEFAULT_COLLAPSED_WIDTH = 60;
 const DEFAULT_MIN_WIDTH = 160;
 const DEFAULT_MAX_WIDTH = 420;
 const KEYBOARD_RESIZE_STEP = 16;
@@ -108,14 +118,23 @@ const siderTriggerClasses = cn(
 );
 
 const siderResizerClasses = cn(
-  "absolute inset-y-0 z-10 flex w-3 cursor-col-resize touch-none select-none items-center justify-center bg-transparent text-transparent outline-hidden",
-  "transition-[color,opacity] ease-standard duration-hover",
-  "hover:text-border-strong data-[preview-state=hover]:text-border-strong",
-  "active:text-ring data-[preview-state=active]:text-ring",
-  "data-[dragging=true]:text-ring",
-  "focus-visible:text-ring focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-ring",
-  "data-[preview-state=focus]:text-ring data-[preview-state=focus]:outline-solid data-[preview-state=focus]:outline-2 data-[preview-state=focus]:outline-offset-0 data-[preview-state=focus]:outline-ring",
+  "absolute inset-y-0 z-10 flex w-3 cursor-col-resize touch-none select-none bg-transparent text-transparent outline-hidden",
+  "before:content-[''] before:pointer-events-none before:absolute before:inset-y-0 before:left-1 before:w-px before:bg-linear-to-b before:from-transparent before:via-current before:to-transparent before:opacity-80",
+  "after:content-[''] after:pointer-events-none after:absolute after:inset-y-0 after:right-1 after:w-px after:bg-linear-to-b after:from-transparent after:via-current after:to-transparent after:opacity-80",
+  "not-data-[released]:hover:text-text-2 data-[preview-state=hover]:text-text-2",
+  "active:text-text-2 data-[preview-state=active]:text-text-2",
+  "data-[dragging=true]:text-text-2",
+  "not-data-[pointer-focus]:focus-visible:outline-solid not-data-[pointer-focus]:focus-visible:outline-1 not-data-[pointer-focus]:focus-visible:-outline-offset-1 not-data-[pointer-focus]:focus-visible:outline-ring not-data-[pointer-focus]:focus-visible:text-text-0",
+  "data-[preview-state=focus]:outline-solid data-[preview-state=focus]:outline-1 data-[preview-state=focus]:-outline-offset-1 data-[preview-state=focus]:outline-ring data-[preview-state=focus]:text-text-0",
 );
+
+function setElementRef<T>(ref: ForwardedRef<T> | undefined, value: T | null): void {
+  if (typeof ref === "function") {
+    ref(value);
+  } else if (ref != null) {
+    ref.current = value;
+  }
+}
 
 function toSafeDimension(value: number | undefined, fallback: number): number {
   if (value === undefined || !Number.isFinite(value)) return fallback;
@@ -186,6 +205,7 @@ export const LayoutSider = forwardRef<HTMLElement, LayoutSiderProps>(
       collapsed,
       defaultCollapsed = false,
       onCollapse,
+      collapseAt,
       resizable = false,
       minWidth = DEFAULT_MIN_WIDTH,
       maxWidth = DEFAULT_MAX_WIDTH,
@@ -204,9 +224,20 @@ export const LayoutSider = forwardRef<HTMLElement, LayoutSiderProps>(
     },
     ref,
   ) => {
-    const { inLayout, registerSider } = useContext(LayoutContext);
+    const { inLayout, registerSider, containerRef } = useContext(LayoutContext);
     const autoId = useId();
     const resolvedId = id ?? `od-layout-sider-${autoId}`;
+    const siderElRef = useRef<HTMLElement | null>(null);
+    const triggerElRef = useRef<HTMLButtonElement | null>(null);
+    const resizerElRef = useRef<HTMLDivElement | null>(null);
+
+    const handleSiderRef = useCallback(
+      (node: HTMLElement | null) => {
+        siderElRef.current = node;
+        setElementRef(ref, node);
+      },
+      [ref],
+    );
 
     useEffect(() => registerSider?.(), [registerSider]);
 
@@ -226,6 +257,8 @@ export const LayoutSider = forwardRef<HTMLElement, LayoutSiderProps>(
 
     const [expandedWidth, setExpandedWidth] = useState(resolvedPropWidth);
     const [isDragging, setIsDragging] = useState(false);
+    const [isReleased, setIsReleased] = useState(false);
+    const [isPointerFocus, setIsPointerFocus] = useState(false);
 
     useEffect(() => {
       setExpandedWidth(rawExpandedWidth);
@@ -235,21 +268,88 @@ export const LayoutSider = forwardRef<HTMLElement, LayoutSiderProps>(
       ? clampNumber(expandedWidth, safeMinWidth, safeMaxWidth)
       : expandedWidth;
     const displayedWidth = isCollapsed ? safeCollapsedWidth : effectiveExpandedWidth;
+    const isZeroCollapsed = isCollapsed && safeCollapsedWidth === 0;
 
     const latestRef = useRef({
       effectiveExpandedWidth,
       safeMinWidth,
       safeMaxWidth,
       position,
+      collapsible,
+      isCollapsed,
+      isControlledCollapsed,
       onWidthChange,
+      onCollapse,
     });
     latestRef.current = {
       effectiveExpandedWidth,
       safeMinWidth,
       safeMaxWidth,
       position,
+      collapsible,
+      isCollapsed,
+      isControlledCollapsed,
       onWidthChange,
+      onCollapse,
     };
+
+    const setCollapsedState = useCallback((next: boolean) => {
+      const { isControlledCollapsed: controlled, isCollapsed: current, onCollapse: notify } =
+        latestRef.current;
+      if (!controlled) {
+        setUncontrolledCollapsed(next);
+      }
+      if (next !== current) {
+        notify?.(next);
+      }
+    }, []);
+
+    // Container-width responsive auto-collapse (`collapseAt`)
+    const hasValidCollapseAt =
+      collapseAt !== undefined && Number.isFinite(collapseAt) && collapseAt > 0;
+    const responsiveMatchRef = useRef<boolean | null>(null);
+
+    useEffect(() => {
+      if (!hasValidCollapseAt || typeof window === "undefined") {
+        responsiveMatchRef.current = null;
+        return;
+      }
+      const target = containerRef?.current ?? siderElRef.current?.parentElement ?? null;
+      if (!target) return;
+
+      const evaluate = (measuredWidth: number) => {
+        if (!Number.isFinite(measuredWidth) || measuredWidth <= 0) return;
+        const shouldCollapse = measuredWidth <= collapseAt;
+        if (responsiveMatchRef.current === shouldCollapse) return;
+        responsiveMatchRef.current = shouldCollapse;
+        if (shouldCollapse !== latestRef.current.isCollapsed) {
+          setCollapsedState(shouldCollapse);
+        }
+      };
+
+      evaluate(target.getBoundingClientRect().width);
+
+      if (typeof ResizeObserver === "undefined") return;
+      const observer = new ResizeObserver((entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        const borderBoxWidth = entry.borderBoxSize?.[0]?.inlineSize;
+        const rectWidth = target.getBoundingClientRect().width;
+        evaluate(
+          borderBoxWidth && borderBoxWidth > 0
+            ? borderBoxWidth
+            : rectWidth > 0
+              ? rectWidth
+              : entry.contentRect.width,
+        );
+      });
+      try {
+        observer.observe(target, { box: "border-box" });
+      } catch {
+        observer.observe(target);
+      }
+      return () => observer.disconnect();
+    }, [hasValidCollapseAt, collapseAt, containerRef, setCollapsedState]);
 
     const dragCleanupRef = useRef<(() => void) | null>(null);
 
@@ -266,8 +366,12 @@ export const LayoutSider = forwardRef<HTMLElement, LayoutSiderProps>(
     }, [resizable, isCollapsed]);
 
     const commitWidth = useCallback((nextWidth: number) => {
-      const { safeMinWidth: min, safeMaxWidth: max, effectiveExpandedWidth: prev, onWidthChange: notify } =
-        latestRef.current;
+      const {
+        safeMinWidth: min,
+        safeMaxWidth: max,
+        effectiveExpandedWidth: prev,
+        onWidthChange: notify,
+      } = latestRef.current;
       const clamped = clampNumber(Math.round(nextWidth), min, max);
       if (clamped === prev) return;
       latestRef.current.effectiveExpandedWidth = clamped;
@@ -284,15 +388,26 @@ export const LayoutSider = forwardRef<HTMLElement, LayoutSiderProps>(
     };
 
     const handleResizerKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+      setIsPointerFocus(false);
       if (!resizable || isCollapsed) return;
       const step = event.shiftKey ? KEYBOARD_RESIZE_LARGE_STEP : KEYBOARD_RESIZE_STEP;
       const directionFactor = position === "end" ? -1 : 1;
 
       if (event.key === "ArrowRight") {
         event.preventDefault();
+        if (position === "end" && collapsible && effectiveExpandedWidth <= safeMinWidth) {
+          setCollapsedState(true);
+          triggerElRef.current?.focus({ preventScroll: true });
+          return;
+        }
         commitWidth(effectiveExpandedWidth + step * directionFactor);
       } else if (event.key === "ArrowLeft") {
         event.preventDefault();
+        if (position === "start" && collapsible && effectiveExpandedWidth <= safeMinWidth) {
+          setCollapsedState(true);
+          triggerElRef.current?.focus({ preventScroll: true });
+          return;
+        }
         commitWidth(effectiveExpandedWidth - step * directionFactor);
       } else if (event.key === "Home") {
         event.preventDefault();
@@ -321,20 +436,16 @@ export const LayoutSider = forwardRef<HTMLElement, LayoutSiderProps>(
         // Synthetic pointer events in test environments may not register an active pointer id.
       }
 
+      setIsReleased(false);
+      setIsPointerFocus(true);
+      handle.focus({ preventScroll: true });
       setIsDragging(true);
 
-      const handlePointerMove = (moveEvent: PointerEvent) => {
-        if (moveEvent.pointerId !== pointerId) return;
-        const directionFactor = latestRef.current.position === "end" ? -1 : 1;
-        const delta = (moveEvent.clientX - startX) * directionFactor;
-        commitWidth(startWidth + delta);
-      };
-
-      const finishDrag = (endEvent?: PointerEvent) => {
+      const finishDrag = (endEvent?: PointerEvent, checkHover = false) => {
         if (endEvent && endEvent.pointerId !== pointerId) return;
         ownerWindow.removeEventListener("pointermove", handlePointerMove);
-        ownerWindow.removeEventListener("pointerup", finishDrag);
-        ownerWindow.removeEventListener("pointercancel", finishDrag);
+        ownerWindow.removeEventListener("pointerup", handlePointerEnd);
+        ownerWindow.removeEventListener("pointercancel", handlePointerEnd);
         dragCleanupRef.current = null;
         try {
           if (handle.hasPointerCapture?.(pointerId)) {
@@ -344,30 +455,80 @@ export const LayoutSider = forwardRef<HTMLElement, LayoutSiderProps>(
           // Ignore release failures when capture was not active.
         }
         setIsDragging(false);
+        // A stationary pointer still matches :hover after release. Re-arm on the next entry.
+        if (checkHover) {
+          let hovered = false;
+          try {
+            hovered = handle.matches(":hover");
+          } catch {
+            hovered = false;
+          }
+          if (hovered) {
+            setIsReleased(true);
+          }
+        }
+      };
+
+      const handlePointerMove = (moveEvent: PointerEvent) => {
+        if (moveEvent.pointerId !== pointerId) return;
+        const {
+          position: curPos,
+          collapsible: canCollapse,
+          safeMinWidth: min,
+        } = latestRef.current;
+        const directionFactor = curPos === "end" ? -1 : 1;
+        const delta = (moveEvent.clientX - startX) * directionFactor;
+        const proposedWidth = startWidth + delta;
+
+        if (canCollapse) {
+          const siderRect = siderElRef.current?.getBoundingClientRect();
+          const crossedFarEdge =
+            siderRect !== undefined &&
+            siderRect.width > 0 &&
+            (curPos === "end"
+              ? moveEvent.clientX > siderRect.right
+              : moveEvent.clientX < siderRect.left);
+          if (proposedWidth <= min / 2 || crossedFarEdge) {
+            finishDrag(undefined, false);
+            setCollapsedState(true);
+            triggerElRef.current?.focus({ preventScroll: true });
+            return;
+          }
+        }
+
+        commitWidth(proposedWidth);
+      };
+
+      const handlePointerEnd = (endEvent: PointerEvent) => {
+        finishDrag(endEvent, true);
       };
 
       ownerWindow.addEventListener("pointermove", handlePointerMove);
-      ownerWindow.addEventListener("pointerup", finishDrag);
-      ownerWindow.addEventListener("pointercancel", finishDrag);
-      dragCleanupRef.current = () => finishDrag();
+      ownerWindow.addEventListener("pointerup", handlePointerEnd);
+      ownerWindow.addEventListener("pointercancel", handlePointerEnd);
+      dragCleanupRef.current = () => finishDrag(undefined, false);
     };
 
     const mergedStyle: CSSProperties = {
       width: `${displayedWidth}px`,
+      ...(isZeroCollapsed ? { borderWidth: 0 } : undefined),
       ...style,
     };
 
     return (
       <LayoutContext.Provider value={SUBTREE_LAYOUT_CONTEXT}>
         <aside
-          ref={ref}
+          ref={handleSiderRef}
           id={resolvedId}
+          aria-hidden={isZeroCollapsed || undefined}
           data-collapsed={isCollapsed ? "true" : "false"}
           data-resizable={resizable ? "true" : undefined}
           data-position={position}
           className={cn(
             "relative flex shrink-0 flex-col bg-surface text-step-14 leading-(--od-leading-body) text-text-1",
-            position === "end" ? "border-s border-border" : "border-e border-border",
+            !isZeroCollapsed &&
+              (position === "end" ? "border-s border-border" : "border-e border-border"),
+            isZeroCollapsed && "overflow-hidden pointer-events-none",
             !isDragging ? "transition-[width] ease-standard duration-expand" : undefined,
             className,
           )}
@@ -378,17 +539,21 @@ export const LayoutSider = forwardRef<HTMLElement, LayoutSiderProps>(
         >
           <div
             data-slot="layout-sider-body"
-            className="min-h-0 flex-1 overflow-auto p-(--od-space-12)"
+            className={cn(
+              "min-h-0 flex-1 overflow-auto",
+              isZeroCollapsed ? "p-0" : "p-(--od-space-12)",
+            )}
           >
             {children}
           </div>
 
-          {collapsible && trigger !== null ? (
+          {collapsible && trigger !== null && !isZeroCollapsed ? (
             <div
               data-slot="layout-sider-footer"
               className="flex shrink-0 items-center justify-center border-t border-(--od-border-subtle) p-(--od-space-8)"
             >
               <button
+                ref={triggerElRef}
                 type="button"
                 data-slot="layout-sider-trigger"
                 data-preview-state={previewState}
@@ -409,6 +574,7 @@ export const LayoutSider = forwardRef<HTMLElement, LayoutSiderProps>(
 
           {resizable && !isCollapsed ? (
             <div
+              ref={resizerElRef}
               role="separator"
               tabIndex={0}
               aria-orientation="vertical"
@@ -420,20 +586,28 @@ export const LayoutSider = forwardRef<HTMLElement, LayoutSiderProps>(
               aria-valuetext={`${effectiveExpandedWidth}px`}
               data-slot="layout-sider-resizer"
               data-dragging={isDragging ? "true" : undefined}
+              data-released={!isDragging && isReleased ? "" : undefined}
+              data-pointer-focus={isPointerFocus ? "" : undefined}
               data-preview-state={previewState}
               onPointerDown={handleResizerPointerDown}
+              onLostPointerCapture={() => {
+                if (dragCleanupRef.current) {
+                  dragCleanupRef.current();
+                }
+                try {
+                  if (resizerElRef.current?.matches(":hover")) setIsReleased(true);
+                } catch {
+                  // ignore unsupported :hover match
+                }
+              }}
+              onPointerLeave={() => setIsReleased(false)}
+              onBlur={() => setIsPointerFocus(false)}
               onKeyDown={handleResizerKeyDown}
               className={cn(
                 siderResizerClasses,
                 position === "end" ? "start-0 -ms-1.5" : "end-0 -me-1.5",
               )}
-            >
-              <span
-                aria-hidden="true"
-                data-slot="layout-sider-resizer-line"
-                className="pointer-events-none h-full w-0.5 rounded-full bg-current"
-              />
-            </div>
+            />
           ) : null}
         </aside>
       </LayoutContext.Provider>
@@ -507,7 +681,16 @@ function hasDirectSiderChild(children: ReactNode): boolean {
 const LayoutRoot = forwardRef<HTMLDivElement, LayoutProps>(
   ({ hasSider, className, children, ...props }, ref) => {
     const { inLayout } = useContext(LayoutContext);
+    const containerRef = useRef<HTMLDivElement | null>(null);
     const [registeredSiders, setRegisteredSiders] = useState(0);
+
+    const handleRef = useCallback(
+      (node: HTMLDivElement | null) => {
+        containerRef.current = node;
+        setElementRef(ref, node);
+      },
+      [ref],
+    );
 
     const registerSider = useCallback(() => {
       setRegisteredSiders((count) => count + 1);
@@ -517,7 +700,7 @@ const LayoutRoot = forwardRef<HTMLDivElement, LayoutProps>(
     }, []);
 
     const contextValue = useMemo<LayoutContextValue>(
-      () => ({ inLayout: true, registerSider }),
+      () => ({ inLayout: true, registerSider, containerRef }),
       [registerSider],
     );
 
@@ -527,7 +710,7 @@ const LayoutRoot = forwardRef<HTMLDivElement, LayoutProps>(
     return (
       <LayoutContext.Provider value={contextValue}>
         <div
-          ref={ref}
+          ref={handleRef}
           data-has-sider={resolvedHasSider ? "true" : "false"}
           className={cn(
             "flex min-w-0 flex-1 bg-bg-0 font-sans text-step-14 leading-(--od-leading-body) text-text-1",
