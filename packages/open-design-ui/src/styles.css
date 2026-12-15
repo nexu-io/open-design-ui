@@ -6,6 +6,8 @@
  * and color scales intact. Only `[data-odui-component]` subtrees receive the
  * minimal box-model / native-button reset.
  */
+@layer theme, base, components, utilities;
+
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css" layer(utilities) source(none);
 @import "./theme.css";

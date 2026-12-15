@@ -1,0 +1,395 @@
+import { createRequire } from "node:module";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { act } from "react";
+import { compile } from "tailwindcss";
+import { afterEach, beforeAll, describe, expect, it } from "vitest";
+import { Button } from "../src/button.js";
+import {
+  Dropdown,
+  DropdownContent,
+  DropdownGroup,
+  DropdownGroupLabel,
+  DropdownItem,
+  DropdownSeparator,
+  DropdownShortcut,
+  DropdownSub,
+  DropdownSubTrigger,
+  DropdownTrigger,
+  resolveDropdownPlacement,
+  type DropdownPlacement,
+} from "../src/dropdown.js";
+import { cleanupMounted, mountHost } from "./mountHost.js";
+
+afterEach(cleanupMounted);
+
+async function flushAnimations() {
+  await act(async () => {
+    await new Promise<void>((resolve) => {
+      requestAnimationFrame(() => setTimeout(resolve, 0));
+    });
+  });
+}
+
+const SRC_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../src");
+const require = createRequire(import.meta.url);
+const TAILWIND_DIR = path.dirname(require.resolve("tailwindcss/package.json"));
+
+async function loadStylesheet(id: string, base: string) {
+  let file: string;
+  if (id === "tailwindcss") file = path.join(TAILWIND_DIR, "index.css");
+  else if (id.startsWith("tailwindcss/")) file = path.join(TAILWIND_DIR, id.slice("tailwindcss/".length));
+  else file = path.resolve(base, id);
+  return { path: file, base: path.dirname(file), content: readFileSync(file, "utf8") };
+}
+
+let compileLibraryCss: (candidates: string[]) => string;
+
+beforeAll(async () => {
+  const compiled = await compile(readFileSync(path.join(SRC_DIR, "styles.css"), "utf8"), {
+    base: SRC_DIR,
+    loadStylesheet,
+  });
+  const themeCss = readFileSync(path.join(SRC_DIR, "theme.css"), "utf8");
+  compileLibraryCss = (candidates) => compiled.build(candidates) + themeCss;
+});
+
+function unresolved(candidates: string[]): string[] {
+  const css = compileLibraryCss(candidates);
+  return candidates.filter((candidate) => !css.includes(CSS.escape(candidate)));
+}
+
+function assertPreviewParity(el: Element, label: string) {
+  const classes = [...el.classList];
+  const realPrefix = {
+    hover: ["enabled:hover:", "hover:"],
+    active: ["enabled:active:", "active:"],
+    focus: ["focus-visible:"],
+  };
+
+  for (const [state, prefixes] of Object.entries(realPrefix)) {
+    const previewPrefix = `data-[preview-state=${state}]:`;
+    const preview = classes
+      .filter((cls) => cls.startsWith(previewPrefix))
+      .map((cls) => cls.slice(previewPrefix.length));
+    const real = classes
+      .filter((cls) => prefixes.some((prefix) => cls.startsWith(prefix)))
+      .map((cls) => cls.slice(cls.lastIndexOf(":") + 1));
+
+    expect([...preview].sort(), `${label} ${state}`).toEqual([...real].sort());
+    expect(preview.length, `${label} ${state}`).toBeGreaterThan(0);
+  }
+}
+
+describe("Dropdown classes and tokens", () => {
+  it("emits only classes defined by the library stylesheet", () => {
+    mountHost(
+      <Dropdown defaultOpen>
+        <DropdownTrigger>Actions</DropdownTrigger>
+        <DropdownContent>
+          <DropdownGroup>
+            <DropdownGroupLabel>Project</DropdownGroupLabel>
+            <DropdownItem icon={<svg />} shortcut="⌘E">
+              Rename
+            </DropdownItem>
+            <DropdownItem disabled>Archive</DropdownItem>
+          </DropdownGroup>
+          <DropdownSeparator />
+          <DropdownSub defaultOpen>
+            <DropdownSubTrigger icon={<svg />}>Export</DropdownSubTrigger>
+            <DropdownContent>
+              <DropdownItem>
+                PNG
+                <DropdownShortcut>⇧⌘P</DropdownShortcut>
+              </DropdownItem>
+            </DropdownContent>
+          </DropdownSub>
+          <DropdownItem tone="danger">Delete</DropdownItem>
+        </DropdownContent>
+      </Dropdown>,
+    );
+
+    const emitted = new Set<string>();
+    for (const el of document.body.querySelectorAll("*")) {
+      for (const cls of el.classList) emitted.add(cls);
+    }
+
+    expect(emitted.size).toBeGreaterThan(25);
+    expect(unresolved([...emitted])).toEqual([]);
+  });
+
+  it("fails an undefined class so the stylesheet check is not vacuous", () => {
+    expect(unresolved(["bg-not-a-token", "text-step-999"])).toEqual([
+      "bg-not-a-token",
+      "text-step-999",
+    ]);
+  });
+
+  it("keeps every interactive state paired with data-preview-state on trigger, items, and subtrigger", () => {
+    mountHost(
+      <Dropdown defaultOpen>
+        <DropdownTrigger>Actions</DropdownTrigger>
+        <DropdownContent>
+          <DropdownItem>Rename</DropdownItem>
+          <DropdownItem tone="danger">Delete</DropdownItem>
+          <DropdownSub>
+            <DropdownSubTrigger>More</DropdownSubTrigger>
+            <DropdownContent>
+              <DropdownItem>Nested</DropdownItem>
+            </DropdownContent>
+          </DropdownSub>
+        </DropdownContent>
+      </Dropdown>,
+    );
+
+    const trigger = document.body.querySelector('[data-slot="dropdown-trigger"]')!;
+    const items = document.body.querySelectorAll('[data-slot="dropdown-item"]');
+    const subTrigger = document.body.querySelector('[data-slot="dropdown-sub-trigger"]')!;
+
+    assertPreviewParity(trigger, "DropdownTrigger");
+    assertPreviewParity(items[0], "DropdownItem default");
+    assertPreviewParity(items[1], "DropdownItem danger");
+    assertPreviewParity(subTrigger, "DropdownSubTrigger");
+  });
+
+  it("uses reduced-motion duration tokens on popup and controls", () => {
+    mountHost(
+      <Dropdown defaultOpen>
+        <DropdownTrigger>Actions</DropdownTrigger>
+        <DropdownContent>
+          <DropdownItem>Rename</DropdownItem>
+        </DropdownContent>
+      </Dropdown>,
+    );
+
+    const popup = document.body.querySelector('[data-slot="dropdown"]')!;
+    expect([...popup.classList]).toContain("duration-open");
+    expect([...popup.classList]).toContain("data-[ending-style]:duration-close");
+    expect(compileLibraryCss(["duration-open"])).toMatch(
+      /\.duration-open \{[\s\S]*?prefers-reduced-motion: reduce[\s\S]*?transition-duration: 0ms/,
+    );
+    expect(compileLibraryCss(["duration-close"])).toMatch(
+      /\.duration-close \{[\s\S]*?prefers-reduced-motion: reduce[\s\S]*?transition-duration: 0ms/,
+    );
+  });
+});
+
+describe("Dropdown behaviour", () => {
+  it("opens from the trigger, selects an item, and closes the menu", async () => {
+    const selected: string[] = [];
+    const host = mountHost(
+      <Dropdown>
+        <DropdownTrigger>Project actions</DropdownTrigger>
+        <DropdownContent>
+          <DropdownItem onClick={() => selected.push("rename")}>Rename</DropdownItem>
+          <DropdownItem onClick={() => selected.push("copy")}>Copy link</DropdownItem>
+        </DropdownContent>
+      </Dropdown>,
+    );
+
+    const trigger = host.querySelector<HTMLButtonElement>('[data-slot="dropdown-trigger"]')!;
+    expect(document.body.querySelector('[role="menu"]')).toBeNull();
+    expect(trigger.getAttribute("aria-expanded")).toBe("false");
+
+    act(() => trigger.click());
+
+    const menu = document.body.querySelector('[role="menu"]');
+    expect(menu).not.toBeNull();
+    expect(trigger.getAttribute("aria-expanded")).toBe("true");
+
+    const items = document.body.querySelectorAll<HTMLElement>('[role="menuitem"]');
+    expect(items).toHaveLength(2);
+
+    act(() => items[0].click());
+
+    expect(selected).toEqual(["rename"]);
+    expect(trigger.getAttribute("aria-expanded")).toBe("false");
+    await flushAnimations();
+    expect(document.body.querySelector('[role="menu"]')).toBeNull();
+  });
+
+  it("does not fire onClick or close when a disabled item is clicked", () => {
+    let clicks = 0;
+    mountHost(
+      <Dropdown defaultOpen>
+        <DropdownTrigger>Actions</DropdownTrigger>
+        <DropdownContent>
+          <DropdownItem disabled onClick={() => (clicks += 1)}>
+            Archive
+          </DropdownItem>
+          <DropdownItem>Rename</DropdownItem>
+        </DropdownContent>
+      </Dropdown>,
+    );
+
+    const disabledItem = document.body.querySelectorAll<HTMLElement>('[role="menuitem"]')[0];
+    expect(disabledItem.getAttribute("aria-disabled")).toBe("true");
+    expect(disabledItem.hasAttribute("data-disabled")).toBe(true);
+
+    act(() => disabledItem.click());
+
+    expect(clicks).toBe(0);
+    expect(document.body.querySelector('[role="menu"]')).not.toBeNull();
+  });
+
+  it("styles danger tone items with danger tokens and tone attribute", () => {
+    mountHost(
+      <Dropdown defaultOpen>
+        <DropdownTrigger>Actions</DropdownTrigger>
+        <DropdownContent>
+          <DropdownItem tone="danger">Delete project</DropdownItem>
+        </DropdownContent>
+      </Dropdown>,
+    );
+
+    const dangerItem = document.body.querySelector('[data-slot="dropdown-item"]')!;
+    expect(dangerItem.getAttribute("data-tone")).toBe("danger");
+    expect(dangerItem.classList.contains("text-danger-ink")).toBe(true);
+    expect(dangerItem.classList.contains("hover:bg-(--od-danger-soft)")).toBe(true);
+    expect(dangerItem.classList.contains("data-[highlighted]:bg-(--od-danger-soft)")).toBe(true);
+  });
+
+  it("supports keyboard navigation and closes on Escape", async () => {
+    const changes: boolean[] = [];
+    mountHost(
+      <Dropdown defaultOpen onOpenChange={(next) => changes.push(next)}>
+        <DropdownTrigger>Actions</DropdownTrigger>
+        <DropdownContent>
+          <DropdownItem>Rename</DropdownItem>
+          <DropdownItem>Duplicate</DropdownItem>
+        </DropdownContent>
+      </Dropdown>,
+    );
+
+    const menu = document.body.querySelector<HTMLElement>('[role="menu"]')!;
+    const items = document.body.querySelectorAll<HTMLElement>('[role="menuitem"]');
+    expect(menu).not.toBeNull();
+
+    act(() => {
+      menu.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
+    });
+    expect(
+      [...items].some((item) => item.hasAttribute("data-highlighted")),
+    ).toBe(true);
+
+    act(() => {
+      menu.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    });
+
+    expect(changes).toContain(false);
+    await flushAnimations();
+    expect(document.body.querySelector('[role="menu"]')).toBeNull();
+  });
+
+  it("maps all 12 placement shorthands to Base UI side and align", () => {
+    const expected: Record<DropdownPlacement, { side: string; align: string }> = {
+      top: { side: "top", align: "center" },
+      "top-start": { side: "top", align: "start" },
+      "top-end": { side: "top", align: "end" },
+      bottom: { side: "bottom", align: "center" },
+      "bottom-start": { side: "bottom", align: "start" },
+      "bottom-end": { side: "bottom", align: "end" },
+      left: { side: "left", align: "center" },
+      "left-start": { side: "left", align: "start" },
+      "left-end": { side: "left", align: "end" },
+      right: { side: "right", align: "center" },
+      "right-start": { side: "right", align: "start" },
+      "right-end": { side: "right", align: "end" },
+    };
+
+    for (const [placement, target] of Object.entries(expected)) {
+      expect(resolveDropdownPlacement(placement as DropdownPlacement)).toEqual(target);
+    }
+
+    mountHost(
+      <Dropdown defaultOpen>
+        <DropdownTrigger>Placement</DropdownTrigger>
+        <DropdownContent
+          placement="top-end"
+          collisionAvoidance={{ side: "none", align: "none", fallbackAxisSide: "none" }}
+        >
+          <DropdownItem>Item</DropdownItem>
+        </DropdownContent>
+      </Dropdown>,
+    );
+
+    const popup = document.body.querySelector('[data-slot="dropdown"]')!;
+    expect(popup.getAttribute("data-side")).toBe("top");
+    expect(popup.getAttribute("data-align")).toBe("end");
+  });
+
+  it("renders submenu triggers with a currentColor geometric chevron and opens nested submenus", () => {
+    mountHost(
+      <Dropdown defaultOpen>
+        <DropdownTrigger>Actions</DropdownTrigger>
+        <DropdownContent>
+          <DropdownSub defaultOpen>
+            <DropdownSubTrigger>Export as</DropdownSubTrigger>
+            <DropdownContent>
+              <DropdownItem>SVG</DropdownItem>
+              <DropdownItem>PNG</DropdownItem>
+            </DropdownContent>
+          </DropdownSub>
+        </DropdownContent>
+      </Dropdown>,
+    );
+
+    const subTrigger = document.body.querySelector('[data-slot="dropdown-sub-trigger"]')!;
+    const chevron = subTrigger.querySelector("svg");
+    expect(chevron).not.toBeNull();
+    expect(chevron?.getAttribute("aria-hidden")).toBe("true");
+    expect(chevron?.querySelector("path")?.getAttribute("stroke")).toBe("currentColor");
+    expect(document.body.querySelectorAll('[role="menu"]')).toHaveLength(2);
+  });
+
+  it("exposes data-odui-component and overridable data-slot attributes, and keeps data-preview-state clickable", () => {
+    let clicks = 0;
+    mountHost(
+      <Dropdown defaultOpen>
+        <DropdownTrigger
+          data-preview-state="hover"
+          data-slot="custom-trigger"
+          data-odui-component="override-attempt"
+        >
+          Actions
+        </DropdownTrigger>
+        <DropdownContent data-slot="custom-menu" data-odui-component="override-attempt">
+          <DropdownItem data-preview-state="focus" onClick={() => (clicks += 1)}>
+            Rename
+          </DropdownItem>
+        </DropdownContent>
+      </Dropdown>,
+    );
+
+    const trigger = document.body.querySelector('[data-slot="custom-trigger"]')!;
+    const popup = document.body.querySelector('[data-slot="custom-menu"]')!;
+    const item = document.body.querySelector<HTMLElement>('[data-slot="dropdown-item"]')!;
+
+    expect(trigger.getAttribute("data-odui-component")).toBe("dropdown");
+    expect(trigger.getAttribute("data-preview-state")).toBe("hover");
+    expect(popup.getAttribute("data-odui-component")).toBe("dropdown");
+    expect(item.getAttribute("data-preview-state")).toBe("focus");
+
+    act(() => item.click());
+    expect(clicks).toBe(1);
+  });
+
+  it("composes cleanly with Button via the render prop without clobbering variant classes", () => {
+    const host = mountHost(
+      <Dropdown>
+        <DropdownTrigger render={<Button variant="primary" />}>Save options</DropdownTrigger>
+        <DropdownContent>
+          <DropdownItem>Save draft</DropdownItem>
+        </DropdownContent>
+      </Dropdown>,
+    );
+
+    const button = host.querySelector<HTMLButtonElement>("button")!;
+    expect(button.classList.contains("bg-accent")).toBe(true);
+    expect(button.classList.contains("bg-bg-0")).toBe(false);
+
+    act(() => button.click());
+    expect(document.body.querySelector('[role="menu"]')).not.toBeNull();
+  });
+});

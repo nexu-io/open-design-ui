@@ -1,0 +1,385 @@
+import { createRequire } from "node:module";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { act, useState } from "react";
+import { compile } from "tailwindcss";
+import { afterEach, beforeAll, describe, expect, it } from "vitest";
+import { Button } from "../src/button.js";
+import {
+  Popover,
+  PopoverArrow,
+  PopoverClose,
+  PopoverContent,
+  PopoverDescription,
+  PopoverTitle,
+  PopoverTrigger,
+  resolvePopoverPlacement,
+  type PopoverPlacement,
+} from "../src/popover.js";
+import { cleanupMounted, mountHost } from "./mountHost.js";
+
+afterEach(cleanupMounted);
+
+async function flushAnimations() {
+  await act(async () => {
+    await new Promise<void>((resolve) => {
+      requestAnimationFrame(() => setTimeout(resolve, 0));
+    });
+  });
+}
+
+const SRC_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../src");
+const require = createRequire(import.meta.url);
+const TAILWIND_DIR = path.dirname(require.resolve("tailwindcss/package.json"));
+
+async function loadStylesheet(id: string, base: string) {
+  let file: string;
+  if (id === "tailwindcss") file = path.join(TAILWIND_DIR, "index.css");
+  else if (id.startsWith("tailwindcss/")) file = path.join(TAILWIND_DIR, id.slice("tailwindcss/".length));
+  else file = path.resolve(base, id);
+  return { path: file, base: path.dirname(file), content: readFileSync(file, "utf8") };
+}
+
+let compileLibraryCss: (candidates: string[]) => string;
+
+beforeAll(async () => {
+  const compiled = await compile(readFileSync(path.join(SRC_DIR, "styles.css"), "utf8"), {
+    base: SRC_DIR,
+    loadStylesheet,
+  });
+  const themeCss = readFileSync(path.join(SRC_DIR, "theme.css"), "utf8");
+  compileLibraryCss = (candidates) => compiled.build(candidates) + themeCss;
+});
+
+function unresolved(candidates: string[]): string[] {
+  const css = compileLibraryCss(candidates);
+  return candidates.filter((candidate) => !css.includes(CSS.escape(candidate)));
+}
+
+function assertPreviewParity(el: Element, label: string) {
+  const classes = [...el.classList];
+  const realPrefix = {
+    hover: ["enabled:hover:", "hover:"],
+    active: ["enabled:active:", "active:"],
+    focus: ["focus-visible:"],
+  };
+
+  for (const [state, prefixes] of Object.entries(realPrefix)) {
+    const previewPrefix = `data-[preview-state=${state}]:`;
+    const preview = classes
+      .filter((cls) => cls.startsWith(previewPrefix))
+      .map((cls) => cls.slice(previewPrefix.length));
+    const real = classes
+      .filter((cls) => prefixes.some((prefix) => cls.startsWith(prefix)))
+      .map((cls) => cls.slice(cls.lastIndexOf(":") + 1));
+
+    expect([...preview].sort(), `${label} ${state}`).toEqual([...real].sort());
+    expect(preview.length, `${label} ${state}`).toBeGreaterThan(0);
+  }
+}
+
+const ALL_PLACEMENTS: readonly PopoverPlacement[] = [
+  "top",
+  "top-start",
+  "top-end",
+  "bottom",
+  "bottom-start",
+  "bottom-end",
+  "left",
+  "left-start",
+  "left-end",
+  "right",
+  "right-start",
+  "right-end",
+];
+
+describe("Popover classes and tokens", () => {
+  it("emits only classes defined by the library stylesheet", () => {
+    mountHost(
+      <Popover defaultOpen>
+        <PopoverTrigger>Inspect</PopoverTrigger>
+        <PopoverContent placement="top">
+          <PopoverTitle>Export settings</PopoverTitle>
+          <PopoverDescription>Changes apply only to the current frame.</PopoverDescription>
+          <PopoverClose>Done</PopoverClose>
+        </PopoverContent>
+      </Popover>,
+    );
+
+    const emitted = new Set<string>();
+    for (const el of document.body.querySelectorAll("*")) {
+      for (const cls of el.classList) emitted.add(cls);
+    }
+
+    expect(emitted.size).toBeGreaterThan(25);
+    expect(unresolved([...emitted])).toEqual([]);
+  });
+
+  it("fails an undefined class so the stylesheet check is not vacuous", () => {
+    expect(unresolved(["bg-not-a-token", "text-step-999"])).toEqual([
+      "bg-not-a-token",
+      "text-step-999",
+    ]);
+  });
+
+  it("keeps every interactive state paired with data-preview-state on trigger and close", () => {
+    mountHost(
+      <Popover defaultOpen>
+        <PopoverTrigger>Details</PopoverTrigger>
+        <PopoverContent>
+          <PopoverTitle>Details</PopoverTitle>
+          <PopoverClose>Close</PopoverClose>
+        </PopoverContent>
+      </Popover>,
+    );
+
+    const trigger = document.body.querySelector('[data-slot="popover-trigger"]')!;
+    const close = document.body.querySelector('[data-slot="popover-close"]')!;
+
+    assertPreviewParity(trigger, "PopoverTrigger");
+    assertPreviewParity(close, "PopoverClose");
+  });
+
+  it("uses reduced-motion duration tokens on popup and controls", () => {
+    mountHost(
+      <Popover defaultOpen>
+        <PopoverTrigger>Details</PopoverTrigger>
+        <PopoverContent>
+          <PopoverTitle>Details</PopoverTitle>
+        </PopoverContent>
+      </Popover>,
+    );
+
+    const popup = document.body.querySelector('[data-slot="popover"]')!;
+    expect([...popup.classList]).toContain("duration-open");
+    expect([...popup.classList]).toContain("data-[ending-style]:duration-close");
+    expect(compileLibraryCss(["duration-open"])).toMatch(
+      /\.duration-open \{[\s\S]*?prefers-reduced-motion: reduce[\s\S]*?transition-duration: 0ms/,
+    );
+    expect(compileLibraryCss(["duration-close"])).toMatch(
+      /\.duration-close \{[\s\S]*?prefers-reduced-motion: reduce[\s\S]*?transition-duration: 0ms/,
+    );
+  });
+});
+
+describe("Popover behaviour", () => {
+  it("opens on trigger click, closes via PopoverClose, and closes on Escape", async () => {
+    const host = mountHost(
+      <Popover>
+        <PopoverTrigger>Open card</PopoverTrigger>
+        <PopoverContent>
+          <PopoverTitle>Popover card</PopoverTitle>
+          <PopoverDescription>Contextual detail text.</PopoverDescription>
+          <PopoverClose>Dismiss</PopoverClose>
+        </PopoverContent>
+      </Popover>,
+    );
+
+    const trigger = host.querySelector<HTMLButtonElement>('[data-slot="popover-trigger"]')!;
+    expect(document.body.querySelector('[role="dialog"]')).toBeNull();
+    expect(trigger.getAttribute("aria-expanded")).toBe("false");
+
+    act(() => trigger.click());
+
+    expect(document.body.querySelector('[role="dialog"]')).not.toBeNull();
+    expect(trigger.getAttribute("aria-expanded")).toBe("true");
+
+    const closeBtn = document.body.querySelector<HTMLButtonElement>('[data-slot="popover-close"]')!;
+    act(() => closeBtn.click());
+    expect(trigger.getAttribute("aria-expanded")).toBe("false");
+    await flushAnimations();
+    expect(document.body.querySelector('[role="dialog"]')).toBeNull();
+
+    // Re-open and close with Escape
+    act(() => trigger.click());
+    const dialog = document.body.querySelector<HTMLElement>('[role="dialog"]')!;
+    expect(dialog).not.toBeNull();
+
+    act(() => {
+      dialog.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    });
+    expect(trigger.getAttribute("aria-expanded")).toBe("false");
+    await flushAnimations();
+    expect(document.body.querySelector('[role="dialog"]')).toBeNull();
+  });
+
+  it("supports controlled open and onOpenChange", async () => {
+    const events: boolean[] = [];
+
+    function ControlledDemo() {
+      const [open, setOpen] = useState(false);
+      return (
+        <Popover
+          open={open}
+          onOpenChange={(next) => {
+            events.push(next);
+            setOpen(next);
+          }}
+        >
+          <PopoverTrigger>Toggle</PopoverTrigger>
+          <PopoverContent>
+            <PopoverTitle>Controlled</PopoverTitle>
+            <PopoverClose>Close</PopoverClose>
+          </PopoverContent>
+        </Popover>
+      );
+    }
+
+    const host = mountHost(<ControlledDemo />);
+    const trigger = host.querySelector<HTMLButtonElement>('[data-slot="popover-trigger"]')!;
+
+    act(() => trigger.click());
+    expect(events).toEqual([true]);
+    expect(document.body.querySelector('[role="dialog"]')).not.toBeNull();
+
+    const closeBtn = document.body.querySelector<HTMLButtonElement>('[data-slot="popover-close"]')!;
+    act(() => closeBtn.click());
+    expect(events).toEqual([true, false]);
+    await flushAnimations();
+    expect(document.body.querySelector('[role="dialog"]')).toBeNull();
+  });
+
+  it("maps all 12 placements accurately to Base UI side and align attributes", () => {
+    for (const placement of ALL_PLACEMENTS) {
+      const expected = resolvePopoverPlacement(placement);
+      const [rawSide, rawAlign] = placement.split("-");
+      expect(expected).toEqual({ side: rawSide, align: rawAlign ?? "center" });
+
+      mountHost(
+        <Popover defaultOpen>
+          <PopoverTrigger>{placement}</PopoverTrigger>
+          <PopoverContent
+            placement={placement}
+            collisionAvoidance={{ side: "none", align: "none", fallbackAxisSide: "none" }}
+          >
+            <PopoverTitle>{placement}</PopoverTitle>
+          </PopoverContent>
+        </Popover>,
+      );
+
+      const popup = document.body.querySelector('[data-slot="popover"]')!;
+      const arrow = document.body.querySelector('[data-slot="popover-arrow"]')!;
+      expect(popup.getAttribute("data-side"), placement).toBe(expected.side);
+      expect(popup.getAttribute("data-align"), placement).toBe(expected.align);
+      expect(arrow.getAttribute("data-side"), `${placement} arrow`).toBe(expected.side);
+
+      cleanupMounted();
+    }
+  });
+
+  it("renders an arrow by default and omits it when arrow={false}", () => {
+    mountHost(
+      <Popover defaultOpen>
+        <PopoverTrigger>With arrow</PopoverTrigger>
+        <PopoverContent>
+          <PopoverTitle>Default arrow</PopoverTitle>
+        </PopoverContent>
+      </Popover>,
+    );
+    const arrow = document.body.querySelector('[data-slot="popover-arrow"]');
+    expect(arrow).not.toBeNull();
+    expect(arrow?.getAttribute("aria-hidden")).toBe("true");
+    cleanupMounted();
+
+    mountHost(
+      <Popover defaultOpen>
+        <PopoverTrigger>Without arrow</PopoverTrigger>
+        <PopoverContent arrow={false}>
+          <PopoverTitle>No arrow</PopoverTitle>
+        </PopoverContent>
+      </Popover>,
+    );
+    expect(document.body.querySelector('[data-slot="popover-arrow"]')).toBeNull();
+    cleanupMounted();
+
+    mountHost(
+      <Popover defaultOpen>
+        <PopoverTrigger>Custom arrow</PopoverTrigger>
+        <PopoverContent arrow={false}>
+          <PopoverArrow className="size-2.5" />
+          <PopoverTitle>Custom arrow</PopoverTitle>
+        </PopoverContent>
+      </Popover>,
+    );
+    expect(document.body.querySelector('[data-slot="popover-arrow"]')?.classList.contains("size-2.5")).toBe(true);
+  });
+
+  it("wires dialog accessibility attributes to title and description", () => {
+    mountHost(
+      <Popover defaultOpen>
+        <PopoverTrigger>Info</PopoverTrigger>
+        <PopoverContent>
+          <PopoverTitle>Render quality</PopoverTitle>
+          <PopoverDescription>Higher samples improve edges at extra render cost.</PopoverDescription>
+        </PopoverContent>
+      </Popover>,
+    );
+
+    const dialog = document.body.querySelector('[role="dialog"]')!;
+    const title = document.body.querySelector('[data-slot="popover-title"]')!;
+    const description = document.body.querySelector('[data-slot="popover-description"]')!;
+
+    expect(title.id).toBeTruthy();
+    expect(description.id).toBeTruthy();
+    expect(dialog.getAttribute("aria-labelledby")).toBe(title.id);
+    expect(dialog.getAttribute("aria-describedby")).toBe(description.id);
+  });
+
+  it("exposes data-odui-component and overridable data-slot attributes, and keeps data-preview-state interactive", async () => {
+    const host = mountHost(
+      <Popover defaultOpen>
+        <PopoverTrigger
+          data-preview-state="hover"
+          data-slot="custom-trigger"
+          data-odui-component="override-attempt"
+        >
+          Open
+        </PopoverTrigger>
+        <PopoverContent data-slot="custom-popover" data-odui-component="override-attempt">
+          <PopoverTitle>Card</PopoverTitle>
+          <PopoverClose
+            data-preview-state="focus"
+            data-slot="custom-close"
+          >
+            Close
+          </PopoverClose>
+        </PopoverContent>
+      </Popover>,
+    );
+
+    const trigger = host.querySelector('[data-slot="custom-trigger"]')!;
+    const popup = document.body.querySelector('[data-slot="custom-popover"]')!;
+    const closeBtn = document.body.querySelector<HTMLButtonElement>('[data-slot="custom-close"]')!;
+
+    expect(trigger.getAttribute("data-odui-component")).toBe("popover");
+    expect(trigger.getAttribute("data-preview-state")).toBe("hover");
+    expect(popup.getAttribute("data-odui-component")).toBe("popover");
+    expect(closeBtn.getAttribute("data-odui-component")).toBeNull();
+    expect(closeBtn.getAttribute("data-preview-state")).toBe("focus");
+    expect(document.body.querySelectorAll('[data-odui-component="popover"]')).toHaveLength(2);
+
+    act(() => closeBtn.click());
+    await flushAnimations();
+    expect(document.body.querySelector('[role="dialog"]')).toBeNull();
+  });
+
+  it("composes cleanly with Button via the render prop", () => {
+    const host = mountHost(
+      <Popover>
+        <PopoverTrigger render={<Button variant="primary" />}>Share</PopoverTrigger>
+        <PopoverContent>
+          <PopoverTitle>Share frame</PopoverTitle>
+          <PopoverClose render={<Button variant="ghost" size="sm" />}>Close</PopoverClose>
+        </PopoverContent>
+      </Popover>,
+    );
+
+    const trigger = host.querySelector<HTMLButtonElement>("button")!;
+    expect(trigger.classList.contains("bg-accent")).toBe(true);
+    expect(trigger.classList.contains("bg-bg-0")).toBe(false);
+
+    act(() => trigger.click());
+    expect(document.body.querySelector('[role="dialog"]')).not.toBeNull();
+  });
+});

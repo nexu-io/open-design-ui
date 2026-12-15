@@ -60,6 +60,216 @@
         { "path": "src/cn.ts", "type": "registry:lib" }
       ],
       "adoption": { "mode": "enforced" }
+    },
+    {
+      "name": "alert",
+      "type": "registry:ui",
+      "title": "Alert",
+      "description": "Display inline informational, success, warning, error, or neutral feedback messages.",
+      "source": "src/alert.tsx",
+      "export": "Alert",
+      "import": "open-design-ui/alert",
+      "example": "<Alert variant=\"info\" title=\"Workspace synced\" description=\"Project settings apply immediately.\" closable />",
+      "dependencies": ["cn"],
+      "files": [
+        { "path": "src/alert.tsx", "type": "registry:ui" },
+        { "path": "src/cn.ts", "type": "registry:lib" }
+      ],
+      "adoption": {
+        "mode": "opt-in",
+        "review": "Verify surface contrast and alert vs status live-region semantics in host layouts before enforcing Alert globally."
+      }
+    },
+    {
+      "name": "avatar",
+      "type": "registry:ui",
+      "title": "Avatar",
+      "description": "Display a user photo, initials, icon fallback, or stacked AvatarGroup with overflow count.",
+      "source": "src/avatar.tsx",
+      "export": "Avatar",
+      "import": "open-design-ui/avatar",
+      "example": "<Avatar src=\"/avatar.png\" alt=\"Alex Lee\" fallback=\"AL\" size=\"md\" />",
+      "dependencies": ["cn"],
+      "files": [
+        { "path": "src/avatar.tsx", "type": "registry:ui" },
+        { "path": "src/cn.ts", "type": "registry:lib" }
+      ],
+      "adoption": {
+        "mode": "opt-in",
+        "review": "Verify image fallback behavior, ring cutouts on custom surfaces, and accessible labels before enforcing Avatar globally."
+      }
+    },
+    {
+      "name": "badge",
+      "type": "registry:ui",
+      "title": "Badge",
+      "description": "Attach a numeric count or status dot to a control, or render a compact indicator standalone.",
+      "source": "src/badge.tsx",
+      "export": "Badge",
+      "import": "open-design-ui/badge",
+      "example": "<Badge count={8} label=\"8 unread messages\"><Button type=\"button\">Messages</Button></Badge>",
+      "dependencies": ["cn"],
+      "files": [
+        { "path": "src/badge.tsx", "type": "registry:ui" },
+        { "path": "src/cn.ts", "type": "registry:lib" }
+      ],
+      "adoption": {
+        "mode": "opt-in",
+        "review": "Verify superscript positioning on tight toolbar controls and screen-reader status labels before enforcing Badge globally."
+      }
+    },
+    {
+      "name": "divider",
+      "type": "registry:ui",
+      "title": "Divider",
+      "description": "Separate sections or inline actions with horizontal, labeled, or vertical hairlines.",
+      "source": "src/divider.tsx",
+      "export": "Divider",
+      "import": "open-design-ui/divider",
+      "example": "<Divider>Section label</Divider>",
+      "dependencies": ["cn"],
+      "files": [
+        { "path": "src/divider.tsx", "type": "registry:ui" },
+        { "path": "src/cn.ts", "type": "registry:lib" }
+      ],
+      "adoption": {
+        "mode": "opt-in",
+        "review": "Confirm horizontal hairline contrast and vertical toolbar alignment in both light and dark themes before enforcing Divider globally."
+      }
+    },
+    {
+      "name": "space",
+      "type": "registry:ui",
+      "title": "Space",
+      "description": "Arrange adjacent controls with consistent Open Design spacing tokens and optional separators.",
+      "source": "src/space.tsx",
+      "export": "Space",
+      "import": "open-design-ui/space",
+      "example": "<Space size=\"md\" wrap><Button variant=\"primary\">Confirm</Button><Button>Cancel</Button></Space>",
+      "dependencies": ["cn"],
+      "files": [
+        { "path": "src/space.tsx", "type": "registry:ui" },
+        { "path": "src/cn.ts", "type": "registry:lib" }
+      ],
+      "adoption": {
+        "mode": "opt-in",
+        "review": "Review wrapping behavior and split-separator alignment in dense inspector rows before enforcing Space globally."
+      }
+    },
+    {
+      "name": "typography",
+      "type": "registry:ui",
+      "title": "Typography",
+      "description": "Render headings, paragraphs, semantic inline text, and accessible links on the Open Design type scale.",
+      "source": "src/typography.tsx",
+      "export": "Typography",
+      "import": "open-design-ui/typography",
+      "example": "<Typography><Typography.Title level={2}>Design system</Typography.Title><Typography.Paragraph>Shared tokens and components.</Typography.Paragraph></Typography>",
+      "dependencies": ["cn"],
+      "files": [
+        { "path": "src/typography.tsx", "type": "registry:ui" },
+        { "path": "src/button.tsx", "type": "registry:ui" },
+        { "path": "src/cn.ts", "type": "registry:lib" }
+      ],
+      "adoption": {
+        "mode": "opt-in",
+        "review": "Verify heading hierarchy, prose line-height, and link focus outlines across host pages before enforcing Typography globally."
+      }
+    },
+    {
+      "name": "tabs",
+      "type": "registry:ui",
+      "title": "Tabs",
+      "description": "Switch between related views in line, pill, or card styles with keyboard navigation.",
+      "source": "src/tabs.tsx",
+      "export": "Tabs",
+      "import": "open-design-ui/tabs",
+      "example": "<Tabs defaultValue=\"overview\"><TabsList><TabsTrigger value=\"overview\">Overview</TabsTrigger><TabsTrigger value=\"tokens\">Tokens</TabsTrigger><TabsIndicator /></TabsList><TabsPanel value=\"overview\">Overview content</TabsPanel><TabsPanel value=\"tokens\">Token content</TabsPanel></Tabs>",
+      "dependencies": ["@base-ui/react", "cn"],
+      "files": [
+        { "path": "src/tabs.tsx", "type": "registry:ui" },
+        { "path": "src/cn.ts", "type": "registry:lib" }
+      ],
+      "adoption": {
+        "mode": "opt-in",
+        "review": "Verify overflow scrolling, indicator motion, and vertical panel layouts in host views before enforcing Tabs globally."
+      }
+    },
+    {
+      "name": "breadcrumb",
+      "type": "registry:ui",
+      "title": "Breadcrumb",
+      "description": "Show the current page location within a hierarchy with customizable separators and ellipsis.",
+      "source": "src/breadcrumb.tsx",
+      "export": "Breadcrumb",
+      "import": "open-design-ui/breadcrumb",
+      "example": "<Breadcrumb><BreadcrumbList><BreadcrumbItem><BreadcrumbLink href=\"/\">Home</BreadcrumbLink></BreadcrumbItem><BreadcrumbSeparator /><BreadcrumbItem><BreadcrumbPage>Settings</BreadcrumbPage></BreadcrumbItem></BreadcrumbList></Breadcrumb>",
+      "dependencies": ["cn"],
+      "files": [
+        { "path": "src/breadcrumb.tsx", "type": "registry:ui" },
+        { "path": "src/cn.ts", "type": "registry:lib" }
+      ],
+      "adoption": {
+        "mode": "opt-in",
+        "review": "Verify router link composition and truncation behavior in deep navigation paths before enforcing Breadcrumb globally."
+      }
+    },
+    {
+      "name": "pagination",
+      "type": "registry:ui",
+      "title": "Pagination",
+      "description": "Navigate paged datasets with stable ellipsis folding, simple mode, and an optional page-size selector.",
+      "source": "src/pagination.tsx",
+      "export": "Pagination",
+      "import": "open-design-ui/pagination",
+      "example": "<Pagination total={200} page={page} pageSize={pageSize} showSizeChanger onChange={(p, s) => { setPage(p); setPageSize(s); }} />",
+      "dependencies": ["cn"],
+      "files": [
+        { "path": "src/pagination.tsx", "type": "registry:ui" },
+        { "path": "src/cn.ts", "type": "registry:lib" }
+      ],
+      "adoption": {
+        "mode": "opt-in",
+        "review": "Check page-size preservation, URL sync, and narrow-viewport wrapping in host tables before enforcing Pagination globally."
+      }
+    },
+    {
+      "name": "dropdown",
+      "type": "registry:ui",
+      "title": "Dropdown",
+      "description": "Display a menu of contextual actions triggered by a button or submenu.",
+      "source": "src/dropdown.tsx",
+      "export": "Dropdown",
+      "import": "open-design-ui/dropdown",
+      "example": "<Dropdown><DropdownTrigger>Actions</DropdownTrigger><DropdownContent><DropdownItem onClick={rename}>Rename</DropdownItem><DropdownItem tone=\"danger\" onClick={remove}>Delete</DropdownItem></DropdownContent></Dropdown>",
+      "dependencies": ["@base-ui/react", "cn"],
+      "files": [
+        { "path": "src/dropdown.tsx", "type": "registry:ui" },
+        { "path": "src/cn.ts", "type": "registry:lib" }
+      ],
+      "adoption": {
+        "mode": "opt-in",
+        "review": "Review keyboard shortcuts, submenu nesting, and custom trigger composition before enforcing Dropdown globally."
+      }
+    },
+    {
+      "name": "popover",
+      "type": "registry:ui",
+      "title": "Popover",
+      "description": "Display rich contextual content anchored to a trigger with 12-way placement and optional arrow.",
+      "source": "src/popover.tsx",
+      "export": "Popover",
+      "import": "open-design-ui/popover",
+      "example": "<Popover><PopoverTrigger>Details</PopoverTrigger><PopoverContent placement=\"top\"><PopoverTitle>Export profile</PopoverTitle><PopoverDescription>Uses active theme tokens.</PopoverDescription></PopoverContent></Popover>",
+      "dependencies": ["@base-ui/react", "cn"],
+      "files": [
+        { "path": "src/popover.tsx", "type": "registry:ui" },
+        { "path": "src/cn.ts", "type": "registry:lib" }
+      ],
+      "adoption": {
+        "mode": "opt-in",
+        "review": "Check placement collisions, arrow clearance, and non-modal vs modal focus rules before enforcing Popover globally."
+      }
     }
   ]
 }

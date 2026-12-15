@@ -59,6 +59,18 @@ try {
     'dist/button.d.ts',
     'dist/icon-button.js',
     'dist/slider.js',
+    'dist/alert.js',
+    'dist/alert.d.ts',
+    'dist/avatar.js',
+    'dist/badge.js',
+    'dist/divider.js',
+    'dist/space.js',
+    'dist/typography.js',
+    'dist/tabs.js',
+    'dist/breadcrumb.js',
+    'dist/pagination.js',
+    'dist/dropdown.js',
+    'dist/popover.js',
     'dist/inspector.js',
     'dist/inspector.d.ts',
     'dist/icons.js',
@@ -81,6 +93,18 @@ try {
   assert.ok(distCss.includes('--od-panel'), 'dist/styles.css must expose canonical --od-* tokens');
   assert.ok(distCss.includes('--motion-panel'), 'dist/styles.css must retain transitional --motion-* aliases');
   assert.ok(distCss.includes('[data-odui-component]'), 'dist/styles.css must include scoped component reset');
+  const layerOrder = [];
+  for (const match of distCss.matchAll(/@layer\s+([^{;]+)[{;]/g)) {
+    for (const name of match[1].split(',').map((s) => s.trim()).filter(Boolean)) {
+      if (!layerOrder.includes(name)) layerOrder.push(name);
+    }
+  }
+  const baseLayerIndex = layerOrder.indexOf('base');
+  const utilitiesLayerIndex = layerOrder.indexOf('utilities');
+  assert.ok(
+    baseLayerIndex !== -1 && utilitiesLayerIndex !== -1 && baseLayerIndex < utilitiesLayerIndex,
+    `dist/styles.css must declare @layer base before @layer utilities, got: ${layerOrder.join(', ')}`,
+  );
 
   // Install the packed tarball into a clean consumer project and verify tsc + Vite bundle + SSR/render
   const consumerDir = path.join(tempDir, 'consumer');
@@ -118,6 +142,17 @@ try {
 import { Button, type ButtonProps } from 'open-design-ui/button';
 import { IconButton } from 'open-design-ui/icon-button';
 import { Slider } from 'open-design-ui/slider';
+import { Alert } from 'open-design-ui/alert';
+import { Avatar, AvatarGroup } from 'open-design-ui/avatar';
+import { Badge } from 'open-design-ui/badge';
+import { Divider } from 'open-design-ui/divider';
+import { Space } from 'open-design-ui/space';
+import { Typography } from 'open-design-ui/typography';
+import { Tabs, TabsList, TabsPanel, TabsTrigger } from 'open-design-ui/tabs';
+import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from 'open-design-ui/breadcrumb';
+import { Pagination } from 'open-design-ui/pagination';
+import { Dropdown, DropdownContent, DropdownItem, DropdownTrigger } from 'open-design-ui/dropdown';
+import { Popover, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger } from 'open-design-ui/popover';
 import { ComponentInspector, type ComponentInspectorProps } from 'open-design-ui/inspector';
 import { RiVolumeMuteLine, type IconProps } from 'open-design-ui/icons';
 import RiSunLineDirect from 'open-design-ui/icons/sun-line';
@@ -158,6 +193,16 @@ export function App(
       <IconButton type="button" aria-label="Mute" icon={<RiVolumeMuteLine size={props.iconSize} />} />
       <RiSunLineDirect size="sm" />
       <Slider label="Opacity" min={0} max={100} value={value} onCommit={setValue} />
+      <Alert variant="info" title="Synced" description="Ready" />
+      <AvatarGroup max={2}><Avatar alt="A" fallback="A" /><Avatar alt="B" fallback="B" /><Avatar alt="C" fallback="C" /></AvatarGroup>
+      <Badge count={5} label="5 unread"><span /></Badge>
+      <Divider>Section</Divider>
+      <Space size="sm"><Typography.Title level={3}>Title</Typography.Title><Typography.Text>Body</Typography.Text></Space>
+      <Tabs defaultValue="a"><TabsList><TabsTrigger value="a">A</TabsTrigger></TabsList><TabsPanel value="a">A</TabsPanel></Tabs>
+      <Breadcrumb><BreadcrumbList><BreadcrumbItem><BreadcrumbLink href="/">Home</BreadcrumbLink></BreadcrumbItem><BreadcrumbSeparator /><BreadcrumbItem><BreadcrumbPage>UI</BreadcrumbPage></BreadcrumbItem></BreadcrumbList></Breadcrumb>
+      <Pagination total={40} defaultPage={1} />
+      <Dropdown><DropdownTrigger>Menu</DropdownTrigger><DropdownContent><DropdownItem>Item</DropdownItem></DropdownContent></Dropdown>
+      <Popover><PopoverTrigger>Info</PopoverTrigger><PopoverContent><PopoverTitle>Tip</PopoverTitle><PopoverDescription>Details</PopoverDescription></PopoverContent></Popover>
       {props.debugUi ? (
         <Suspense fallback={null}>
           <LazyInspector labels={props.inspectorLabels} />
@@ -301,6 +346,17 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { Button } from 'open-design-ui/button';
 import { IconButton } from 'open-design-ui/icon-button';
 import { Slider } from 'open-design-ui/slider';
+import { Alert } from 'open-design-ui/alert';
+import { Avatar } from 'open-design-ui/avatar';
+import { Badge } from 'open-design-ui/badge';
+import { Divider } from 'open-design-ui/divider';
+import { Space } from 'open-design-ui/space';
+import { Typography } from 'open-design-ui/typography';
+import { Tabs, TabsList, TabsPanel, TabsTrigger } from 'open-design-ui/tabs';
+import { Breadcrumb, BreadcrumbItem, BreadcrumbList, BreadcrumbPage } from 'open-design-ui/breadcrumb';
+import { Pagination } from 'open-design-ui/pagination';
+import { Dropdown, DropdownTrigger } from 'open-design-ui/dropdown';
+import { Popover, PopoverTrigger } from 'open-design-ui/popover';
 import ComponentInspector from 'open-design-ui/inspector';
 import { RiVolumeMuteLine } from 'open-design-ui/icons';
 
@@ -311,6 +367,25 @@ const html = renderToStaticMarkup(
     React.createElement(Button, { type: 'button', variant: 'primary' }, 'Save'),
     React.createElement(IconButton, { type: 'button', 'aria-label': 'Mute', icon: React.createElement(RiVolumeMuteLine) }),
     React.createElement(Slider, { label: 'Opacity', min: 0, max: 100, value: 40, onCommit: () => {} }),
+    React.createElement(Alert, { variant: 'info', description: 'Ready' }),
+    React.createElement(Avatar, { alt: 'User', fallback: 'U' }),
+    React.createElement(Badge, { count: 3 }),
+    React.createElement(Divider, null),
+    React.createElement(Space, { size: 'sm' }, React.createElement(Typography.Text, null, 'Hello')),
+    React.createElement(
+      Tabs,
+      { defaultValue: 'a' },
+      React.createElement(TabsList, null, React.createElement(TabsTrigger, { value: 'a' }, 'A')),
+      React.createElement(TabsPanel, { value: 'a' }, 'Panel A'),
+    ),
+    React.createElement(
+      Breadcrumb,
+      null,
+      React.createElement(BreadcrumbList, null, React.createElement(BreadcrumbItem, null, React.createElement(BreadcrumbPage, null, 'Home'))),
+    ),
+    React.createElement(Pagination, { total: 30, defaultPage: 1 }),
+    React.createElement(Dropdown, null, React.createElement(DropdownTrigger, null, 'Actions')),
+    React.createElement(Popover, null, React.createElement(PopoverTrigger, null, 'Info')),
     React.createElement(ComponentInspector),
   ),
 );
@@ -318,6 +393,17 @@ assert.ok(!html.includes('odui-inspector'));
 assert.ok(html.includes('data-odui-component="button"'));
 assert.ok(html.includes('data-odui-component="icon-button"'));
 assert.ok(html.includes('data-odui-component="slider"'));
+assert.ok(html.includes('data-odui-component="alert"'));
+assert.ok(html.includes('data-odui-component="avatar"'));
+assert.ok(html.includes('data-odui-component="badge"'));
+assert.ok(html.includes('data-odui-component="divider"'));
+assert.ok(html.includes('data-odui-component="space"'));
+assert.ok(html.includes('data-odui-component="typography"'));
+assert.ok(html.includes('data-odui-component="tabs"'));
+assert.ok(html.includes('data-odui-component="breadcrumb"'));
+assert.ok(html.includes('data-odui-component="pagination"'));
+assert.ok(html.includes('data-odui-component="dropdown"'));
+assert.ok(html.includes('data-odui-component="popover"'));
 assert.ok(html.includes('data-odui-component="icon"'));
 assert.ok(html.includes('data-odui-icon="volume-mute-line"'));
 assert.ok(html.includes('width="16"'));
