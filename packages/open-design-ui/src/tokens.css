@@ -250,6 +250,7 @@
   --motion-chrome-icon: var(--N7);
   --motion-chrome-hover: var(--N3);
   --motion-chrome-active: var(--N4);
+  --motion-border-faint: var(--N2);
   --motion-border-subtle: var(--N3);
   --motion-nav-hover: var(--N2);
   --motion-button-ink: var(--N9);
@@ -340,6 +341,7 @@
   --motion-chrome-icon: var(--N6);
   --motion-chrome-hover: var(--N2);
   --motion-chrome-active: var(--N3);
+  --motion-border-faint: #282828;
   --motion-border-subtle: var(--N1);
   --motion-nav-hover: var(--N1);
   --motion-button-ink: var(--N8);
@@ -430,6 +432,7 @@
   --motion-chrome-icon: var(--N7);
   --motion-chrome-hover: var(--N3);
   --motion-chrome-active: var(--N4);
+  --motion-border-faint: var(--N2);
   --motion-border-subtle: var(--N3);
   --motion-nav-hover: var(--N2);
   --motion-button-ink: var(--N9);
@@ -521,6 +524,7 @@
     --motion-chrome-icon: var(--N6);
     --motion-chrome-hover: var(--N2);
     --motion-chrome-active: var(--N3);
+    --motion-border-faint: #282828;
     --motion-border-subtle: var(--N1);
     --motion-nav-hover: var(--N1);
     --motion-button-ink: var(--N8);

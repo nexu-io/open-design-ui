@@ -138,6 +138,8 @@ Pick the CSS entrypoint that fits your host application:
 
 Use `--design-shell` for navigation and `--design-bg` for the page. Inline cards and prompt composers use `--design-card` (Tailwind `bg-card`). Menus and popovers use `--design-raised`. In dark mode, the page, card and raised surfaces resolve to `#121212`, `#242424` and `#353535` respectively. The corresponding `--motion-*` surface names remain available as compatibility aliases.
 
+Use `--motion-border-faint` (Tailwind `border-border-faint`) for decorative panel and card outlines when spacing or background color already separates the content. It resolves to `#282828` in dark mode and N2 (`#F7F7F7`) in light mode. For more contrast, use `--motion-border-subtle`, `--motion-border` or `--motion-border-strong`, in that order. Keep the dedicated control, focus and selection styles for interactive states.
+
 ---
 
 ## Agent Skills & Registry

@@ -6,6 +6,7 @@ export type ThemeMode = 'system' | 'light' | 'dark';
 export interface TokenPrimitiveSource {
   $schemaVersion?: string;
   surfaceRoles?: readonly string[];
+  borderRoles?: readonly string[];
   primitives: {
     shared: Record<string, string>;
     themes: Record<ResolvedTheme, Record<string, string>>;
@@ -16,7 +17,7 @@ export interface TokenPrimitiveSource {
 export interface ColorEntry {
   name: string;
   label: string;
-  group: 'surface' | 'neutral' | 'functional' | 'brand';
+  group: 'surface' | 'border' | 'neutral' | 'functional' | 'brand';
   subGroup?: 'status' | 'tags';
   cssValue: string;
   /** Normalized `#RRGGBB` hex for sRGB colors, or `null` for non-sRGB formats (e.g. `oklch()`). */
@@ -31,12 +32,27 @@ export interface NumericEntry {
   usage?: string;
 }
 
-const SURFACE_LABELS: Record<string, string> = {
+const ROLE_LABELS: Record<string, string> = {
   shell: '导航背景',
   bg: '页面背景',
   card: '卡片背景',
   raised: '浮层背景',
+  'border-faint': '极弱边框',
+  'border-subtle': '弱边框',
+  border: '默认边框',
+  'border-strong': '强边框',
 };
+
+function colorRoles(source: TokenPrimitiveSource) {
+  return [
+    ...(source.surfaceRoles ?? []).map((role) => ({
+      role, name: `design-${role}`, group: 'surface' as const,
+    })),
+    ...(source.borderRoles ?? []).map((role) => ({
+      role, name: `motion-${role}`, group: 'border' as const,
+    })),
+  ];
+}
 
 const COLOR_LABELS: Record<string, string> = {
   Error: '错误',
@@ -181,7 +197,7 @@ export function buildTokenCatalog(source: TokenPrimitiveSource) {
   const shared = source.primitives.shared;
   const primThemes = source.primitives.themes;
   const semanticThemes = source.themes;
-  const surfaceRoles = source.surfaceRoles ?? [];
+  const roles = colorRoles(source);
   const sharedKeys = Object.keys(shared);
 
   const isNumericShared = (key: string) => {
@@ -250,21 +266,19 @@ export function buildTokenCatalog(source: TokenPrimitiveSource) {
       };
     };
 
-    const surfaceEntries: ColorEntry[] = [];
-    for (const role of surfaceRoles) {
+    const roleEntries: ColorEntry[] = [];
+    for (const { role, name, group } of roles) {
       const value = semanticThemes?.[theme]?.[role];
       if (!value) continue;
       const resolved = value.replace(
         /^var\(--([\w-]+)\)$/,
         (full, key: string) => palette[key] ?? shared[key] ?? full,
       );
-      surfaceEntries.push(
-        make(`design-${role}`, 'surface', resolved, undefined, SURFACE_LABELS[role] ?? role),
-      );
+      roleEntries.push(make(name, group, resolved, undefined, ROLE_LABELS[role] ?? role));
     }
 
     return [
-      ...surfaceEntries,
+      ...roleEntries,
       ...neutralKeys.map((k) => make(k, 'neutral', palette[k])),
       ...statusKeys.map((k) => make(k, 'functional', palette[k], 'status')),
       ...tagKeys.map((k) => make(k, 'functional', palette[k], 'tags')),
@@ -292,7 +306,7 @@ export function buildTokenCatalog(source: TokenPrimitiveSource) {
   }));
 
   const colorCount = getColorEntries('light').length;
-  const totalTokenCount = sharedKeys.length + Object.keys(primThemes.light).length + surfaceRoles.length;
+  const totalTokenCount = sharedKeys.length + Object.keys(primThemes.light).length + roles.length;
 
   return {
     getColorEntries,
@@ -325,9 +339,11 @@ const primShared = tokens.primitives.shared as Record<string, string>;
 const primThemes = tokens.primitives.themes as Record<ResolvedTheme, Record<string, string>>;
 const semanticThemes = tokens.themes as Record<ResolvedTheme, Record<string, string>>;
 
-function surfaceTokens(theme: ResolvedTheme, prefix = ''): Record<string, string> {
+function colorTokens(theme: ResolvedTheme, format: 'css' | 'json'): Record<string, string> {
   return Object.fromEntries(
-    tokens.surfaceRoles.map((role) => [prefix + role, semanticThemes[theme][role]]),
+    colorRoles(tokens).map(({ role, name }) => [
+      format === 'css' ? name : role, semanticThemes[theme][role],
+    ]),
   );
 }
 
@@ -387,8 +403,8 @@ export function buildExportCss(): string {
       .map(([k, v]) => `  --${k}: ${v};`)
       .join('\n');
 
-  const lightAll = { ...primShared, ...primThemes.light, ...surfaceTokens('light', 'design-') };
-  const darkAll = { ...primShared, ...primThemes.dark, ...surfaceTokens('dark', 'design-') };
+  const lightAll = { ...primShared, ...primThemes.light, ...colorTokens('light', 'css') };
+  const darkAll = { ...primShared, ...primThemes.dark, ...colorTokens('dark', 'css') };
 
   return [
     `/* 开放设计 · ${TOTAL_TOKEN_COUNT} 个设计变量（与 open-design-ui/tokens.css 保持单一信源） */`,
@@ -410,7 +426,8 @@ export function buildExportJson(): string {
       schemaVersion: tokens.$schemaVersion,
       primitives: tokens.primitives,
       surfaceRoles: tokens.surfaceRoles,
-      themes: { light: surfaceTokens('light'), dark: surfaceTokens('dark') },
+      borderRoles: tokens.borderRoles,
+      themes: { light: colorTokens('light', 'json'), dark: colorTokens('dark', 'json') },
     },
     null,
     2,
