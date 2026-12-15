@@ -13,12 +13,15 @@ it.each(["light", "dark"] as const)("keeps %s surface swatches and exports align
     ? [palette.N0, palette.N0, tokens.themes.dark.card, palette.N1]
     : [palette.N2, palette.N0, palette.N1, palette.N0];
   expect(entries.map((entry) => entry.hex)).toEqual(expected);
-  expect(entries.map((entry) => entry.name)).toEqual(tokens.surfaceRoles.map((role) => `design-${role}`));
+  expect(entries.map((entry) => entry.name)).toEqual(tokens.surfaceRoles.map((role) => `od-${role}`));
   const generated = renderDesignTokens(tokens)["src/tokens.css"];
+  const generatedThemeBlock = generated.split(':where([data-theme="dark"]')[theme === "dark" ? 1 : 0];
   for (const role of ["shell", "bg", "card", "raised"] as const) {
     const value = tokens.themes[theme][role];
     expect(json.themes[theme][role]).toBe(value);
-    expect(css).toContain(`--design-${role}: ${value};`);
-    expect(generated).toContain(`--design-${role}: ${value};\n  --motion-${role}: var(--design-${role});`);
+    expect(css).toContain(`--od-${role}: ${value};`);
+    expect(generatedThemeBlock).toContain(`--od-${role}: ${value};`);
+    expect(generatedThemeBlock).toContain(`--motion-${role}: var(--od-${role});`);
+    expect(generatedThemeBlock).toContain(`--design-${role}: var(--od-${role});`);
   }
 });

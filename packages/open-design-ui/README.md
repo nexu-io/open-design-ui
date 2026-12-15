@@ -46,7 +46,7 @@ export function Controls() {
 
 ## Theming
 
-Tokens activate automatically on `:root` (compatible with `[data-odui]` and `[data-motion-ui]`):
+Tokens activate automatically on `:root` (compatible with `[data-od-ui]`, `[data-odui]`, and `[data-motion-ui]`):
 
 - System preference: automatic via `prefers-color-scheme`
 - Dark theme: `data-theme="dark"` or `.dark` on `<html>`
@@ -65,8 +65,8 @@ Tokens activate automatically on `:root` (compatible with `[data-odui]` and `[da
 | `open-design-ui/icons/<name>` | Direct single-icon ESM default import (e.g. `open-design-ui/icons/sun-line`) for zero-barrel-load bundlers |
 | `open-design-ui/icons/manifest.json` | Lightweight icon index (`export`, `name`, `category`, `style`, `source`) for agents & docs search |
 | `open-design-ui/styles.css` | Standalone compiled component styles + semantic tokens (component-scoped reset only) |
-| `open-design-ui/tokens.css` | Pure `--motion-*` CSS custom properties |
-| `open-design-ui/tokens.json` | Machine-readable token catalog (design primitives, light/dark `--motion-*` roles, `@theme` scales) |
+| `open-design-ui/tokens.css` | Canonical `--od-*` CSS custom properties (with transitional `--motion-*` and `--design-*` compatibility aliases) |
+| `open-design-ui/tokens.json` | Machine-readable token catalog (design primitives, light/dark `--od-*` roles, `@theme` scales) |
 | `open-design-ui/theme.css` | Tailwind CSS v4 `@theme` layer and reduced-motion-safe `@utility duration-*` |
 | `open-design-ui/fonts.css` | Optional bundled `Albert Sans` & `IBM Plex Mono` (`woff2`, SIL OFL) |
 | `open-design-ui/registry.json` | Machine-readable component manifest |
@@ -100,7 +100,7 @@ export function App() {
 }
 ```
 
-- **Self-contained themed styles**: Uses only `--motion-*` semantic tokens (works with `open-design-ui/styles.css` or `open-design-ui/tokens.css` in both light and dark themes).
+- **Self-contained themed styles**: Uses only `--od-*` semantic tokens (works with `open-design-ui/styles.css` or `open-design-ui/tokens.css` in both light and dark themes).
 - **Live counts & outlines**: Reads the built-in `registry.json` (`[data-odui-component="<name>"]`, solid accent outline) alongside unmigrated native controls (`button` and `input[type="range"]`, dashed warning outline) with live `MutationObserver` updates.
 - **Extensible & host-decoupled**: Supports `labels` (i18n overrides for `title`, `hint`, `close`, `dragHint`, `nativeButtons`, `nativeSliders`), `container`, `mountLayer` (for top-layer modal/popover promotion), `nativeControls`, `extraGroups`, `defaultOpen`, and `onClose`.
 

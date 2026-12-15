@@ -51,6 +51,76 @@ describe("design tokens and registry contract", () => {
     expect(rendered["src/tokens.css"]).toContain("--Tags999: rgb(255 77 148 / 0.65);");
   });
 
+  it("emits canonical --od-* tokens with transitional --motion-* and --design-* aliases across theme boundaries", () => {
+    const tokens = JSON.parse(readFileSync(path.join(pkgRoot, "tokens/tokens.json"), "utf8"));
+    const rendered = renderDesignTokens(tokens);
+    const tokensCss = rendered["src/tokens.css"];
+    const themeCss = rendered["src/theme.css"];
+
+    // Root selector supports od-platform `[data-od-ui]` alongside `:root`, `[data-odui]`, and `[data-motion-ui]`,
+    // and avoids clobbering an explicit ancestor theme on nested `[data-od-ui]` containers.
+    expect(tokensCss).toContain(":where(:root, [data-od-ui], [data-odui], [data-motion-ui])");
+    expect(tokensCss).toContain("[data-od-ui]:not([data-theme] *, .dark *, .light *)");
+    expect(tokensCss).toContain("[data-od-ui]:not([data-theme]):not(.light):not(.dark):not([data-theme] *, .dark *, .light *)");
+
+    // Extract each CSS block strictly up to its closing brace so assertions are scoped per boundary.
+    const extractBlock = (anchor: string) => {
+      const start = tokensCss.indexOf(anchor);
+      expect(start, `Missing block ${anchor}`).toBeGreaterThanOrEqual(0);
+      const end = tokensCss.indexOf("\n}", start);
+      expect(end, `Unclosed block ${anchor}`).toBeGreaterThan(start);
+      return tokensCss.slice(start, end + 2);
+    };
+
+    const darkBlock = extractBlock(':where([data-theme="dark"],');
+    const lightOverrideBlock = extractBlock(':where([data-theme="light"], [data-theme="paper"])');
+    const mediaDarkIdx = tokensCss.indexOf("@media (prefers-color-scheme: dark)");
+    const mediaReducedIdx = tokensCss.indexOf("@media (prefers-reduced-transparency: reduce)");
+    expect(mediaDarkIdx).toBeGreaterThan(0);
+    expect(mediaReducedIdx).toBeGreaterThan(mediaDarkIdx);
+    const mediaDarkBlock = tokensCss.slice(mediaDarkIdx, mediaReducedIdx);
+    const mediaReducedBlock = tokensCss.slice(mediaReducedIdx);
+
+    // Every shared token emits canonical `--od-*` and transitional `--motion-*` aliases.
+    for (const key of Object.keys(tokens.shared)) {
+      expect(tokensCss).toContain(`--od-${key}: ${tokens.shared[key]};`);
+      expect(tokensCss).toContain(`--motion-${key}: var(--od-${key});`);
+    }
+
+    // Themed tokens AND theme-dependent shared tokens (`tooltip-*`, `control-disabled`, `floating-surface`, `dialog-scrim`)
+    // are emitted inside light, dark, and prefers-color-scheme:dark boundaries so nested theme subtrees recompute cleanly.
+    const themeDependentShared = ["tooltip-bg", "tooltip-fg", "control-disabled", "floating-surface", "dialog-scrim"];
+    for (const [block, palette] of [
+      [darkBlock, tokens.themes.dark],
+      [lightOverrideBlock, tokens.themes.light],
+      [mediaDarkBlock, tokens.themes.dark],
+    ] as const) {
+      for (const key of Object.keys(palette)) {
+        expect(block).toContain(`--od-${key}: ${palette[key]};`);
+        expect(block).toContain(`--motion-${key}: var(--od-${key});`);
+      }
+      for (const sharedKey of themeDependentShared) {
+        expect(block).toContain(`--od-${sharedKey}: ${tokens.shared[sharedKey]};`);
+        expect(block).toContain(`--motion-${sharedKey}: var(--od-${sharedKey});`);
+      }
+      for (const role of tokens.surfaceRoles) {
+        expect(block).toContain(`--design-${role}: var(--od-${role});`);
+      }
+    }
+
+    // Reduced transparency overrides both canonical and legacy dialog scrim tokens on root and theme boundaries.
+    expect(mediaReducedBlock).toContain('[data-theme="dark"]');
+    expect(mediaReducedBlock).toContain('[data-theme="light"]');
+    expect(mediaReducedBlock).toContain("--od-dialog-scrim: var(--od-scrim-solid);");
+    expect(mediaReducedBlock).toContain("--motion-dialog-scrim: var(--od-dialog-scrim);");
+
+    // `@theme` and semantic helper overrides reference canonical `--od-*` exclusively.
+    expect(themeCss).not.toContain("var(--motion-");
+    expect(themeCss).not.toContain("var(--design-");
+    expect(themeCss).toContain("--color-accent: var(--od-action);");
+    expect(themeCss).toContain("--color-accent: var(--od-focus);");
+  });
+
   it("exposes a card surface between the dark page and floating layers", () => {
     const tokens = JSON.parse(readFileSync(path.join(pkgRoot, "tokens/tokens.json"), "utf8"));
     const { light, dark } = tokens.themes;
@@ -58,8 +128,8 @@ describe("design tokens and registry contract", () => {
     expect(dark.bg).toBe("var(--N0)");
     expect(dark.card).toBe("#242424");
     expect(dark.raised).toBe("var(--N1)");
-    expect(tokens.shared["floating-surface"]).toBe("var(--motion-raised)");
-    expect(tokens.theme["color-card"]).toBe("var(--design-card)");
+    expect(tokens.shared["floating-surface"]).toBe("var(--od-raised)");
+    expect(tokens.theme["color-card"]).toBe("var(--od-card)");
   });
 
   it("adds a decorative border below subtle without changing the existing border scale", () => {
@@ -71,7 +141,7 @@ describe("design tokens and registry contract", () => {
     expect(tokens.borderRoles.map((role: string) => dark[role])).toEqual([
       "#282828", "var(--N1)", "var(--N2)", "var(--N4)",
     ]);
-    expect(tokens.theme["color-border-faint"]).toBe("var(--motion-border-faint)");
+    expect(tokens.theme["color-border-faint"]).toBe("var(--od-border-faint)");
   });
 
   it("keeps dark semantic focus/status roles opaque and separate from translucent Figma primitives", () => {
@@ -80,7 +150,7 @@ describe("design tokens and registry contract", () => {
       expect(tokens.themes.dark[key]).not.toMatch(/var\(--(?:Error|Link|Warning|Success)\)/);
       expect(tokens.themes.dark[key]).not.toContain("/");
     }
-    expect(tokens.theme["color-danger-ink"]).toBe("var(--motion-danger-ink)");
+    expect(tokens.theme["color-danger-ink"]).toBe("var(--od-danger-ink)");
   });
 
   it("merges custom text-step and ctl height scales cleanly via cn", () => {

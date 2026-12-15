@@ -154,7 +154,7 @@ export default createStylelintConfig();
   const directStylelint = await runAllowFail(stylelintBin, ['src/App.css'], { cwd: hostDir });
   assert.notEqual(directStylelint.code, 0, 'Expected direct stylelint to report violations on App.css');
   assert.match(directStylelint.stdout + directStylelint.stderr, /odui\/no-raw-length/);
-  assert.match(directStylelint.stdout + directStylelint.stderr, /var\(--motion-radius-md\) \(8px\)/);
+  assert.match(directStylelint.stdout + directStylelint.stderr, /var\(--od-radius-md\) \(8px\)/);
 
   // 4. Initialize git repo and test `odui-lint --changed` diff-only behavior
   await run('git', ['init', '-q', '-b', 'main'], { cwd: hostDir });
@@ -170,7 +170,7 @@ export default createStylelintConfig();
   );
   await writeFile(
     appCss,
-    `${await readFile(appCss, 'utf8')}.clean {\n  color: var(--N11);\n  background: var(--motion-panel);\n  border-radius: var(--r5);\n  padding: var(--Spacing-4);\n}\n`,
+    `${await readFile(appCss, 'utf8')}.clean {\n  color: var(--N11);\n  background: var(--od-panel);\n  border-radius: var(--r5);\n  padding: var(--Spacing-4);\n}\n`,
   );
 
   const cleanCli = await runAllowFail(oduiLintBin, ['--changed', '--format', 'json'], { cwd: hostDir });

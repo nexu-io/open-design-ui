@@ -41,6 +41,8 @@ export interface TokenCatalog {
   tokensPath: string;
   registryPath: string;
   primitiveTokens: Set<string>;
+  sharedOdTokens: Set<string>;
+  /** @deprecated Prefer `sharedOdTokens`; retained for transitional `--motion-*` alias validation. */
   sharedMotionTokens: Set<string>;
   allCssTokens: Set<string>;
   extraCssTokens: Set<string>;

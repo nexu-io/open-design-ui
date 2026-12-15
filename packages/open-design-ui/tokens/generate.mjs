@@ -4,9 +4,15 @@ import { fileURLToPath } from 'node:url';
 
 const getPackageRoot = () => fileURLToPath(new URL('../', import.meta.url));
 
-function declarations(values, indent = '  ', prefix = 'motion-') {
+function declarations(values, indent = '  ', prefix = 'od-') {
   return Object.entries(values ?? {})
     .map(([name, value]) => `${indent}--${prefix}${name}: ${value};`)
+    .join('\n');
+}
+
+function aliasDeclarations(keys, indent = '  ', aliasPrefix = 'motion-', targetPrefix = 'od-') {
+  return keys
+    .map((name) => `${indent}--${aliasPrefix}${name}: var(--${targetPrefix}${name});`)
     .join('\n');
 }
 
@@ -19,19 +25,58 @@ export function renderDesignTokens(tokens) {
   const primShared = tokens.primitives?.shared ?? {};
   const primLight = tokens.primitives?.themes?.light ?? {};
   const primDark = tokens.primitives?.themes?.dark ?? {};
-
-  // Keep existing consumers on the same values at every theme boundary.
   const surfaceRoles = new Set(tokens.surfaceRoles ?? []);
+  const sharedEntries = Object.entries(tokens.shared ?? {});
+
+  // Detect `shared` tokens whose expressions depend (directly or transitively) on
+  // themed primitives or themed semantic variables so they are re-emitted at every
+  // theme boundary instead of freezing to `:root`'s computed theme values.
+  const themedVarNames = new Set([
+    ...Object.keys(primLight).map((k) => `--${k}`),
+    ...Object.keys(primDark).map((k) => `--${k}`),
+    ...Object.keys(tokens.themes?.light ?? {}).flatMap((k) => [`--od-${k}`, `--motion-${k}`, `--design-${k}`]),
+    ...Object.keys(tokens.themes?.dark ?? {}).flatMap((k) => [`--od-${k}`, `--motion-${k}`, `--design-${k}`]),
+  ]);
+  const themeDependentSharedKeys = new Set();
+  let changed = true;
+  while (changed) {
+    changed = false;
+    for (const [name, value] of sharedEntries) {
+      if (themeDependentSharedKeys.has(name)) continue;
+      const refs = [...String(value).matchAll(/var\(\s*(--[\w-]+)/g)].map((m) => m[1]);
+      if (refs.some((ref) => themedVarNames.has(ref))) {
+        themeDependentSharedKeys.add(name);
+        themedVarNames.add(`--od-${name}`);
+        themedVarNames.add(`--motion-${name}`);
+        changed = true;
+      }
+    }
+  }
+
+  const staticShared = Object.fromEntries(sharedEntries.filter(([name]) => !themeDependentSharedKeys.has(name)));
+  const themedShared = Object.fromEntries(sharedEntries.filter(([name]) => themeDependentSharedKeys.has(name)));
+  const staticSharedKeys = Object.keys(staticShared);
+  const themedSharedKeys = Object.keys(themedShared);
+
+  // Emit canonical `--od-*` declarations alongside transitional `--motion-*`
+  // (and legacy `--design-*` surface) aliases at every theme boundary so nested
+  // `[data-theme]` subtrees recompute aliases and theme-dependent shared tokens cleanly.
   function themedDeclarations(theme, indent = '  ') {
-    return Object.entries(theme).map(([role, value]) => {
-      if (!surfaceRoles.has(role)) return `${indent}--motion-${role}: ${value};`;
-      return `${indent}--design-${role}: ${value};\n${indent}--motion-${role}: var(--design-${role});`;
-    }).join('\n');
+    const keys = Object.keys(theme ?? {});
+    const surfaceKeys = keys.filter((role) => surfaceRoles.has(role));
+    return joinBlocks([
+      declarations(theme, indent, 'od-'),
+      declarations(themedShared, indent, 'od-'),
+      aliasDeclarations(keys, indent, 'motion-', 'od-'),
+      aliasDeclarations(themedSharedKeys, indent, 'motion-', 'od-'),
+      aliasDeclarations(surfaceKeys, indent, 'design-', 'od-'),
+    ]);
   }
 
   const sharedBlock = joinBlocks([
     declarations(primShared, '  ', ''),
-    declarations(tokens.shared, '  ', 'motion-'),
+    declarations(staticShared, '  ', 'od-'),
+    aliasDeclarations(staticSharedKeys, '  ', 'motion-', 'od-'),
   ]);
   const lightBlock = joinBlocks([
     declarations(primLight, '  ', ''),
@@ -46,11 +91,16 @@ export function renderDesignTokens(tokens) {
     themedDeclarations(tokens.themes.dark, '    '),
   ]);
 
+  const noAncestorTheme = ':not([data-theme] *, .dark *, .light *)';
+  const defaultLightSelector = `:where(:root, [data-od-ui]${noAncestorTheme}, [data-odui]${noAncestorTheme}, [data-motion-ui]${noAncestorTheme})`;
+  const darkMediaSelector = `:where(:root:not([data-theme]):not(.light):not(.dark), [data-od-ui]:not([data-theme]):not(.light):not(.dark)${noAncestorTheme}, [data-odui]:not([data-theme]):not(.light):not(.dark)${noAncestorTheme}, [data-motion-ui]:not([data-theme]):not([data-motion-studio]):not(.light):not(.dark)${noAncestorTheme})`;
+  const reducedTransparencySelector = `:where(:root, [data-od-ui], [data-odui], [data-motion-ui], [data-theme="dark"], .dark, [data-theme="light"], [data-theme="paper"], [data-motion-ui][data-motion-studio]:not([data-theme="paper"]):not([data-theme="light"]))`;
+
   const tokensCss = `${header}
-:where(:root, [data-odui], [data-motion-ui]) {
+:where(:root, [data-od-ui], [data-odui], [data-motion-ui]) {
 ${sharedBlock}
 }
-:where(:root, [data-odui], [data-motion-ui]) {
+${defaultLightSelector} {
   color-scheme: light;
 ${lightBlock}
 }
@@ -63,14 +113,15 @@ ${darkBlock}
 ${lightBlock}
 }
 @media (prefers-color-scheme: dark) {
-  :where(:root:not([data-theme]):not(.light):not(.dark), [data-odui]:not([data-theme]):not(.light):not(.dark), [data-motion-ui]:not([data-theme]):not([data-motion-studio]):not(.light):not(.dark)) {
+  ${darkMediaSelector} {
     color-scheme: dark;
 ${darkMediaBlock}
   }
 }
 @media (prefers-reduced-transparency: reduce) {
-  :where(:root, [data-odui], [data-motion-ui]) {
-    --motion-dialog-scrim: var(--motion-scrim-solid);
+  ${reducedTransparencySelector} {
+    --od-dialog-scrim: var(--od-scrim-solid);
+    --motion-dialog-scrim: var(--od-dialog-scrim);
   }
 }
 `;
@@ -92,12 +143,12 @@ ${declarations(tokens.theme, '  ', '')}
 
 /* Shared semantic control token overrides (compatible with OpenMotion and standalone hosts). */
 :where(.hf-od-primary) {
-  --color-accent: var(--motion-action);
-  --color-accent-hover: var(--motion-action-hover);
-  --color-on-accent: var(--motion-on-action);
+  --color-accent: var(--od-action);
+  --color-accent-hover: var(--od-action-hover);
+  --color-on-accent: var(--od-on-action);
 }
 :where(.hf-od-field) {
-  --color-accent: var(--motion-focus);
+  --color-accent: var(--od-focus);
 }
 `;
 

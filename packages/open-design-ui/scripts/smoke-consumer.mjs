@@ -75,9 +75,11 @@ try {
   const distCss = await readFile(path.join(pkgRoot, 'dist/styles.css'), 'utf8');
   assert.ok(!/\*,\s*:before,\s*:after\{box-sizing:border-box/.test(distCss), 'dist/styles.css must not emit global Tailwind preflight');
   assert.ok(!distCss.includes('--color-template-'), 'dist/styles.css must not include OpenMotion template tokens');
-  assert.ok(!distCss.includes('--motion-black-friday'), 'dist/styles.css must not include campaign tokens');
-  assert.ok(!distCss.includes('--motion-timeline-'), 'dist/styles.css must not include timeline tokens');
-  assert.ok(!distCss.includes('--motion-mcp-'), 'dist/styles.css must not include MCP landing tokens');
+  assert.ok(!distCss.includes('--od-black-friday') && !distCss.includes('--motion-black-friday'), 'dist/styles.css must not include campaign tokens');
+  assert.ok(!distCss.includes('--od-timeline-') && !distCss.includes('--motion-timeline-'), 'dist/styles.css must not include timeline tokens');
+  assert.ok(!distCss.includes('--od-mcp-') && !distCss.includes('--motion-mcp-'), 'dist/styles.css must not include MCP landing tokens');
+  assert.ok(distCss.includes('--od-panel'), 'dist/styles.css must expose canonical --od-* tokens');
+  assert.ok(distCss.includes('--motion-panel'), 'dist/styles.css must retain transitional --motion-* aliases');
   assert.ok(distCss.includes('[data-odui-component]'), 'dist/styles.css must include scoped component reset');
 
   // Install the packed tarball into a clean consumer project and verify tsc + Vite bundle + SSR/render

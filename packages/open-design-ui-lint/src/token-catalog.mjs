@@ -199,7 +199,7 @@ export function resolvePackageAsset(specifier, resolvedRoot) {
   );
 }
 
-function ingestTokenJson(json, { varValues, primitiveTokens, sharedMotionTokens, allCssTokens, extraTarget }) {
+function ingestTokenJson(json, { varValues, primitiveTokens, sharedOdTokens, sharedMotionTokens, allCssTokens, extraTarget }) {
   if (!json || typeof json !== 'object') return;
 
   const recordVar = (cssVar, value, targets) => {
@@ -217,6 +217,21 @@ function ingestTokenJson(json, { varValues, primitiveTokens, sharedMotionTokens,
     }
   };
 
+  const addSemanticGroup = (group) => {
+    if (!group || typeof group !== 'object') return;
+    for (const [key, value] of Object.entries(group)) {
+      if (key.startsWith('--')) {
+        const targets = [allCssTokens, ...extra];
+        if (key.startsWith('--od-')) targets.push(sharedOdTokens);
+        if (key.startsWith('--motion-')) targets.push(sharedMotionTokens);
+        recordVar(key, value, targets);
+        continue;
+      }
+      recordVar(`--od-${key}`, value, [sharedOdTokens, allCssTokens, ...extra]);
+      recordVar(`--motion-${key}`, value, [sharedMotionTokens, allCssTokens, ...extra]);
+    }
+  };
+
   const extra = extraTarget ? [extraTarget] : [];
 
   // Open Design primitives
@@ -224,14 +239,13 @@ function ingestTokenJson(json, { varValues, primitiveTokens, sharedMotionTokens,
   addGroup(json.primitives?.themes?.light, '--', [primitiveTokens, allCssTokens, ...extra]);
   addGroup(json.primitives?.themes?.dark, '--', [primitiveTokens, allCssTokens, ...extra]);
 
+  // Canonical semantic `--od-*` tokens and transitional `--motion-*` / `--design-*` aliases
+  addSemanticGroup(json.shared);
+  addSemanticGroup(json.themes?.light);
+  addSemanticGroup(json.themes?.dark);
   for (const role of json.surfaceRoles ?? []) {
     recordVar(`--design-${role}`, json.themes?.light?.[role], [allCssTokens, ...extra]);
   }
-
-  // Semantic `--motion-*` tokens
-  addGroup(json.shared, '--motion-', [sharedMotionTokens, allCssTokens, ...extra]);
-  addGroup(json.themes?.light, '--motion-', [sharedMotionTokens, allCssTokens, ...extra]);
-  addGroup(json.themes?.dark, '--motion-', [sharedMotionTokens, allCssTokens, ...extra]);
 
   // Tailwind v4 `@theme` and optional legacy `studio` / `tokens` bags
   for (const bag of [json.theme, json.studio, json.tokens]) {
@@ -239,6 +253,7 @@ function ingestTokenJson(json, { varValues, primitiveTokens, sharedMotionTokens,
     for (const [key, value] of Object.entries(bag)) {
       const cssVar = key.startsWith('--') ? key : `--${key}`;
       const targets = [allCssTokens, ...extra];
+      if (cssVar.startsWith('--od-')) targets.push(sharedOdTokens);
       if (cssVar.startsWith('--motion-')) targets.push(sharedMotionTokens);
       recordVar(cssVar, value, targets);
     }
@@ -261,6 +276,7 @@ function loadExtraTokenFiles(extraTokenFiles, resolvedRoot, state) {
       for (const cssVar of found) {
         state.allCssTokens.add(cssVar);
         state.extraCssTokens.add(cssVar);
+        if (cssVar.startsWith('--od-')) state.sharedOdTokens.add(cssVar);
         if (cssVar.startsWith('--motion-')) state.sharedMotionTokens.add(cssVar);
       }
     }
@@ -360,14 +376,16 @@ export function loadTokenCatalog(optionsOrRootDir = {}) {
 
   const varValues = new Map();
   const primitiveTokens = new Set();
+  const sharedOdTokens = new Set();
   const sharedMotionTokens = new Set();
   const allCssTokens = new Set();
   const extraCssTokens = new Set();
 
-  ingestTokenJson(tokensJson, { varValues, primitiveTokens, sharedMotionTokens, allCssTokens });
+  ingestTokenJson(tokensJson, { varValues, primitiveTokens, sharedOdTokens, sharedMotionTokens, allCssTokens });
   loadExtraTokenFiles(opts.extraTokenFiles, resolvedRoot, {
     varValues,
     primitiveTokens,
+    sharedOdTokens,
     sharedMotionTokens,
     allCssTokens,
     extraCssTokens,
@@ -380,12 +398,12 @@ export function loadTokenCatalog(optionsOrRootDir = {}) {
   for (const [name, value] of Object.entries(tokensJson.shared ?? {})) {
     const px = resolveCssPxValue(value, varValues);
     if (px === undefined) continue;
-    if (CANONICAL_SPACING.test(name)) spacing.push({ token: `--motion-${name}`, px });
-    else if (CANONICAL_TEXT.test(name)) fontSize.push({ token: `--motion-${name}`, px });
-    else if (CANONICAL_RADIUS.test(name)) radius.push({ token: `--motion-${name}`, px });
+    if (CANONICAL_SPACING.test(name)) spacing.push({ token: `--od-${name}`, px });
+    else if (CANONICAL_TEXT.test(name)) fontSize.push({ token: `--od-${name}`, px });
+    else if (CANONICAL_RADIUS.test(name)) radius.push({ token: `--od-${name}`, px });
   }
 
-  // Expose 20px primitive `--r5` alongside canonical `--motion-radius-*` (4/8/12/16px) when present.
+  // Expose 20px primitive `--r5` alongside canonical `--od-radius-*` (4/8/12/16px) when present.
   const r5Px = resolveCssPxValue(tokensJson.primitives?.shared?.r5, varValues);
   if (r5Px !== undefined && !radius.some((entry) => entry.px === r5Px)) {
     radius.push({ token: '--r5', px: r5Px });
@@ -439,6 +457,7 @@ export function loadTokenCatalog(optionsOrRootDir = {}) {
     tokensPath,
     registryPath,
     primitiveTokens,
+    sharedOdTokens,
     sharedMotionTokens,
     allCssTokens,
     extraCssTokens,
@@ -471,6 +490,9 @@ export function isDomainTokenName(tokenName, catalog) {
   if (typeof tokenName !== 'string' || !tokenName.startsWith('--')) return false;
   if (tokenName.startsWith('--domain-')) return true;
   if (catalog?.domainTokens?.has(tokenName)) return true;
+  // Never misclassify built-in/shared/extra CSS tokens as undefined domain tokens
+  // even when a domain config uses an overlapping prefix (e.g. `--od-brand-` or `--od-`).
+  if (catalog?.allCssTokens?.has(tokenName)) return false;
   return (catalog?.domainPrefixes ?? []).some((prefix) => prefix && tokenName.startsWith(prefix));
 }
 
@@ -506,14 +528,14 @@ export function suggestCssLength(family, rawValue, catalog) {
       : catalog.scales.spacing;
 
   if (px === undefined || !entries.length) {
-    if (family === 'font-size') return 'Use a typography token such as var(--motion-text-sm) (12px) or var(--motion-text-body) (14px).';
-    if (family === 'radius') return 'Use a radius token such as var(--motion-radius-sm) (4px), var(--motion-radius-md) (8px), var(--motion-radius-lg) (12px), or var(--motion-radius-xl) (16px).';
-    return 'Use a spacing token such as var(--motion-space-8) (8px), var(--motion-space-12) (12px), or var(--motion-space-16) (16px).';
+    if (family === 'font-size') return 'Use a typography token such as var(--od-text-sm) (12px) or var(--od-text-body) (14px).';
+    if (family === 'radius') return 'Use a radius token such as var(--od-radius-sm) (4px), var(--od-radius-md) (8px), var(--od-radius-lg) (12px), or var(--od-radius-xl) (16px).';
+    return 'Use a spacing token such as var(--od-space-8) (8px), var(--od-space-12) (12px), or var(--od-space-16) (16px).';
   }
 
   const maxScalePx = entries.at(-1)?.px ?? 0;
   if (family === 'spacing' && Math.abs(px) > maxScalePx) {
-    return `Value exceeds the spacing scale (max ${maxScalePx}px). Use calc(var(--motion-space-*) * N) or a scoped layout CSS custom property (e.g. --dock-clearance).`;
+    return `Value exceeds the spacing scale (max ${maxScalePx}px). Use calc(var(--od-space-*) * N) or a scoped layout CSS custom property (e.g. --dock-clearance).`;
   }
 
   const sign = px < 0 ? 'calc(-1 * ' : '';
@@ -583,7 +605,7 @@ export function suggestTailwindArbitrary(utilityClass, catalog) {
   }
 
   if (prefix === 'shadow') {
-    return `Use a shared shadow utility (shadow-menu, shadow-popover) or var(--motion-shadow-sm/md/lg) instead of ${utilityClass}.`;
+    return `Use a shared shadow utility (shadow-menu, shadow-popover) or var(--od-shadow-sm/md/lg) instead of ${utilityClass}.`;
   }
 
   if (/^(?:w|h|min-w|max-w|min-h|max-h|size)$/.test(prefix) && px !== undefined) {
@@ -614,5 +636,5 @@ export function suggestColorTokens(target = 'css') {
   if (target === 'tailwind') {
     return 'Use existing semantic color utilities (bg-surface, bg-raised, bg-bg-2, text-text-0, text-text-body, text-text-muted, border-border, text-accent, text-danger). Do not invent one-off raw colors; for isolated campaign/domain visuals, declare scoped domain tokens via domainsDir.';
   }
-  return 'Use existing semantic CSS tokens from open-design-ui/tokens.json (e.g. var(--motion-panel), var(--motion-raised), var(--motion-inset), var(--motion-text), var(--motion-muted), var(--motion-border), var(--motion-accent)). Do not invent one-off raw colors; for isolated campaign/domain visuals, declare scoped domain tokens via domainsDir.';
+  return 'Use existing semantic CSS tokens from open-design-ui/tokens.json (e.g. var(--od-panel), var(--od-raised), var(--od-inset), var(--od-text), var(--od-muted), var(--od-border), var(--od-accent)). Do not invent one-off raw colors; for isolated campaign/domain visuals, declare scoped domain tokens via domainsDir.';
 }

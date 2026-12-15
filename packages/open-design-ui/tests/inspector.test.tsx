@@ -54,9 +54,9 @@ describe("ComponentInspector", () => {
     expect(layer.hasAttribute("data-odui-inspector")).toBe(true);
 
     const styleTag = layer.querySelector<HTMLStyleElement>("style[data-odui-inspector-styles]");
-    expect(styleTag?.textContent).toContain("var(--motion-panel)");
-    expect(styleTag?.textContent).toContain("var(--motion-accent)");
-    expect(styleTag?.textContent).toContain("var(--motion-warning)");
+    expect(styleTag?.textContent).toContain("var(--od-panel)");
+    expect(styleTag?.textContent).toContain("var(--od-accent)");
+    expect(styleTag?.textContent).toContain("var(--od-warning)");
     expect(styleTag?.textContent).not.toMatch(/#[\da-f]{3,8}\b|\brgba?\(|\bhsla?\(/i);
 
     const launcher = layer.querySelector<HTMLButtonElement>(".odui-inspector-launcher")!;
@@ -185,7 +185,7 @@ describe("ComponentInspector", () => {
     expect(buttonRow.getAttribute("aria-pressed")).toBe("true");
     const buttonRuleCss = highlightStyle();
     expect(buttonRuleCss).toContain('[data-odui-component="button"]:not(.odui-inspector, .odui-inspector *)');
-    expect(buttonRuleCss).toContain("outline: 2px solid var(--motion-accent) !important");
+    expect(buttonRuleCss).toContain("outline: 2px solid var(--od-accent) !important");
 
     act(() => nativeBtnRow.click());
     act(() => nativeSliderRow.click());
@@ -194,10 +194,10 @@ describe("ComponentInspector", () => {
 
     const combinedCss = highlightStyle();
     expect(combinedCss).toContain(
-      "button:not([data-odui-component], [data-odui-component] *):not(.odui-inspector, .odui-inspector *) { outline: 2px dashed var(--motion-warning) !important; outline-offset: 0 !important; }",
+      "button:not([data-odui-component], [data-odui-component] *):not(.odui-inspector, .odui-inspector *) { outline: 2px dashed var(--od-warning) !important; outline-offset: 0 !important; }",
     );
     expect(combinedCss).toContain(
-      'input[type="range"]:not([data-odui-component], [data-odui-component] *):not(.odui-inspector, .odui-inspector *) { outline: 2px dashed var(--motion-warning) !important; outline-offset: 0 !important; }',
+      'input[type="range"]:not([data-odui-component], [data-odui-component] *):not(.odui-inspector, .odui-inspector *) { outline: 2px dashed var(--od-warning) !important; outline-offset: 0 !important; }',
     );
 
     // Confirm host controls and inspector controls are partitioned as expected.
@@ -212,7 +212,7 @@ describe("ComponentInspector", () => {
     act(() => buttonRow.click());
     expect(buttonRow.getAttribute("aria-pressed")).toBe("false");
     expect(highlightStyle()).not.toContain('[data-odui-component="button"]');
-    expect(highlightStyle()).toContain("dashed var(--motion-warning)");
+    expect(highlightStyle()).toContain("dashed var(--od-warning)");
   });
 
   it("supports pointer dragging with viewport clamping and suppresses click toggle after drag", () => {
@@ -477,9 +477,9 @@ describe("ComponentInspector", () => {
     expect(highlightCss).toContain(
       ":is(select, textarea):not([data-odui-component], [data-odui-component] *):not(.odui-inspector, .odui-inspector *)",
     );
-    expect(highlightCss).toContain("dashed var(--motion-warning)");
+    expect(highlightCss).toContain("dashed var(--od-warning)");
     expect(highlightCss).toContain(
-      "[data-custom-widget]:not(.odui-inspector, .odui-inspector *) { outline: 2px solid var(--motion-accent) !important;",
+      "[data-custom-widget]:not(.odui-inspector, .odui-inspector *) { outline: 2px solid var(--od-accent) !important;",
     );
 
     // Closing triggers mountLayer cleanup.
@@ -547,7 +547,7 @@ describe("ComponentInspector", () => {
     const highlightCss =
       layer.querySelector<HTMLStyleElement>("style[data-odui-inspector-highlights]")?.textContent ?? "";
     expect(highlightCss).toContain(
-      "input:not([data-odui-component], [data-odui-component] *):not(.odui-inspector, .odui-inspector *) { outline: 2px dashed var(--motion-warning) !important;",
+      "input:not([data-odui-component], [data-odui-component] *):not(.odui-inspector, .odui-inspector *) { outline: 2px dashed var(--od-warning) !important;",
     );
     expect(highlightCss).not.toContain("button[");
     expect(highlightCss).not.toContain("display: none");

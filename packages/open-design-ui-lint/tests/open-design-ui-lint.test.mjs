@@ -56,19 +56,21 @@ test('loadTokenCatalog reads open-design-ui/tokens.json & registry.json primitiv
     assert.ok(catalog.primitiveTokens.has(prim), `Missing primitive ${prim}`);
   }
   for (const role of ['shell', 'bg', 'card', 'raised']) {
+    assert.ok(catalog.sharedOdTokens.has(`--od-${role}`));
     assert.ok(catalog.allCssTokens.has(`--design-${role}`));
     assert.ok(catalog.sharedMotionTokens.has(`--motion-${role}`));
   }
-  for (const motion of ['--motion-panel', '--motion-text', '--motion-floating-surface', '--motion-dialog-scrim', '--motion-radius-md', '--motion-space-12']) {
-    assert.ok(catalog.sharedMotionTokens.has(motion), `Missing motion token ${motion}`);
+  for (const role of ['panel', 'text', 'floating-surface', 'dialog-scrim', 'radius-md', 'space-12']) {
+    assert.ok(catalog.sharedOdTokens.has(`--od-${role}`), `Missing canonical token --od-${role}`);
+    assert.ok(catalog.sharedMotionTokens.has(`--motion-${role}`), `Missing legacy motion alias --motion-${role}`);
   }
 
   // Verify updated Open Design radius scale (4 / 8 / 12 / 16 / 20 / 9999px)
   const radiusByPx = new Map(catalog.scales.radius.map((entry) => [entry.px, entry.token]));
-  assert.equal(radiusByPx.get(4), '--motion-radius-sm');
-  assert.equal(radiusByPx.get(8), '--motion-radius-md');
-  assert.equal(radiusByPx.get(12), '--motion-radius-lg');
-  assert.equal(radiusByPx.get(16), '--motion-radius-xl');
+  assert.equal(radiusByPx.get(4), '--od-radius-sm');
+  assert.equal(radiusByPx.get(8), '--od-radius-md');
+  assert.equal(radiusByPx.get(12), '--od-radius-lg');
+  assert.equal(radiusByPx.get(16), '--od-radius-xl');
   assert.equal(radiusByPx.get(20), '--r5');
 
   const twRadiusByClass = new Map(catalog.scales.tailwindRadius.map((entry) => [entry.cls, entry.px]));
@@ -193,7 +195,7 @@ import { Button } from 'open-design-ui/button';
 export function Good({ width }: { width: number }) {
   return (
     <div
-      className="flex gap-2 p-3 text-xs rounded-lg bg-surface text-text-body grid-cols-[1fr_auto] h-(--motion-control)"
+      className="flex gap-2 p-3 text-xs rounded-lg bg-surface text-text-body grid-cols-[1fr_auto] h-(--od-control)"
       style={{ width: \`\${width}px\`, padding: 0 }}
     >
       <Button type="button" variant="primary" onClick={() => {}}>Save</Button>
@@ -222,25 +224,30 @@ test('Stylelint preset enforces tokens, primitives, !important, updated lengths,
   padding: 13px 0;
   border-radius: 8px;
   font-size: 13px;
-  background: color-mix(in srgb, var(--motion-accent) 17%, transparent);
-  color: var(--motion-nonexistent);
+  background: color-mix(in srgb, var(--od-accent) 17%, transparent);
+  color: var(--od-nonexistent);
   display: block !important;
-  --motion-panel: #fff;
+  --od-panel: #fff;
   color: var(--N99);
   --N0: #000;
+  color: var(--motion-nonexistent);
+  color: var(--design-nonexistent);
+  --motion-panel: #fff;
 }
 .good {
-  color: var(--motion-text);
-  background: color-mix(in srgb, var(--motion-text) 10%, transparent);
-  padding: var(--motion-space-12) 0;
-  border-radius: var(--motion-radius-md);
-  font-size: var(--motion-text-md);
-  border: 1px solid var(--motion-border);
+  color: var(--od-text);
+  background: color-mix(in srgb, var(--od-text) 10%, transparent);
+  padding: var(--od-space-12) 0;
+  border-radius: var(--od-radius-md);
+  font-size: var(--od-text-md);
+  border: 1px solid var(--od-border);
   background-color: var(--N1);
   border-top-left-radius: var(--r5);
   font-size: var(--T2);
   margin-top: var(--Spacing-4);
-  background: var(--motion-floating-surface);
+  background: var(--od-floating-surface);
+  color: var(--motion-text);
+  background: var(--design-card);
 }
 `,
   });
@@ -259,18 +266,21 @@ test('Stylelint preset enforces tokens, primitives, !important, updated lengths,
   assert.equal(byLine.get(4)?.[0].rule, 'odui/no-raw-color');
   assert.equal(byLine.get(5)?.length, 1);
   assert.equal(byLine.get(5)?.[0].rule, 'odui/no-raw-color');
-  assert.ok(byLine.get(6)?.some((w) => w.rule === 'odui/no-raw-length' && w.text.includes('var(--motion-space-12)')));
-  assert.ok(byLine.get(7)?.some((w) => w.rule === 'odui/no-raw-length' && w.text.includes('var(--motion-radius-md) (8px)')));
-  assert.ok(byLine.get(8)?.some((w) => w.rule === 'odui/no-raw-length' && w.text.includes('var(--motion-text-md) (13px)')));
+  assert.ok(byLine.get(6)?.some((w) => w.rule === 'odui/no-raw-length' && w.text.includes('var(--od-space-12)')));
+  assert.ok(byLine.get(7)?.some((w) => w.rule === 'odui/no-raw-length' && w.text.includes('var(--od-radius-md) (8px)')));
+  assert.ok(byLine.get(8)?.some((w) => w.rule === 'odui/no-raw-length' && w.text.includes('var(--od-text-md) (13px)')));
   assert.ok(byLine.get(9)?.some((w) => w.rule === 'odui/no-arbitrary-color-mix' && w.text.includes('17%')));
-  assert.ok(byLine.get(10)?.some((w) => w.rule === 'odui/valid-design-token' && w.text.includes('--motion-nonexistent')));
+  assert.ok(byLine.get(10)?.some((w) => w.rule === 'odui/valid-design-token' && w.text.includes('--od-nonexistent')));
   assert.ok(byLine.get(11)?.some((w) => w.rule === 'declaration-no-important'));
-  assert.ok(byLine.get(12)?.some((w) => w.rule === 'odui/valid-design-token' && w.text.includes('--motion-panel')));
+  assert.ok(byLine.get(12)?.some((w) => w.rule === 'odui/valid-design-token' && w.text.includes('--od-panel')));
   assert.ok(byLine.get(13)?.some((w) => w.rule === 'odui/valid-design-token' && w.text.includes('--N99')));
   assert.ok(byLine.get(14)?.some((w) => w.rule === 'odui/valid-design-token' && w.text.includes('--N0')));
+  assert.ok(byLine.get(15)?.some((w) => w.rule === 'odui/valid-design-token' && w.text.includes('--motion-nonexistent')));
+  assert.ok(byLine.get(16)?.some((w) => w.rule === 'odui/valid-design-token' && w.text.includes('--design-nonexistent')));
+  assert.ok(byLine.get(17)?.some((w) => w.rule === 'odui/valid-design-token' && w.text.includes('--motion-panel')));
 
-  // Lines 16-28 (.good using --motion-* tokens, primitives, and canonical 10% color-mix) produce 0 warnings.
-  for (let line = 16; line <= 28; line++) {
+  // Lines 19-33 (.good using canonical --od-* tokens, primitives, transitional --motion-*/--design-* aliases, and 10% color-mix) produce 0 warnings.
+  for (let line = 19; line <= 33; line++) {
     assert.equal(byLine.has(line), false, `Unexpected warning on valid CSS line ${line}: ${JSON.stringify(byLine.get(line))}`);
   }
 });
@@ -324,7 +334,7 @@ test('custom registryFile, extraTokenFiles, and domainsDir overlays work dynamic
 
   const extraCssPath = path.join(dir, 'src/styles/app-tokens.css');
   mkdirSync(path.dirname(extraCssPath), { recursive: true });
-  writeFileSync(extraCssPath, ':root {\n  --motion-app-hero-bg: #101010;\n  --app-sidebar-w: 240px;\n}\n');
+  writeFileSync(extraCssPath, ':root {\n  --od-app-hero-bg: #101010;\n  --motion-app-hero-bg: #101010;\n  --app-sidebar-w: 240px;\n}\n');
 
   const domainsDir = path.join(dir, 'src/styles/domains');
   mkdirSync(domainsDir, { recursive: true });
@@ -352,7 +362,7 @@ test('custom registryFile, extraTokenFiles, and domainsDir overlays work dynamic
     cwd: dir,
     config: styleCfg,
     codeFilename: path.join(dir, 'src/campaigns/arcade/Hero.css'),
-    code: '.hero {\n  color: var(--domain-arcade-neon);\n  background: var(--motion-app-hero-bg);\n}\n',
+    code: '.hero {\n  color: var(--domain-arcade-neon);\n  background: var(--od-app-hero-bg);\n  border-color: var(--motion-app-hero-bg);\n}\n',
   });
   assert.deepEqual(inScope.results[0].warnings, []);
 
@@ -424,7 +434,7 @@ test('runUiLint zero-config enforces new lines only and ignores legacy debt outs
       '}',
       '',
       '.new-clean {',
-      '  padding: var(--motion-space-12);',
+      '  padding: var(--od-space-12);',
       '}',
       '',
     ].join('\n'),
@@ -473,10 +483,10 @@ test('regression: nested color-mix stays linear-time and catches depth-2 off-sca
     codeFilename: path.join(dir, 'src/features/NestedColorMix.css'),
     code: `
 .nested-mix {
-  background: color-mix(in srgb, var(--creation-very-long-local-token-name, var(--motion-accent)) 13%, var(--motion-bg));
+  background: color-mix(in srgb, var(--creation-very-long-local-token-name, var(--od-accent)) 13%, var(--od-bg));
   color: light-dark(#202124, #eeeef2);
   background-color: color-mix(in srgb, #123456 10%, transparent);
-  color: var(--motion-text, red);
+  color: var(--od-text, red);
   background: white;
   border: 1px solid red;
 }
@@ -508,7 +518,7 @@ test('regression: Tailwind v4 modifiers/hints, standalone nested cn(), 0px inlin
     `
 const helper = cn('bg-[#123456]/50 text-[length:13px] text-[color:#ff0000] p-[13px]! text-[13px]/5 bg-(--domain-nope-x)/50', cn('m-[13px]'));
 export const Demo = () => (
-  <div className={helper} style={{ padding: '0px var(--motion-space-12)' }} />
+  <div className={helper} style={{ padding: '0px var(--od-space-12)' }} />
 );
 `,
     { filePath: path.join(dir, 'src/features/TwV4Edge.tsx') },
@@ -827,7 +837,7 @@ test('review regression: monorepo subdirectory --changed, merge-base with --base
   const subApp = path.join(dir, 'apps/web');
   mkdirSync(path.join(subApp, 'src'), { recursive: true });
   const appCss = path.join(subApp, 'src/App.css');
-  writeFileSync(appCss, '.ok { padding: var(--motion-space-8); }\n');
+  writeFileSync(appCss, '.ok { padding: var(--od-space-8); }\n');
 
   const git = initGit(dir);
   git(['add', '.']);
@@ -841,7 +851,7 @@ test('review regression: monorepo subdirectory --changed, merge-base with --base
   git(['commit', '-q', '-m', 'Advance main']);
 
   git(['checkout', '-q', 'feature']);
-  writeFileSync(appCss, '.ok { padding: var(--motion-space-8); }\n.clean { color: var(--motion-text); }\n');
+  writeFileSync(appCss, '.ok { padding: var(--od-space-8); }\n.clean { color: var(--od-text); }\n');
   git(['add', '.']);
   git(['commit', '-q', '-m', 'Feature clean commit']);
 
@@ -851,7 +861,7 @@ test('review regression: monorepo subdirectory --changed, merge-base with --base
   assert.deepEqual(ciReport.checkedFiles.stylelint, ['src/App.css']);
 
   // Tracked modification inside monorepo subdirectory must be detected and fail (not silently dropped).
-  writeFileSync(appCss, '.ok { padding: var(--motion-space-8); }\n.dirty { padding: 13px; }\n');
+  writeFileSync(appCss, '.ok { padding: var(--od-space-8); }\n.dirty { padding: 13px; }\n');
   const subReport = await runUiLint({ rootDir: subApp, changed: true });
   assert.equal(subReport.ok, false);
   assert.deepEqual(subReport.checkedFiles.stylelint, ['src/App.css']);
@@ -893,7 +903,7 @@ test('review regression: Stylelint extraTokenFiles self-lint, url/string hex exe
   const dir = createTempProject(t);
   mkdirSync(path.join(dir, 'src/styles'), { recursive: true });
   const extraPath = path.join(dir, 'src/styles/app-tokens.css');
-  writeFileSync(extraPath, ':root {\n  --motion-app-accent: var(--B5);\n  --app-gap: var(--Spacing-4);\n}\n');
+  writeFileSync(extraPath, ':root {\n  --od-app-accent: var(--B5);\n  --app-gap: var(--Spacing-4);\n}\n');
 
   const styleCfg = createStylelintConfig({
     rootDir: dir,
@@ -920,7 +930,7 @@ test('review regression: Stylelint extraTokenFiles self-lint, url/string hex exe
       '  content: "#123456";',
       '}',
       '.bad {',
-      '  color: color-mix(in srgb, var(--motion-text) 10%, white);',
+      '  color: color-mix(in srgb, var(--od-text) 10%, white);',
       '  color: light-dark(white, black);',
       '}',
     ].join('\n'),
@@ -970,7 +980,7 @@ test('review regression: matchScopeGlob zero-dir **/, custom domain prefix & var
     }),
   });
   const [tw] = await eslint.lintText(
-    `export const X = () => <div className="bg-[var(--domain-nope-x,transparent)] text-[var(--promo-glow,var(--motion-text))] bg-(--promo-glow)" />;\n`,
+    `export const X = () => <div className="bg-[var(--domain-nope-x,transparent)] text-[var(--promo-glow,var(--od-text))] bg-(--promo-glow)" />;\n`,
     { filePath: path.join(dir, 'src/other/Page.tsx') },
   );
   assert.ok(tw.messages.some((m) => m.ruleId === 'odui/no-arbitrary-tw' && m.message.includes('--domain-nope-x')));
@@ -997,4 +1007,84 @@ test('review regression: matchScopeGlob zero-dir **/, custom domain prefix & var
     console.log = origLog;
     process.exitCode = prevExitCode;
   }
+});
+
+test('review regression: overlapping domain prefix does not false-positive built-in --od-* / --design-* tokens and pre-prefixed JSON extras stay partitioned', async (t) => {
+  const dir = createTempProject(t);
+  mkdirSync(path.join(dir, 'src/domains'), { recursive: true });
+  writeFileSync(
+    path.join(dir, 'src/domains/od-brand-campaign.json'),
+    JSON.stringify({
+      domain: 'od-brand-campaign',
+      prefix: '--od-brand-',
+      scopes: ['src/campaigns/*'],
+      tokens: { glow: '#00ff88' },
+    }),
+  );
+  const extraJsonPath = path.join(dir, 'extra-tokens.json');
+  writeFileSync(
+    extraJsonPath,
+    JSON.stringify({
+      shared: {
+        '--od-custom-only': '#111111',
+        '--motion-legacy-only': '#222222',
+      },
+    }),
+  );
+  clearTokenCatalogCache();
+
+  const catalog = loadTokenCatalog({
+    rootDir: dir,
+    domainsDir: 'src/domains',
+    extraTokenFiles: ['extra-tokens.json'],
+  });
+  assert.ok(catalog.sharedOdTokens.has('--od-custom-only'));
+  assert.equal(catalog.sharedMotionTokens.has('--od-custom-only'), false);
+  assert.ok(catalog.sharedMotionTokens.has('--motion-legacy-only'));
+  assert.equal(catalog.sharedOdTokens.has('--motion-legacy-only'), false);
+
+  const styleCfg = createStylelintConfig({
+    rootDir: dir,
+    domainsDir: 'src/domains',
+    extraTokenFiles: ['extra-tokens.json'],
+  });
+  const okCss = await stylelint.lint({
+    cwd: dir,
+    config: styleCfg,
+    codeFilename: path.join(dir, 'src/features/Card.css'),
+    code: [
+      '.card {',
+      '  background: var(--od-brand-soft);',
+      '  border-color: var(--od-brand-border);',
+      '  color: var(--od-text);',
+      '  box-shadow: var(--od-shadow-sm);',
+      '}',
+    ].join('\n'),
+  });
+  assert.deepEqual(okCss.results[0].warnings, []);
+
+  const badCss = await stylelint.lint({
+    cwd: dir,
+    config: styleCfg,
+    codeFilename: path.join(dir, 'src/features/Card.css'),
+    code: '.card {\n  color: var(--od-brand-glow);\n  background: var(--od-brand-unknown);\n}\n',
+  });
+  assert.equal(badCss.results[0].warnings.length, 2);
+  assert.match(badCss.results[0].warnings[0].text, /cannot be used/);
+  assert.match(badCss.results[0].warnings[1].text, /Undefined domain token/);
+
+  const eslint = new ESLint({
+    cwd: dir,
+    overrideConfigFile: true,
+    overrideConfig: createEslintConfig({
+      rootDir: dir,
+      domainsDir: 'src/domains',
+      tailwindcss: false,
+    }),
+  });
+  const [okTsx] = await eslint.lintText(
+    `export const Card = () => <div className="bg-(--od-brand-soft) border-(--od-brand-border)" />;\n`,
+    { filePath: path.join(dir, 'src/features/Card.tsx') },
+  );
+  assert.deepEqual(okTsx.messages, []);
 });
