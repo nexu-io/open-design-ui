@@ -1,5 +1,22 @@
 # open-design-ui-lint
 
+## 2.0.0
+
+### Minor Changes
+
+- 85bb7ec: Unify semantic CSS design tokens under the canonical `--od-*` prefix and add `[data-od-ui]` root selector support to align with `od-platform`, while retaining transitional `--motion-*` and `--design-*` compatibility aliases across every theme boundary.
+
+  Migration note: compatibility aliases are one-way (`--motion-*` / `--design-*` resolve to `var(--od-*)`), and `open-design-ui/theme.css` plus component/inspector styles now read `--od-*` directly. Existing consumers that only _read_ `var(--motion-*)` or `var(--design-*)` continue working without changes; hosts that previously customized themes by _overriding_ `--motion-*` or `--design-*` should update those overrides to `--od-*`.
+
+  Also updates `open-design-ui-lint` (`sharedOdTokens`, `--od-*` / `--design-*` validation, domain-prefix overlap protection, and `var(--od-*)` suggestions), inspector styles, and docs exports.
+
+### Patch Changes
+
+- Updated dependencies [10da1bc]
+- Updated dependencies [361fbfd]
+- Updated dependencies [85bb7ec]
+  - open-design-ui@0.2.0
+
 ## 1.0.1
 
 ### Patch Changes
