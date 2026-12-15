@@ -270,6 +270,158 @@
         "mode": "opt-in",
         "review": "Check placement collisions, arrow clearance, and non-modal vs modal focus rules before enforcing Popover globally."
       }
+    },
+    {
+      "name": "flex",
+      "type": "registry:ui",
+      "title": "Flex",
+      "description": "Arrange items along a horizontal or vertical flex axis with Open Design spacing tokens, alignment, and wrapping.",
+      "source": "src/flex.tsx",
+      "export": "Flex",
+      "import": "open-design-ui/flex",
+      "example": "<Flex gap=\"md\" align=\"center\" justify=\"between\"><Button variant=\"primary\">Save</Button><Button>Cancel</Button></Flex>",
+      "dependencies": ["cn"],
+      "files": [
+        { "path": "src/flex.tsx", "type": "registry:ui" },
+        { "path": "src/cn.ts", "type": "registry:lib" }
+      ],
+      "adoption": {
+        "mode": "opt-in",
+        "review": "Prefer Flex or Space over ad-hoc gap wrappers; confirm polymorphic element semantics before enforcing Flex globally."
+      }
+    },
+    {
+      "name": "grid",
+      "type": "registry:ui",
+      "title": "Grid",
+      "description": "Compose responsive 24-column layouts with Grid, Row, and Col spans, offsets, ordering, and token gutters.",
+      "source": "src/grid.tsx",
+      "export": "Grid",
+      "import": "open-design-ui/grid",
+      "example": "<Grid gutter=\"md\"><Grid.Col span={12} md={8}>Sidebar</Grid.Col><Grid.Col span={12} md={16}>Main</Grid.Col></Grid>",
+      "dependencies": ["cn"],
+      "files": [
+        { "path": "src/grid.tsx", "type": "registry:ui" },
+        { "path": "src/cn.ts", "type": "registry:lib" }
+      ],
+      "adoption": {
+        "mode": "opt-in",
+        "review": "Verify responsive breakpoint spans and gutter alignment across narrow and wide viewports before enforcing Grid globally."
+      }
+    },
+    {
+      "name": "layout",
+      "type": "registry:ui",
+      "title": "Layout",
+      "description": "Structure page shells with Header, collapsible and resizable Sider, Content, and Footer landmarks.",
+      "source": "src/layout.tsx",
+      "export": "Layout",
+      "import": "open-design-ui/layout",
+      "example": "<Layout><Layout.Sider collapsible resizable>Nav</Layout.Sider><Layout><Layout.Header>Top</Layout.Header><Layout.Content>Body</Layout.Content></Layout></Layout>",
+      "dependencies": ["cn"],
+      "files": [
+        { "path": "src/layout.tsx", "type": "registry:ui" },
+        { "path": "src/cn.ts", "type": "registry:lib" }
+      ],
+      "adoption": {
+        "mode": "opt-in",
+        "review": "Check sidebar collapse widths, keyboard resize bounds, and main landmark uniqueness in host shells before enforcing Layout globally."
+      }
+    },
+    {
+      "name": "masonry",
+      "type": "registry:ui",
+      "title": "Masonry",
+      "description": "Distribute variable-height cards across responsive columns with token gaps and ResizeObserver column reduction.",
+      "source": "src/masonry.tsx",
+      "export": "Masonry",
+      "import": "open-design-ui/masonry",
+      "example": "<Masonry columns={3} minColumnWidth={180} gap=\"md\"><Masonry.Item>Card 1</Masonry.Item><Masonry.Item>Card 2</Masonry.Item></Masonry>",
+      "dependencies": ["cn"],
+      "files": [
+        { "path": "src/masonry.tsx", "type": "registry:ui" },
+        { "path": "src/cn.ts", "type": "registry:lib" }
+      ],
+      "adoption": {
+        "mode": "opt-in",
+        "review": "Confirm column balancing, estimatedHeight hints, and narrow-container reflow behavior before enforcing Masonry globally."
+      }
+    },
+    {
+      "name": "splitter",
+      "type": "registry:ui",
+      "title": "Splitter",
+      "description": "Split containers into pointer- and keyboard-resizable panels with accessible Window Splitter handles.",
+      "source": "src/splitter.tsx",
+      "export": "Splitter",
+      "import": "open-design-ui/splitter",
+      "example": "<Splitter defaultSizes={[40, 60]}><Splitter.Panel min={20}>Left</Splitter.Panel><Splitter.Panel min={20}>Right</Splitter.Panel></Splitter>",
+      "dependencies": ["cn"],
+      "files": [
+        { "path": "src/splitter.tsx", "type": "registry:ui" },
+        { "path": "src/cn.ts", "type": "registry:lib" }
+      ],
+      "adoption": {
+        "mode": "opt-in",
+        "review": "Verify min/max panel constraints, keyboard arrow steps, and touch/pointer drag responsiveness before enforcing Splitter globally."
+      }
+    },
+    {
+      "name": "menu",
+      "type": "registry:ui",
+      "title": "Menu",
+      "description": "Provide primary horizontal or vertical navigation with pill/line/subtle active states, groups, and collapsible submenus.",
+      "source": "src/menu.tsx",
+      "export": "Menu",
+      "import": "open-design-ui/menu",
+      "example": "<Menu defaultValue=\"overview\"><Menu.Item value=\"overview\">Overview</Menu.Item><Menu.Item value=\"components\">Components</Menu.Item></Menu>",
+      "dependencies": ["cn"],
+      "files": [
+        { "path": "src/menu.tsx", "type": "registry:ui" },
+        { "path": "src/cn.ts", "type": "registry:lib" }
+      ],
+      "adoption": {
+        "mode": "opt-in",
+        "review": "Review router link integration, sliding indicator sizing, and collapsed vertical sidebar labels before enforcing Menu globally."
+      }
+    },
+    {
+      "name": "blur",
+      "type": "registry:ui",
+      "title": "Blur",
+      "description": "Render frosted backdrop surfaces or multi-layer progressive blur masks over imagery and scroll edges.",
+      "source": "src/blur.tsx",
+      "export": "Blur",
+      "import": "open-design-ui/blur",
+      "example": "<Blur variant=\"progressive\" direction=\"bottom\" intensity=\"md\" gradientScrim>Caption</Blur>",
+      "dependencies": ["cn"],
+      "files": [
+        { "path": "src/blur.tsx", "type": "registry:ui" },
+        { "path": "src/cn.ts", "type": "registry:lib" }
+      ],
+      "adoption": {
+        "mode": "opt-in",
+        "review": "Verify GPU compositing budget and foreground contrast over photographic backgrounds before enforcing Blur globally."
+      }
+    },
+    {
+      "name": "dark-mode",
+      "type": "registry:ui",
+      "title": "DarkMode",
+      "description": "Switch between system, light, and dark appearance modes with keyboard radiogroup semantics and optional document sync.",
+      "source": "src/dark-mode.tsx",
+      "export": "DarkMode",
+      "import": "open-design-ui/dark-mode",
+      "example": "<DarkMode value={mode} onValueChange={setMode} />",
+      "dependencies": ["cn"],
+      "files": [
+        { "path": "src/dark-mode.tsx", "type": "registry:ui" },
+        { "path": "src/cn.ts", "type": "registry:lib" }
+      ],
+      "adoption": {
+        "mode": "opt-in",
+        "review": "Confirm document target opt-in, localStorage key coordination, and SSR flash prevention before enforcing DarkMode globally."
+      }
     }
   ]
 }

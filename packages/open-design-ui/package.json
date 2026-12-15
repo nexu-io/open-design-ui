@@ -103,6 +103,38 @@
       "types": "./dist/popover.d.ts",
       "import": "./dist/popover.js"
     },
+    "./flex": {
+      "types": "./dist/flex.d.ts",
+      "import": "./dist/flex.js"
+    },
+    "./grid": {
+      "types": "./dist/grid.d.ts",
+      "import": "./dist/grid.js"
+    },
+    "./layout": {
+      "types": "./dist/layout.d.ts",
+      "import": "./dist/layout.js"
+    },
+    "./masonry": {
+      "types": "./dist/masonry.d.ts",
+      "import": "./dist/masonry.js"
+    },
+    "./splitter": {
+      "types": "./dist/splitter.d.ts",
+      "import": "./dist/splitter.js"
+    },
+    "./menu": {
+      "types": "./dist/menu.d.ts",
+      "import": "./dist/menu.js"
+    },
+    "./blur": {
+      "types": "./dist/blur.d.ts",
+      "import": "./dist/blur.js"
+    },
+    "./dark-mode": {
+      "types": "./dist/dark-mode.d.ts",
+      "import": "./dist/dark-mode.js"
+    },
     "./cn": {
       "types": "./dist/cn.d.ts",
       "import": "./dist/cn.js"

@@ -41,6 +41,14 @@ import {
   PopoverTrigger,
   type PopoverPlacement,
 } from 'open-design-ui/popover';
+import { Flex } from 'open-design-ui/flex';
+import { Col, Grid } from 'open-design-ui/grid';
+import { Layout } from 'open-design-ui/layout';
+import { Masonry } from 'open-design-ui/masonry';
+import { Splitter } from 'open-design-ui/splitter';
+import { Menu } from 'open-design-ui/menu';
+import { Blur } from 'open-design-ui/blur';
+import { DarkMode } from 'open-design-ui/dark-mode';
 import type { IconName } from './icons';
 import { ButtonDemo } from './demos/button-demo';
 import buttonCode from './demos/button-demo.tsx?raw';
@@ -70,6 +78,22 @@ import { DropdownDemo } from './demos/dropdown-demo';
 import dropdownCode from './demos/dropdown-demo.tsx?raw';
 import { PopoverDemo } from './demos/popover-demo';
 import popoverCode from './demos/popover-demo.tsx?raw';
+import { FlexDemo } from './demos/flex-demo';
+import flexCode from './demos/flex-demo.tsx?raw';
+import { GridDemo } from './demos/grid-demo';
+import gridCode from './demos/grid-demo.tsx?raw';
+import { LayoutDemo } from './demos/layout-demo';
+import layoutCode from './demos/layout-demo.tsx?raw';
+import { MasonryDemo } from './demos/masonry-demo';
+import masonryCode from './demos/masonry-demo.tsx?raw';
+import { SplitterDemo } from './demos/splitter-demo';
+import splitterCode from './demos/splitter-demo.tsx?raw';
+import { MenuDemo } from './demos/menu-demo';
+import menuCode from './demos/menu-demo.tsx?raw';
+import { BlurDemo } from './demos/blur-demo';
+import blurCode from './demos/blur-demo.tsx?raw';
+import { DarkModeDemo } from './demos/dark-mode-demo';
+import darkModeCode from './demos/dark-mode-demo.tsx?raw';
 
 const buttonVariants: { variant: ButtonVariant; label: string }[] = [
   { variant: 'primary', label: 'Save' },
@@ -783,6 +807,273 @@ export const componentDocs: Partial<Record<string, ComponentDocs>> = {
       'Include PopoverTitle and PopoverDescription so assistive tech announces the dialog label and summary.',
       'Include a visible PopoverClose control whenever the popover contains forms or interactive actions.',
       'Escape or clicking outside dismisses the popover and restores focus to the trigger.',
+    ],
+  },
+  flex: {
+    icon: 'layout-2-line',
+    Preview: FlexDemo,
+    code: flexCode.trim(),
+    migration: 'Replace ad-hoc flex containers with Flex to standardize spacing tokens, direction, wrapping, and two-axis alignment.',
+    examples: [
+      {
+        title: 'Alignment & wrap',
+        description: 'Combine wrap, justify, and align with named Open Design gap tokens.',
+        Demo: () => (
+          <Flex wrap justify="between" align="center" gap="sm" className="w-full max-w-md rounded-lg border border-border p-3">
+            <Button type="button" size="sm" variant="primary">Publish</Button>
+            <Flex gap="xs" align="center">
+              <Button type="button" size="sm" variant="secondary">Preview</Button>
+              <Button type="button" size="sm" variant="ghost">Draft</Button>
+            </Flex>
+          </Flex>
+        ),
+      },
+    ],
+    props: [
+      ['vertical / direction', 'boolean / "horizontal" | "vertical"', 'false / "horizontal"', 'Controls flex axis; vertical takes precedence when explicitly provided.'],
+      ['gap', '"none" | "xs" | "sm" | "md" | "lg" | "xl" | number | [gap, gap]', '—', 'Maps gap to --od-space-4/8/12/18/32 or explicit pixel values.'],
+      ['justify', '"start" | "center" | "end" | "between" | "around" | "evenly"', '—', 'Distributes items along the main axis.'],
+      ['align', '"start" | "center" | "end" | "baseline" | "stretch"', '—', 'Aligns items along the cross axis.'],
+      ['wrap', 'boolean | "wrap" | "nowrap" | "wrap-reverse"', '—', 'Controls line wrapping behavior.'],
+      ['as', '"div" | "section" | "nav" | "ul" | "ol" | "span"', '"div"', 'Renders a semantic container element.'],
+    ],
+    guidance: [
+      'Use Flex when you need full two-axis flex layout control or polymorphic containers; use Space when inserting split separators between siblings.',
+      'Prefer named gap tokens (xs through xl) over raw pixel numbers so rhythm stays consistent across views.',
+    ],
+  },
+  grid: {
+    icon: 'apps-2-line',
+    Preview: GridDemo,
+    code: gridCode.trim(),
+    migration: 'Replace custom multi-column CSS grids with Grid / Row and Col using the 24-column span and responsive breakpoint API.',
+    examples: [
+      {
+        title: 'Responsive columns & offset',
+        description: 'Columns adapt across sm, md, lg, and xl breakpoints while preserving uniform token gutters.',
+        Demo: () => (
+          <Grid gutter="sm" className="w-full max-w-lg">
+            <Col span={24} md={8}>
+              <div className="rounded-md border border-border bg-surface p-2.5 text-center text-step-12 text-text-1">span 24 · md 8</div>
+            </Col>
+            <Col span={24} md={{ span: 12, offset: 4 }}>
+              <div className="rounded-md border border-border bg-surface p-2.5 text-center text-step-12 text-text-1">md span 12 · offset 4</div>
+            </Col>
+          </Grid>
+        ),
+      },
+    ],
+    props: [
+      ['gutter (Grid / Row)', '"none" | "xs" | "sm" | "md" | "lg" | "xl" | number | [gap, gap]', '"md"', 'Controls horizontal and vertical gutter spacing between columns.'],
+      ['columns (Grid / Row)', 'number', '24', 'Defines total track count for the row.'],
+      ['span (Col)', 'number', 'Full row', 'Column span clamped to 1..columns.'],
+      ['offset (Col)', 'number', '0', 'Leading column offset mapped to grid start tracks.'],
+      ['sm / md / lg / xl (Col)', 'number | { span?, offset?, order? }', '—', 'Responsive breakpoint overrides.'],
+    ],
+    guidance: [
+      'Keep gutters on the token scale so cards and form fields align across nested grids.',
+      'Use responsive breakpoint props rather than fixed pixel widths so layouts collapse cleanly on narrow screens.',
+    ],
+  },
+  layout: {
+    icon: 'sidebar-fold-line',
+    Preview: LayoutDemo,
+    code: layoutCode.trim(),
+    migration: 'Compose application shells with Layout, Layout.Header, Layout.Sider, Layout.Content, and Layout.Footer instead of custom flex/resize scaffolding.',
+    examples: [
+      {
+        title: 'Collapsible & resizable shell',
+        description: 'Combine collapsible toggles and drag/keyboard resizing on Layout.Sider.',
+        Demo: () => (
+          <Layout className="h-44 w-full max-w-lg overflow-hidden rounded-lg border border-border">
+            <Layout.Sider width={140} collapsedWidth={48} collapsible resizable minWidth={110} maxWidth={220}>
+              <div className="p-2.5 text-step-12 text-text-2">Sidebar</div>
+            </Layout.Sider>
+            <Layout>
+              <Layout.Header className="px-3 text-step-12 font-medium text-text-0">Header</Layout.Header>
+              <Layout.Content as="div" className="p-3 text-step-12 text-text-2">Main workspace</Layout.Content>
+              <Layout.Footer className="px-3 text-step-11 text-text-muted">Footer</Layout.Footer>
+            </Layout>
+          </Layout>
+        ),
+      },
+    ],
+    props: [
+      ['hasSider (Layout)', 'boolean', 'Auto-detected', 'Switches layout direction to horizontal when a Sider child is present.'],
+      ['width / collapsedWidth (Sider)', 'number', '220 / 64', 'Expanded and collapsed widths in pixels.'],
+      ['collapsible / collapsed / defaultCollapsed', 'boolean', 'false', 'Enables and controls sidebar collapse state.'],
+      ['resizable / minWidth / maxWidth', 'boolean / number', 'false / 160 / 420', 'Enables pointer and ArrowLeft/ArrowRight keyboard width resizing.'],
+      ['as (Content)', '"main" | "div" | "section"', '"main"', 'Sets the semantic landmark element for main content.'],
+    ],
+    guidance: [
+      'Render only one <main> landmark per page; pass as="div" or as="section" on Layout.Content inside embedded previews.',
+      'Focus the resize handle and use ArrowLeft/ArrowRight (or Shift+Arrow for larger steps) to resize without a pointer.',
+    ],
+  },
+  masonry: {
+    icon: 'stack-line',
+    Preview: MasonryDemo,
+    code: masonryCode.trim(),
+    migration: 'Replace CSS column-count hacks with Masonry and Masonry.Item to preserve left-to-right reading order and avoid clipped shadows.',
+    examples: [
+      {
+        title: 'Responsive column reduction',
+        description: 'Set minColumnWidth so narrower containers automatically reduce column count without squishing cards.',
+        Demo: () => (
+          <Masonry columns={3} minColumnWidth={130} gap="sm" className="w-full max-w-lg">
+            <Masonry.Item estimatedHeight={72}>
+              <div className="rounded-lg border border-border bg-surface p-3 text-step-12 text-text-1">Short note</div>
+            </Masonry.Item>
+            <Masonry.Item estimatedHeight={120}>
+              <div className="rounded-lg border border-border bg-surface p-3 text-step-12 text-text-1">Taller visual card with extra copy spanning multiple lines.</div>
+            </Masonry.Item>
+            <Masonry.Item estimatedHeight={90}>
+              <div className="rounded-lg border border-border bg-surface p-3 text-step-12 text-text-1">Compact summary card</div>
+            </Masonry.Item>
+          </Masonry>
+        ),
+      },
+    ],
+    props: [
+      ['columns', 'number | Partial<Record<"base"|"sm"|"md"|"lg"|"xl", number>>', '3', 'Target column count or responsive width breakpoints.'],
+      ['minColumnWidth', 'number', '—', 'Caps column count dynamically via ResizeObserver so columns stay legible.'],
+      ['gap', '"xs" | "sm" | "md" | "lg" | "xl" | number | [gap, gap]', '"md"', 'Controls column and vertical item spacing.'],
+      ['sequential', 'boolean', 'false', 'Forces strict round-robin order instead of shortest-column balancing.'],
+      ['estimatedHeight (Masonry.Item)', 'number', '1', 'Relative height weight used to balance columns predictably.'],
+    ],
+    guidance: [
+      'Supply estimatedHeight on Masonry.Item when card heights vary significantly so columns stay balanced on first render.',
+      'Use stable keys on dynamic items to avoid unnecessary re-mounting when column counts change.',
+    ],
+  },
+  splitter: {
+    icon: 'sidebar-unfold-line',
+    Preview: SplitterDemo,
+    code: splitterCode.trim(),
+    migration: 'Replace custom drag-resize containers with Splitter and Splitter.Panel to get WAI-ARIA Window Splitter keyboard semantics and pointer cleanup out of the box.',
+    examples: [
+      {
+        title: 'Vertical split',
+        description: 'Set orientation="vertical" for stacked resizable panes such as editor and output logs.',
+        Demo: () => (
+          <Splitter orientation="vertical" defaultSizes={[55, 45]} className="h-44 w-full max-w-md rounded-lg border border-border">
+            <Splitter.Panel min={25} className="bg-surface p-3 text-step-12 text-text-1">Top pane</Splitter.Panel>
+            <Splitter.Panel min={25} className="bg-bg-0 p-3 text-step-12 text-text-2">Bottom pane</Splitter.Panel>
+          </Splitter>
+        ),
+      },
+    ],
+    props: [
+      ['orientation', '"horizontal" | "vertical"', '"horizontal"', 'Controls pane layout axis; handle aria-orientation automatically inverts to match WAI-ARIA.'],
+      ['sizes / defaultSizes', 'number[]', 'Equal split', 'Controlled or initial panel percentages summing to 100.'],
+      ['onResize / onResizeEnd', '(sizes: number[]) => void', '—', 'Fired continuously during resize and once on commit.'],
+      ['step', 'number', '5', 'Keyboard arrow resize increment in percentage points (Shift doubles step).'],
+      ['min / max / collapsible (Panel)', 'number / number / boolean', '10 / 90 / false', 'Per-panel percentage bounds and Enter-key collapse toggle.'],
+    ],
+    guidance: [
+      'Tab to any splitter handle and press Arrow keys (Shift for 2x step), Home/End for bounds, or double-click to reset.',
+      'Set min and max on each Splitter.Panel so toolbars and forms remain readable at extreme drag positions.',
+    ],
+  },
+  menu: {
+    icon: 'menu-line',
+    Preview: MenuDemo,
+    code: menuCode.trim(),
+    migration: 'Replace custom top bars or sidebar nav lists with Menu, Menu.Item, Menu.Group, and Menu.Sub. Pass href for links or rely on button semantics for view switches.',
+    examples: [
+      {
+        title: 'Vertical navigation with submenu',
+        description: 'Switch mode="vertical" for sidebars with grouped items and collapsible Menu.Sub sections.',
+        Demo: () => (
+          <Menu mode="vertical" variant="subtle" defaultValue="overview" className="w-56 rounded-lg border border-border p-2">
+            <Menu.Group label="Workspace">
+              <Menu.Item value="overview">Overview</Menu.Item>
+              <Menu.Sub value="components" label="Components" defaultOpen>
+                <Menu.Item value="layout">Layout</Menu.Item>
+                <Menu.Item value="navigation">Navigation</Menu.Item>
+              </Menu.Sub>
+            </Menu.Group>
+          </Menu>
+        ),
+      },
+    ],
+    props: [
+      ['mode', '"horizontal" | "vertical"', '"horizontal"', 'Sets top navigation bar vs vertical sidebar layout and arrow-key axis.'],
+      ['variant', '"pill" | "line" | "subtle"', '"pill"', 'Controls active item styling and horizontal sliding indicator style.'],
+      ['size', '"sm" | "md"', '"md"', 'Sets item height and typography step.'],
+      ['value / defaultValue / onValueChange', 'string / (value: string) => void', '—', 'Controls or initializes the active navigation item.'],
+      ['collapsed', 'boolean', 'false', 'Compacts vertical menus into icon-first sidebar mode.'],
+    ],
+    guidance: [
+      'Use Menu for primary site or section navigation (with aria-current="page"), and Dropdown for contextual action menus.',
+      'Arrow keys, Home, and End navigate enabled items; in vertical mode ArrowRight/ArrowLeft expand and collapse Menu.Sub.',
+    ],
+  },
+  blur: {
+    icon: 'eye-line',
+    Preview: BlurDemo,
+    code: blurCode.trim(),
+    migration: 'Replace manual backdrop-filter and masked linear-gradient stacks with Blur using semantic surface scrims and progressive edge masks.',
+    examples: [
+      {
+        title: 'Backdrop & progressive blur',
+        description: 'Use backdrop for frosted overlays and progressive for smooth edge fades over media.',
+        Demo: () => (
+          <div className="relative h-36 w-full max-w-md overflow-hidden rounded-xl border border-border bg-surface">
+            <div className="grid h-full grid-cols-3 gap-2 p-3">
+              <div className="rounded-lg bg-accent/20" />
+              <div className="rounded-lg bg-info/20" />
+              <div className="rounded-lg bg-success/20" />
+            </div>
+            <Blur variant="progressive" direction="bottom" intensity="md" gradientScrim className="absolute inset-x-0 bottom-0 p-3">
+              <Text size="sm" strong>Progressive bottom fade</Text>
+            </Blur>
+          </div>
+        ),
+      },
+    ],
+    props: [
+      ['variant', '"backdrop" | "progressive"', '"backdrop"', 'Chooses uniform frosted glass vs multi-layer progressive masked blur.'],
+      ['intensity', '"sm" | "md" | "lg"', '"md"', 'Sets blur strength (6 / 12 / 24 px).'],
+      ['direction', '"top" | "bottom" | "left" | "right"', '"bottom"', 'Sets edge direction for progressive blur and gradient scrim.'],
+      ['layers', 'number', '5', 'Number of masked blur layers in progressive mode (clamped 2..8).'],
+      ['gradientScrim', 'boolean', 'false', 'Adds a semantic translucent surface fade to improve foreground text contrast.'],
+      ['bordered', 'boolean', 'true (backdrop) / false (progressive)', 'Adds a semantic hairline border around the blur surface.'],
+    ],
+    guidance: [
+      'Enable gradientScrim when placing text over high-contrast imagery so foreground copy preserves WCAG AA contrast.',
+      'Keep progressive layer counts moderate (4–6) on scrollable lists to preserve smooth frame rates.',
+    ],
+  },
+  'dark-mode': {
+    icon: 'moon-line',
+    Preview: DarkModeDemo,
+    code: darkModeCode.trim(),
+    migration: 'Replace custom theme switcher buttons with DarkMode. Keep target="none" inside isolated previews or pass target="document" with a storageKey at your app shell.',
+    examples: [
+      {
+        title: 'Two-way & labeled variants',
+        description: 'Restrict options to ["light", "dark"] or enable showLabels for settings pages.',
+        Demo: () => (
+          <Space size="md" wrap>
+            <DarkMode defaultValue="light" options={['light', 'dark']} />
+            <DarkMode defaultValue="system" showLabels />
+          </Space>
+        ),
+      },
+    ],
+    props: [
+      ['value / defaultValue', '"system" | "light" | "dark"', '"system"', 'Controlled or initial theme preference.'],
+      ['onValueChange', '(mode: ThemeMode, resolved: "light" | "dark") => void', '—', 'Receives both the selected mode and resolved appearance.'],
+      ['options', 'readonly ThemeMode[]', '["system", "light", "dark"]', 'Configures visible mode options in order.'],
+      ['size', '"sm" | "md"', '"md"', 'Sets segmented control height and icon scale.'],
+      ['showLabels', 'boolean', 'false', 'Displays text labels beside the geometric icons.'],
+      ['target', '"none" | "document"', '"none"', 'Opt-in sync of document.documentElement data-theme and color-scheme.'],
+      ['storageKey', 'string', '—', 'Optional localStorage key read and persisted when target="document".'],
+    ],
+    guidance: [
+      'DarkMode renders a WAI-ARIA radiogroup with roving tabIndex; Arrow keys, Home, and End switch modes immediately.',
+      'Leave target="none" in embedded examples so preview widgets do not override the host application theme unexpectedly.',
     ],
   },
 };

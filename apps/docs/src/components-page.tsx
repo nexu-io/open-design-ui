@@ -86,6 +86,46 @@ const COMPONENT_META: Record<string, { label: string; group: 'controls' | 'icons
     group: 'controls',
     desc: '基于 Base UI Popover 的锚定浮层，支持 12 方向定位与可选指向箭头。',
   },
+  flex: {
+    label: '弹性布局',
+    group: 'controls',
+    desc: '水平/垂直弹性容器，统一主轴/交叉轴对齐、换行与间距 Token。',
+  },
+  grid: {
+    label: '栅格',
+    group: 'controls',
+    desc: '24 列响应式栅格系统，支持跨列、偏移、排序与多档沟槽间距。',
+  },
+  layout: {
+    label: '布局',
+    group: 'controls',
+    desc: '页头、可折叠/可拖拽侧栏、主内容区与页脚组成的应用页面骨架。',
+  },
+  masonry: {
+    label: '瀑布流',
+    group: 'controls',
+    desc: '变高卡片多列排布，支持高度均衡与窄容器自动减列。',
+  },
+  splitter: {
+    label: '分隔面板',
+    group: 'controls',
+    desc: '支持指针拖拽与方向键微调比例的横/纵向可调分隔面板。',
+  },
+  menu: {
+    label: '导航菜单',
+    group: 'controls',
+    desc: '顶部横向或侧边纵向主导航，支持胶囊/线条样式、分组与折叠子菜单。',
+  },
+  blur: {
+    label: '模糊效果',
+    group: 'controls',
+    desc: '支持毛玻璃背景与多层渐进式遮罩模糊，兼顾画面过渡与文字清晰度。',
+  },
+  'dark-mode': {
+    label: '深色模式',
+    group: 'controls',
+    desc: '跟随系统 / 浅色 / 深色三态切换控件，支持按需同步文档主题。',
+  },
 };
 
 function ExampleCard({
