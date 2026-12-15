@@ -306,7 +306,7 @@ const noRawLengthRule = createPlugin(
       const value = decl.value.trim();
       if (SAFE_LENGTH_VALUE.test(value)) return;
 
-      // Strip custom property names so digits in `--motion-space-12` or `--Spacing-4` are ignored.
+      // Strip custom property names so digits in `--od-space-12`, `--motion-space-12`, or `--Spacing-4` are ignored.
       const scrubbed = value.replace(/--[\w-]+/g, '');
       const matches = [...scrubbed.matchAll(RAW_LENGTH_UNIT_RE)];
       if (!matches.length) return;
@@ -358,8 +358,30 @@ const validDesignTokenRule = createPlugin(
           }
           continue;
         }
+        if (tokenName.startsWith('--od-')) {
+          if (!catalog.sharedOdTokens.has(tokenName)) {
+            utils.report({
+              result,
+              ruleName: 'odui/valid-design-token',
+              node: decl,
+              message: `Undefined design token "${tokenName}" in "${decl.prop}: ${compact(decl.value)}". Check available tokens in open-design-ui/tokens.json.`,
+            });
+          }
+          continue;
+        }
         if (tokenName.startsWith('--motion-')) {
           if (!catalog.sharedMotionTokens.has(tokenName)) {
+            utils.report({
+              result,
+              ruleName: 'odui/valid-design-token',
+              node: decl,
+              message: `Undefined design token "${tokenName}" in "${decl.prop}: ${compact(decl.value)}". Check available tokens in open-design-ui/tokens.json.`,
+            });
+          }
+          continue;
+        }
+        if (tokenName.startsWith('--design-')) {
+          if (!catalog.allCssTokens.has(tokenName)) {
             utils.report({
               result,
               ruleName: 'odui/valid-design-token',
@@ -410,7 +432,7 @@ const noArbitraryColorMixRule = createPlugin(
         result,
         ruleName: 'odui/no-arbitrary-color-mix',
         node: decl,
-        message: `Off-scale color-mix() opacity (${[...badPercents].join(', ')}) in "${decl.prop}: ${compact(decl.value)}". Use semantic tokens (var(--motion-hover), var(--motion-inset), var(--motion-accent-soft)) or canonical tonal-fill steps (${allowedList.map((n) => `${n}%`).join(', ')}).`,
+        message: `Off-scale color-mix() opacity (${[...badPercents].join(', ')}) in "${decl.prop}: ${compact(decl.value)}". Use semantic tokens (var(--od-hover), var(--od-inset), var(--od-accent-soft)) or canonical tonal-fill steps (${allowedList.map((n) => `${n}%`).join(', ')}).`,
       });
     });
   },
@@ -500,7 +522,7 @@ export function createStylelintConfig(options = {}) {
                 'none',
               ],
               disableFix: true,
-              message: 'Raw color value in UI stylesheet. Reuse existing semantic tokens from open-design-ui/tokens.json (e.g. var(--motion-panel), var(--motion-text), var(--motion-border)).',
+              message: 'Raw color value in UI stylesheet. Reuse existing semantic tokens from open-design-ui/tokens.json (e.g. var(--od-panel), var(--od-text), var(--od-border)).',
             },
           ],
         }

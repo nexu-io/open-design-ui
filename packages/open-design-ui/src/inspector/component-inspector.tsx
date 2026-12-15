@@ -244,7 +244,7 @@ function HighlightPanel({
         )
         .map(
           (group) =>
-            `${group.selector} { outline: 2px ${group.native ? "dashed var(--motion-warning)" : "solid var(--motion-accent)"} !important; outline-offset: 0 !important; }`,
+            `${group.selector} { outline: 2px ${group.native ? "dashed var(--od-warning)" : "solid var(--od-accent)"} !important; outline-offset: 0 !important; }`,
         )
         .join("\n"),
     [groups, selected, ownerDoc],

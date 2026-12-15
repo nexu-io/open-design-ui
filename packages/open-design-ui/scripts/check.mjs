@@ -68,13 +68,12 @@ async function main() {
     assert.ok(lightKeys.includes(role), `Unknown design surface ${role}`);
   }
 
-  // 3. Zero dangling var(--*) references across tokens.json
+  // 3. Zero dangling var(--*) references across tokens.json (enforce canonical --od-* inside tokens.json)
   const definedVars = new Set([
     ...Object.keys(primShared).map(k => `--${k}`),
     ...Object.keys(primLight).map(k => `--${k}`),
-    ...Object.keys(tokens.shared).map(k => `--motion-${k}`),
-    ...lightKeys.map(k => `--motion-${k}`),
-    ...tokens.surfaceRoles.map(k => `--design-${k}`),
+    ...Object.keys(tokens.shared).map(k => `--od-${k}`),
+    ...lightKeys.map(k => `--od-${k}`),
     ...Object.keys(tokens.theme).map(k => `--${k}`),
   ]);
   for (const [section, entries] of [
@@ -127,9 +126,8 @@ async function main() {
     const lookup = new Map([
       ...Object.entries(primShared).map(([k, v]) => [`--${k}`, v]),
       ...Object.entries(primPalette).map(([k, v]) => [`--${k}`, v]),
-      ...Object.entries(tokens.shared).map(([k, v]) => [`--motion-${k}`, v]),
-      ...tokens.surfaceRoles.map(k => [`--design-${k}`, palette[k]]),
-      ...Object.entries(palette).map(([k, v]) => [`--motion-${k}`, v]),
+      ...Object.entries(tokens.shared).map(([k, v]) => [`--od-${k}`, v]),
+      ...Object.entries(palette).map(([k, v]) => [`--od-${k}`, v]),
     ]);
     const pageBgHex = resolveColorHex(palette.bg, lookup);
     assert.ok(pageBgHex, `Cannot resolve ${mode} page bg hex`);

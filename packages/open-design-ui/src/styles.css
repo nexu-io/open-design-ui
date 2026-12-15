@@ -23,7 +23,7 @@
   }
 
   button[data-odui-component] {
-    font-family: var(--motion-font-sans);
+    font-family: var(--od-font-sans);
     font-feature-settings: inherit;
     font-variation-settings: inherit;
     margin: 0;

@@ -38,7 +38,7 @@
 ## Why Open Design UI
 
 - **Single source of truth for tokens.** Every semantic color, neutral step, control height (`24 / 28 / 32 px`), radius, and reduced-motion-safe duration lives in [`tokens.json`](packages/open-design-ui/tokens/tokens.json) with automated light/dark key parity, zero dangling `var(--*)` checks, and WCAG AA contrast gates.
-- **Zero host CSS pollution.** `open-design-ui/styles.css` (~27 kB) omits Tailwind's global preflight and palette resets—only `[data-odui-component]` subtrees receive a scoped box-model reset, so Tailwind v4 apps and non-Tailwind apps alike keep their own styles intact.
+- **Zero host CSS pollution.** `open-design-ui/styles.css` (~48 kB, including transitional `--motion-*` compatibility aliases) omits Tailwind's global preflight and palette resets—only `[data-odui-component]` subtrees receive a scoped box-model reset, so Tailwind v4 apps and non-Tailwind apps alike keep their own styles intact.
 - **Accessible by default, reviewable by state.** Built on native HTML semantics and [`@base-ui/react`](https://base-ui.com/) with zero icon-library lock-in (`icon?: ReactNode`). Every interactive state (`hover`, `active`, `focus-visible`) is test-verified in parity with `data-[preview-state]` for deterministic visual review.
 - **Agent-native distribution.** Ships a machine-readable [`registry.json`](packages/open-design-ui/registry.json) inside the npm package plus repository-root [`skills/`](skills/) so coding agents discover imports, rules, and verification steps without guessing.
 
@@ -96,7 +96,7 @@ export function Controls() {
 
 ### 3. Control theme
 
-Tokens activate automatically on `:root` (while remaining compatible with `[data-odui]` and `[data-motion-ui]`):
+Tokens activate automatically on `:root` (while remaining compatible with `[data-od-ui]`, `[data-odui]`, and `[data-motion-ui]`):
 
 | Theme mode | How to set |
 | --- | --- |
@@ -127,7 +127,7 @@ Pick the CSS entrypoint that fits your host application:
 | Entrypoint | Best for | What it contains |
 | --- | --- | --- |
 | `open-design-ui/styles.css` | Standalone React apps (with or without Tailwind) | Compiled component utilities + semantic tokens + `[data-odui-component]` scoped reset (no global preflight) |
-| `open-design-ui/tokens.css` | Any web/CSS consumer needing raw design variables | Shared and themed `--motion-*` properties, including surfaces and scrims |
+| `open-design-ui/tokens.css` | Any web/CSS consumer needing raw design variables | Shared and themed `--od-*` properties, including surfaces, borders, scrims, and transitional `--motion-*` / `--design-*` aliases |
 | `open-design-ui/theme.css` | Tailwind CSS v4 host apps | Imports `tokens.css`, registers `@theme static` semantic utilities (`bg-surface`, `text-text-0`, `h-ctl`, `text-step-*`), and reduced-motion-safe `@utility duration-*` |
 | `open-design-ui/fonts.css` | Apps matching Open Design typography | Optional bundled `Albert Sans` (variable) & `IBM Plex Mono` (`woff2`, SIL OFL) |
 | `open-design-ui/cn` | Callers merging custom control/type classes | `tailwind-merge` helper aware of `text-step-*` and `ctl`/`ctl-sm`/`ctl-lg` scales |
@@ -136,9 +136,9 @@ Pick the CSS entrypoint that fits your host application:
 | `open-design-ui/icons/manifest.json` | AI agents & icon pickers | Lightweight icon metadata index (`export`, `name`, `category`, `style`, `source`) |
 | `open-design-ui/registry.json` | AI agents & runtime inspectors | Machine-readable component metadata, imports, dependencies, and examples |
 
-Use `--design-shell` for navigation and `--design-bg` for the page. Inline cards and prompt composers use `--design-card` (Tailwind `bg-card`). Menus and popovers use `--design-raised`. In dark mode, the page, card and raised surfaces resolve to `#121212`, `#242424` and `#353535` respectively. The corresponding `--motion-*` surface names remain available as compatibility aliases.
+Use `--od-shell` for navigation and `--od-bg` for the page. Inline cards and prompt composers use `--od-card` (Tailwind `bg-card`). Menus and popovers use `--od-raised`. In dark mode, the page, card and raised surfaces resolve to `#121212`, `#242424` and `#353535` respectively. Legacy `--motion-*` and `--design-*` surface names remain available as transitional compatibility aliases.
 
-Use `--motion-border-faint` (Tailwind `border-border-faint`) for decorative panel and card outlines when spacing or background color already separates the content. It resolves to `#282828` in dark mode and N2 (`#F7F7F7`) in light mode. For more contrast, use `--motion-border-subtle`, `--motion-border` or `--motion-border-strong`, in that order. Keep the dedicated control, focus and selection styles for interactive states.
+Use `--od-border-faint` (Tailwind `border-border-faint`) for decorative panel and card outlines when spacing or background color already separates the content. It resolves to `#282828` in dark mode and N2 (`#F7F7F7`) in light mode. For more contrast, use `--od-border-subtle`, `--od-border` or `--od-border-strong`, in that order. Keep the dedicated control, focus and selection styles for interactive states.
 
 ---
 

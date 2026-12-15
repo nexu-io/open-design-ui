@@ -46,10 +46,10 @@ const ROLE_LABELS: Record<string, string> = {
 function colorRoles(source: TokenPrimitiveSource) {
   return [
     ...(source.surfaceRoles ?? []).map((role) => ({
-      role, name: `design-${role}`, group: 'surface' as const,
+      role, name: `od-${role}`, group: 'surface' as const,
     })),
     ...(source.borderRoles ?? []).map((role) => ({
-      role, name: `motion-${role}`, group: 'border' as const,
+      role, name: `od-${role}`, group: 'border' as const,
     })),
   ];
 }

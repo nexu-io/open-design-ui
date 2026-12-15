@@ -391,7 +391,7 @@ const noStaticInlineStyleRule = {
           if (SHADOW_STYLE_PROPS.has(key) && !hasRawColorValue(strVal)) {
             context.report({
               node: prop,
-              message: `Static inline style "${key}: ${literal}" bypasses shadow tokens. Use var(--motion-shadow-sm), var(--motion-shadow-md), or shadow-menu / shadow-popover.`,
+              message: `Static inline style "${key}: ${literal}" bypasses shadow tokens. Use var(--od-shadow-sm), var(--od-shadow-md), or shadow-menu / shadow-popover.`,
             });
           }
         }

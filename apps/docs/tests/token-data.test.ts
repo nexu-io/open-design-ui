@@ -33,10 +33,10 @@ describe('docs dynamic token catalog', () => {
       expect(colorNameSet.has(key)).toBe(true);
     }
     for (const role of tokens.surfaceRoles) {
-      expect(colorNameSet.has(`design-${role}`)).toBe(true);
+      expect(colorNameSet.has(`od-${role}`)).toBe(true);
     }
     for (const role of tokens.borderRoles) {
-      expect(colorNameSet.has(`motion-${role}`)).toBe(true);
+      expect(colorNameSet.has(`od-${role}`)).toBe(true);
     }
 
     // Numeric scales stay strictly ordered, with `full` always last in radius.
@@ -70,12 +70,12 @@ describe('docs dynamic token catalog', () => {
   it('shows borders from faint to strong and exports the themed values', () => {
     const borders = (theme: 'light' | 'dark') =>
       getColorEntries(theme).filter((entry) => entry.group === 'border');
-    expect(borders('dark').map((entry) => entry.name)).toEqual(tokens.borderRoles.map((role) => `motion-${role}`));
+    expect(borders('dark').map((entry) => entry.name)).toEqual(tokens.borderRoles.map((role) => `od-${role}`));
     expect(borders('dark').map((entry) => entry.hex)).toEqual(['#282828', '#353535', '#494949', '#848484']);
     expect(borders('light')[0].hex).toBe(tokens.primitives.themes.light.N2);
     const css = buildExportCss();
-    expect(css).toContain('--motion-border-faint: var(--N2);');
-    expect(css).toContain('--motion-border-faint: #282828;');
+    expect(css).toContain('--od-border-faint: var(--N2);');
+    expect(css).toContain('--od-border-faint: #282828;');
     const exported = JSON.parse(buildExportJson());
     expect(exported.borderRoles).toEqual(tokens.borderRoles);
     expect(buildTokenCatalog(exported).getColorEntries('dark')).toEqual(getColorEntries('dark'));
@@ -118,7 +118,7 @@ describe('docs dynamic token catalog', () => {
     });
 
     const darkColors = next.getColorEntries('dark');
-    expect(darkColors.find((c) => c.name === 'design-canvas-alt')).toMatchObject({
+    expect(darkColors.find((c) => c.name === 'od-canvas-alt')).toMatchObject({
       group: 'surface',
       hex: '#1C1C1C',
     });

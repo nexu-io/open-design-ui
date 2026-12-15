@@ -38,7 +38,7 @@
 ## 核心特性
 
 - **单一信源设计 Token。** 所有语义颜色、12 级中性灰、控件高度（`24 / 28 / 32 px`）、圆角与动效时长均维护在 [`tokens.json`](packages/open-design-ui/tokens/tokens.json)，CI 自动校验深浅主题键一致、零悬空 `var(--*)` 引用以及 WCAG AA 对比度。
-- **不污染宿主样式。** `open-design-ui/styles.css`（约 27 kB）剥离了全局 Tailwind Preflight 与色板清空规则，仅对 `[data-odui-component]` 子树做最小盒模型重置，无论宿主是否使用 Tailwind 都不会破坏现有页面样式。
+- **不污染宿主样式。** `open-design-ui/styles.css`（约 48 kB，含过渡期 `--motion-*` 兼容别名）剥离了全局 Tailwind Preflight 与色板清空规则，仅对 `[data-odui-component]` 子树做最小盒模型重置，无论宿主是否使用 Tailwind 都不会破坏现有页面样式。
 - **原生语义 + Base UI + 状态矩阵校验。** 基于原生 HTML 与 [`@base-ui/react`](https://base-ui.com/) 构建，运行时不绑定任何图标库（通过 `icon?: ReactNode` 传入）。每个交互态（`hover` / `active` / `focus-visible`）均与 `data-[preview-state]` 保持双向测试同步，方便视觉走查。
 - **面向 Agent 协作设计。** 随 npm 包发布机器可读的 [`registry.json`](packages/open-design-ui/registry.json)，并在仓库根目录提供完整 [`skills/`](skills/) 套件，方便设计同学和 AI Agent 按规范预览、新建、接入和审计组件。
 
@@ -96,7 +96,7 @@ export function Controls() {
 
 ### 3. 主题切换
 
-Token 默认在 `:root` 自动生效（同时向后兼容 `[data-odui]` 与 `[data-motion-ui]`）：
+Token 默认在 `:root` 自动生效（同时兼容 `[data-od-ui]`、`[data-odui]` 与 `[data-motion-ui]`）：
 
 | 主题模式 | 设置方式 |
 | --- | --- |
@@ -127,7 +127,7 @@ Token 默认在 `:root` 自动生效（同时向后兼容 `[data-odui]` 与 `[da
 | 入口 | 适用场景 | 包含内容 |
 | --- | --- | --- |
 | `open-design-ui/styles.css` | 开箱即用的 React 应用（无论是否使用 Tailwind） | 预编译组件工具类 + 语义 Token + `[data-odui-component]` 局部重置（无全局 Preflight） |
-| `open-design-ui/tokens.css` | 只需要原始 CSS 变量的任意项目 | 共享与深浅主题 `--motion-*` 变量，包含背景层级和遮罩 |
+| `open-design-ui/tokens.css` | 只需要原始 CSS 变量的任意项目 | 共享与深浅主题 `--od-*` 变量（含背景层级、边框、遮罩，并保留 `--motion-*` / `--design-*` 过渡别名） |
 | `open-design-ui/theme.css` | 已使用 Tailwind CSS v4 的宿主应用 | 引入 `tokens.css`、注册 `@theme static` 语义类（`bg-surface`、`text-text-0`、`h-ctl`、`text-step-*`）以及自动响应减少动态效果的 `@utility duration-*` |
 | `open-design-ui/fonts.css` | 需要对齐 Open Design 默认字体的应用 | 可选本地字体 `Albert Sans` 与 `IBM Plex Mono`（`woff2`，SIL OFL） |
 | `open-design-ui/cn` | 需要安全覆盖自定义字阶/控件高度类名的调用方 | 识别 `text-step-*` 与 `ctl`/`ctl-sm`/`ctl-lg` 的 `tailwind-merge` 封装 |
@@ -136,9 +136,9 @@ Token 默认在 `:root` 自动生效（同时向后兼容 `[data-odui]` 与 `[da
 | `open-design-ui/icons/manifest.json` | AI Agent 与图标检索 | 轻量图标索引（`export`、`name`、`category`、`style`、`source`） |
 | `open-design-ui/registry.json` | AI Agent 与运行时 UI 检查器 | 组件导入路径、源码、依赖与示例的机器可读清单 |
 
-导航使用 `--design-shell`，页面使用 `--design-bg`，内嵌卡片和提示词输入框使用 `--design-card`（Tailwind 类名为 `bg-card`），菜单与浮层使用 `--design-raised`。深色模式下，页面、卡片、浮层依次为 `#121212`、`#242424`、`#353535`。这四个背景色保留对应的 `--motion-*` 兼容别名。
+导航使用 `--od-shell`，页面使用 `--od-bg`，内嵌卡片和提示词输入框使用 `--od-card`（Tailwind 类名为 `bg-card`），菜单与浮层使用 `--od-raised`。深色模式下，页面、卡片、浮层依次为 `#121212`、`#242424`、`#353535`。旧的 `--motion-*` 与 `--design-*` 表面变量名保留为过渡期兼容别名。
 
-当间距或底色已能区分内容时，面板和卡片的装饰性轮廓可使用极弱边框 `--motion-border-faint`（Tailwind 类名为 `border-border-faint`）。深色模式下为 `#282828`，浅色模式下为 N2（`#F7F7F7`）。需要更明显的边框时，由弱到强依次使用 `--motion-border-subtle`、`--motion-border` 和 `--motion-border-strong`。控件边界、键盘焦点和选中状态保留各自的专用样式。
+当间距或底色已能区分内容时，面板和卡片的装饰性轮廓可使用极弱边框 `--od-border-faint`（Tailwind 类名为 `border-border-faint`）。深色模式下为 `#282828`，浅色模式下为 N2（`#F7F7F7`）。需要更明显的边框时，由弱到强依次使用 `--od-border-subtle`、`--od-border` 和 `--od-border-strong`。控件边界、键盘焦点和选中状态保留各自的专用样式。
 
 ---
 

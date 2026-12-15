@@ -568,7 +568,7 @@ export function TextPage() {
                   className="od-btn ghost small"
                   onClick={() =>
                     copy(
-                      `font-family: ${familyKey === 'mono' ? 'var(--motion-font-mono)' : 'var(--motion-font-sans)'};\nfont-weight: ${item.weight};`,
+                      `font-family: ${familyKey === 'mono' ? 'var(--od-font-mono)' : 'var(--od-font-sans)'};\nfont-weight: ${item.weight};`,
                       `${family.name} ${item.weight}`,
                     )
                   }
