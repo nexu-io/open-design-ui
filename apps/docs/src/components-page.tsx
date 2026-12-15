@@ -1,147 +1,93 @@
-import { lazy, Suspense, useState, type ComponentType, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ComponentType } from 'react';
 import registry from 'open-design-ui/registry.json';
-import {
-  RiAddLine,
-  RiArrowRightSLine,
-  RiCheckLine,
-  RiSearchLine,
-  RiVolumeUpLine,
-} from 'open-design-ui/icons';
-import { CodeBlock } from './code-block';
+import { CodeBlock, highlightTsx } from './code-block';
 import { useCopyFeedback } from './copy-button';
-import { componentDocs } from './examples';
+import { componentDocs, type ComponentExample } from './examples';
 import { DocIcon } from './icons';
-import { DocLink, navigate } from './navigation';
+import { DocLink } from './navigation';
 
 const IconsPage = lazy(() => import('./icons-page'));
 
-const COMPONENT_META: Record<string, { label: string; group: 'controls' | 'icons'; desc: string }> = {
-  button: {
-    label: '按钮',
-    group: 'controls',
-    desc: '主要、次要、幽灵与危险按钮，支持 3 档尺寸、图标与加载态。',
+interface CatalogEntry {
+  id: string;
+  name: string;
+  label: string;
+  brandActive?: boolean;
+}
+
+interface CatalogGroup {
+  title: string;
+  items: readonly CatalogEntry[];
+}
+
+export const CATALOG_GROUPS: readonly CatalogGroup[] = [
+  {
+    title: '通用',
+    items: [
+      { id: 'button', name: 'Button', label: '按钮', brandActive: true },
+      { id: 'icons', name: 'Icon', label: '图标', brandActive: true },
+      { id: 'typography', name: 'Typography', label: '排版', brandActive: true },
+      { id: 'blur', name: 'Blur', label: '模糊效果', brandActive: true },
+    ],
   },
-  'icon-button': {
-    label: '图标按钮',
-    group: 'controls',
-    desc: '方形图标按钮，支持 24 / 28 / 32 px 尺寸与完整变体。',
+  {
+    title: '布局',
+    items: [
+      { id: 'divider', name: 'Divider', label: '分割线', brandActive: true },
+      { id: 'flex', name: 'Flex', label: '弹性布局', brandActive: true },
+      { id: 'grid', name: 'Grid', label: '栅格', brandActive: true },
+      { id: 'layout', name: 'Layout', label: '布局', brandActive: true },
+      { id: 'masonry', name: 'Masonry', label: '瀑布流', brandActive: true },
+      { id: 'space', name: 'Space', label: '间距', brandActive: true },
+      { id: 'splitter', name: 'Splitter', label: '分隔面板', brandActive: true },
+    ],
   },
-  slider: {
-    label: '滑块',
-    group: 'controls',
-    desc: '连续数值滑块，支持实时预览、提交回调与键盘微调。',
+  {
+    title: '导航',
+    items: [
+      { id: 'breadcrumb', name: 'Breadcrumb', label: '面包屑', brandActive: true },
+      { id: 'dropdown', name: 'Dropdown', label: '下拉菜单', brandActive: true },
+      { id: 'menu', name: 'Menu', label: '菜单', brandActive: true },
+      { id: 'pagination', name: 'Pagination', label: '分页', brandActive: true },
+      { id: 'tabs', name: 'Tabs', label: '标签页', brandActive: true },
+    ],
   },
-  alert: {
-    label: '警告提示',
-    group: 'controls',
-    desc: '支持 5 种语义变体、标题与描述、自定义操作槽及可关闭交互。',
+  {
+    title: '数据录入',
+    items: [{ id: 'slider', name: 'Slider', label: '滑块', brandActive: true }],
   },
-  avatar: {
-    label: '头像',
-    group: 'controls',
-    desc: '支持图片自动回退、5 档预设或像素尺寸、圆形/圆角方形与头像组折叠。',
+  {
+    title: '数据展示',
+    items: [
+      { id: 'avatar', name: 'Avatar', label: '头像', brandActive: true },
+      { id: 'badge', name: 'Badge', label: '徽标数', brandActive: true },
+      { id: 'popover', name: 'Popover', label: '气泡卡片', brandActive: true },
+    ],
   },
-  badge: {
-    label: '徽标',
-    group: 'controls',
-    desc: '数字角标、溢出上限与状态圆点，支持包裹元素或独立展示。',
+  {
+    title: '反馈',
+    items: [{ id: 'alert', name: 'Alert', label: '警告提示', brandActive: true }],
   },
-  divider: {
-    label: '分割线',
-    group: 'controls',
-    desc: '水平/垂直细线，支持实线与虚线、4 档线色阶与内嵌标题位置。',
+  {
+    title: 'OpenDesign',
+    items: [
+      { id: 'dark-mode', name: 'DarkMode', label: '深色模式' },
+      { id: 'bend-slider', name: 'BendSlider', label: '弹性滑块' },
+    ],
   },
-  space: {
-    label: '间距',
-    group: 'controls',
-    desc: '基于间距 Token 的弹性排版容器，支持换行、对齐与子项分隔符。',
-  },
-  typography: {
-    label: '排版',
-    group: 'controls',
-    desc: '统一的标题、段落、行内文本与链接排版原语，覆盖字阶与行高节奏。',
-  },
-  tabs: {
-    label: '标签页',
-    group: 'controls',
-    desc: '基于 Base UI 的标签切换，支持线条/胶囊/卡片变体、横纵方向与滑动指示器。',
-  },
-  breadcrumb: {
-    label: '面包屑',
-    group: 'controls',
-    desc: '层级路径导航，支持自定义分隔符、省略折叠与当前页无障碍语义。',
-  },
-  pagination: {
-    label: '分页',
-    group: 'controls',
-    desc: '支持自动省略折叠、受控/非受控页码、简洁模式与每页条数切换。',
-  },
-  dropdown: {
-    label: '下拉菜单',
-    group: 'controls',
-    desc: '基于 Base UI Menu 的操作菜单，支持分组、快捷键、子菜单与危险项。',
-  },
-  popover: {
-    label: '气泡卡片',
-    group: 'controls',
-    desc: '基于 Base UI Popover 的锚定浮层，支持 12 方向定位与可选指向箭头。',
-  },
-  flex: {
-    label: '弹性布局',
-    group: 'controls',
-    desc: '水平/垂直弹性容器，统一主轴/交叉轴对齐、换行与间距 Token。',
-  },
-  grid: {
-    label: '栅格',
-    group: 'controls',
-    desc: '24 列响应式栅格系统，支持跨列、偏移、排序与多档沟槽间距。',
-  },
-  layout: {
-    label: '布局',
-    group: 'controls',
-    desc: '页头、可折叠/可拖拽侧栏、主内容区与页脚组成的应用页面骨架。',
-  },
-  masonry: {
-    label: '瀑布流',
-    group: 'controls',
-    desc: '变高卡片多列排布，支持高度均衡与窄容器自动减列。',
-  },
-  splitter: {
-    label: '分隔面板',
-    group: 'controls',
-    desc: '支持指针拖拽与方向键微调比例的横/纵向可调分隔面板。',
-  },
-  menu: {
-    label: '导航菜单',
-    group: 'controls',
-    desc: '顶部横向或侧边纵向主导航，支持胶囊/线条样式、分组与折叠子菜单。',
-  },
-  blur: {
-    label: '模糊效果',
-    group: 'controls',
-    desc: '支持毛玻璃背景与多层渐进式遮罩模糊，兼顾画面过渡与文字清晰度。',
-  },
-  'dark-mode': {
-    label: '深色模式',
-    group: 'controls',
-    desc: '跟随系统 / 浅色 / 深色三态切换控件，支持按需同步文档主题。',
-  },
-};
+];
+
+const TOTAL_CATALOG_COUNT = CATALOG_GROUPS.reduce((sum, group) => sum + group.items.length, 0);
 
 function ExampleCard({
-  title,
-  description,
-  code,
-  children,
-  onReset,
+  example,
 }: {
-  title: string;
-  description?: string;
-  code?: string;
-  children: ReactNode;
-  onReset?: () => void;
+  example: ComponentExample;
 }) {
+  const [resetKey, setResetKey] = useState(0);
   const notify = useCopyFeedback();
+  const { title, description, code, Demo, stage = 'center' } = example;
+  const highlightedCode = useMemo(() => (code ? highlightTsx(code) : null), [code]);
 
   const copyCode = async () => {
     if (!code) return;
@@ -153,30 +99,46 @@ function ExampleCard({
     }
   };
 
+  const stageClassName =
+    stage === 'bleed'
+      ? 'sample-stage sample-stage-bleed'
+      : stage === 'block'
+        ? 'sample-stage sample-stage-block'
+        : 'sample-stage';
+
   return (
     <article className="sample">
       <div className="sample-heading">
-        <h3>{title}</h3>
-        {onReset ? (
-          <button type="button" className="od-btn ghost small" onClick={onReset}>
-            重置
-          </button>
-        ) : null}
+        <h2>{title}</h2>
+        <button
+          type="button"
+          className="od-btn ghost small"
+          onClick={() => setResetKey((k) => k + 1)}
+        >
+          重置
+        </button>
       </div>
       {description ? <p className="sample-description">{description}</p> : null}
       <div className="sample-card">
-        <div className="sample-stage">{children}</div>
+        <div className={stageClassName} key={resetKey}>
+          <Demo />
+        </div>
         {code ? (
           <div className="sample-code">
-            <button type="button" className="sample-copy" aria-label={`复制 ${title} 代码`} onClick={copyCode}>
-              <DocIcon name="file-copy-line" size={14} />
-            </button>
-            <pre>
-              <code>{code}</code>
+            <pre tabIndex={0}>
+              <code>{highlightedCode}</code>
             </pre>
+            <button
+              type="button"
+              className="sample-copy"
+              aria-label={`复制 ${title} 代码`}
+              onClick={copyCode}
+            >
+              <DocIcon name="file-copy-line" size={15} />
+            </button>
             <details>
               <summary>
-                <span className="open-code">展开代码</span>
+                <span className="open-code">查看代码</span>
                 <span className="close-code">收起代码</span>
                 <DocIcon name="arrow-down-s-line" size={14} />
               </summary>
@@ -189,282 +151,273 @@ function ExampleCard({
 }
 
 function ComponentDetail({ name }: { name: string }) {
-  const [resetKey, setResetKey] = useState(0);
   const item = registry.items.find((entry) => entry.name === name);
   const docs = item ? componentDocs[item.name] : undefined;
 
   if (!item || !docs) return null;
 
-  const { Preview, code, examples, props, guidance } = docs;
-  const meta = COMPONENT_META[item.name];
   const importLine = `import { ${item.export} } from "${item.import}";`;
 
   return (
-    <>
-      <section className="docs-section">
-        <div className="component-heading">
-          <div>
-            <h2>{meta?.label ?? item.title}</h2>
+    <section id="catalog-preview" className="docs-section">
+      <div className="component-heading">
+        <div>
+          <h2>{docs.label}</h2>
+          <div className="component-heading-sub">
+            <code>{item.title}</code>
             <code>{item.import}</code>
           </div>
         </div>
-      </section>
+        <span className="component-tag">{docs.tag ?? '基础组件'}</span>
+      </div>
 
-      <section className="docs-section example-cards">
-        <ExampleCard
-          title="基础交互预览"
-          code={code}
-          onReset={() => setResetKey((k) => k + 1)}
-        >
-          <div key={resetKey} className="demo-row">
-            <Preview />
-          </div>
-        </ExampleCard>
+      {docs.summary ? <p className="section-desc">{docs.summary}</p> : null}
 
-        {examples.map(({ title, Demo }) => (
-          <ExampleCard key={title} title={title}>
-            <Demo />
-          </ExampleCard>
+      {docs.usage?.length ? (
+        <section id="catalog-usage" className="catalog-usage" aria-labelledby="catalog-usage-heading">
+          <h2 id="catalog-usage-heading">何时使用</h2>
+          <ul>
+            {docs.usage.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      <div className="catalog-previews example-cards">
+        {docs.examples.map((example) => (
+          <ExampleCard key={example.id ?? example.title} example={example} />
         ))}
-      </section>
+      </div>
 
-      <section className="docs-section">
-        <div className="section-heading">
-          <h2>引入方式</h2>
-        </div>
-        <CodeBlock text={importLine} />
-      </section>
+      <div className="catalog-api-details">
+        <section>
+          <div className="section-heading">
+            <h2>引入方式</h2>
+          </div>
+          <CodeBlock text={importLine} />
+        </section>
 
-      <section className="docs-section">
-        <div className="section-heading">
-          <h2>API 参考</h2>
-        </div>
-        <div className="table-scroll">
-          <table className="property-table">
-            <thead>
-              <tr>
-                <th>属性</th>
-                <th>类型</th>
-                <th>默认值</th>
-                <th>说明</th>
-              </tr>
-            </thead>
-            <tbody>
-              {props.map(([propName, type, defaultValue, description]) => (
-                <tr key={propName}>
-                  <td><code>{propName}</code></td>
-                  <td><code>{type}</code></td>
-                  <td>{defaultValue}</td>
-                  <td>{description}</td>
+        <section>
+          <div className="section-heading">
+            <h2>API 参考</h2>
+          </div>
+          <div className="table-scroll">
+            <table className="property-table">
+              <thead>
+                <tr>
+                  <th>属性</th>
+                  <th>类型</th>
+                  <th>默认值</th>
+                  <th>说明</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
+              </thead>
+              <tbody>
+                {docs.props.map(([propName, type, defaultValue, description]) => (
+                  <tr key={propName}>
+                    <td><code>{propName}</code></td>
+                    <td><code>{type}</code></td>
+                    <td>{defaultValue}</td>
+                    <td>{description}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
 
-      <section className="docs-section">
-        <div className="section-heading">
-          <h2>无障碍与交互规范</h2>
-        </div>
-        <ul className="doc-list">
-          {guidance.map((line) => (
-            <li key={line}>{line}</li>
-          ))}
-        </ul>
-      </section>
-    </>
+        {docs.guidance.length ? (
+          <section>
+            <div className="section-heading">
+              <h2>无障碍与交互规范</h2>
+            </div>
+            <ul className="doc-list">
+              {docs.guidance.map((line) => (
+                <li key={line}>{line}</li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+      </div>
+    </section>
   );
 }
 
-function ComponentOverview({ onSelect }: { onSelect: (id: string) => void }) {
+function ComponentOverview() {
   return (
     <section className="docs-section">
       <div className="component-heading">
-        <div>
-          <h2>组件总览</h2>
-          <code>open-design-ui</code>
-        </div>
-        <span className="catalog-count">
-          {registry.items.length + 1} 个模块
-        </span>
+        <h2>组件总览</h2>
+        <span className="catalog-count">共 {TOTAL_CATALOG_COUNT} 项 · 全部可交互预览</span>
       </div>
 
-      <div className="catalog-overview-group">
-        <h3>
-          基础控件 <span className="catalog-count">{registry.items.length}</span>
-        </h3>
-        <div className="catalog-preview-grid">
-          {registry.items.map((item) => {
-            const Preview = componentDocs[item.name]?.Preview;
-            const meta = COMPONENT_META[item.name];
-            return (
-              <article className="catalog-card" key={item.name}>
-                {Preview ? (
-                  <div className="catalog-sample" aria-hidden="true" inert>
-                    <Preview />
-                  </div>
-                ) : null}
-                <button
-                  type="button"
-                  className="catalog-meta-btn"
-                  onClick={() => onSelect(item.name)}
-                >
-                  <div>
-                    <h4>
-                      {item.title} <span>{meta?.label}</span>
-                    </h4>
-                    <code>{item.import}</code>
-                    <p>{meta?.desc ?? item.description}</p>
-                  </div>
-                  <RiArrowRightSLine size={18} className="catalog-arrow" />
-                </button>
-              </article>
-            );
-          })}
-        </div>
-      </div>
-
-      <div className="catalog-overview-group">
-        <h3>
-          图标体系 <span className="catalog-count">1</span>
-        </h3>
-        <div className="catalog-preview-grid">
-          <article className="catalog-card">
-            <div className="catalog-sample icon-overview-sample" aria-hidden="true">
-              <RiSearchLine size={20} />
-              <RiAddLine size={20} />
-              <RiCheckLine size={20} />
-              <RiVolumeUpLine size={20} />
-            </div>
-            <button
-              type="button"
-              className="catalog-meta-btn"
-              onClick={() => onSelect('icons')}
-            >
-              <div>
-                <h4>
-                  Icon <span>图标</span>
-                </h4>
-                <code>open-design-ui/icons</code>
-                <p>3,229 个矢量图标组件，支持按需引入与预设尺寸。</p>
-              </div>
-              <RiArrowRightSLine size={18} className="catalog-arrow" />
-            </button>
-          </article>
-        </div>
-      </div>
+      {CATALOG_GROUPS.map((group) => (
+        <section className="catalog-overview-group" key={group.title}>
+          <h3>
+            {group.title} <span className="catalog-count">{group.items.length}</span>
+          </h3>
+          <ul className="catalog-overview">
+            {group.items.map((entry) => (
+              <li key={entry.id}>
+                <DocLink href={`/components/${entry.id}`} className="catalog-overview-card">
+                  <h4>
+                    {entry.name} <span>{entry.label}</span>
+                  </h4>
+                </DocLink>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
     </section>
   );
 }
 
 export function ComponentsPage({
   activeId,
-  themeControl,
   IconsView,
 }: {
   activeId: string;
-  themeControl: ReactNode;
   IconsView?: ComponentType<{ embedded?: boolean }>;
 }) {
-  const [controlsOpen, setControlsOpen] = useState(true);
-  const [iconsOpen, setIconsOpen] = useState(true);
+  const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({});
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [moreAbove, setMoreAbove] = useState(false);
+  const [moreBelow, setMoreBelow] = useState(false);
+  const tabsRef = useRef<HTMLElement>(null);
   const ActiveIcons = IconsView ?? IconsPage;
 
-  const select = (id: string) => {
-    navigate(id === 'overview' ? '/components' : `/components/${id}`);
+  useEffect(() => {
+    setMobileNavOpen(false);
+    const activeLink = tabsRef.current?.querySelector<HTMLElement>('[aria-current="page"]');
+    activeLink?.scrollIntoView?.({ block: 'nearest' });
+  }, [activeId]);
+
+  useEffect(() => {
+    const el = tabsRef.current;
+    if (!el) return;
+    const updateEdges = () => {
+      setMoreAbove(el.scrollTop > 1);
+      setMoreBelow(el.scrollHeight - el.clientHeight - el.scrollTop > 1);
+    };
+    updateEdges();
+    el.addEventListener('scroll', updateEdges, { passive: true });
+    let observer: ResizeObserver | undefined;
+    if (typeof ResizeObserver !== 'undefined') {
+      observer = new ResizeObserver(updateEdges);
+      observer.observe(el);
+    }
+    return () => {
+      el.removeEventListener('scroll', updateEdges);
+      observer?.disconnect();
+    };
+  }, [collapsedGroups]);
+
+  const toggleGroup = (title: string) => {
+    setCollapsedGroups((prev) => ({ ...prev, [title]: !prev[title] }));
   };
 
   return (
     <>
-      <div className="page-header">
-        <h1>组件库</h1>
-      </div>
+      <button
+        type="button"
+        className="od-btn outline catalog-mobile-toggle"
+        aria-controls="catalog-rail"
+        aria-expanded={mobileNavOpen}
+        onClick={() => setMobileNavOpen((v) => !v)}
+      >
+        浏览组件
+        <DocIcon
+          name="arrow-down-s-line"
+          size={16}
+          className={mobileNavOpen ? 'catalog-chevron' : 'catalog-chevron collapsed'}
+        />
+      </button>
+
       <div className="catalog-layout">
-        <div className="catalog-rail">
-          <div className="catalog-appearance">{themeControl}</div>
-          <nav className="catalog-tabs" aria-label="组件分类">
+        <div
+          className="catalog-rail"
+          id="catalog-rail"
+          data-more-above={moreAbove ? '' : undefined}
+          data-more-below={moreBelow ? '' : undefined}
+          data-mobile-hidden={mobileNavOpen ? undefined : 'true'}
+        >
+          <nav ref={tabsRef} className="catalog-tabs" aria-label="组件分类">
             <DocLink
               href="/components"
               className="catalog-nav-link"
+              data-brand-active="true"
               aria-current={activeId === 'overview' ? 'page' : undefined}
             >
-              <span className="catalog-tab-label">组件总览</span>
+              <span className="catalog-tab-label" style={{ fontSize: 'inherit', color: 'inherit' }}>
+                组件总览
+              </span>
             </DocLink>
 
-            <div className="catalog-tab-group">
-              <button
-                type="button"
-                className="catalog-group-toggle"
-                aria-expanded={controlsOpen}
-                onClick={() => setControlsOpen((v) => !v)}
-              >
-                基础控件
-                <DocIcon
-                  name="arrow-down-s-line"
-                  size={16}
-                  className={controlsOpen ? 'catalog-chevron' : 'catalog-chevron collapsed'}
-                />
-              </button>
-              {controlsOpen ? (
-                <div className="catalog-group-items">
-                  {registry.items.map((item) => (
-                    <DocLink
-                      key={item.name}
-                      href={`/components/${item.name}`}
-                      className="catalog-nav-link"
-                      aria-current={activeId === item.name ? 'page' : undefined}
-                    >
-                      <span className="catalog-tab-name">{item.title}</span>{' '}
-                      <span className="catalog-tab-label">{COMPONENT_META[item.name]?.label}</span>
-                    </DocLink>
-                  ))}
-                </div>
-              ) : null}
-            </div>
-
-            <div className="catalog-tab-group">
-              <button
-                type="button"
-                className="catalog-group-toggle"
-                aria-expanded={iconsOpen}
-                onClick={() => setIconsOpen((v) => !v)}
-              >
-                图标体系
-                <DocIcon
-                  name="arrow-down-s-line"
-                  size={16}
-                  className={iconsOpen ? 'catalog-chevron' : 'catalog-chevron collapsed'}
-                />
-              </button>
-              {iconsOpen ? (
-                <div className="catalog-group-items">
-                  <DocLink
-                    href="/components/icons"
-                    className="catalog-nav-link"
-                    data-new="true"
-                    aria-current={activeId === 'icons' ? 'page' : undefined}
+            {CATALOG_GROUPS.map((group) => {
+              const containsActive = group.items.some((entry) => entry.id === activeId);
+              const expanded = containsActive || !collapsedGroups[group.title];
+              return (
+                <div className="catalog-tab-group" key={group.title}>
+                  <button
+                    type="button"
+                    className="catalog-group-toggle"
+                    aria-expanded={expanded}
+                    onClick={() => toggleGroup(group.title)}
                   >
-                    <span className="catalog-tab-name">Icon</span>{' '}
-                    <span className="catalog-tab-label">图标</span>
-                  </DocLink>
+                    {group.title}
+                    <DocIcon
+                      name="arrow-down-s-line"
+                      size={16}
+                      className={expanded ? 'catalog-chevron' : 'catalog-chevron collapsed'}
+                    />
+                  </button>
+                  {expanded ? (
+                    <div className="catalog-group-items">
+                      {group.items.map((entry) => (
+                        <DocLink
+                          key={entry.id}
+                          href={`/components/${entry.id}`}
+                          className="catalog-nav-link"
+                          data-brand-active={entry.brandActive ? 'true' : undefined}
+                          aria-current={activeId === entry.id ? 'page' : undefined}
+                        >
+                          <span className="catalog-tab-name">{entry.name}</span>{' '}
+                          <span className="catalog-tab-label">{entry.label}</span>
+                        </DocLink>
+                      ))}
+                    </div>
+                  ) : null}
                 </div>
-              ) : null}
-            </div>
+              );
+            })}
           </nav>
         </div>
 
-        <div id="catalog-panel">
+        <div id="catalog-panel" tabIndex={-1}>
           {activeId === 'overview' ? (
-            <ComponentOverview onSelect={select} />
+            <ComponentOverview />
           ) : activeId === 'icons' ? (
-            IconsView ? (
-              <ActiveIcons embedded />
-            ) : (
-              <Suspense fallback={<p className="icon-result-count">正在加载图标库…</p>}>
+            <section className="docs-section catalog-icon-library">
+              <div className="component-heading">
+                <div>
+                  <h2>图标</h2>
+                  <div className="component-heading-sub">
+                    <code>Icon</code>
+                    <code>open-design-ui/icons</code>
+                  </div>
+                </div>
+                <span className="component-tag">基础组件</span>
+              </div>
+              <p className="section-desc">查看、筛选和复制 OpenDesign 图标库中的 3,229 个 React SVG 图标组件。</p>
+              {IconsView ? (
                 <ActiveIcons embedded />
-              </Suspense>
-            )
+              ) : (
+                <Suspense fallback={<p className="icon-result-count">正在加载图标库…</p>}>
+                  <ActiveIcons embedded />
+                </Suspense>
+              )}
+            </section>
           ) : (
             <ComponentDetail key={activeId} name={activeId} />
           )}

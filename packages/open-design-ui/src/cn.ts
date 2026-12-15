@@ -12,6 +12,10 @@ const isTypeStep = (value: string) => /^step-\d+$/.test(value);
 /** `ctl`, `ctl-sm`, `ctl-lg` — the control heights from `theme.css`. */
 const isControlSize = (value: string) => /^ctl(-sm|-lg)?$/.test(value);
 
+/** Semantic shadow roles registered in `theme.css`. */
+const isSemanticShadow = (value: string) =>
+  value === "dropdown" || value === "popover-v33" || value === "menu" || value === "popover";
+
 export const cn: CnFunction = createCn({
   extend: {
     classGroups: {
@@ -21,6 +25,7 @@ export const cn: CnFunction = createCn({
       size: [{ size: [isControlSize] }],
       "min-h": [{ "min-h": [isControlSize] }],
       "min-w": [{ "min-w": [isControlSize] }],
+      shadow: [{ shadow: [isSemanticShadow] }],
     },
   },
 });

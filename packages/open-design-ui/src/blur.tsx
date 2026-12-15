@@ -3,11 +3,16 @@
  * overlays wearing Open Design UI's semantic tokens.
  *
  * Supports two variants:
- * - `"backdrop"` (default): translucent frosted glass surface with semantic
- *   tinting and optional hairline border for floating bars, cards, and overlays.
- * - `"progressive"`: stepped masked `backdrop-filter` stack transitioning
- *   smoothly along `direction` (`"top" | "bottom" | "left" | "right"`), with
- *   optional semantic contrast scrim and foreground `children` layered above.
+ * - `"backdrop"` (default): translucent frosted glass surface (`bg-bg-0/65`,
+ *   default `8px` blur) with hairline border for floating cards and overlays.
+ * - `"progressive"`: 6-layer stepped masked `backdrop-filter` stack matching
+ *   v33's optical curve (`1 / 2 / 4 / 8 / 16 / 24 px` across `25%–100%`),
+ *   paired with an optical dark contrast scrim (`--od-blur-scrim-mid` ->
+ *   `--od-blur-scrim-end`). Never establishes a CSS Backdrop Root (`isolation`,
+ *   `clip-path`, `overflow: hidden`) on the overlay itself so the inner
+ *   `backdrop-filter` layers can sample sibling media underneath; place
+ *   `relative isolate overflow-hidden` (and optional `clip-path`) on the
+ *   enclosing media container instead.
  */
 
 import { forwardRef, type CSSProperties, type HTMLAttributes, type ReactNode } from "react";
@@ -17,17 +22,23 @@ export type BlurVariant = "backdrop" | "progressive";
 export type BlurIntensity = "sm" | "md" | "lg";
 export type BlurDirection = "top" | "bottom" | "left" | "right";
 
-/** Backdrop blur utility classes mapped to 6 / 12 / 24 px intensity steps. */
+/** Backdrop blur utility classes mapped to v33's 4 / 8 / 16 px intensity steps. */
 export const blurIntensities: Record<BlurIntensity, string> = {
-  sm: "backdrop-blur-[6px]",
-  md: "backdrop-blur-[12px]",
-  lg: "backdrop-blur-[24px]",
+  sm: "backdrop-blur-[4px]",
+  md: "backdrop-blur-[8px]",
+  lg: "backdrop-blur-[16px]",
 };
 
-const BLUR_INTENSITY_PX: Record<BlurIntensity, number> = {
-  sm: 6,
-  md: 12,
-  lg: 24,
+const BACKDROP_INTENSITY_PX: Record<BlurIntensity, number> = {
+  sm: 4,
+  md: 8,
+  lg: 16,
+};
+
+const PROGRESSIVE_INTENSITY_PX: Record<BlurIntensity, number> = {
+  sm: 12,
+  md: 24,
+  lg: 48,
 };
 
 const MASK_DIRECTIONS: Record<BlurDirection, string> = {
@@ -37,16 +48,25 @@ const MASK_DIRECTIONS: Record<BlurDirection, string> = {
   right: "to right",
 };
 
-const SCRIM_DIRECTIONS: Record<BlurDirection, string> = {
-  bottom: "bg-linear-to-b from-transparent via-bg-0/25 to-bg-0/80",
-  top: "bg-linear-to-t from-transparent via-bg-0/25 to-bg-0/80",
-  left: "bg-linear-to-l from-transparent via-bg-0/25 to-bg-0/80",
-  right: "bg-linear-to-r from-transparent via-bg-0/25 to-bg-0/80",
-};
-
 const MIN_LAYERS = 2;
 const MAX_LAYERS = 8;
-const DEFAULT_LAYERS = 5;
+const DEFAULT_LAYERS = 6;
+
+interface ProgressiveLayerSpec {
+  blurPx: number;
+  startPct: number;
+  endPct: number;
+}
+
+/** Exact v33 6-layer progressive blur recipe (baseline 24px peak). */
+const V33_PROGRESSIVE_LAYERS: readonly ProgressiveLayerSpec[] = [
+  { blurPx: 1, startPct: 25, endPct: 45 },
+  { blurPx: 2, startPct: 35, endPct: 55 },
+  { blurPx: 4, startPct: 45, endPct: 65 },
+  { blurPx: 8, startPct: 55, endPct: 75 },
+  { blurPx: 16, startPct: 65, endPct: 85 },
+  { blurPx: 24, startPct: 75, endPct: 100 },
+];
 
 function clampLayers(layers: number | undefined): number {
   if (layers === undefined || !Number.isFinite(layers)) return DEFAULT_LAYERS;
@@ -58,20 +78,28 @@ function clampStrength(strength: number): number {
   return Math.max(0, strength);
 }
 
-interface ProgressiveLayerSpec {
-  blurPx: number;
-  startPct: number;
-  endPct: number;
+function roundPx(value: number): number {
+  return Math.round(value * 100) / 100;
 }
 
 function buildProgressiveLayers(count: number, maxPx: number): ProgressiveLayerSpec[] {
-  const step = 100 / (count + 1);
+  if (count === 6) {
+    const scale = maxPx / 24;
+    return V33_PROGRESSIVE_LAYERS.map((layer) => ({
+      blurPx: roundPx(layer.blurPx * scale),
+      startPct: layer.startPct,
+      endPct: layer.endPct,
+    }));
+  }
+
+  const step = 50 / (count - 1);
+  const bandWidth = Math.max(20, Math.round(step * 2));
   const layers: ProgressiveLayerSpec[] = [];
   for (let i = 0; i < count; i += 1) {
     const rawBlur = maxPx * 2 ** (i - (count - 1));
-    const blurPx = Math.round(rawBlur * 100) / 100;
-    const startPct = Math.round(i * step);
-    const endPct = i === count - 1 ? 100 : Math.round((i + 2) * step);
+    const blurPx = roundPx(rawBlur);
+    const startPct = Math.round(25 + i * step);
+    const endPct = i === count - 1 ? 100 : Math.min(100, startPct + bandWidth);
     layers.push({ blurPx, startPct, endPct });
   }
   return layers;
@@ -89,13 +117,13 @@ function hasVisibleChildren(children: ReactNode): boolean {
 export interface BlurProps extends HTMLAttributes<HTMLDivElement> {
   /** Optical blur style: frosted `"backdrop"` surface or stepped `"progressive"` fade. */
   variant?: BlurVariant;
-  /** Preset blur radius (`sm` = 6px, `md` = 12px, `lg` = 24px). */
+  /** Preset blur radius (`sm` = 4px / `md` = 8px / `lg` = 16px for backdrop; `12px` / `24px` / `48px` peak for progressive). */
   intensity?: BlurIntensity;
   /** Edge toward which `"progressive"` blur intensifies. */
   direction?: BlurDirection;
-  /** Number of masked optical layers in `"progressive"` mode (clamped 2–8, default 5). */
+  /** Number of masked optical layers in `"progressive"` mode (clamped 2–8, default 6). */
   layers?: number;
-  /** Adds a subtle semantic background gradient fade over `"progressive"` blur for text legibility. */
+  /** Adds an optical dark gradient fade (`--od-blur-scrim-mid` -> `--od-blur-scrim-end`) over `"progressive"` blur for text legibility. Defaults to `true` in `"progressive"` mode. */
   gradientScrim?: boolean;
   /** Optional explicit blur radius in pixels; overrides `intensity` when provided. */
   strength?: number;
@@ -112,7 +140,7 @@ export const Blur = forwardRef<HTMLDivElement, BlurProps>(
       intensity = "md",
       direction = "bottom",
       layers = DEFAULT_LAYERS,
-      gradientScrim = false,
+      gradientScrim,
       strength,
       bordered,
       disabled = false,
@@ -124,17 +152,22 @@ export const Blur = forwardRef<HTMLDivElement, BlurProps>(
     ref,
   ) => {
     const resolvedBordered = bordered ?? variant === "backdrop";
-    const resolvedMaxPx = disabled
-      ? 0
-      : strength !== undefined
-        ? clampStrength(strength)
-        : BLUR_INTENSITY_PX[intensity];
 
     if (variant === "progressive") {
       const layerCount = clampLayers(layers);
       const maskDir = MASK_DIRECTIONS[direction];
+      const resolvedMaxPx = disabled
+        ? 0
+        : strength !== undefined
+          ? clampStrength(strength)
+          : PROGRESSIVE_INTENSITY_PX[intensity];
+      const resolvedGradientScrim = gradientScrim ?? true;
       const progressiveLayers = buildProgressiveLayers(layerCount, resolvedMaxPx);
       const showChildren = hasVisibleChildren(children);
+
+      const scrimStyle: CSSProperties = {
+        backgroundImage: `linear-gradient(${maskDir}, transparent 35%, var(--od-blur-scrim-mid) 65%, var(--od-blur-scrim-end))`,
+      };
 
       return (
         <div
@@ -146,7 +179,8 @@ export const Blur = forwardRef<HTMLDivElement, BlurProps>(
           data-layers={layerCount}
           data-disabled={disabled ? "true" : undefined}
           className={cn(
-            "relative isolate overflow-hidden font-sans",
+            "relative rounded-[inherit] font-sans",
+            !showChildren && "pointer-events-none",
             resolvedBordered && "border border-border",
             className,
           )}
@@ -157,7 +191,7 @@ export const Blur = forwardRef<HTMLDivElement, BlurProps>(
           <div
             data-slot="blur-layers"
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 z-0 rounded-[inherit]"
+            className="pointer-events-none absolute inset-0 rounded-[inherit]"
           >
             {progressiveLayers.map((layer, index) => {
               const filterValue = layer.blurPx > 0 ? `blur(${layer.blurPx}px)` : "none";
@@ -179,14 +213,12 @@ export const Blur = forwardRef<HTMLDivElement, BlurProps>(
             })}
           </div>
 
-          {gradientScrim ? (
+          {resolvedGradientScrim ? (
             <div
               data-slot="blur-scrim"
               aria-hidden="true"
-              className={cn(
-                "pointer-events-none absolute inset-0 z-0 rounded-[inherit]",
-                SCRIM_DIRECTIONS[direction],
-              )}
+              className="pointer-events-none absolute inset-0 rounded-[inherit]"
+              style={scrimStyle}
             />
           ) : null}
 
@@ -199,11 +231,17 @@ export const Blur = forwardRef<HTMLDivElement, BlurProps>(
       );
     }
 
+    const resolvedBackdropPx = disabled
+      ? 0
+      : strength !== undefined
+        ? clampStrength(strength)
+        : BACKDROP_INTENSITY_PX[intensity];
+
     const customBackdropStyle: CSSProperties | undefined =
       !disabled && strength !== undefined
         ? {
-            backdropFilter: resolvedMaxPx > 0 ? `blur(${resolvedMaxPx}px)` : "none",
-            WebkitBackdropFilter: resolvedMaxPx > 0 ? `blur(${resolvedMaxPx}px)` : "none",
+            backdropFilter: resolvedBackdropPx > 0 ? `blur(${resolvedBackdropPx}px)` : "none",
+            WebkitBackdropFilter: resolvedBackdropPx > 0 ? `blur(${resolvedBackdropPx}px)` : "none",
           }
         : undefined;
 
@@ -217,7 +255,7 @@ export const Blur = forwardRef<HTMLDivElement, BlurProps>(
         data-intensity={intensity}
         data-disabled={disabled ? "true" : undefined}
         className={cn(
-          "relative font-sans rounded-lg bg-bg-0/70 text-text-0",
+          "relative font-sans rounded-lg bg-bg-0/65 text-text-0",
           resolvedBordered && "border border-border",
           disabled
             ? "backdrop-blur-none"

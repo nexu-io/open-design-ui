@@ -9,9 +9,14 @@
 import {
   createContext,
   forwardRef,
+  useCallback,
   useContext,
+  useEffect,
   useMemo,
+  useRef,
+  useState,
   type CSSProperties,
+  type ForwardedRef,
   type HTMLAttributes,
 } from "react";
 import { cn } from "./cn.js";
@@ -20,6 +25,111 @@ export type GridGap = "none" | "xs" | "sm" | "md" | "lg" | "xl";
 export type GridGutterValue = GridGap | number;
 export type GridAlign = "start" | "center" | "end" | "stretch";
 export type GridJustify = "start" | "center" | "end" | "between" | "around" | "evenly";
+
+export type V33GridBreakpointId = "sm" | "md" | "lg" | "xl" | "2xl" | "3xl";
+
+export interface V33GridBreakpoint {
+  readonly id: V33GridBreakpointId;
+  readonly label: string;
+  readonly minWidth: number;
+}
+
+/** v33 OpenDesign responsive grid breakpoints (320 / 480 / 640 / 1024 / 1366 / 1920 px). */
+export const V33_GRID_BREAKPOINTS: readonly V33GridBreakpoint[] = [
+  { id: "sm", label: "小", minWidth: 320 },
+  { id: "md", label: "中", minWidth: 480 },
+  { id: "lg", label: "大", minWidth: 640 },
+  { id: "xl", label: "x-large", minWidth: 1024 },
+  { id: "2xl", label: "xx-large", minWidth: 1366 },
+  { id: "3xl", label: "xxx-large", minWidth: 1920 },
+] as const;
+
+/** v33 1920px-baseline 24-column grid specification (62px columns, 16px gutters, 32px margins). */
+export const V33_GRID_SPEC = {
+  width: 1920,
+  columns: 24,
+  margin: 32,
+  gutter: 16,
+  columnWidth: 62,
+} as const;
+
+export interface ResponsiveGridOptions {
+  /** Fixed column width in pixels. Defaults to `V33_GRID_SPEC.columnWidth` (`62`). */
+  columnWidth?: number;
+  /** Fixed gutter width in pixels. Defaults to `V33_GRID_SPEC.gutter` (`16`). */
+  gutter?: number;
+  /** Minimum symmetric left/right margin in pixels. Defaults to `V33_GRID_SPEC.margin` (`32`). */
+  minMargin?: number;
+  /** Optional upper cap on resolved column count. */
+  maxColumns?: number;
+}
+
+export interface ResponsiveGridMetrics {
+  breakpoint: V33GridBreakpoint;
+  columns: number;
+  columnWidth: number;
+  gutter: number;
+  margin: number;
+  gaps: number;
+}
+
+/**
+ * Resolves the v33 whole-column responsive grid layout for a given viewport or
+ * container width: keeps `columnWidth` and `gutter` constant, drops whole
+ * columns when space tightens, and splits remaining width symmetrically into
+ * left/right margins (`>= minMargin`).
+ */
+export function resolveResponsiveGridMetrics(
+  viewportWidth: number,
+  options?: ResponsiveGridOptions,
+): ResponsiveGridMetrics {
+  const safeWidth =
+    Number.isFinite(viewportWidth) && viewportWidth >= 0 ? viewportWidth : V33_GRID_SPEC.width;
+  const columnWidth =
+    options?.columnWidth !== undefined &&
+    Number.isFinite(options.columnWidth) &&
+    options.columnWidth > 0
+      ? options.columnWidth
+      : V33_GRID_SPEC.columnWidth;
+  const gutter =
+    options?.gutter !== undefined && Number.isFinite(options.gutter) && options.gutter >= 0
+      ? options.gutter
+      : V33_GRID_SPEC.gutter;
+  const minMargin =
+    options?.minMargin !== undefined && Number.isFinite(options.minMargin) && options.minMargin >= 0
+      ? options.minMargin
+      : V33_GRID_SPEC.margin;
+
+  let breakpoint = V33_GRID_BREAKPOINTS[0];
+  for (const candidate of V33_GRID_BREAKPOINTS) {
+    if (safeWidth >= candidate.minWidth) {
+      breakpoint = candidate;
+    }
+  }
+
+  const available = safeWidth - 2 * minMargin;
+  let columns = Math.max(1, Math.floor((available + gutter) / (columnWidth + gutter)));
+  if (
+    options?.maxColumns !== undefined &&
+    Number.isFinite(options.maxColumns) &&
+    options.maxColumns >= 1
+  ) {
+    columns = Math.min(Math.floor(options.maxColumns), columns);
+  }
+
+  const gaps = Math.max(0, columns - 1);
+  const used = columns * columnWidth + gaps * gutter;
+  const margin = Math.max(0, (safeWidth - used) / 2);
+
+  return {
+    breakpoint,
+    columns,
+    columnWidth,
+    gutter,
+    margin,
+    gaps,
+  };
+}
 
 export interface ColResponsiveSpec {
   /** Number of grid tracks this column spans (`1`–`24`). */
@@ -43,6 +153,15 @@ export interface RowProps extends HTMLAttributes<HTMLDivElement> {
   columns?: number;
   /** Whether items wrap onto new grid rows (`true`) or flow into a single horizontal track (`false`). */
   wrap?: boolean;
+  /**
+   * Enables v33's whole-column responsive grid mode with fixed column widths
+   * and symmetric left/right margins (`>= minMargin`) computed from container width.
+   */
+  fluidMargin?: boolean;
+  /** Fixed column width in pixels used when `fluidMargin` is `true`. Defaults to `62`. */
+  columnWidth?: number;
+  /** Minimum symmetric inline margin in pixels used when `fluidMargin` is `true`. Defaults to `32`. */
+  minMargin?: number;
 }
 
 export type GridRowProps = RowProps;
@@ -659,14 +778,46 @@ function resolveResponsiveClasses(
   return { classes, nextOffset };
 }
 
+const GRID_GAP_PX: Record<GridGap, number> = {
+  none: 0,
+  xs: 4,
+  sm: 8,
+  md: 12,
+  lg: 18,
+  xl: 32,
+};
+
+function resolveGutterPx(gutter: RowProps["gutter"]): number {
+  if (gutter === undefined) return V33_GRID_SPEC.gutter;
+  const columnGutter = Array.isArray(gutter) ? gutter[0] : gutter;
+  if (typeof columnGutter === "number") {
+    return Number.isFinite(columnGutter) ? Math.max(0, columnGutter) : V33_GRID_SPEC.gutter;
+  }
+  if (isGridGap(columnGutter)) {
+    return GRID_GAP_PX[columnGutter];
+  }
+  return V33_GRID_SPEC.gutter;
+}
+
+function setElementRef<T>(ref: ForwardedRef<T> | undefined, value: T | null): void {
+  if (typeof ref === "function") {
+    ref(value);
+  } else if (ref != null) {
+    ref.current = value;
+  }
+}
+
 export const Row = forwardRef<HTMLDivElement, RowProps>(
   (
     {
-      gutter = "md",
+      gutter,
       align = "stretch",
       justify,
       columns = 24,
       wrap = true,
+      fluidMargin = false,
+      columnWidth,
+      minMargin,
       className,
       style,
       children,
@@ -675,19 +826,90 @@ export const Row = forwardRef<HTMLDivElement, RowProps>(
     ref,
   ) => {
     const { inGrid } = useContext(GridContext);
-    const safeColumns = resolveColumns(columns);
+    const rowRef = useRef<HTMLDivElement | null>(null);
+    const [measuredWidth, setMeasuredWidth] = useState<number | null>(null);
+
+    const handleRef = useCallback(
+      (element: HTMLDivElement | null) => {
+        rowRef.current = element;
+        setElementRef(ref, element);
+      },
+      [ref],
+    );
+
+    useEffect(() => {
+      if (!fluidMargin || typeof window === "undefined") return;
+      const element = rowRef.current;
+      if (!element) return;
+
+      const updateWidth = (rawWidth: number) => {
+        if (!Number.isFinite(rawWidth) || rawWidth <= 0) return;
+        setMeasuredWidth((prev) => (prev === rawWidth ? prev : rawWidth));
+      };
+
+      updateWidth(element.getBoundingClientRect().width);
+
+      if (typeof ResizeObserver === "undefined") return;
+      const observer = new ResizeObserver((entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        const borderBoxWidth = entry.borderBoxSize?.[0]?.inlineSize;
+        const rectWidth = element.getBoundingClientRect().width;
+        updateWidth(
+          borderBoxWidth && borderBoxWidth > 0
+            ? borderBoxWidth
+            : rectWidth > 0
+              ? rectWidth
+              : entry.contentRect.width,
+        );
+      });
+      try {
+        observer.observe(element, { box: "border-box" });
+      } catch {
+        observer.observe(element);
+      }
+      return () => observer.disconnect();
+    }, [fluidMargin]);
+
+    const fluidGutterPx = resolveGutterPx(gutter);
+    const safeMinMargin =
+      minMargin !== undefined && Number.isFinite(minMargin) && minMargin >= 0
+        ? minMargin
+        : V33_GRID_SPEC.margin;
+
+    const fluidMetrics = useMemo(() => {
+      if (!fluidMargin || measuredWidth === null) return null;
+      return resolveResponsiveGridMetrics(measuredWidth, {
+        columnWidth,
+        gutter: fluidGutterPx,
+        minMargin: safeMinMargin,
+      });
+    }, [fluidMargin, measuredWidth, columnWidth, fluidGutterPx, safeMinMargin]);
+
+    const safeColumns = fluidMetrics ? fluidMetrics.columns : resolveColumns(columns);
     const contextValue = useMemo<GridContextValue>(
       () => ({ inGrid: true, columns: safeColumns }),
       [safeColumns],
     );
-    const { gutterClass, gutterStyle } = resolveGutter(gutter);
+    const effectiveGutter = gutter !== undefined ? gutter : fluidMargin ? V33_GRID_SPEC.gutter : "md";
+    const { gutterClass, gutterStyle } = resolveGutter(effectiveGutter);
 
-    const columnsClass = safeColumns <= 24 ? rowColumnsClasses[safeColumns] : undefined;
+    const columnsClass =
+      !fluidMetrics && safeColumns <= 24 ? rowColumnsClasses[safeColumns] : undefined;
     const computedStyle: CSSProperties = {
       ...gutterStyle,
-      ...(safeColumns > 24
-        ? { gridTemplateColumns: `repeat(${safeColumns}, minmax(0, 1fr))` }
-        : undefined),
+      ...(fluidMargin
+        ? {
+            paddingInline: `${fluidMetrics ? fluidMetrics.margin : safeMinMargin}px`,
+            ...(fluidMetrics
+              ? { gridTemplateColumns: `repeat(${fluidMetrics.columns}, minmax(0, 1fr))` }
+              : safeColumns > 24
+                ? { gridTemplateColumns: `repeat(${safeColumns}, minmax(0, 1fr))` }
+                : undefined),
+          }
+        : safeColumns > 24
+          ? { gridTemplateColumns: `repeat(${safeColumns}, minmax(0, 1fr))` }
+          : undefined),
     };
     const hasComputedStyle = Object.keys(computedStyle).length > 0;
     const mergedStyle = hasComputedStyle ? { ...computedStyle, ...style } : style;
@@ -695,9 +917,12 @@ export const Row = forwardRef<HTMLDivElement, RowProps>(
     return (
       <GridContext.Provider value={contextValue}>
         <div
-          ref={ref}
+          ref={handleRef}
           data-columns={safeColumns}
           data-wrap={wrap ? "true" : "false"}
+          data-fluid-margin={fluidMargin ? "true" : undefined}
+          data-breakpoint={fluidMetrics?.breakpoint.id}
+          data-margin={fluidMargin ? String(fluidMetrics ? fluidMetrics.margin : safeMinMargin) : undefined}
           className={cn(
             "grid w-full min-w-0",
             columnsClass,

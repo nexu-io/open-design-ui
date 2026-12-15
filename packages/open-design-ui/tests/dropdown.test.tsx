@@ -2,9 +2,9 @@ import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { act } from "react";
+import { act, useState } from "react";
 import { compile } from "tailwindcss";
-import { afterEach, beforeAll, describe, expect, it } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { Button } from "../src/button.js";
 import {
   Dropdown,
@@ -12,8 +12,11 @@ import {
   DropdownGroup,
   DropdownGroupLabel,
   DropdownItem,
+  DropdownRadioGroup,
+  DropdownRadioItem,
   DropdownSeparator,
   DropdownShortcut,
+  DropdownSplit,
   DropdownSub,
   DropdownSubTrigger,
   DropdownTrigger,
@@ -83,31 +86,44 @@ function assertPreviewParity(el: Element, label: string) {
 }
 
 describe("Dropdown classes and tokens", () => {
-  it("emits only classes defined by the library stylesheet", () => {
+  it("emits only classes defined by the library stylesheet including split button and radio items", () => {
     mountHost(
-      <Dropdown defaultOpen>
-        <DropdownTrigger>Actions</DropdownTrigger>
-        <DropdownContent>
-          <DropdownGroup>
-            <DropdownGroupLabel>Project</DropdownGroupLabel>
-            <DropdownItem icon={<svg />} shortcut="⌘E">
-              Rename
-            </DropdownItem>
-            <DropdownItem disabled>Archive</DropdownItem>
-          </DropdownGroup>
-          <DropdownSeparator />
-          <DropdownSub defaultOpen>
-            <DropdownSubTrigger icon={<svg />}>Export</DropdownSubTrigger>
-            <DropdownContent>
-              <DropdownItem>
-                PNG
-                <DropdownShortcut>⇧⌘P</DropdownShortcut>
+      <>
+        <Dropdown defaultOpen>
+          <DropdownTrigger>Actions</DropdownTrigger>
+          <DropdownContent>
+            <DropdownGroup>
+              <DropdownGroupLabel>Project</DropdownGroupLabel>
+              <DropdownItem icon={<svg />} shortcut="⌘E">
+                Rename
               </DropdownItem>
-            </DropdownContent>
-          </DropdownSub>
-          <DropdownItem tone="danger">Delete</DropdownItem>
-        </DropdownContent>
-      </Dropdown>,
+              <DropdownItem disabled>Archive</DropdownItem>
+            </DropdownGroup>
+            <DropdownSeparator />
+            <DropdownRadioGroup value="bottom">
+              <DropdownRadioItem value="top">Top</DropdownRadioItem>
+              <DropdownRadioItem value="bottom">Bottom</DropdownRadioItem>
+            </DropdownRadioGroup>
+            <DropdownSeparator />
+            <DropdownSub defaultOpen>
+              <DropdownSubTrigger icon={<svg />}>Export</DropdownSubTrigger>
+              <DropdownContent>
+                <DropdownItem>
+                  PNG
+                  <DropdownShortcut>⇧⌘P</DropdownShortcut>
+                </DropdownItem>
+              </DropdownContent>
+            </DropdownSub>
+            <DropdownItem tone="danger">Delete</DropdownItem>
+          </DropdownContent>
+        </Dropdown>
+        <Dropdown>
+          <DropdownSplit primary="Open project" triggerLabel="More options" />
+          <DropdownContent>
+            <DropdownItem>Duplicate</DropdownItem>
+          </DropdownContent>
+        </Dropdown>
+      </>,
     );
 
     const emitted = new Set<string>();
@@ -115,7 +131,7 @@ describe("Dropdown classes and tokens", () => {
       for (const cls of el.classList) emitted.add(cls);
     }
 
-    expect(emitted.size).toBeGreaterThan(25);
+    expect(emitted.size).toBeGreaterThan(30);
     expect(unresolved([...emitted])).toEqual([]);
   });
 
@@ -126,31 +142,53 @@ describe("Dropdown classes and tokens", () => {
     ]);
   });
 
-  it("keeps every interactive state paired with data-preview-state on trigger, items, and subtrigger", () => {
+  it("keeps every interactive state paired with data-preview-state and uses v33 pill trigger + blue outline-ring", () => {
     mountHost(
-      <Dropdown defaultOpen>
-        <DropdownTrigger>Actions</DropdownTrigger>
-        <DropdownContent>
-          <DropdownItem>Rename</DropdownItem>
-          <DropdownItem tone="danger">Delete</DropdownItem>
-          <DropdownSub>
-            <DropdownSubTrigger>More</DropdownSubTrigger>
-            <DropdownContent>
-              <DropdownItem>Nested</DropdownItem>
-            </DropdownContent>
-          </DropdownSub>
-        </DropdownContent>
-      </Dropdown>,
+      <>
+        <Dropdown defaultOpen>
+          <DropdownTrigger>Actions</DropdownTrigger>
+          <DropdownContent>
+            <DropdownItem>Rename</DropdownItem>
+            <DropdownItem tone="danger">Delete</DropdownItem>
+            <DropdownRadioGroup value="a">
+              <DropdownRadioItem value="a">Option A</DropdownRadioItem>
+            </DropdownRadioGroup>
+            <DropdownSub>
+              <DropdownSubTrigger>More</DropdownSubTrigger>
+              <DropdownContent>
+                <DropdownItem>Nested</DropdownItem>
+              </DropdownContent>
+            </DropdownSub>
+          </DropdownContent>
+        </Dropdown>
+        <Dropdown>
+          <DropdownSplit primary="Open" triggerLabel="More" />
+          <DropdownContent>
+            <DropdownItem>Action</DropdownItem>
+          </DropdownContent>
+        </Dropdown>
+      </>,
     );
 
     const trigger = document.body.querySelector('[data-slot="dropdown-trigger"]')!;
     const items = document.body.querySelectorAll('[data-slot="dropdown-item"]');
+    const radioItem = document.body.querySelector('[data-slot="dropdown-radio-item"]')!;
     const subTrigger = document.body.querySelector('[data-slot="dropdown-sub-trigger"]')!;
+    const splitPrimary = document.body.querySelector('[data-slot="dropdown-split-primary"]')!;
+    const popup = document.body.querySelector('[data-slot="dropdown"]')!;
 
     assertPreviewParity(trigger, "DropdownTrigger");
     assertPreviewParity(items[0], "DropdownItem default");
     assertPreviewParity(items[1], "DropdownItem danger");
+    assertPreviewParity(radioItem, "DropdownRadioItem");
     assertPreviewParity(subTrigger, "DropdownSubTrigger");
+    assertPreviewParity(splitPrimary, "DropdownSplit primary");
+
+    expect(trigger.classList.contains("rounded-full")).toBe(true);
+    expect(trigger.classList.contains("min-h-[38px]")).toBe(true);
+    expect(trigger.classList.contains("focus-visible:outline-ring")).toBe(true);
+    expect(popup.classList.contains("shadow-dropdown")).toBe(true);
+    expect(items[0].classList.contains("min-h-[30px]")).toBe(true);
   });
 
   it("uses reduced-motion duration tokens on popup and controls", () => {
@@ -207,6 +245,90 @@ describe("Dropdown behaviour", () => {
     expect(trigger.getAttribute("aria-expanded")).toBe("false");
     await flushAnimations();
     expect(document.body.querySelector('[role="menu"]')).toBeNull();
+  });
+
+  it("supports DropdownSplit primary action independently from trailing dropdown trigger", async () => {
+    const onPrimary = vi.fn();
+    const onSecondary = vi.fn();
+    const host = mountHost(
+      <Dropdown>
+        <DropdownSplit
+          primary="Open project"
+          onPrimaryClick={onPrimary}
+          triggerLabel="More project actions"
+        />
+        <DropdownContent placement="bottom-end">
+          <DropdownItem onClick={onSecondary}>Download copy</DropdownItem>
+        </DropdownContent>
+      </Dropdown>,
+    );
+
+    const split = host.querySelector('[data-slot="dropdown-split"]')!;
+    const primaryBtn = split.querySelector<HTMLButtonElement>('[data-slot="dropdown-split-primary"]')!;
+    const triggerBtn = split.querySelector<HTMLButtonElement>('[data-slot="dropdown-trigger"]')!;
+
+    expect(primaryBtn.classList.contains("rounded-r-none")).toBe(true);
+    expect(triggerBtn.classList.contains("rounded-l-none")).toBe(true);
+    expect(triggerBtn.classList.contains("border-l-0")).toBe(true);
+    expect(triggerBtn.getAttribute("aria-label")).toBe("More project actions");
+
+    act(() => primaryBtn.click());
+    expect(onPrimary).toHaveBeenCalledTimes(1);
+    expect(document.body.querySelector('[role="menu"]')).toBeNull();
+
+    act(() => triggerBtn.click());
+    const item = document.body.querySelector<HTMLElement>('[role="menuitem"]')!;
+    expect(item).not.toBeNull();
+    act(() => item.click());
+    expect(onSecondary).toHaveBeenCalledTimes(1);
+    await flushAnimations();
+    expect(document.body.querySelector('[role="menu"]')).toBeNull();
+  });
+
+  it("supports DropdownRadioGroup and DropdownRadioItem selection with trailing checkmark", async () => {
+    function RadioDemo() {
+      const [value, setValue] = useState("bottom");
+      return (
+        <Dropdown defaultOpen>
+          <DropdownTrigger>Position: {value}</DropdownTrigger>
+          <DropdownContent>
+            <DropdownRadioGroup value={value} onValueChange={(next) => setValue(String(next))}>
+              <DropdownRadioItem value="top">Top</DropdownRadioItem>
+              <DropdownRadioItem value="bottom">Bottom</DropdownRadioItem>
+              <DropdownRadioItem value="bottom-end">Bottom right</DropdownRadioItem>
+            </DropdownRadioGroup>
+          </DropdownContent>
+        </Dropdown>
+      );
+    }
+
+    const host = mountHost(<RadioDemo />);
+    const radios = document.body.querySelectorAll<HTMLElement>('[role="menuitemradio"]');
+    expect(radios).toHaveLength(3);
+    expect(radios[1].getAttribute("aria-checked")).toBe("true");
+    expect(radios[0].getAttribute("aria-checked")).toBe("false");
+    expect(radios[1].querySelector('[data-slot="dropdown-radio-indicator"] svg')).not.toBeNull();
+
+    act(() => radios[2].click());
+    expect(host.querySelector('[data-slot="dropdown-trigger"]')?.textContent).toBe(
+      "Position: bottom-end",
+    );
+    await flushAnimations();
+    expect(document.body.querySelector('[role="menu"]')).toBeNull();
+  });
+
+  it("accepts triggerMode='hover' without breaking click/keyboard interaction", () => {
+    const host = mountHost(
+      <Dropdown triggerMode="hover">
+        <DropdownTrigger>Hover actions</DropdownTrigger>
+        <DropdownContent>
+          <DropdownItem>Copy link</DropdownItem>
+        </DropdownContent>
+      </Dropdown>,
+    );
+    const trigger = host.querySelector<HTMLButtonElement>('[data-slot="dropdown-trigger"]')!;
+    act(() => trigger.click());
+    expect(document.body.querySelector('[role="menu"]')).not.toBeNull();
   });
 
   it("does not fire onClick or close when a disabled item is clicked", () => {
@@ -269,9 +391,7 @@ describe("Dropdown behaviour", () => {
     act(() => {
       menu.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
     });
-    expect(
-      [...items].some((item) => item.hasAttribute("data-highlighted")),
-    ).toBe(true);
+    expect([...items].some((item) => item.hasAttribute("data-highlighted"))).toBe(true);
 
     act(() => {
       menu.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
@@ -386,7 +506,7 @@ describe("Dropdown behaviour", () => {
     );
 
     const button = host.querySelector<HTMLButtonElement>("button")!;
-    expect(button.classList.contains("bg-accent")).toBe(true);
+    expect(button.classList.contains("hf-od-primary")).toBe(true);
     expect(button.classList.contains("bg-bg-0")).toBe(false);
 
     act(() => button.click());

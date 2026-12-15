@@ -4,13 +4,14 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { act, createRef } from "react";
 import { compile } from "tailwindcss";
-import { afterEach, beforeAll, describe, expect, it } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import {
   Link,
   Paragraph,
   Text,
   Title,
   Typography,
+  type LinkTone,
   type ParagraphSpacing,
   type TextSize,
   type TitleLevel,
@@ -28,6 +29,7 @@ const TONES: TypographyTone[] = [
   "warning",
   "danger",
 ];
+const LINK_TONES: LinkTone[] = ["inherit", "link", ...TONES];
 const TEXT_SIZES: TextSize[] = ["xs", "sm", "md", "lg"];
 const SPACINGS: ParagraphSpacing[] = ["tight", "body", "prose"];
 
@@ -88,6 +90,27 @@ function collectClasses(host: HTMLElement): string[] {
   return [...emitted];
 }
 
+function assertPreviewParity(classes: string[], label: string) {
+  const realPrefix = {
+    hover: ["hover:"],
+    active: ["active:"],
+    focus: ["focus-visible:"],
+  };
+
+  for (const [state, prefixes] of Object.entries(realPrefix)) {
+    const previewPrefix = `data-[preview-state=${state}]:`;
+    const preview = classes
+      .filter((cls) => cls.startsWith(previewPrefix))
+      .map((cls) => cls.slice(previewPrefix.length));
+    const real = classes
+      .filter((cls) => prefixes.some((prefix) => cls.startsWith(prefix)))
+      .map((cls) => cls.slice(cls.lastIndexOf(":") + 1));
+
+    expect([...preview].sort(), `${label} ${state}`).toEqual([...real].sort());
+    expect(preview.length, `${label} ${state}`).toBeGreaterThan(0);
+  }
+}
+
 describe("Typography classes", () => {
   it("emits only classes defined by the library stylesheet", () => {
     const emitted = new Set<string>();
@@ -109,6 +132,11 @@ describe("Typography classes", () => {
             <Paragraph tone={tone}>Body {tone}</Paragraph>
           </div>
         ))}
+        {LINK_TONES.map((tone) => (
+          <Link key={tone} href="#tone" tone={tone}>
+            Link {tone}
+          </Link>
+        ))}
         <Text disabled>Disabled</Text>
         {TEXT_SIZES.map((size) => (
           <span key={size}>
@@ -129,6 +157,10 @@ describe("Typography classes", () => {
             Clamped {rows}
           </Paragraph>
         ))}
+        <Paragraph ellipsis={{ rows: 4, expandable: true }}>Expandable collapsed</Paragraph>
+        <Paragraph ellipsis={{ rows: 4, expandable: true, defaultExpanded: true }}>
+          Expandable open
+        </Paragraph>
         <Link href="#disabled" disabled>
           Disabled link
         </Link>
@@ -137,7 +169,7 @@ describe("Typography classes", () => {
 
     for (const cls of collectClasses(host)) emitted.add(cls);
 
-    expect(emitted.size).toBeGreaterThan(25);
+    expect(emitted.size).toBeGreaterThan(30);
     expect(unresolved([...emitted])).toEqual([]);
     expect(undefinedCssVars(host)).toEqual([]);
   });
@@ -151,29 +183,18 @@ describe("Typography classes", () => {
     expect(undefinedCssVars(probe)).toEqual(["--od-missing"]);
   });
 
-  it("keeps every interactive Link state paired with data-preview-state", () => {
-    const host = mountHost(<Link href="https://open-design.ai">Open Design</Link>);
+  it("keeps every interactive Link and expandable ellipsis toggle state paired with data-preview-state", () => {
+    const host = mountHost(
+      <>
+        <Link href="https://open-design.ai">Open Design</Link>
+        <Paragraph ellipsis={{ rows: 4, expandable: true }}>Long expandable copy</Paragraph>
+      </>,
+    );
     const anchor = host.querySelector("a")!;
-    const classes = [...anchor.classList];
+    const toggle = host.querySelector<HTMLButtonElement>('[data-slot="typography-ellipsis-toggle"]')!;
 
-    const realPrefix = {
-      hover: ["hover:"],
-      active: ["active:"],
-      focus: ["focus-visible:"],
-    };
-
-    for (const [state, prefixes] of Object.entries(realPrefix)) {
-      const previewPrefix = `data-[preview-state=${state}]:`;
-      const preview = classes
-        .filter((cls) => cls.startsWith(previewPrefix))
-        .map((cls) => cls.slice(previewPrefix.length));
-      const real = classes
-        .filter((cls) => prefixes.some((prefix) => cls.startsWith(prefix)))
-        .map((cls) => cls.slice(cls.lastIndexOf(":") + 1));
-
-      expect([...preview].sort(), `Link ${state}`).toEqual([...real].sort());
-      expect(preview.length, `Link ${state}`).toBeGreaterThan(0);
-    }
+    assertPreviewParity([...anchor.classList], "Link");
+    assertPreviewParity([...toggle.classList], "Paragraph ellipsis toggle");
   });
 
   it("lets callers override type scale and tone classes via cn", () => {
@@ -235,7 +256,7 @@ describe("Typography behaviour and semantics", () => {
     expect(host.querySelector("a")?.getAttribute("href")).toBe("#docs");
   });
 
-  it("maps Title levels 1 through 5 to semantic heading tags h1–h5", () => {
+  it("maps Title levels 1 through 5 with v33 weights (h1 font-medium, h3 font-normal)", () => {
     const host = mountHost(
       <>
         {LEVELS.map((level) => (
@@ -247,13 +268,16 @@ describe("Typography behaviour and semantics", () => {
     );
 
     for (const level of LEVELS) {
-      const heading = host.querySelector(`h${level}`);
-      expect(heading?.textContent).toBe(`Level ${level}`);
-      expect(heading?.getAttribute("data-level")).toBe(String(level));
+      const heading = host.querySelector(`h${level}`)!;
+      expect(heading.textContent).toBe(`Level ${level}`);
+      expect(heading.getAttribute("data-level")).toBe(String(level));
     }
+
+    expect(host.querySelector("h1")!.classList.contains("font-medium")).toBe(true);
+    expect(host.querySelector("h3")!.classList.contains("font-normal")).toBe(true);
   });
 
-  it("renders semantic inline formatting elements and disabled state on Text", () => {
+  it("renders v33 full-pill code chips, semantic inline formatting elements, and disabled state on Text", () => {
     const host = mountHost(
       <>
         <Text strong italic underline delete>
@@ -268,7 +292,16 @@ describe("Typography behaviour and semantics", () => {
     );
 
     expect(host.querySelector("strong em u del")?.textContent).toBe("Formatted");
-    expect(host.querySelector("code")?.textContent).toBe("npm install");
+    const code = host.querySelector("code")!;
+    expect(code.textContent).toBe("npm install");
+    expect(code.classList.contains("rounded-full")).toBe(true);
+    expect(code.classList.contains("bg-hover")).toBe(true);
+    expect(code.classList.contains("border-(--od-border-subtle)")).toBe(true);
+    expect(code.classList.contains("px-(--Spacing-4)")).toBe(true);
+    expect(code.classList.contains("py-(--Spacing)")).toBe(true);
+    expect(code.classList.contains("text-text-2")).toBe(true);
+    expect(code.classList.contains("font-mono")).toBe(true);
+
     expect(host.querySelector("kbd")?.textContent).toBe("⌘K");
 
     const disabledText = host.querySelector('[aria-disabled="true"]')!;
@@ -277,7 +310,7 @@ describe("Typography behaviour and semantics", () => {
     expect(disabledText.classList.contains("text-danger-ink")).toBe(false);
   });
 
-  it("supports Paragraph line-height rhythm and single/multi-line ellipsis", () => {
+  it("supports Paragraph 76ch readability, line-height rhythm, and static single/multi-line ellipsis", () => {
     const host = mountHost(
       <>
         <Paragraph spacing="prose">Prose</Paragraph>
@@ -289,6 +322,8 @@ describe("Typography behaviour and semantics", () => {
     );
 
     const [prose, single, four, eight, nanRows] = host.querySelectorAll<HTMLParagraphElement>("p");
+    expect(prose.classList.contains("max-w-[76ch]")).toBe(true);
+    expect(prose.classList.contains("text-pretty")).toBe(true);
     expect(prose.classList.contains("leading-(--od-leading-prose)")).toBe(true);
     expect(single.classList.contains("truncate")).toBe(true);
     expect(four.classList.contains("line-clamp-4")).toBe(true);
@@ -297,7 +332,58 @@ describe("Typography behaviour and semantics", () => {
     expect(nanRows.classList.contains("truncate")).toBe(true);
   });
 
-  it("handles Link external rel safety, preview state, and disabled state", () => {
+  it("toggles expandable Paragraph ellipsis with rotating chevron button and aria-controls", () => {
+    const onExpandChange = vi.fn();
+    const paraRef = createRef<HTMLParagraphElement>();
+    const host = mountHost(
+      <Paragraph
+        ref={paraRef}
+        ellipsis={{
+          rows: 4,
+          expandable: true,
+          expandLabel: "展开文本",
+          collapseLabel: "收起文本",
+          onExpandChange,
+        }}
+      >
+        A design system collects reusable styles and components so teams can apply these decisions
+        consistently across products.
+      </Paragraph>,
+    );
+
+    const wrapper = host.querySelector('[data-slot="typography-ellipsis"]')!;
+    const p = host.querySelector("p")!;
+    const toggle = host.querySelector<HTMLButtonElement>('[data-slot="typography-ellipsis-toggle"]')!;
+
+    expect(paraRef.current).toBe(p);
+    expect(wrapper.getAttribute("data-odui-component")).toBe("typography");
+    expect(wrapper.getAttribute("data-expanded")).toBe("false");
+    expect(p.classList.contains("line-clamp-4")).toBe(true);
+    expect(p.classList.contains("pe-7")).toBe(true);
+    expect(toggle.getAttribute("aria-expanded")).toBe("false");
+    expect(toggle.getAttribute("aria-controls")).toBe(p.id);
+    expect(toggle.getAttribute("aria-label")).toBe("展开文本");
+    expect(toggle.classList.contains("size-6")).toBe(true);
+    expect(toggle.classList.contains("text-info")).toBe(true);
+    expect(toggle.querySelector("svg")?.classList.contains("rotate-180")).toBe(false);
+
+    act(() => toggle.click());
+
+    expect(onExpandChange).toHaveBeenCalledWith(true);
+    expect(wrapper.getAttribute("data-expanded")).toBe("true");
+    expect(p.classList.contains("line-clamp-4")).toBe(false);
+    expect(toggle.getAttribute("aria-expanded")).toBe("true");
+    expect(toggle.getAttribute("aria-label")).toBe("收起文本");
+    expect(toggle.querySelector("svg")?.classList.contains("rotate-180")).toBe(true);
+
+    act(() => toggle.click());
+
+    expect(onExpandChange).toHaveBeenCalledWith(false);
+    expect(wrapper.getAttribute("data-expanded")).toBe("false");
+    expect(p.classList.contains("line-clamp-4")).toBe(true);
+  });
+
+  it("handles Link v33 inherit color, optional tone, external rel safety, preview state, and disabled state", () => {
     let clicks = 0;
     const host = mountHost(
       <>
@@ -312,7 +398,7 @@ describe("Typography behaviour and semantics", () => {
         >
           External
         </Link>
-        <Link href="https://open-design.ai" target="_blank" rel="external">
+        <Link href="https://open-design.ai" tone="link" target="_blank" rel="external">
           Custom rel
         </Link>
         <Link
@@ -328,11 +414,18 @@ describe("Typography behaviour and semantics", () => {
     );
 
     const [external, customRel, disabled] = host.querySelectorAll("a");
+    expect(external.classList.contains("text-inherit")).toBe(true);
+    expect(external.classList.contains("no-underline")).toBe(true);
+    expect(external.classList.contains("underline-offset-[0.2em]")).toBe(true);
+    expect(external.classList.contains("focus-visible:underline")).toBe(true);
+    expect(external.classList.contains("focus-visible:outline-ring")).toBe(true);
     expect(external.getAttribute("rel")).toBe("noopener noreferrer");
-    expect(customRel.getAttribute("rel")).toBe("external noopener noreferrer");
     expect(external.getAttribute("data-preview-state")).toBe("focus");
     act(() => external.click());
     expect(clicks).toBe(1);
+
+    expect(customRel.classList.contains("text-link")).toBe(true);
+    expect(customRel.getAttribute("rel")).toBe("external noopener noreferrer");
 
     expect(disabled.hasAttribute("href")).toBe(false);
     expect(disabled.getAttribute("aria-disabled")).toBe("true");
@@ -383,5 +476,18 @@ describe("Typography behaviour and semantics", () => {
     const standalone = host.querySelector('[data-slot="standalone-text"]')!;
     expect(standalone.getAttribute("data-odui-component")).toBe("typography");
     expect(host.querySelectorAll('[data-odui-component="typography"]').length).toBe(2);
+  });
+
+  it("does not trap caller width overrides inside expandable Paragraph wrapper", () => {
+    const host = mountHost(
+      <Paragraph ellipsis={{ rows: 2, expandable: true }} className="max-w-none">
+        Wide paragraph body
+      </Paragraph>,
+    );
+    const wrapper = host.querySelector('[data-slot="typography-ellipsis"]')!;
+    const p = host.querySelector('[data-slot="typography-paragraph"]')!;
+    expect(wrapper.classList.contains("max-w-[76ch]")).toBe(false);
+    expect(wrapper.classList.contains("w-fit")).toBe(true);
+    expect(p.classList.contains("max-w-none")).toBe(true);
   });
 });

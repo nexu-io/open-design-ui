@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { Button } from 'open-design-ui/button';
-import { IconButton } from 'open-design-ui/icon-button';
 import {
   RiAddLine,
   RiArrowRightLine,
@@ -195,19 +194,15 @@ export function HomePage({
                   <Button type="button" variant="secondary" onClick={() => navigate('/components/button')}>
                     次要操作
                   </Button>
+                  <Button type="button" variant="outline" onClick={() => navigate('/components/button')}>
+                    描边按钮
+                  </Button>
                   <Button
                     type="button"
                     variant="ghost"
                     onClick={() => setMuted((m) => !m)}
                   >
-                    {muted ? '已静音' : '幽灵按钮'}
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="danger"
-                    onClick={() => notify('已删除')}
-                  >
-                    删除
+                    {muted ? '已静音' : '文字按钮'}
                   </Button>
                 </div>
               </div>
@@ -216,30 +211,30 @@ export function HomePage({
 
               <div className="home-control-split">
                 <div className="home-control-group">
-                  <span className="home-control-label">IconButton</span>
+                  <span className="home-control-label">图标按钮</span>
                   <div className="home-control-row">
-                    <IconButton
+                    <Button
                       type="button"
                       variant="primary"
                       aria-label={playing ? '暂停' : '播放'}
                       icon={playing ? <RiPauseFill /> : <RiPlayFill />}
                       onClick={() => setPlaying((p) => !p)}
                     />
-                    <IconButton
+                    <Button
                       type="button"
                       variant="secondary"
                       aria-label={muted ? '取消静音' : '静音'}
                       icon={muted ? <RiVolumeMuteLine /> : <RiVolumeUpLine />}
                       onClick={() => setMuted((m) => !m)}
                     />
-                    <IconButton
+                    <Button
                       type="button"
-                      variant="secondary"
+                      variant="outline"
                       aria-label="放大 10%"
                       icon={<RiAddLine />}
                       onClick={() => setZoom((z) => Math.min(200, z + 10))}
                     />
-                    <IconButton
+                    <Button
                       type="button"
                       variant="ghost"
                       aria-label="重置"
@@ -275,7 +270,7 @@ export function HomePage({
             <footer className="home-card-footer">
               <div className="home-chip-links">
                 <DocLink href="/components/button">Button</DocLink>
-                <DocLink href="/components/icon-button">IconButton</DocLink>
+                <DocLink href="/components/blur">Blur</DocLink>
                 <DocLink href="/components/slider">Slider</DocLink>
               </div>
               <DocLink href="/components" className="home-inline-link">

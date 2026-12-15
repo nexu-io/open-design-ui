@@ -4,7 +4,7 @@ import { Splitter, type SplitterOrientation } from 'open-design-ui/splitter';
 
 export function SplitterDemo() {
   const [orientation, setOrientation] = useState<SplitterOrientation>('horizontal');
-  const [sizes, setSizes] = useState<number[]>([35, 65]);
+  const [sizes, setSizes] = useState<number[]>([50, 50]);
 
   return (
     <div className="flex w-full max-w-xl flex-col gap-3">
@@ -27,7 +27,7 @@ export function SplitterDemo() {
             Vertical
           </Button>
         </div>
-        <Button type="button" size="sm" variant="ghost" onClick={() => setSizes([35, 65])}>
+        <Button type="button" size="sm" variant="ghost" onClick={() => setSizes([50, 50])}>
           Reset split
         </Button>
       </div>
@@ -35,27 +35,27 @@ export function SplitterDemo() {
       <Splitter
         orientation={orientation}
         sizes={sizes}
-        defaultSizes={[35, 65]}
+        defaultSizes={[50, 50]}
         onResize={setSizes}
-        className="h-52 overflow-hidden rounded-md border border-border bg-bg-0"
+        className="h-60 overflow-hidden rounded-md border border-border bg-bg-0"
       >
-        <Splitter.Panel min={20} max={80} collapsible className="bg-card p-4">
+        <Splitter.Panel min={20} max={80} className="bg-(--od-shell) p-5">
           <div className="flex flex-col gap-1">
-            <span className="text-step-13 leading-snug font-medium text-text-0">
-              {orientation === 'horizontal' ? 'Navigator' : 'Canvas'}
+            <span className="text-step-14 leading-snug font-semibold text-text-0">
+              {orientation === 'horizontal' ? 'Left panel' : 'Top panel'}
             </span>
-            <span className="text-step-12 leading-normal text-text-2">
-              Files, layers, and outline tools.
+            <span className="text-step-12 leading-normal text-text-muted">
+              Hover the 4px seam between panels to reveal dual hairlines; drag or use arrow keys (2% step).
             </span>
           </div>
         </Splitter.Panel>
-        <Splitter.Panel min={20} max={80} className="bg-bg-0 p-4">
+        <Splitter.Panel min={20} max={80} className="bg-(--od-shell) p-5">
           <div className="flex flex-col gap-1">
-            <span className="text-step-13 leading-snug font-medium text-text-0">
-              {orientation === 'horizontal' ? 'Workspace' : 'Inspector'}
+            <span className="text-step-14 leading-snug font-semibold text-text-0">
+              {orientation === 'horizontal' ? 'Right panel' : 'Bottom panel'}
             </span>
-            <span className="text-step-12 leading-normal text-text-2">
-              Drag the divider or focus it and press arrow keys. Double-click to reset.
+            <span className="text-step-12 leading-normal text-text-muted">
+              Hairlines clear immediately on pointer release until the cursor leaves and re-enters.
             </span>
           </div>
         </Splitter.Panel>
@@ -65,7 +65,7 @@ export function SplitterDemo() {
         className="text-step-12 leading-normal text-text-muted tabular-nums"
         aria-label="Current split ratio"
       >
-        Split: {Math.round(sizes[0])}% / {Math.round(sizes[1])}%
+        Left panel: {Math.round(sizes[0])}% · Right panel: {Math.round(sizes[1])}%
       </output>
     </div>
   );

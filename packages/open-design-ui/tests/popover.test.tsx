@@ -16,6 +16,8 @@ import {
   PopoverTrigger,
   resolvePopoverPlacement,
   type PopoverPlacement,
+  type PopoverSize,
+  type PopoverVariant,
 } from "../src/popover.js";
 import { cleanupMounted, mountHost } from "./mountHost.js";
 
@@ -94,22 +96,29 @@ const ALL_PLACEMENTS: readonly PopoverPlacement[] = [
   "right-end",
 ];
 
-describe("Popover classes and tokens", () => {
-  it("emits only classes defined by the library stylesheet", () => {
-    mountHost(
-      <Popover defaultOpen>
-        <PopoverTrigger>Inspect</PopoverTrigger>
-        <PopoverContent placement="top">
-          <PopoverTitle>Export settings</PopoverTitle>
-          <PopoverDescription>Changes apply only to the current frame.</PopoverDescription>
-          <PopoverClose>Done</PopoverClose>
-        </PopoverContent>
-      </Popover>,
-    );
+const VARIANTS: readonly PopoverVariant[] = ["card", "hint"];
+const SIZES: readonly PopoverSize[] = ["default", "mini"];
 
+describe("Popover classes and tokens", () => {
+  it("emits only classes defined by the library stylesheet across card and hint variants/sizes", () => {
     const emitted = new Set<string>();
-    for (const el of document.body.querySelectorAll("*")) {
-      for (const cls of el.classList) emitted.add(cls);
+    for (const variant of VARIANTS) {
+      for (const size of SIZES) {
+        mountHost(
+          <Popover defaultOpen>
+            <PopoverTrigger>Inspect</PopoverTrigger>
+            <PopoverContent variant={variant} size={size} placement="top">
+              <PopoverTitle>Export settings</PopoverTitle>
+              <PopoverDescription>Changes apply only to the current frame.</PopoverDescription>
+              <PopoverClose>Done</PopoverClose>
+            </PopoverContent>
+          </Popover>,
+        );
+        for (const el of document.body.querySelectorAll("*")) {
+          for (const cls of el.classList) emitted.add(cls);
+        }
+        cleanupMounted();
+      }
     }
 
     expect(emitted.size).toBeGreaterThan(25);
@@ -123,7 +132,7 @@ describe("Popover classes and tokens", () => {
     ]);
   });
 
-  it("keeps every interactive state paired with data-preview-state on trigger and close", () => {
+  it("keeps every interactive state paired with data-preview-state and uses v33 tokens + blue outline-ring", () => {
     mountHost(
       <Popover defaultOpen>
         <PopoverTrigger>Details</PopoverTrigger>
@@ -136,9 +145,54 @@ describe("Popover classes and tokens", () => {
 
     const trigger = document.body.querySelector('[data-slot="popover-trigger"]')!;
     const close = document.body.querySelector('[data-slot="popover-close"]')!;
+    const popup = document.body.querySelector('[data-slot="popover"]')!;
+    const arrow = document.body.querySelector('[data-slot="popover-arrow"]')!;
 
     assertPreviewParity(trigger, "PopoverTrigger");
     assertPreviewParity(close, "PopoverClose");
+    expect(trigger.classList.contains("bg-hover")).toBe(true);
+    expect(trigger.classList.contains("min-h-9")).toBe(true);
+    expect(trigger.classList.contains("focus-visible:outline-ring")).toBe(true);
+    expect(close.classList.contains("focus-visible:outline-ring")).toBe(true);
+    expect(popup.classList.contains("shadow-popover-v33")).toBe(true);
+    expect(popup.classList.contains("border")).toBe(false);
+    expect(arrow.classList.contains("bg-raised")).toBe(true);
+    expect(arrow.classList.contains("border-border")).toBe(false);
+  });
+
+  it("renders v33 dark hint variant with default (38px) and mini (30px) sizes and matching arrow", () => {
+    mountHost(
+      <Popover defaultOpen>
+        <PopoverTrigger>Delete</PopoverTrigger>
+        <PopoverContent variant="hint" size="default" placement="top">
+          Deleting clears all local data
+        </PopoverContent>
+      </Popover>,
+    );
+
+    const defaultPopup = document.body.querySelector('[data-slot="popover"]')!;
+    const defaultArrow = document.body.querySelector('[data-slot="popover-arrow"]')!;
+    expect(defaultPopup.getAttribute("data-variant")).toBe("hint");
+    expect(defaultPopup.getAttribute("data-size")).toBe("default");
+    expect(defaultPopup.classList.contains("bg-(--od-hint-bg)")).toBe(true);
+    expect(defaultPopup.classList.contains("text-(--od-hint-ink)")).toBe(true);
+    expect(defaultPopup.classList.contains("py-2")).toBe(true);
+    expect(defaultPopup.classList.contains("leading-[22px]")).toBe(true);
+    expect(defaultArrow.classList.contains("bg-(--od-hint-bg)")).toBe(true);
+    cleanupMounted();
+
+    mountHost(
+      <Popover defaultOpen>
+        <PopoverTrigger>Version</PopoverTrigger>
+        <PopoverContent variant="hint" size="mini" placement="top">
+          13
+        </PopoverContent>
+      </Popover>,
+    );
+
+    const miniPopup = document.body.querySelector('[data-slot="popover"]')!;
+    expect(miniPopup.getAttribute("data-size")).toBe("mini");
+    expect(miniPopup.classList.contains("py-1")).toBe(true);
   });
 
   it("uses reduced-motion duration tokens on popup and controls", () => {
@@ -200,6 +254,26 @@ describe("Popover behaviour", () => {
       dialog.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
     });
     expect(trigger.getAttribute("aria-expanded")).toBe("false");
+    await flushAnimations();
+    expect(document.body.querySelector('[role="dialog"]')).toBeNull();
+  });
+
+  it("supports triggerMode='hover' and click-to-pin open", async () => {
+    const host = mountHost(
+      <Popover triggerMode="hover">
+        <PopoverTrigger>Top</PopoverTrigger>
+        <PopoverContent placement="top">
+          <PopoverTitle>Hover popover</PopoverTitle>
+        </PopoverContent>
+      </Popover>,
+    );
+
+    const trigger = host.querySelector<HTMLButtonElement>('[data-slot="popover-trigger"]')!;
+    act(() => trigger.click());
+    expect(document.body.querySelector('[role="dialog"]')).not.toBeNull();
+    expect(trigger.getAttribute("aria-expanded")).toBe("true");
+
+    act(() => trigger.click());
     await flushAnimations();
     expect(document.body.querySelector('[role="dialog"]')).toBeNull();
   });
@@ -338,10 +412,7 @@ describe("Popover behaviour", () => {
         </PopoverTrigger>
         <PopoverContent data-slot="custom-popover" data-odui-component="override-attempt">
           <PopoverTitle>Card</PopoverTitle>
-          <PopoverClose
-            data-preview-state="focus"
-            data-slot="custom-close"
-          >
+          <PopoverClose data-preview-state="focus" data-slot="custom-close">
             Close
           </PopoverClose>
         </PopoverContent>
@@ -376,10 +447,34 @@ describe("Popover behaviour", () => {
     );
 
     const trigger = host.querySelector<HTMLButtonElement>("button")!;
-    expect(trigger.classList.contains("bg-accent")).toBe(true);
-    expect(trigger.classList.contains("bg-bg-0")).toBe(false);
+    expect(trigger.classList.contains("hf-od-primary")).toBe(true);
+    expect(trigger.classList.contains("bg-hover")).toBe(false);
 
     act(() => trigger.click());
     expect(document.body.querySelector('[role="dialog"]')).not.toBeNull();
+  });
+
+  it("adapts PopoverTitle, PopoverDescription, and PopoverClose ink inside variant='hint' for contrast", () => {
+    mountHost(
+      <Popover defaultOpen>
+        <PopoverTrigger>Hint</PopoverTrigger>
+        <PopoverContent variant="hint">
+          <PopoverTitle>Shortcut</PopoverTitle>
+          <PopoverDescription>Press Cmd+K to search</PopoverDescription>
+          <PopoverClose>Dismiss</PopoverClose>
+        </PopoverContent>
+      </Popover>,
+    );
+
+    const title = document.body.querySelector('[data-slot="popover-title"]')!;
+    const desc = document.body.querySelector('[data-slot="popover-description"]')!;
+    const close = document.body.querySelector('[data-slot="popover-close"]')!;
+
+    expect(title.classList.contains("text-(--od-hint-ink)")).toBe(true);
+    expect(title.classList.contains("text-text-0")).toBe(false);
+    expect(desc.classList.contains("text-(--od-hint-ink)")).toBe(true);
+    expect(desc.classList.contains("text-text-1")).toBe(false);
+    expect(close.classList.contains("text-(--od-hint-ink)")).toBe(true);
+    expect(close.classList.contains("text-text-2")).toBe(false);
   });
 });

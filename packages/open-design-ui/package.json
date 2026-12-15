@@ -135,6 +135,10 @@
       "types": "./dist/dark-mode.d.ts",
       "import": "./dist/dark-mode.js"
     },
+    "./bend-slider": {
+      "types": "./dist/bend-slider.d.ts",
+      "import": "./dist/bend-slider.js"
+    },
     "./cn": {
       "types": "./dist/cn.d.ts",
       "import": "./dist/cn.js"

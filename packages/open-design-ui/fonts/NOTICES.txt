@@ -2,7 +2,15 @@ AlbertSans-VariableFont_wght.woff2 / AlbertSans-VariableFont_wght.ttf
 Copyright 2021 The Albert Sans Project Authors (https://github.com/usted/Albert-Sans).
 SIL Open Font License 1.1; see Albert-Sans-OFL.txt.
 
-IBMPlexMono-Regular.woff2 / IBMPlexMono-Regular.ttf
+JetBrainsMono-Medium.ttf
+Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono).
+SIL Open Font License 1.1.
+
+DMSerifText-Regular.ttf
+Copyright 2014 The DM Serif Text Project Authors (https://github.com/googlefonts/dm-fonts).
+SIL Open Font License 1.1.
+
+IBMPlexMono-Regular.woff2
 Copyright IBM Corp. 2017.
 SIL Open Font License 1.1; see IBM-Plex-Mono-OFL.txt.
 

@@ -8,14 +8,18 @@ import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { Divider } from "../src/divider.js";
 import {
   Space,
+  spaceSteps,
   type SpaceAlign,
   type SpaceDirection,
   type SpaceJustify,
   type SpaceSize,
+  type SpaceStep,
 } from "../src/space.js";
 import { cleanupMounted, mountHost } from "./mountHost.js";
 
-const SIZES: SpaceSize[] = ["xs", "sm", "md", "lg", "xl"];
+const NAMED_SIZES: SpaceSize[] = ["xs", "sm", "md", "lg", "xl"];
+const STEP_TOKENS: SpaceSize[] = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11"];
+const STEPS: SpaceStep[] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
 const DIRECTIONS: SpaceDirection[] = ["horizontal", "vertical"];
 const ALIGNS: SpaceAlign[] = ["start", "center", "end", "baseline", "stretch"];
 const JUSTIFIES: SpaceJustify[] = ["start", "center", "end", "between"];
@@ -73,10 +77,10 @@ function collectClasses(host: HTMLElement): string[] {
 }
 
 describe("Space classes", () => {
-  it("emits only classes defined by the library stylesheet", () => {
+  it("emits only classes defined by the library stylesheet across all named sizes and 11 spacing steps", () => {
     const emitted = new Set<string>();
     for (const direction of DIRECTIONS) {
-      for (const size of SIZES) {
+      for (const size of [...NAMED_SIZES, ...STEP_TOKENS]) {
         const host = mountHost(
           <>
             <Space direction={direction} size={size} wrap split="|">
@@ -93,6 +97,16 @@ describe("Space classes", () => {
       }
     }
 
+    for (const step of STEPS) {
+      const host = mountHost(
+        <Space step={step}>
+          <span>Step {step}</span>
+        </Space>,
+      );
+      for (const cls of collectClasses(host)) emitted.add(cls);
+      cleanupMounted();
+    }
+
     for (const align of ALIGNS) {
       for (const justify of JUSTIFIES) {
         const host = mountHost(
@@ -105,7 +119,7 @@ describe("Space classes", () => {
       }
     }
 
-    expect(emitted.size).toBeGreaterThan(15);
+    expect(emitted.size).toBeGreaterThan(25);
     expect(unresolved([...emitted])).toEqual([]);
     expect(undefinedCssVars([...emitted])).toEqual([]);
   });
@@ -124,12 +138,12 @@ describe("Space classes", () => {
     expect(root.classList.contains("inline-flex")).toBe(true);
     expect(root.classList.contains("flex")).toBe(false);
     expect(root.classList.contains("gap-4")).toBe(true);
-    expect(root.classList.contains("gap-(--od-space-12)")).toBe(false);
+    expect(root.classList.contains("gap-(--Spacing-6)")).toBe(false);
   });
 });
 
 describe("Space behaviour", () => {
-  it("defaults to horizontal layout with md token gap and centered cross-axis alignment", () => {
+  it("defaults to horizontal layout with Spacing-6 (12px) gap and centered cross-axis alignment", () => {
     const host = mountHost(
       <Space>
         <button type="button">Confirm</button>
@@ -141,8 +155,38 @@ describe("Space behaviour", () => {
     expect(root.getAttribute("data-direction")).toBe("horizontal");
     expect(root.classList.contains("flex-row")).toBe(true);
     expect(root.classList.contains("items-center")).toBe(true);
-    expect(root.classList.contains("gap-(--od-space-12)")).toBe(true);
+    expect(root.classList.contains("gap-(--Spacing-6)")).toBe(true);
     expect(root.classList.contains("flex-wrap")).toBe(false);
+  });
+
+  it("supports all 11 OpenDesign spacing steps via both step prop and string step size tokens", () => {
+    expect(spaceSteps[1]).toBe("gap-(--Spacing)");
+    expect(spaceSteps[6]).toBe("gap-(--Spacing-6)");
+    expect(spaceSteps[11]).toBe("gap-(--Spacing-11)");
+
+    const host = mountHost(
+      <>
+        <Space step={1}>
+          <span>Step 1</span>
+        </Space>
+        <Space step={11}>
+          <span>Step 11</span>
+        </Space>
+        <Space size="5">
+          <span>Token 5</span>
+        </Space>
+        <Space size={["3", "9"]}>
+          <span>Tuple</span>
+        </Space>
+      </>,
+    );
+    const [step1, step11, token5, tuple] = host.querySelectorAll('[data-odui-component="space"]');
+
+    expect(step1.classList.contains("gap-(--Spacing)")).toBe(true);
+    expect(step11.classList.contains("gap-(--Spacing-11)")).toBe(true);
+    expect(token5.classList.contains("gap-(--Spacing-5)")).toBe(true);
+    expect(tuple.classList.contains("gap-x-(--Spacing-3)")).toBe(true);
+    expect(tuple.classList.contains("gap-y-(--Spacing-9)")).toBe(true);
   });
 
   it("switches default cross-axis alignment to start when direction is vertical", () => {
@@ -187,11 +231,11 @@ describe("Space behaviour", () => {
 
     expect(zero.style.gap).toBe("0px");
 
-    expect(tokenAndNum.classList.contains("gap-x-(--od-space-8)")).toBe(true);
+    expect(tokenAndNum.classList.contains("gap-x-(--Spacing-4)")).toBe(true);
     expect(tokenAndNum.style.rowGap).toBe("16px");
 
     expect(numAndToken.style.columnGap).toBe("10px");
-    expect(numAndToken.classList.contains("gap-y-(--od-space-18)")).toBe(true);
+    expect(numAndToken.classList.contains("gap-y-(--Spacing-7)")).toBe(true);
   });
 
   it("inserts split only between non-empty children including inside fragments", () => {

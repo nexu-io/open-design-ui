@@ -1,7 +1,7 @@
 /**
- * Pagination — page navigation with compact ellipsis folding, optional
- * page-size selector, and simple `current / total` mode wearing Open Design
- * UI's semantic tokens.
+ * Pagination — page navigation with v33 circular active indicator, compact
+ * ellipsis folding, pill Dropdown page-size selector, and simple `current / total`
+ * mode wearing Open Design UI's semantic tokens.
  */
 
 import {
@@ -9,12 +9,18 @@ import {
   useEffect,
   useMemo,
   useState,
-  type ChangeEvent,
   type HTMLAttributes,
   type ReactNode,
 } from "react";
 import type { PreviewState } from "./button.js";
 import { cn } from "./cn.js";
+import {
+  Dropdown,
+  DropdownContent,
+  DropdownRadioGroup,
+  DropdownRadioItem,
+  DropdownTrigger,
+} from "./dropdown.js";
 
 export type PaginationSize = "sm" | "md";
 export type PaginationRangeItem = number | "ellipsis";
@@ -74,16 +80,12 @@ function ChevronLeftIcon() {
   return (
     <svg
       className="size-4 shrink-0"
-      viewBox="0 0 16 16"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.75"
-      strokeLinecap="round"
-      strokeLinejoin="round"
+      viewBox="0 0 24 24"
+      fill="currentColor"
       aria-hidden="true"
       focusable="false"
     >
-      <path d="M10 3.5L5.5 8L10 12.5" />
+      <path d="M10.8284 12.0007L15.7782 16.9504L14.364 18.3646L8 12.0007L14.364 5.63672L15.7782 7.05093L10.8284 12.0007Z" />
     </svg>
   );
 }
@@ -92,16 +94,12 @@ function ChevronRightIcon() {
   return (
     <svg
       className="size-4 shrink-0"
-      viewBox="0 0 16 16"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.75"
-      strokeLinecap="round"
-      strokeLinejoin="round"
+      viewBox="0 0 24 24"
+      fill="currentColor"
       aria-hidden="true"
       focusable="false"
     >
-      <path d="M6 3.5L10.5 8L6 12.5" />
+      <path d="M13.1717 12.0007L8.22192 7.05093L9.63614 5.63672L16.0001 12.0007L9.63614 18.3646L8.22192 16.9504L13.1717 12.0007Z" />
     </svg>
   );
 }
@@ -109,58 +107,50 @@ function ChevronRightIcon() {
 function ChevronDownIcon() {
   return (
     <svg
-      className="size-3.5 shrink-0"
-      viewBox="0 0 16 16"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.75"
-      strokeLinecap="round"
-      strokeLinejoin="round"
+      className="size-4 shrink-0"
+      viewBox="0 0 24 24"
+      fill="currentColor"
       aria-hidden="true"
       focusable="false"
     >
-      <path d="M4 6L8 10L12 6" />
+      <path d="M11.9999 13.1714L16.9497 8.22168L18.3639 9.63589L11.9999 15.9999L5.63599 9.63589L7.0502 8.22168L11.9999 13.1714Z" />
     </svg>
   );
 }
 
 const pageButtonFocus = cn(
   "outline-hidden",
-  "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent",
-  "data-[preview-state=focus]:outline-solid data-[preview-state=focus]:outline-2 data-[preview-state=focus]:outline-offset-1 data-[preview-state=focus]:outline-accent",
+  "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+  "data-[preview-state=focus]:outline-solid data-[preview-state=focus]:outline-2 data-[preview-state=focus]:outline-offset-2 data-[preview-state=focus]:outline-ring",
 );
 
 const pageButtonBase = cn(
   "inline-flex shrink-0 items-center justify-center select-none font-sans font-medium tabular-nums",
-  "m-0 p-0 appearance-none bg-transparent cursor-pointer",
+  "m-0 p-0 border-0 appearance-none bg-transparent cursor-pointer",
   "transition-[background-color,color,transform] ease-out-quint duration-press",
-  "disabled:opacity-40 disabled:cursor-not-allowed",
+  "disabled:bg-transparent disabled:text-(--od-tab-disabled) disabled:cursor-not-allowed",
   pageButtonFocus,
 );
 
 const pageButtonIdle = cn(
-  "rounded-sm text-text-2",
+  "rounded-sm text-(--od-tab-idle)",
   "enabled:hover:bg-hover enabled:hover:text-text-0 data-[preview-state=hover]:bg-hover data-[preview-state=hover]:text-text-0",
   "enabled:active:scale-[0.96] data-[preview-state=active]:scale-[0.96]",
 );
 
 const pageButtonCurrent = cn(
-  "rounded-full bg-hover text-text-0 font-semibold",
-  "enabled:hover:bg-on data-[preview-state=hover]:bg-on",
+  "rounded-full bg-(--od-pagination-current-bg) text-text-0 font-medium",
+  "enabled:hover:bg-(--od-pagination-current-bg) data-[preview-state=hover]:bg-(--od-pagination-current-bg)",
   "enabled:active:scale-[0.96] data-[preview-state=active]:scale-[0.96]",
 );
 
 const itemSizes: Record<PaginationSize, string> = {
-  sm: "size-ctl-sm min-w-ctl-sm text-step-12 leading-none",
-  md: "size-ctl-lg min-w-ctl-lg text-step-14 leading-none",
+  sm: "size-6 min-w-6 text-step-12 leading-none",
+  md: "size-8 min-w-8 text-step-14 leading-none",
 };
 
-const selectSizes: Record<PaginationSize, string> = {
-  sm: "h-ctl-sm pl-2.5 pr-7 text-step-12",
-  md: "h-ctl-lg pl-3 pr-8 text-step-14",
-};
-
-const DEFAULT_PAGE_SIZE_OPTIONS = [10, 20, 50];
+const DEFAULT_PAGE_SIZE_OPTIONS = [10, 20, 50, 100];
+const DEFAULT_FORMAT_PAGE_SIZE = (size: number) => `${size} / page`;
 
 export interface PaginationProps extends Omit<HTMLAttributes<HTMLElement>, "onChange"> {
   /** Controlled 1-based current page. */
@@ -177,10 +167,14 @@ export interface PaginationProps extends Omit<HTMLAttributes<HTMLElement>, "onCh
   onChange?: (page: number, pageSize: number) => void;
   /** Number of sibling pages displayed on each side of the current page. */
   siblingCount?: number;
-  /** Displays a page-size selector beside the page controls. */
+  /** Displays a v33 pill Dropdown page-size selector beside the page controls. */
   showSizeChanger?: boolean;
-  /** Available options for the page-size selector. */
+  /** Available options for the page-size selector (defaults to `[10, 20, 50, 100]`). */
   pageSizeOptions?: number[];
+  /** Formats each page-size option label (defaults to `"{size} / page"`). */
+  formatPageSize?: (size: number) => string;
+  /** Accessible label for the page-size dropdown trigger. */
+  pageSizeLabel?: string;
   /** Compact `current / total` display instead of individual page buttons. */
   simple?: boolean;
   /** Disables all pagination controls. */
@@ -206,6 +200,8 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(
       siblingCount = 1,
       showSizeChanger = false,
       pageSizeOptions = DEFAULT_PAGE_SIZE_OPTIONS,
+      formatPageSize = DEFAULT_FORMAT_PAGE_SIZE,
+      pageSizeLabel = "Items per page",
       simple = false,
       disabled = false,
       size = "md",
@@ -272,9 +268,9 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(
       onChange?.(clamped, activePageSize);
     };
 
-    const handlePageSizeChange = (event: ChangeEvent<HTMLSelectElement>) => {
+    const handlePageSizeSelect = (rawSize: number) => {
       if (disabled) return;
-      const nextSize = Math.max(1, Number(event.target.value));
+      const nextSize = Math.max(1, Math.floor(rawSize));
       if (!Number.isFinite(nextSize) || nextSize === activePageSize) return;
 
       const firstRecordIndex = (currentPage - 1) * activePageSize;
@@ -299,7 +295,7 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(
         aria-label="Pagination"
         className={cn(
           "inline-flex flex-wrap items-center font-sans",
-          size === "sm" ? "gap-2" : "gap-3",
+          size === "sm" ? "gap-2" : "gap-4",
           className,
         )}
         data-size={size}
@@ -309,7 +305,7 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(
         data-odui-component="pagination"
       >
         <ul
-          className={cn("m-0 p-0 list-none flex items-center", size === "sm" ? "gap-1" : "gap-1.5")}
+          className={cn("m-0 p-0 list-none flex items-center", size === "sm" ? "gap-1" : "gap-2")}
           data-slot="pagination-list"
         >
           <li>
@@ -334,15 +330,15 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(
                 className={cn(
                   "font-medium tabular-nums text-text-0 select-none",
                   size === "sm" ? "text-step-12" : "text-step-14",
-                  disabled && "opacity-40",
+                  disabled && "text-(--od-tab-disabled)",
                 )}
                 data-slot="pagination-simple"
               >
                 {currentPage}
-                <span className="mx-1 text-text-muted" aria-hidden="true">
+                <span className="mx-1 text-(--od-tab-idle)" aria-hidden="true">
                   /
                 </span>
-                <span className="text-text-2">{totalPages}</span>
+                <span className="text-(--od-tab-idle)">{totalPages}</span>
               </span>
             </li>
           ) : (
@@ -353,7 +349,7 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(
                     <span
                       aria-hidden="true"
                       className={cn(
-                        "inline-flex shrink-0 items-center justify-center select-none text-text-muted",
+                        "inline-flex shrink-0 items-center justify-center select-none text-(--od-tab-idle)",
                         itemSizes[size],
                       )}
                       data-slot="pagination-ellipsis"
@@ -407,34 +403,32 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(
 
         {showSizeChanger ? (
           <div className="relative inline-flex items-center" data-slot="pagination-size-changer">
-            <select
-              aria-label="Items per page"
-              value={activePageSize}
-              disabled={disabled}
-              onChange={handlePageSizeChange}
-              className={cn(
-                "appearance-none rounded-full border border-border bg-bg-0 font-sans font-medium text-text-1 cursor-pointer",
-                "transition-[background-color,border-color,color] ease-out-quint duration-press",
-                "enabled:hover:bg-hover enabled:hover:text-text-0 data-[preview-state=hover]:bg-hover data-[preview-state=hover]:text-text-0",
-                "disabled:opacity-40 disabled:cursor-not-allowed",
-                pageButtonFocus,
-                selectSizes[size],
-              )}
-              data-preview-state={disabled ? undefined : previewState}
-              data-slot="pagination-size-select"
-            >
-              {normalizedSizeOptions.map((option) => (
-                <option key={option} value={option}>
-                  {option} / page
-                </option>
-              ))}
-            </select>
-            <span
-              className="pointer-events-none absolute right-2.5 inline-flex items-center text-text-2"
-              aria-hidden="true"
-            >
-              <ChevronDownIcon />
-            </span>
+            <Dropdown>
+              <DropdownTrigger
+                disabled={disabled}
+                aria-label={`${pageSizeLabel}, ${formatPageSize(activePageSize)}`}
+                data-slot="pagination-size-trigger"
+                data-preview-state={disabled ? undefined : previewState}
+                className={cn(
+                  size === "sm" && "min-h-7 px-2.5 py-1 text-step-12",
+                )}
+              >
+                <span data-slot="pagination-size-value">{formatPageSize(activePageSize)}</span>
+                <ChevronDownIcon />
+              </DropdownTrigger>
+              <DropdownContent placement="bottom-end" data-slot="pagination-size-menu">
+                <DropdownRadioGroup
+                  value={String(activePageSize)}
+                  onValueChange={(nextValue) => handlePageSizeSelect(Number(nextValue))}
+                >
+                  {normalizedSizeOptions.map((option) => (
+                    <DropdownRadioItem key={option} value={String(option)}>
+                      {formatPageSize(option)}
+                    </DropdownRadioItem>
+                  ))}
+                </DropdownRadioGroup>
+              </DropdownContent>
+            </Dropdown>
           </div>
         ) : null}
       </nav>

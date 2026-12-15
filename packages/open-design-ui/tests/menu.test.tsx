@@ -19,7 +19,7 @@ import {
 import { cleanupMounted, mountHost } from "./mountHost.js";
 
 const MODES: MenuMode[] = ["horizontal", "vertical"];
-const VARIANTS: MenuVariant[] = ["pill", "line", "subtle"];
+const VARIANTS: MenuVariant[] = ["minimal", "pill", "line", "subtle"];
 const SIZES: MenuSize[] = ["sm", "md"];
 
 afterEach(cleanupMounted);
@@ -178,6 +178,36 @@ describe("Menu classes", () => {
     expect(compileLibraryCss(["duration-press", "duration-hover"])).toMatch(
       /\.duration-press \{[\s\S]*?prefers-reduced-motion: reduce[\s\S]*?transition-duration: 0ms/,
     );
+  });
+
+  it("defaults to v33 minimal top navigation with flat transparent items and blue outline-ring focus", () => {
+    const host = mountHost(
+      <Menu defaultValue="home" brand={<span>OD</span>}>
+        <Menu.Item value="home">Home</Menu.Item>
+        <Menu.Item value="solution">Solution</Menu.Item>
+      </Menu>,
+    );
+
+    const nav = host.querySelector<HTMLElement>('[data-slot="menu"]')!;
+    const list = host.querySelector<HTMLElement>('[data-slot="menu-list"]')!;
+    const home = host.querySelector<HTMLElement>('[data-value="home"]')!;
+    const solution = host.querySelector<HTMLElement>('[data-value="solution"]')!;
+
+    expect(nav.getAttribute("data-variant")).toBe("minimal");
+    expect(nav.classList.contains("bg-bg-0")).toBe(true);
+    expect(nav.classList.contains("sm:gap-12")).toBe(true);
+    expect(list.classList.contains("sm:gap-8")).toBe(true);
+    expect(list.classList.contains("bg-hover")).toBe(false);
+    expect(list.classList.contains("border-b")).toBe(false);
+    expect(host.querySelector('[data-slot="menu-indicator"]')).toBeNull();
+
+    expect(home.classList.contains("text-step-13")).toBe(true);
+    expect(home.classList.contains("py-2.5")).toBe(true);
+    expect(home.classList.contains("px-0")).toBe(true);
+    expect(home.classList.contains("bg-transparent")).toBe(true);
+    expect(home.classList.contains("focus-visible:outline-ring")).toBe(true);
+    expect(home.getAttribute("aria-current")).toBe("page");
+    expect(solution.classList.contains("text-text-2")).toBe(true);
   });
 
   it("mounts a sliding indicator with valid resolved classes when item geometry is measurable", () => {
@@ -519,5 +549,54 @@ describe("Menu behaviour and accessibility", () => {
       home.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
     });
     expect(document.activeElement).toBe(actions);
+  });
+
+  it("avoids overflow-x-auto clipping when horizontal minimal Menu contains Menu.Sub and dismisses on outside click, Escape, and item select", () => {
+    const selected: string[] = [];
+    const host = mountHost(
+      <div>
+        <button type="button" data-testid="outside">
+          Outside
+        </button>
+        <Menu defaultValue="home" onValueChange={(v) => selected.push(v)}>
+          <Menu.Item value="home">Home</Menu.Item>
+          <Menu.Sub label="Products">
+            <Menu.Item value="studio">Studio</Menu.Item>
+            <Menu.Item value="canvas">Canvas</Menu.Item>
+          </Menu.Sub>
+        </Menu>
+      </div>,
+    );
+
+    const list = host.querySelector<HTMLUListElement>('[data-slot="menu-list"]')!;
+    const trigger = host.querySelector<HTMLButtonElement>('[data-slot="menu-sub-trigger"]')!;
+    const subList = host.querySelector<HTMLUListElement>('[data-slot="menu-sub-list"]')!;
+    const outside = host.querySelector<HTMLButtonElement>('[data-testid="outside"]')!;
+
+    expect(list.classList.contains("overflow-x-auto")).toBe(false);
+
+    // Open -> Escape closes and restores focus to trigger
+    act(() => trigger.click());
+    expect(subList.hidden).toBe(false);
+    act(() => {
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    });
+    expect(subList.hidden).toBe(true);
+    expect(document.activeElement).toBe(trigger);
+
+    // Open -> outside pointerdown closes
+    act(() => trigger.click());
+    expect(subList.hidden).toBe(false);
+    act(() => {
+      outside.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true }));
+    });
+    expect(subList.hidden).toBe(true);
+
+    // Open -> clicking child item selects and closes
+    act(() => trigger.click());
+    const studio = subList.querySelector<HTMLButtonElement>('[data-value="studio"]')!;
+    act(() => studio.click());
+    expect(selected).toEqual(["studio"]);
+    expect(subList.hidden).toBe(true);
   });
 });

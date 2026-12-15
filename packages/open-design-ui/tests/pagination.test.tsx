@@ -77,7 +77,7 @@ describe("getPaginationRange", () => {
 });
 
 describe("Pagination classes", () => {
-  it("emits only classes defined by the library stylesheet across sizes and modes", () => {
+  it("emits only classes defined by the library stylesheet across sizes, modes, and open size dropdown", () => {
     const emitted = new Set<string>();
 
     for (const size of SIZES) {
@@ -91,14 +91,16 @@ describe("Pagination classes", () => {
             showSizeChanger
           />,
         );
-        for (const el of host.querySelectorAll("*")) {
+        const sizeTrigger = host.querySelector<HTMLButtonElement>('[data-slot="pagination-size-trigger"]')!;
+        act(() => sizeTrigger.click());
+        for (const el of document.body.querySelectorAll("*")) {
           for (const cls of el.classList) emitted.add(cls);
         }
         cleanupMounted();
       }
     }
 
-    expect(emitted.size).toBeGreaterThan(20);
+    expect(emitted.size).toBeGreaterThan(25);
     expect(unresolved([...emitted])).toEqual([]);
   });
 
@@ -109,19 +111,20 @@ describe("Pagination classes", () => {
     ]);
   });
 
-  it("keeps every interactive state paired with data-preview-state on pagination buttons", () => {
+  it("keeps every interactive state paired with data-preview-state and uses v33 circle active + blue outline-ring", () => {
     const realPrefix = {
       hover: ["enabled:hover:", "hover:"],
       active: ["enabled:active:", "active:"],
       focus: ["focus-visible:"],
     };
 
-    const host = mountHost(<Pagination total={200} defaultPage={5} />);
+    const host = mountHost(<Pagination total={200} defaultPage={5} showSizeChanger />);
     const buttons = [...host.querySelectorAll("button")];
-    expect(buttons.length).toBeGreaterThan(3);
+    expect(buttons.length).toBeGreaterThan(4);
 
     for (const button of buttons) {
       const classes = [...button.classList];
+      expect(button.classList.contains("focus-visible:outline-ring")).toBe(true);
       for (const [state, prefixes] of Object.entries(realPrefix)) {
         const previewPrefix = `data-[preview-state=${state}]:`;
         const preview = classes
@@ -137,6 +140,15 @@ describe("Pagination classes", () => {
         expect(preview.length, `${button.getAttribute("aria-label")} ${state}`).toBeGreaterThan(0);
       }
     }
+
+    const currentBtn = host.querySelector('[aria-current="page"]')!;
+    expect(currentBtn.classList.contains("rounded-full")).toBe(true);
+    expect(currentBtn.classList.contains("bg-(--od-pagination-current-bg)")).toBe(true);
+    expect(currentBtn.classList.contains("size-8")).toBe(true);
+
+    const idleBtn = host.querySelector('[aria-label="Page 1"]')!;
+    expect(idleBtn.classList.contains("text-(--od-tab-idle)")).toBe(true);
+    expect(idleBtn.classList.contains("disabled:text-(--od-tab-disabled)")).toBe(true);
   });
 });
 
@@ -225,13 +237,12 @@ describe("Pagination behaviour and accessibility", () => {
     act(() => page4.click());
 
     expect(events).toEqual([[4, 10]]);
-    // Still controlled at page 3 until parent updates props
     expect(
       host.querySelector<HTMLButtonElement>('[aria-label="Page 3"]')!.getAttribute("aria-current"),
     ).toBe("page");
   });
 
-  it("preserves the first visible record when changing page size", () => {
+  it("uses v33 pill Dropdown page-size changer with [10, 20, 50, 100] default and preserves first visible record", () => {
     const events: Array<[number, number]> = [];
     const host = mountHost(
       <Pagination
@@ -239,28 +250,61 @@ describe("Pagination behaviour and accessibility", () => {
         defaultPage={5}
         defaultPageSize={10}
         showSizeChanger
-        pageSizeOptions={[10, 20, 50]}
         onChange={(nextPage, nextSize) => events.push([nextPage, nextSize])}
       />,
     );
 
-    const select = host.querySelector<HTMLSelectElement>('select[aria-label="Items per page"]')!;
-    expect(select.value).toBe("10");
+    expect(host.querySelector("select")).toBeNull();
+    const trigger = host.querySelector<HTMLButtonElement>('[data-slot="pagination-size-trigger"]')!;
+    expect(trigger.getAttribute("aria-label")).toBe("Items per page, 10 / page");
+    expect(trigger.classList.contains("rounded-full")).toBe(true);
+    expect(trigger.querySelector('[data-slot="pagination-size-value"]')?.textContent).toBe(
+      "10 / page",
+    );
 
-    act(() => {
-      const valueSetter = Object.getOwnPropertyDescriptor(
-        HTMLSelectElement.prototype,
-        "value",
-      )?.set;
-      valueSetter?.call(select, "20");
-      select.dispatchEvent(new Event("change", { bubbles: true }));
-    });
+    act(() => trigger.click());
+
+    const radioItems = [...document.body.querySelectorAll<HTMLElement>('[role="menuitemradio"]')];
+    expect(radioItems.map((item) => item.textContent?.trim())).toEqual([
+      "10 / page",
+      "20 / page",
+      "50 / page",
+      "100 / page",
+    ]);
+    expect(radioItems[0].getAttribute("aria-checked")).toBe("true");
+
+    act(() => radioItems[1].click());
 
     // Page 5 @ 10/page starts at record index 40 -> @ 20/page that is page 3.
     expect(events).toEqual([[3, 20]]);
     expect(
       host.querySelector<HTMLButtonElement>('[aria-label="Page 3"]')!.getAttribute("aria-current"),
     ).toBe("page");
+    expect(trigger.querySelector('[data-slot="pagination-size-value"]')?.textContent).toBe(
+      "20 / page",
+    );
+  });
+
+  it("supports formatPageSize customization on the pill Dropdown page-size changer", () => {
+    const host = mountHost(
+      <Pagination
+        total={200}
+        defaultPage={1}
+        showSizeChanger
+        formatPageSize={(n) => `${n} 条/页`}
+        pageSizeLabel="每页条数"
+      />,
+    );
+
+    const trigger = host.querySelector<HTMLButtonElement>('[data-slot="pagination-size-trigger"]')!;
+    expect(trigger.getAttribute("aria-label")).toBe("每页条数, 10 条/页");
+    expect(trigger.querySelector('[data-slot="pagination-size-value"]')?.textContent).toBe("10 条/页");
+
+    act(() => trigger.click());
+    const options = [...document.body.querySelectorAll<HTMLElement>('[role="menuitemradio"]')].map((el) =>
+      el.textContent?.trim(),
+    );
+    expect(options).toEqual(["10 条/页", "20 条/页", "50 条/页", "100 条/页"]);
   });
 
   it("renders simple mode, custom icons, and blocks interaction when disabled", () => {
@@ -305,7 +349,7 @@ describe("Pagination behaviour and accessibility", () => {
       expect(btn.getAttribute("aria-disabled")).toBe("true");
       act(() => btn.click());
     }
-    expect(disabledHost.querySelector<HTMLSelectElement>("select")!.disabled).toBe(true);
+    expect(document.body.querySelector('[role="menu"]')).toBeNull();
     expect(disabledEvents).toEqual([]);
   });
 
@@ -316,14 +360,14 @@ describe("Pagination behaviour and accessibility", () => {
     const prevBtn = previewHost.querySelector<HTMLButtonElement>('[data-slot="pagination-prev"]')!;
     const page1Btn = previewHost.querySelector<HTMLButtonElement>('[aria-label="Page 1"]')!;
     const nextBtn = previewHost.querySelector<HTMLButtonElement>('[data-slot="pagination-next"]')!;
-    const sizeSelect = previewHost.querySelector<HTMLSelectElement>('[data-slot="pagination-size-select"]')!;
+    const sizeTrigger = previewHost.querySelector<HTMLButtonElement>('[data-slot="pagination-size-trigger"]')!;
 
     expect(prevBtn.disabled).toBe(true);
     expect(prevBtn.getAttribute("data-preview-state")).toBeNull();
     expect(page1Btn.getAttribute("data-preview-state")).toBe("hover");
     expect(page1Btn.classList.contains("leading-none")).toBe(true);
     expect(nextBtn.getAttribute("data-preview-state")).toBe("hover");
-    expect(sizeSelect.getAttribute("data-preview-state")).toBe("hover");
+    expect(sizeTrigger.getAttribute("data-preview-state")).toBe("hover");
     cleanupMounted();
 
     let setTotalExternal!: (next: number) => void;
@@ -343,7 +387,6 @@ describe("Pagination behaviour and accessibility", () => {
       dynamicHost.querySelector<HTMLButtonElement>('[aria-label="Page 2"]')!.getAttribute("aria-current"),
     ).toBe("page");
 
-    // Re-growing total must stay at reconciled page 2 rather than jumping back to stale page 5
     act(() => setTotalExternal(50));
     expect(
       dynamicHost.querySelector<HTMLButtonElement>('[aria-label="Page 2"]')!.getAttribute("aria-current"),
@@ -359,7 +402,11 @@ describe("Pagination behaviour and accessibility", () => {
       />,
     );
     expect(nanHost.querySelectorAll('[data-slot="pagination-page"]')).toHaveLength(1);
-    const optionValues = [...nanHost.querySelectorAll("option")].map((opt) => opt.value);
-    expect(optionValues).toEqual(["10", "20"]);
+    const nanTrigger = nanHost.querySelector<HTMLButtonElement>('[data-slot="pagination-size-trigger"]')!;
+    act(() => nanTrigger.click());
+    const optionTexts = [...document.body.querySelectorAll<HTMLElement>('[role="menuitemradio"]')].map(
+      (opt) => opt.textContent?.trim(),
+    );
+    expect(optionTexts).toEqual(["10 / page", "20 / page"]);
   });
 });

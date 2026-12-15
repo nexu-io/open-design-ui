@@ -1,7 +1,8 @@
 /**
  * Typography — headings (`Title`), body prose (`Paragraph`), inline text
  * (`Text`), and accessible hyperlinks (`Link`) styled with Open Design UI's
- * type scale, leading, and semantic ink tokens.
+ * v33 type scale, leading, pill inline code chips, expandable line-clamp
+ * paragraphs, and semantic ink tokens.
  *
  * All subcomponents are exported both as named exports and attached on
  * `Typography` (`Typography.Title`, `Typography.Paragraph`, `Typography.Text`,
@@ -12,6 +13,8 @@ import {
   createContext,
   forwardRef,
   useContext,
+  useId,
+  useState,
   type AnchorHTMLAttributes,
   type CSSProperties,
   type HTMLAttributes,
@@ -30,10 +33,29 @@ export type TypographyTone =
   | "warning"
   | "danger";
 
+export type LinkTone = TypographyTone | "inherit" | "link";
 export type TitleLevel = 1 | 2 | 3 | 4 | 5;
 export type TextSize = "xs" | "sm" | "md" | "lg";
 export type ParagraphSpacing = "tight" | "body" | "prose";
-export type ParagraphEllipsis = boolean | { rows?: number };
+
+export interface ParagraphEllipsisConfig {
+  /** Number of lines to display before clamping. Defaults to `4` when `expandable` is true, else `1`. */
+  rows?: number;
+  /** Renders a trailing 24px chevron toggle to expand and collapse clamped lines. */
+  expandable?: boolean;
+  /** Initial expanded state when `expandable` is true (uncontrolled). */
+  defaultExpanded?: boolean;
+  /** Controlled expanded state when `expandable` is true. */
+  expanded?: boolean;
+  /** Called when the user toggles the expandable ellipsis control. */
+  onExpandChange?: (expanded: boolean) => void;
+  /** Accessible label for the toggle button when collapsed. */
+  expandLabel?: string;
+  /** Accessible label for the toggle button when expanded. */
+  collapseLabel?: string;
+}
+
+export type ParagraphEllipsis = boolean | ParagraphEllipsisConfig;
 
 export interface TypographyProps extends HTMLAttributes<HTMLElement> {
   /** Semantic container tag. */
@@ -62,7 +84,7 @@ export interface TextProps extends HTMLAttributes<HTMLSpanElement> {
   underline?: boolean;
   /** Renders struck-through `<del>` text. */
   delete?: boolean;
-  /** Renders inline `<code>` styling. */
+  /** Renders inline `<code>` full-pill chip styling. */
   code?: boolean;
   /** Renders keyboard shortcut `<kbd>` styling. */
   kbd?: boolean;
@@ -77,11 +99,15 @@ export interface ParagraphProps extends HTMLAttributes<HTMLParagraphElement> {
   tone?: TypographyTone;
   /** Line-height rhythm (`tight` 1.25, `body` 1.5, `prose` 1.7). */
   spacing?: ParagraphSpacing;
-  /** Truncates to a single line (`true`) or clamps to `rows` lines. */
+  /** Truncates to a single line (`true`), clamps to `rows` lines, or adds an interactive expand/collapse toggle. */
   ellipsis?: ParagraphEllipsis;
+  /** Forces one interactive look on the expandable ellipsis toggle for visual inspection. */
+  "data-preview-state"?: PreviewState;
 }
 
 export interface LinkProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
+  /** Semantic ink tone. Defaults to `"inherit"` matching Open Design v33. */
+  tone?: LinkTone;
   /** Optional explicit type size; inherits surrounding font size when omitted. */
   size?: TextSize;
   /** Truncates overflow to a single line with an ellipsis. */
@@ -103,18 +129,24 @@ export const typographyTones: Record<TypographyTone, string> = {
   danger: "text-danger-ink",
 };
 
+const linkTones: Record<LinkTone, string> = {
+  ...typographyTones,
+  inherit: "text-inherit",
+  link: "text-link",
+};
+
 const titleTones: Record<TypographyTone, string> = {
   ...typographyTones,
   default: "text-text-0",
 };
 
-/** Heading levels 1–5 mapped to `--T7`, `--T6`, `--T5`, `--T3`, and `--T2`. */
+/** Heading levels 1–5 mapped to `--T7`, `--T6`, `--T5`, `--T3`, and `--T2` (v33 weights). */
 export const titleLevels: Record<TitleLevel, string> = {
-  1: "text-(length:--T7) font-semibold leading-(--od-leading-tight) tracking-tight",
-  2: "text-2xl font-semibold leading-(--od-leading-tight) tracking-tight",
-  3: "text-xl font-semibold leading-(--od-leading-tight)",
-  4: "text-base font-semibold leading-(--od-leading-tight)",
-  5: "text-sm font-semibold leading-(--od-leading-body)",
+  1: "text-(length:--T7) font-medium leading-(--od-leading-tight) tracking-tight",
+  2: "text-2xl font-medium leading-(--od-leading-tight) tracking-tight",
+  3: "text-xl font-normal leading-(--od-leading-tight)",
+  4: "text-base font-medium leading-(--od-leading-tight)",
+  5: "text-sm font-medium leading-(--od-leading-body)",
 };
 
 /** Inline text sizes mapped to `--T0` (12px), `--T1` (13px), `--T2` (14px), and `--T3` (16px). */
@@ -142,11 +174,34 @@ const clampClasses: Record<number, string> = {
 const linkInteractive = cn(
   "hover:underline data-[preview-state=hover]:underline",
   "active:opacity-80 data-[preview-state=active]:opacity-80",
+  "focus-visible:underline focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+  "data-[preview-state=focus]:underline data-[preview-state=focus]:outline-solid data-[preview-state=focus]:outline-2 data-[preview-state=focus]:outline-offset-2 data-[preview-state=focus]:outline-ring",
+);
+
+const ellipsisToggleClasses = cn(
+  "absolute end-0 bottom-[-1.5px] inline-flex size-6 items-center justify-center rounded-sm border-0 bg-transparent p-0 text-info appearance-none cursor-pointer outline-hidden",
+  "transition-[background-color,transform] ease-out-quint duration-press",
+  "hover:bg-hover data-[preview-state=hover]:bg-hover",
+  "active:translate-y-px data-[preview-state=active]:translate-y-px",
   "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
   "data-[preview-state=focus]:outline-solid data-[preview-state=focus]:outline-2 data-[preview-state=focus]:outline-offset-2 data-[preview-state=focus]:outline-ring",
 );
 
 const TypographyScopeContext = createContext(false);
+
+function EllipsisExpandGlyph({ expanded }: { expanded: boolean }) {
+  return (
+    <svg
+      className={cn("size-4 transition-transform duration-press", expanded ? "rotate-180" : undefined)}
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path d="M12 19.1642L18.2071 12.9571L16.7929 11.5429L12 16.3358L7.20712 11.5429L5.79291 12.9571L12 19.1642ZM12 13.5143L18.2071 7.30722L16.7929 5.89301L12 10.6859L7.20712 5.89301L5.79291 7.30722L12 13.5143Z" />
+    </svg>
+  );
+}
 
 function resolveLinkRel(target: string | undefined, rel: string | undefined): string | undefined {
   if (target !== "_blank") return rel;
@@ -211,23 +266,44 @@ export const Paragraph = forwardRef<HTMLParagraphElement, ParagraphProps>(
       tone = "default",
       spacing = "body",
       ellipsis = false,
+      id,
       className,
       style,
       children,
+      "data-preview-state": previewState,
       ...props
     },
     ref,
   ) => {
     const inTypography = useContext(TypographyScopeContext);
+    const generatedId = useId();
+    const ellipsisConfig =
+      typeof ellipsis === "object" && ellipsis !== null ? ellipsis : undefined;
+    const isExpandable = Boolean(ellipsisConfig?.expandable);
+    const isControlled = ellipsisConfig?.expanded !== undefined;
+    const [uncontrolledExpanded, setUncontrolledExpanded] = useState(
+      () => ellipsisConfig?.defaultExpanded ?? false,
+    );
+    const isExpanded = isExpandable
+      ? isControlled
+        ? Boolean(ellipsisConfig?.expanded)
+        : uncontrolledExpanded
+      : false;
+
     let ellipsisClass: string | undefined;
     let clampStyle: CSSProperties | undefined;
 
     if (ellipsis === true) {
       ellipsisClass = "truncate";
-    } else if (typeof ellipsis === "object" && ellipsis !== null) {
-      const rawRows = ellipsis.rows;
+    } else if (ellipsisConfig && !isExpanded) {
+      const rawRows = ellipsisConfig.rows;
+      const defaultRows = isExpandable ? 4 : 1;
       const rows =
-        rawRows !== undefined && Number.isFinite(rawRows) ? Math.max(1, Math.floor(rawRows)) : 1;
+        rawRows === undefined
+          ? defaultRows
+          : Number.isFinite(rawRows)
+            ? Math.max(1, Math.floor(rawRows))
+            : 1;
       if (rows === 1) {
         ellipsisClass = "truncate";
       } else if (rows in clampClasses) {
@@ -240,12 +316,65 @@ export const Paragraph = forwardRef<HTMLParagraphElement, ParagraphProps>(
 
     const mergedStyle = clampStyle ? { ...clampStyle, ...style } : style;
 
+    if (isExpandable) {
+      const resolvedId = id ?? generatedId;
+      const expandLabel = ellipsisConfig?.expandLabel ?? "Expand text";
+      const collapseLabel = ellipsisConfig?.collapseLabel ?? "Collapse text";
+
+      const handleToggle = () => {
+        const next = !isExpanded;
+        if (!isControlled) setUncontrolledExpanded(next);
+        ellipsisConfig?.onExpandChange?.(next);
+      };
+
+      return (
+        <TypographyScopeContext.Provider value={true}>
+          <div
+            data-slot="typography-ellipsis"
+            data-expanded={isExpanded ? "true" : "false"}
+            className="relative w-fit max-w-full"
+            data-odui-component={inTypography ? undefined : "typography"}
+          >
+            <p
+              ref={ref}
+              id={resolvedId}
+              className={cn(
+                "m-0 font-sans text-step-14 max-w-[76ch] text-pretty pe-7",
+                paragraphSpacings[spacing],
+                typographyTones[tone],
+                ellipsisClass,
+                className,
+              )}
+              style={mergedStyle}
+              data-slot="typography-paragraph"
+              {...props}
+            >
+              {children}
+            </p>
+            <button
+              type="button"
+              data-slot="typography-ellipsis-toggle"
+              data-preview-state={previewState}
+              aria-expanded={isExpanded}
+              aria-controls={resolvedId}
+              aria-label={isExpanded ? collapseLabel : expandLabel}
+              onClick={handleToggle}
+              className={ellipsisToggleClasses}
+            >
+              <EllipsisExpandGlyph expanded={isExpanded} />
+            </button>
+          </div>
+        </TypographyScopeContext.Provider>
+      );
+    }
+
     return (
       <TypographyScopeContext.Provider value={true}>
         <p
           ref={ref}
+          id={id}
           className={cn(
-            "m-0 font-sans text-step-14 text-pretty",
+            "m-0 font-sans text-step-14 max-w-[76ch] text-pretty",
             paragraphSpacings[spacing],
             typographyTones[tone],
             ellipsisClass,
@@ -291,7 +420,7 @@ export const Text = forwardRef<HTMLSpanElement, TextProps>(
         <code
           data-slot="typography-code"
           className={cn(
-            "inline-block rounded-full border border-(--od-border-subtle) bg-hover px-(--od-space-8) py-(--od-space-2) font-mono text-step-12 leading-none",
+            "inline-block rounded-full border border-(--od-border-subtle) bg-hover px-(--Spacing-4) py-(--Spacing) font-mono text-step-12 leading-none",
             tone === "default" && !disabled ? "text-text-2" : undefined,
           )}
         >
@@ -303,7 +432,7 @@ export const Text = forwardRef<HTMLSpanElement, TextProps>(
       content = (
         <kbd
           data-slot="typography-kbd"
-          className="inline-block rounded-sm border border-border bg-surface px-(--od-space-6) py-(--od-space-2) font-mono text-step-12 leading-none shadow-(--od-shadow-xs)"
+          className="inline-block rounded-sm border border-border bg-surface px-(--Spacing-3) py-(--Spacing) font-mono text-step-12 leading-none shadow-(--od-shadow-xs)"
         >
           {content}
         </kbd>
@@ -313,7 +442,7 @@ export const Text = forwardRef<HTMLSpanElement, TextProps>(
       content = <del className="line-through">{content}</del>;
     }
     if (underline) {
-      content = <u className="underline underline-offset-2">{content}</u>;
+      content = <u className="underline underline-offset-[0.2em]">{content}</u>;
     }
     if (italic) {
       content = <em className="italic">{content}</em>;
@@ -351,6 +480,7 @@ Text.displayName = "Typography.Text";
 export const Link = forwardRef<HTMLAnchorElement, LinkProps>(
   (
     {
+      tone = "inherit",
       size,
       ellipsis = false,
       disabled = false,
@@ -387,11 +517,11 @@ export const Link = forwardRef<HTMLAnchorElement, LinkProps>(
           data-disabled={disabled ? "true" : undefined}
           onClick={handleClick}
           className={cn(
-            "font-sans rounded-sm no-underline underline-offset-2 outline-hidden transition-[color,opacity] ease-standard duration-hover",
+            "font-sans rounded-sm no-underline underline-offset-[0.2em] outline-hidden transition-[color,opacity] ease-standard duration-hover",
             size ? textSizes[size] : undefined,
             disabled
               ? "cursor-not-allowed select-none text-text-off opacity-60"
-              : cn("cursor-pointer text-link", linkInteractive),
+              : cn("cursor-pointer", linkTones[tone], linkInteractive),
             ellipsis ? "inline-block max-w-full truncate align-bottom" : undefined,
             className,
           )}

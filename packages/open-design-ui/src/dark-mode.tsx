@@ -3,8 +3,10 @@
  * `"dark"`) wearing Open Design UI's semantic tokens.
  *
  * Implements the WAI-ARIA radiogroup pattern with roving tabindex, arrow-key
- * selection, clean geometric SVG glyphs (overridable via `icons`), optional
- * text labels, and opt-in `document.documentElement` synchronization
+ * selection, an animated sliding indicator pill matching v33's `.theme-control`
+ * / `.theme-indicator` geometry (`32x28px` buttons inside a `4px`-padded track
+ * with `2px` gaps), clean geometric SVG glyphs (overridable via `icons`),
+ * optional text labels, and opt-in `document.documentElement` synchronization
  * (`target="document"`) with optional `localStorage` persistence.
  */
 
@@ -12,9 +14,11 @@ import {
   forwardRef,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
+  type CSSProperties,
   type HTMLAttributes,
   type KeyboardEvent,
   type ReactElement,
@@ -36,15 +40,25 @@ const DEFAULT_LABELS: Record<ThemeMode, string> = {
   dark: "Dark",
 };
 
+const TRACK_PADDING_PX = 4;
+const TRACK_GAP_PX = 2;
+
+const OPTION_FALLBACK_DIMS: Record<DarkModeSize, { width: number; height: number }> = {
+  sm: { width: 28, height: 24 },
+  md: { width: 32, height: 28 },
+};
+
+const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
+
 const darkModeFocus = cn(
   "outline-hidden",
-  "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent",
-  "data-[preview-state=focus]:outline-solid data-[preview-state=focus]:outline-2 data-[preview-state=focus]:outline-offset-1 data-[preview-state=focus]:outline-accent",
+  "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring",
+  "data-[preview-state=focus]:outline-solid data-[preview-state=focus]:outline-2 data-[preview-state=focus]:outline-offset-1 data-[preview-state=focus]:outline-ring",
 );
 
 const darkModeOptionBase = cn(
-  "relative inline-flex shrink-0 items-center justify-center rounded-full border-0 m-0 appearance-none select-none whitespace-nowrap font-sans font-medium cursor-pointer",
-  "transition-[background-color,color,box-shadow,transform] ease-out-quint duration-press",
+  "relative z-10 inline-flex shrink-0 items-center justify-center rounded-full border-0 m-0 bg-transparent appearance-none select-none whitespace-nowrap font-sans font-medium cursor-pointer",
+  "transition-[color,transform] ease-out-quint duration-press",
   "enabled:hover:text-text-0 data-[preview-state=hover]:text-text-0",
   "enabled:active:scale-[0.96] data-[preview-state=active]:scale-[0.96]",
   "disabled:cursor-not-allowed",
@@ -53,16 +67,22 @@ const darkModeOptionBase = cn(
 
 const darkModeOptionSizes: Record<DarkModeSize, { iconOnly: string; withLabels: string; icon: string }> = {
   sm: {
-    iconOnly: "size-ctl-sm p-0 text-step-11 leading-none",
-    withLabels: "h-ctl-sm px-2.5 gap-1 text-step-11 leading-none",
+    iconOnly: "w-7 h-6 p-0 text-step-11 leading-none",
+    withLabels: "h-6 px-2.5 gap-1 text-step-11 leading-none",
     icon: "size-3.5 [&>svg]:size-3.5",
   },
   md: {
-    iconOnly: "size-ctl p-0 text-step-12 leading-none",
-    withLabels: "h-ctl px-3 gap-1.5 text-step-12 leading-none",
+    iconOnly: "w-8 h-7 p-0 text-step-12 leading-none",
+    withLabels: "h-7 px-3 gap-1.5 text-step-12 leading-none",
     icon: "size-4 [&>svg]:size-4",
   },
 };
+
+interface IndicatorRect {
+  x: number;
+  width: number;
+  height: number;
+}
 
 function isThemeMode(value: unknown): value is ThemeMode {
   return value === "system" || value === "light" || value === "dark";
@@ -235,8 +255,59 @@ export const DarkMode = forwardRef<HTMLDivElement, DarkModeProps>(
     const normalizedOptionsRef = useRef<readonly ThemeMode[]>(normalizedOptions);
     normalizedOptionsRef.current = normalizedOptions;
 
+    const groupRef = useRef<HTMLDivElement | null>(null);
     const buttonRefs = useRef<Partial<Record<ThemeMode, HTMLButtonElement | null>>>({});
     const hydratedStorageKeyRef = useRef<string | null>(null);
+    const [measuredIndicator, setMeasuredIndicator] = useState<IndicatorRect | null>(null);
+
+    const setGroupRefs = useCallback(
+      (node: HTMLDivElement | null) => {
+        groupRef.current = node;
+        if (typeof ref === "function") ref(node);
+        else if (ref) ref.current = node;
+      },
+      [ref],
+    );
+
+    const activeIndex = normalizedOptions.indexOf(activeMode);
+
+    useIsomorphicLayoutEffect(() => {
+      const group = groupRef.current;
+      const activeButton = activeIndex >= 0 ? buttonRefs.current[activeMode] : null;
+      if (!group || !activeButton) {
+        setMeasuredIndicator(null);
+        return;
+      }
+
+      const measure = () => {
+        const groupRect = group.getBoundingClientRect();
+        const btnRect = activeButton.getBoundingClientRect();
+        const width = btnRect.width > 0 ? btnRect.width : activeButton.offsetWidth;
+        const height = btnRect.height > 0 ? btnRect.height : activeButton.offsetHeight;
+        if (width <= 0 || height <= 0) {
+          setMeasuredIndicator(null);
+          return;
+        }
+        const rawLeft =
+          btnRect.width > 0
+            ? btnRect.left - groupRect.left - group.clientLeft
+            : activeButton.offsetLeft;
+        const x = Math.max(0, rawLeft - TRACK_PADDING_PX);
+        setMeasuredIndicator((prev) =>
+          prev && prev.x === x && prev.width === width && prev.height === height
+            ? prev
+            : { x, width, height },
+        );
+      };
+
+      measure();
+
+      if (typeof ResizeObserver === "undefined") return;
+      const observer = new ResizeObserver(measure);
+      observer.observe(group);
+      observer.observe(activeButton);
+      return () => observer.disconnect();
+    }, [activeMode, activeIndex, optionsKey, size, showLabels, labels]);
 
     useEffect(() => {
       if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
@@ -334,12 +405,33 @@ export const DarkMode = forwardRef<HTMLDivElement, DarkModeProps>(
       buttonRefs.current[nextMode]?.focus();
     };
 
-    const hasActiveInOptions = normalizedOptions.includes(activeMode);
+    const hasActiveInOptions = activeIndex >= 0;
     const sizeTokens = darkModeOptionSizes[size];
+    const fallbackDims = OPTION_FALLBACK_DIMS[size];
+
+    const indicatorStyle: CSSProperties | undefined = hasActiveInOptions
+      ? measuredIndicator
+        ? {
+            width: `${measuredIndicator.width}px`,
+            height: `${measuredIndicator.height}px`,
+            transform: `translateX(${measuredIndicator.x}px)`,
+          }
+        : showLabels
+          ? {
+              height: `${fallbackDims.height}px`,
+              width: `calc((100% - ${TRACK_PADDING_PX * 2}px - ${(normalizedOptions.length - 1) * TRACK_GAP_PX}px) / ${normalizedOptions.length})`,
+              transform: `translateX(calc(${activeIndex} * (100% + ${TRACK_GAP_PX}px)))`,
+            }
+          : {
+              width: `${fallbackDims.width}px`,
+              height: `${fallbackDims.height}px`,
+              transform: `translateX(${activeIndex * (fallbackDims.width + TRACK_GAP_PX)}px)`,
+            }
+      : undefined;
 
     return (
       <div
-        ref={ref}
+        ref={setGroupRefs}
         role="radiogroup"
         aria-label={ariaLabelledBy ? ariaLabel : (ariaLabel ?? "Theme mode")}
         aria-labelledby={ariaLabelledBy}
@@ -351,13 +443,22 @@ export const DarkMode = forwardRef<HTMLDivElement, DarkModeProps>(
         data-disabled={disabled ? "true" : undefined}
         data-preview-state={previewState}
         className={cn(
-          "font-sans relative inline-flex items-center gap-0.5 rounded-full bg-hover p-0.5 select-none",
+          "font-sans relative inline-flex items-center gap-0.5 rounded-full bg-hover p-1 select-none",
           disabled && "opacity-40 cursor-not-allowed",
           className,
         )}
         {...props}
         data-odui-component="dark-mode"
       >
+        {hasActiveInOptions ? (
+          <span
+            aria-hidden="true"
+            data-slot="dark-mode-indicator"
+            style={indicatorStyle}
+            className="pointer-events-none absolute top-1 left-1 z-0 rounded-full bg-bg-0 shadow-(--od-shadow-xs) transition-[transform,width] ease-standard duration-hover"
+          />
+        ) : null}
+
         {normalizedOptions.map((optionMode, index) => {
           const isSelected = optionMode === activeMode;
           const isTabStop = !disabled && (isSelected || (!hasActiveInOptions && index === 0));
@@ -391,9 +492,7 @@ export const DarkMode = forwardRef<HTMLDivElement, DarkModeProps>(
               className={cn(
                 darkModeOptionBase,
                 showLabels ? sizeTokens.withLabels : sizeTokens.iconOnly,
-                isSelected
-                  ? "bg-bg-0 text-text-0 shadow-(--od-shadow-xs)"
-                  : "bg-transparent text-text-2",
+                isSelected ? "text-text-0" : "text-text-muted",
               )}
             >
               {optionIcon ? (

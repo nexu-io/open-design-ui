@@ -2,10 +2,10 @@
  * Alert — an inline feedback banner for informational, success, warning,
  * error, and neutral messages.
  *
- * Follows Open Design's pill/card geometry: single-line alerts without a title
- * use a pill radius, while alerts with a title switch to a rounded card radius.
- * Every color resolves through semantic tokens so both light and dark themes
- * preserve WCAG AA contrast.
+ * Follows Open Design v33's pill/card geometry: single-line alerts without a
+ * title use a pill radius (`rounded-full`) with 12px padding, while alerts with
+ * a title switch to a 16px rounded card radius (`rounded-xl`). Every color
+ * resolves through semantic `--od-alert-*` tokens across light and dark themes.
  */
 
 import { forwardRef, useState, type HTMLAttributes, type ReactNode } from "react";
@@ -27,6 +27,8 @@ export interface AlertProps extends Omit<HTMLAttributes<HTMLDivElement>, "title"
   icon?: ReactNode;
   /** Whether to show a leading icon (custom `icon` or default geometric glyph). */
   showIcon?: boolean;
+  /** Uses compact 12px (`--T0`) body copy on single-line alerts. */
+  compact?: boolean;
   /** Renders a dismiss button on the trailing edge. */
   closable?: boolean;
   /** Called when the dismiss button is activated. */
@@ -40,51 +42,51 @@ export interface AlertProps extends Omit<HTMLAttributes<HTMLDivElement>, "title"
 }
 
 export const alertVariants: Record<AlertVariant, string> = {
-  info: "bg-info text-(--od-on-action)",
-  success: "bg-success text-(--od-on-action)",
-  warning: "bg-warning-ink text-(--od-on-action)",
-  error: "bg-danger text-on-danger",
+  info: "bg-(--od-alert-info-bg) text-(--od-alert-ink)",
+  success: "bg-(--od-alert-success-bg) text-(--od-alert-ink)",
+  warning: "bg-(--od-alert-warning-bg) text-(--od-alert-ink)",
+  error: "bg-(--od-alert-error-bg) text-(--od-alert-ink)",
   neutral: "bg-surface text-text-0 border border-border",
 };
 
-const alertCloseClasses = cn(
-  "ml-2 -my-1 inline-flex size-ctl shrink-0 items-center justify-center rounded-full border-0 bg-transparent p-0 text-current appearance-none cursor-pointer outline-hidden",
+/** Pill outline action button recipe matching Open Design v33 `.alert-action`. */
+export const alertActionClasses = cn(
+  "inline-flex min-h-7 shrink-0 items-center justify-center rounded-full border border-current bg-transparent px-(--Spacing-5) font-sans text-step-13 font-medium whitespace-nowrap text-current appearance-none cursor-pointer outline-hidden",
   "transition-[background-color,transform] ease-out-quint duration-press",
-  "hover:bg-current/15 data-[preview-state=hover]:bg-current/15",
-  "active:scale-[0.95] data-[preview-state=active]:scale-[0.95]",
+  "hover:bg-current/12 data-[preview-state=hover]:bg-current/12",
+  "active:translate-y-px data-[preview-state=active]:translate-y-px",
+  "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current",
+  "data-[preview-state=focus]:outline-solid data-[preview-state=focus]:outline-2 data-[preview-state=focus]:outline-offset-2 data-[preview-state=focus]:outline-current",
+);
+
+const alertCloseClasses = cn(
+  "ms-(--Spacing-4) -my-1 inline-flex size-7 shrink-0 items-center justify-center rounded-full border border-transparent bg-transparent p-0 text-current appearance-none cursor-pointer outline-hidden",
+  "transition-[background-color,transform] ease-out-quint duration-press",
+  "hover:bg-current/12 data-[preview-state=hover]:bg-current/12",
+  "active:translate-y-px data-[preview-state=active]:translate-y-px",
   "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current",
   "data-[preview-state=focus]:outline-solid data-[preview-state=focus]:outline-2 data-[preview-state=focus]:outline-offset-2 data-[preview-state=focus]:outline-current",
 );
 
 function AlertStatusGlyph({ variant }: { variant: AlertVariant }) {
+  const path =
+    variant === "success"
+      ? "M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22ZM17.4571 9.45711L11 15.9142L6.79289 11.7071L8.20711 10.2929L11 13.0858L16.0429 8.04289L17.4571 9.45711Z"
+      : variant === "warning"
+        ? "M12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12C22 17.5228 17.5228 22 12 22ZM11 15V17H13V15H11ZM11 7V13H13V7H11Z"
+        : variant === "error"
+          ? "M12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12C22 17.5228 17.5228 22 12 22ZM12 10.5858L9.17157 7.75736L7.75736 9.17157L10.5858 12L7.75736 14.8284L9.17157 16.2426L12 13.4142L14.8284 16.2426L16.2426 14.8284L13.4142 12L16.2426 9.17157L14.8284 7.75736L12 10.5858Z"
+          : "M12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12C22 17.5228 17.5228 22 12 22ZM11 11V17H13V11H11ZM11 7V9H13V7H11Z";
+
   return (
     <svg
       className="size-[18px]"
       viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
+      fill="currentColor"
       aria-hidden="true"
       focusable="false"
     >
-      <circle cx="12" cy="12" r="9" />
-      {variant === "success" ? (
-        <path d="M8.5 12.25 10.75 14.5 15.5 9.75" />
-      ) : variant === "warning" ? (
-        <>
-          <path d="M12 8v4.5" />
-          <circle cx="12" cy="16" r="0.85" fill="currentColor" stroke="none" />
-        </>
-      ) : variant === "error" ? (
-        <path d="m9.5 9.5 5 5m0-5-5 5" />
-      ) : (
-        <>
-          <path d="M12 11.5v4.5" />
-          <circle cx="12" cy="8" r="0.85" fill="currentColor" stroke="none" />
-        </>
-      )}
+      <path d={path} />
     </svg>
   );
 }
@@ -94,14 +96,11 @@ function AlertCloseGlyph() {
     <svg
       className="size-4"
       viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
+      fill="currentColor"
       aria-hidden="true"
       focusable="false"
     >
-      <path d="m7 7 10 10M17 7 7 17" />
+      <path d="M11.9997 10.5865L16.9495 5.63672L18.3637 7.05093L13.4139 12.0007L18.3637 16.9504L16.9495 18.3646L11.9997 13.4149L7.04996 18.3646L5.63574 16.9504L10.5855 12.0007L5.63574 7.05093L7.04996 5.63672L11.9997 10.5865Z" />
     </svg>
   );
 }
@@ -115,6 +114,7 @@ export const Alert = forwardRef<HTMLDivElement, AlertProps>(
       children,
       icon,
       showIcon = true,
+      compact = false,
       closable = false,
       onClose,
       closeLabel = "Close alert",
@@ -133,12 +133,16 @@ export const Alert = forwardRef<HTMLDivElement, AlertProps>(
     const hasTitle = title !== undefined && title !== null && title !== false;
     const hasDescription = description !== undefined && description !== null && description !== false;
     const hasChildren = children !== undefined && children !== null && children !== false;
+    const hasBody = hasDescription || hasChildren;
     const resolvedRole = role ?? (variant === "warning" || variant === "error" ? "alert" : "status");
     const resolvedIcon = showIcon
       ? icon !== undefined
         ? icon
         : <AlertStatusGlyph variant={variant} />
       : null;
+
+    const bodyTextSize = hasTitle || compact ? "text-step-12" : "text-step-13";
+    const iconOffset = hasTitle ? "mt-[1.5px]" : compact ? "mt-0" : "mt-[1px]";
 
     const handleClose = () => {
       onClose?.();
@@ -151,10 +155,11 @@ export const Alert = forwardRef<HTMLDivElement, AlertProps>(
         role={resolvedRole}
         data-slot="alert"
         data-variant={variant}
+        data-compact={compact ? "true" : undefined}
         data-preview-state={previewState}
         className={cn(
-          "font-sans flex items-start min-w-0 w-fit max-w-full leading-normal",
-          hasTitle ? "rounded-xl p-3" : "rounded-full px-4 py-3",
+          "font-sans flex items-start min-w-0 w-fit max-w-full p-(--Spacing-6) leading-normal",
+          hasTitle ? "rounded-xl" : "rounded-full",
           alertVariants[variant],
           className,
         )}
@@ -165,30 +170,36 @@ export const Alert = forwardRef<HTMLDivElement, AlertProps>(
           <span
             data-slot="alert-icon"
             aria-hidden="true"
-            className="mr-1.5 mt-0.5 inline-flex size-[18px] shrink-0 items-center justify-center [&>svg]:size-[18px]"
+            className={cn(
+              "mr-(--Spacing-2) inline-flex size-[18px] shrink-0 items-center justify-center [&>svg]:size-[18px]",
+              iconOffset,
+            )}
           >
             {resolvedIcon}
           </span>
         ) : null}
 
-        <div data-slot="alert-content" className="min-w-0 flex-1 break-words">
+        <div data-slot="alert-content" className="min-w-0 flex-1 wrap-anywhere">
           {hasTitle ? (
-            <div data-slot="alert-title" className="text-step-14 font-medium leading-normal">
+            <div
+              data-slot="alert-title"
+              className={cn(
+                "text-step-14 font-medium leading-normal",
+                hasBody ? "mb-(--Spacing-2)" : undefined,
+              )}
+            >
               {title}
             </div>
           ) : null}
           {hasDescription ? (
-            <div
-              data-slot="alert-description"
-              className={cn(hasTitle ? "mt-0.5 text-step-12" : "text-step-13", "leading-normal")}
-            >
+            <div data-slot="alert-description" className={cn(bodyTextSize, "leading-normal")}>
               {description}
             </div>
           ) : null}
           {hasChildren ? (
             <div
               data-slot={hasDescription ? "alert-body" : "alert-description"}
-              className={cn(hasTitle ? "mt-0.5 text-step-12" : "text-step-13", "leading-normal")}
+              className={cn(bodyTextSize, "leading-normal")}
             >
               {children}
             </div>
@@ -196,7 +207,7 @@ export const Alert = forwardRef<HTMLDivElement, AlertProps>(
         </div>
 
         {action ? (
-          <div data-slot="alert-action" className="ml-2 -my-1 flex shrink-0 items-center">
+          <div data-slot="alert-action" className="ms-(--Spacing-4) -my-1 flex shrink-0 items-center">
             {action}
           </div>
         ) : null}

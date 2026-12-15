@@ -2,16 +2,19 @@ import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { createRef } from "react";
+import { act, createRef } from "react";
 import { compile } from "tailwindcss";
-import { afterEach, beforeAll, describe, expect, it } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import {
   Col,
   Grid,
   GridCol,
   GridRow,
   Row,
+  V33_GRID_BREAKPOINTS,
+  V33_GRID_SPEC,
   gridGutters,
+  resolveResponsiveGridMetrics,
   type GridAlign,
   type GridGap,
   type GridJustify,
@@ -365,5 +368,146 @@ describe("Grid behaviour and compound API", () => {
     expect(standaloneCol.getAttribute("data-odui-component")).toBe("grid");
 
     expect(host.querySelectorAll('[data-odui-component="grid"]')).toHaveLength(3);
+  });
+
+  it("exports v33 1920px-baseline spec, breakpoints, and resolves whole-column responsive grid metrics", () => {
+    expect(V33_GRID_SPEC).toEqual({
+      width: 1920,
+      columns: 24,
+      margin: 32,
+      gutter: 16,
+      columnWidth: 62,
+    });
+    expect(V33_GRID_BREAKPOINTS.map((b) => b.minWidth)).toEqual([320, 480, 640, 1024, 1366, 1920]);
+
+    // 1920px baseline -> exact 24 columns, 62px width, 16px gutter, 32px symmetric margins, 23 gaps
+    const at1920 = resolveResponsiveGridMetrics(1920);
+    expect(at1920.breakpoint.id).toBe("3xl");
+    expect(at1920.columns).toBe(24);
+    expect(at1920.columnWidth).toBe(62);
+    expect(at1920.gutter).toBe(16);
+    expect(at1920.margin).toBe(32);
+    expect(at1920.gaps).toBe(23);
+
+    // 1024px -> 12 columns, 52px symmetric margins, 11 gaps (exact v33 formula)
+    const at1024 = resolveResponsiveGridMetrics(1024);
+    expect(at1024.breakpoint.id).toBe("xl");
+    expect(at1024.columns).toBe(12);
+    expect(at1024.margin).toBe(52);
+    expect(at1024.gaps).toBe(11);
+
+    // 320px -> 3 columns, 51px symmetric margins, 2 gaps
+    const at320 = resolveResponsiveGridMetrics(320);
+    expect(at320.breakpoint.id).toBe("sm");
+    expect(at320.columns).toBe(3);
+    expect(at320.margin).toBe(51);
+    expect(at320.gaps).toBe(2);
+
+    // Custom options + NaN guard
+    const custom = resolveResponsiveGridMetrics(Number.NaN, { maxColumns: 12 });
+    expect(custom.columns).toBe(12);
+  });
+
+  it("supports fluidMargin responsive mode on Grid via ResizeObserver", () => {
+    const originalRO = globalThis.ResizeObserver;
+    let observerCallback: ResizeObserverCallback | null = null;
+    const disconnectSpy = vi.fn();
+
+    class MockResizeObserver {
+      constructor(cb: ResizeObserverCallback) {
+        observerCallback = cb;
+      }
+      observe = vi.fn();
+      unobserve = vi.fn();
+      disconnect = disconnectSpy;
+    }
+
+    globalThis.ResizeObserver = MockResizeObserver as unknown as typeof ResizeObserver;
+
+    try {
+      const host = mountHost(
+        <Grid fluidMargin columnWidth={62} minMargin={32}>
+          <Grid.Col span={6}>A</Grid.Col>
+          <Grid.Col span={6}>B</Grid.Col>
+        </Grid>,
+      );
+
+      const row = host.querySelector<HTMLElement>('[data-slot="grid-row"]')!;
+      expect(row.getAttribute("data-fluid-margin")).toBe("true");
+      expect(row.style.gap).toBe("16px");
+      expect(row.style.paddingInline).toBe("32px");
+
+      act(() => {
+        observerCallback?.(
+          [
+            {
+              target: row,
+              contentRect: { width: 1024 } as DOMRectReadOnly,
+            } as unknown as ResizeObserverEntry,
+          ],
+          {} as ResizeObserver,
+        );
+      });
+
+      expect(row.getAttribute("data-columns")).toBe("12");
+      expect(row.getAttribute("data-breakpoint")).toBe("xl");
+      expect(row.getAttribute("data-margin")).toBe("52");
+      expect(row.style.paddingInline).toBe("52px");
+      expect(row.style.gridTemplateColumns).toBe("repeat(12, minmax(0, 1fr))");
+
+      cleanupMounted();
+      expect(disconnectSpy).toHaveBeenCalledTimes(1);
+    } finally {
+      globalThis.ResizeObserver = originalRO;
+    }
+  });
+
+  it("reads border-box width in fluidMargin ResizeObserver so paddingInline does not cause oscillation at 1920px", () => {
+    const originalRO = globalThis.ResizeObserver;
+    let observerCallback: ResizeObserverCallback | null = null;
+    const observeSpy = vi.fn();
+
+    class MockResizeObserver {
+      constructor(cb: ResizeObserverCallback) {
+        observerCallback = cb;
+      }
+      observe = observeSpy;
+      unobserve = vi.fn();
+      disconnect = vi.fn();
+    }
+
+    globalThis.ResizeObserver = MockResizeObserver as unknown as typeof ResizeObserver;
+
+    try {
+      const host = mountHost(
+        <Grid fluidMargin columnWidth={62} minMargin={32}>
+          <Grid.Col span={12}>A</Grid.Col>
+          <Grid.Col span={12}>B</Grid.Col>
+        </Grid>,
+      );
+
+      const row = host.querySelector<HTMLElement>('[data-slot="grid-row"]')!;
+      expect(observeSpy).toHaveBeenCalledWith(row, { box: "border-box" });
+
+      // Simulate browser reporting borderBoxSize 1920 while contentRect excludes 2x32px paddingInline (1856)
+      act(() => {
+        observerCallback?.(
+          [
+            {
+              target: row,
+              borderBoxSize: [{ inlineSize: 1920, blockSize: 200 }],
+              contentRect: { width: 1856 } as DOMRectReadOnly,
+            } as unknown as ResizeObserverEntry,
+          ],
+          {} as ResizeObserver,
+        );
+      });
+
+      expect(row.getAttribute("data-columns")).toBe("24");
+      expect(row.getAttribute("data-margin")).toBe("32");
+      expect(row.style.paddingInline).toBe("32px");
+    } finally {
+      globalThis.ResizeObserver = originalRO;
+    }
   });
 });

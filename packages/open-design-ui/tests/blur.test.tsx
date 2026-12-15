@@ -51,6 +51,17 @@ function unresolved(candidates: string[]): string[] {
   return candidates.filter((candidate) => !css.includes(CSS.escape(candidate)));
 }
 
+function undefinedCssVars(candidates: string[]): string[] {
+  const tokensCss = readFileSync(path.join(SRC_DIR, "tokens.css"), "utf8");
+  const missing: string[] = [];
+  for (const candidate of candidates) {
+    for (const match of candidate.matchAll(/--[A-Za-z0-9-]+/g)) {
+      if (!tokensCss.includes(`${match[0]}:`)) missing.push(match[0]);
+    }
+  }
+  return missing;
+}
+
 describe("Blur classes", () => {
   it("emits only classes defined by the library stylesheet across variants, intensities, directions and options", () => {
     const emitted = new Set<string>();
@@ -81,8 +92,9 @@ describe("Blur classes", () => {
       }
     }
 
-    expect(emitted.size).toBeGreaterThan(15);
+    expect(emitted.size).toBeGreaterThan(12);
     expect(unresolved([...emitted])).toEqual([]);
+    expect(undefinedCssVars([...emitted])).toEqual([]);
   });
 
   it("fails an undefined class so the stylesheet check is not vacuous", () => {
@@ -97,18 +109,25 @@ describe("Blur classes", () => {
     expect(source).not.toMatch(/#[\da-f]{3,8}\b|\brgba?\(|\bhsla?\(/i);
 
     const host = mountHost(
-      <Blur variant="progressive" direction="bottom" gradientScrim>
+      <Blur variant="progressive" direction="bottom">
         Caption
       </Blur>,
     );
     const layers = host.querySelectorAll<HTMLElement>('[data-slot="blur-layer"]');
-    expect(layers.length).toBe(5);
+    expect(layers.length).toBe(6);
     for (const layer of layers) {
       const styleAttr = layer.getAttribute("style") ?? "";
       expect(styleAttr).toContain("transparent");
       expect(styleAttr).toContain("black");
       expect(styleAttr).not.toMatch(/#[\da-f]{3,8}\b|\brgba?\(|\bhsla?\(/i);
     }
+
+    const scrim = host.querySelector<HTMLElement>('[data-slot="blur-scrim"]')!;
+    expect(scrim).not.toBeNull();
+    const scrimStyle = scrim.getAttribute("style") ?? "";
+    expect(scrimStyle).toContain("var(--od-blur-scrim-mid)");
+    expect(scrimStyle).toContain("var(--od-blur-scrim-end)");
+    expect(scrimStyle).not.toMatch(/#[\da-f]{3,8}\b|\brgba?\(|\bhsla?\(/i);
   });
 });
 
@@ -131,9 +150,16 @@ describe("Blur behaviour and rendering", () => {
     expect(roots[1].getAttribute("data-slot")).toBe("hero-blur");
   });
 
-  it("renders backdrop variant with semantic surface, border, intensity classes and strength/disabled overrides", () => {
+  it("renders backdrop variant with v33 4/8/16px blur scale, bg-bg-0/65 tint, rounded-lg, border and overrides", () => {
+    expect(blurIntensities).toEqual({
+      sm: "backdrop-blur-[4px]",
+      md: "backdrop-blur-[8px]",
+      lg: "backdrop-blur-[16px]",
+    });
+
     const host = mountHost(
       <>
+        <Blur>Default md</Blur>
         <Blur intensity="sm">Small</Blur>
         <Blur intensity="lg" bordered={false}>
           Large borderless
@@ -144,25 +170,28 @@ describe("Blur behaviour and rendering", () => {
     );
 
     const items = host.querySelectorAll<HTMLElement>('[data-odui-component="blur"]');
-    expect(items[0].classList.contains(blurIntensities.sm)).toBe(true);
-    expect(items[0].classList.contains("bg-bg-0/70")).toBe(true);
+    expect(items[0].classList.contains("backdrop-blur-[8px]")).toBe(true);
+    expect(items[0].classList.contains("bg-bg-0/65")).toBe(true);
+    expect(items[0].classList.contains("rounded-lg")).toBe(true);
     expect(items[0].classList.contains("border")).toBe(true);
 
-    expect(items[1].classList.contains(blurIntensities.lg)).toBe(true);
-    expect(items[1].classList.contains("border")).toBe(false);
+    expect(items[1].classList.contains(blurIntensities.sm)).toBe(true);
+    expect(items[2].classList.contains(blurIntensities.lg)).toBe(true);
+    expect(items[2].classList.contains("border")).toBe(false);
 
-    expect(items[2].style.backdropFilter).toBe("blur(18px)");
-    expect(items[3].classList.contains("backdrop-blur-none")).toBe(true);
-    expect(items[3].getAttribute("data-disabled")).toBe("true");
+    expect(items[3].style.backdropFilter).toBe("blur(18px)");
+    expect(items[4].classList.contains("backdrop-blur-none")).toBe(true);
+    expect(items[4].getAttribute("data-disabled")).toBe("true");
   });
 
-  it("renders progressive multi-layer masked blur with clamped layer counts, directions, scrim, and foreground children", () => {
+  it("uses exact v33 6-layer progressive recipe without creating a Backdrop Root on the overlay", () => {
     const ref = createRef<HTMLDivElement>();
     const host = mountHost(
       <>
-        <Blur ref={ref} variant="progressive" direction="top" intensity="lg" layers={6} gradientScrim>
+        <Blur ref={ref} variant="progressive" direction="bottom">
           <strong>OpenDesign</strong>
         </Blur>
+        <Blur variant="progressive" direction="top" intensity="sm" gradientScrim={false} />
         <Blur variant="progressive" direction="left" layers={1} />
         <Blur variant="progressive" direction="right" layers={99} />
         <Blur variant="progressive" direction="bottom" disabled />
@@ -172,33 +201,61 @@ describe("Blur behaviour and rendering", () => {
     const roots = host.querySelectorAll<HTMLElement>('[data-odui-component="blur"]');
     expect(ref.current).toBe(roots[0]);
 
-    // First: 6 layers, lg (24px peak), top direction, gradientScrim, children layered in z-10
+    // First: exact v33 6-layer recipe (1/2/4/8/16/24px at 25->45 .. 75->100), default dark scrim,
+    // and NO backdrop-root triggers (isolation / clip-path / overflow-hidden) on the overlay itself
+    expect(roots[0].style.clipPath).toBe("");
+    expect(roots[0].classList.contains("isolate")).toBe(false);
+    expect(roots[0].classList.contains("overflow-hidden")).toBe(false);
+    expect(roots[0].classList.contains("pointer-events-none")).toBe(false);
+    expect(roots[1].classList.contains("pointer-events-none")).toBe(true);
     const firstLayers = roots[0].querySelectorAll<HTMLElement>('[data-slot="blur-layer"]');
     expect(firstLayers).toHaveLength(6);
-    expect(firstLayers[0].getAttribute("style")).toContain("linear-gradient(to top");
-    expect(firstLayers[5].style.backdropFilter).toBe("blur(24px)");
-    expect(roots[0].querySelector('[data-slot="blur-scrim"]')).not.toBeNull();
+    const expectedRecipe = [
+      ["blur(1px)", "linear-gradient(to bottom, transparent 25%, black 45%)"],
+      ["blur(2px)", "linear-gradient(to bottom, transparent 35%, black 55%)"],
+      ["blur(4px)", "linear-gradient(to bottom, transparent 45%, black 65%)"],
+      ["blur(8px)", "linear-gradient(to bottom, transparent 55%, black 75%)"],
+      ["blur(16px)", "linear-gradient(to bottom, transparent 65%, black 85%)"],
+      ["blur(24px)", "linear-gradient(to bottom, transparent 75%, black 100%)"],
+    ];
+    expectedRecipe.forEach(([blurVal, maskVal], idx) => {
+      expect(firstLayers[idx].style.backdropFilter).toBe(blurVal);
+      expect(firstLayers[idx].style.maskImage).toBe(maskVal);
+    });
+
+    const scrim = roots[0].querySelector<HTMLElement>('[data-slot="blur-scrim"]')!;
+    expect(scrim).not.toBeNull();
+    expect(scrim.style.backgroundImage).toBe(
+      "linear-gradient(to bottom, transparent 35%, var(--od-blur-scrim-mid) 65%, var(--od-blur-scrim-end))",
+    );
+
     const content = roots[0].querySelector<HTMLElement>('[data-slot="blur-content"]')!;
     expect(content).not.toBeNull();
     expect(content.classList.contains("relative")).toBe(true);
     expect(content.classList.contains("z-10")).toBe(true);
     expect(content.textContent).toBe("OpenDesign");
 
-    // Second: clamped min 2 layers, left direction, no children -> no blur-content wrapper
+    // Second: intensity="sm" scales 6-layer peak to 12px, direction="top", gradientScrim={false}
     const secondLayers = roots[1].querySelectorAll<HTMLElement>('[data-slot="blur-layer"]');
-    expect(secondLayers).toHaveLength(2);
-    expect(secondLayers[0].getAttribute("style")).toContain("linear-gradient(to left");
-    expect(roots[1].querySelector('[data-slot="blur-content"]')).toBeNull();
+    expect(secondLayers).toHaveLength(6);
+    expect(secondLayers[5].style.backdropFilter).toBe("blur(12px)");
+    expect(secondLayers[0].getAttribute("style")).toContain("linear-gradient(to top");
     expect(roots[1].querySelector('[data-slot="blur-scrim"]')).toBeNull();
+    expect(roots[1].querySelector('[data-slot="blur-content"]')).toBeNull();
 
-    // Third: clamped max 8 layers, right direction
+    // Third: clamped min 2 layers, left direction
     const thirdLayers = roots[2].querySelectorAll<HTMLElement>('[data-slot="blur-layer"]');
-    expect(thirdLayers).toHaveLength(8);
-    expect(thirdLayers[0].getAttribute("style")).toContain("linear-gradient(to right");
+    expect(thirdLayers).toHaveLength(2);
+    expect(thirdLayers[0].getAttribute("style")).toContain("linear-gradient(to left");
 
-    // Fourth: disabled sets backdropFilter to none
+    // Fourth: clamped max 8 layers, right direction
     const fourthLayers = roots[3].querySelectorAll<HTMLElement>('[data-slot="blur-layer"]');
-    expect(fourthLayers).toHaveLength(5);
-    expect(fourthLayers[4].style.backdropFilter).toBe("none");
+    expect(fourthLayers).toHaveLength(8);
+    expect(fourthLayers[0].getAttribute("style")).toContain("linear-gradient(to right");
+
+    // Fifth: disabled sets backdropFilter to none across all 6 layers
+    const fifthLayers = roots[4].querySelectorAll<HTMLElement>('[data-slot="blur-layer"]');
+    expect(fifthLayers).toHaveLength(6);
+    expect(fifthLayers[5].style.backdropFilter).toBe("none");
   });
 });

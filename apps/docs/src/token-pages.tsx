@@ -489,27 +489,41 @@ const FONT_FAMILIES = {
     name: 'Albert Sans',
     sample: 'Aa Bb Cc 0123456789 · 让设计意图清晰可见',
     sampleClass: 'font-product',
+    cssVar: 'var(--od-font-sans)',
     weights: [
-      { label: '常规', name: 'Regular', weight: 400, use: '正文与说明' },
-      { label: '中等', name: 'Medium', weight: 500, use: '按钮与标签' },
-      { label: '半粗', name: 'SemiBold', weight: 600, use: '标题与强调' },
+      { label: '常规', name: 'Regular', weight: 400, use: '正文、说明与长段文字' },
+      { label: '中等', name: 'Medium', weight: 500, use: '按钮、标签与重点信息' },
+      { label: '半粗', name: 'SemiBold', weight: 600, use: '标题、列表标题与强调内容' },
     ],
   },
-  mono: {
-    label: '等宽字体',
-    name: 'IBM Plex Mono',
+  numeric: {
+    label: '数字字体',
+    name: 'JetBrains Mono',
     sample: '0123456789 · var(--T2) · RiSearchLine',
     sampleClass: 'font-numeric',
+    cssVar: 'var(--od-font-mono)',
     weights: [
-      { label: '常规', name: 'Regular', weight: 400, use: '代码与变量名' },
-      { label: '中等', name: 'Medium', weight: 500, use: '数值与快捷键' },
+      { label: '中等', name: 'Medium', weight: 500, use: '金额、统计数据、编号与代码' },
+    ],
+  },
+  campaign: {
+    label: '活动运营字体',
+    name: 'DM Serif Text',
+    sample: 'Make Every Moment Matter.',
+    sampleClass: 'font-campaign',
+    cssVar: 'var(--od-font-display)',
+    weights: [
+      { label: '常规', name: 'Regular', weight: 400, use: '活动标题、运营海报与专题视觉' },
     ],
   },
 } as const;
 
+type FontFamilyKey = keyof typeof FONT_FAMILIES;
+const FONT_FAMILY_KEYS: FontFamilyKey[] = ['product', 'numeric', 'campaign'];
+
 export function TextPage() {
   const copy = useCopyAction();
-  const [familyKey, setFamilyKey] = useState<'product' | 'mono'>('product');
+  const [familyKey, setFamilyKey] = useState<FontFamilyKey>('product');
   const [previewWeight, setPreviewWeight] = useState<400 | 500 | 600>(400);
   const family = FONT_FAMILIES[familyKey];
 
@@ -524,16 +538,16 @@ export function TextPage() {
           <h2>字体家族</h2>
         </div>
         <div
-          className="page-mode-control inline-section"
+          className="page-mode-control inline-section wide"
           role="tablist"
           aria-label="字体用途"
           style={{
-            ['--seg-count' as string]: 2,
-            ['--mode-index' as string]: familyKey === 'mono' ? 1 : 0,
+            ['--seg-count' as string]: FONT_FAMILY_KEYS.length,
+            ['--mode-index' as string]: FONT_FAMILY_KEYS.indexOf(familyKey),
           }}
         >
           <span className="page-mode-indicator" aria-hidden="true" />
-          {(['product', 'mono'] as const).map((key) => (
+          {FONT_FAMILY_KEYS.map((key) => (
             <button
               key={key}
               type="button"
@@ -568,7 +582,7 @@ export function TextPage() {
                   className="od-btn ghost small"
                   onClick={() =>
                     copy(
-                      `font-family: ${familyKey === 'mono' ? 'var(--od-font-mono)' : 'var(--od-font-sans)'};\nfont-weight: ${item.weight};`,
+                      `font-family: ${family.cssVar};\nfont-weight: ${item.weight};${familyKey === 'numeric' ? '\nfont-variant-numeric: tabular-nums;' : ''}`,
                       `${family.name} ${item.weight}`,
                     )
                   }

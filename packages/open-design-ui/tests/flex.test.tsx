@@ -6,6 +6,7 @@ import { createRef } from "react";
 import { compile } from "tailwindcss";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import {
+  FLEX_SPACING_STEPS,
   Flex,
   flexGaps,
   type FlexAlign,
@@ -13,11 +14,30 @@ import {
   type FlexElement,
   type FlexGap,
   type FlexJustify,
+  type FlexSpacingStep,
   type FlexWrap,
 } from "../src/flex.js";
 import { cleanupMounted, mountHost } from "./mountHost.js";
 
-const GAPS: FlexGap[] = ["none", "xs", "sm", "md", "lg", "xl"];
+const GAPS: FlexGap[] = [
+  "none",
+  "xs",
+  "sm",
+  "md",
+  "lg",
+  "xl",
+  "1",
+  "2",
+  "3",
+  "4",
+  "5",
+  "6",
+  "7",
+  "8",
+  "9",
+  "10",
+  "11",
+];
 const DIRECTIONS: FlexDirection[] = ["horizontal", "vertical"];
 const ALIGNS: FlexAlign[] = ["start", "center", "end", "baseline", "stretch"];
 const JUSTIFIES: FlexJustify[] = ["start", "center", "end", "between", "around", "evenly"];
@@ -145,21 +165,55 @@ describe("Flex classes", () => {
 });
 
 describe("Flex behaviour", () => {
-  it("defaults to horizontal div flex container without forced gap", () => {
+  it("defaults to horizontal div flex container with md gap (--od-space-12 = 12px) and supports gap='none'", () => {
     const host = mountHost(
-      <Flex>
-        <span>A</span>
-        <span>B</span>
-      </Flex>,
+      <>
+        <Flex>
+          <span>A</span>
+          <span>B</span>
+        </Flex>
+        <Flex gap="none">
+          <span>C</span>
+        </Flex>
+      </>,
     );
-    const root = host.querySelector('[data-odui-component="flex"]')!;
+    const [root, noGap] = host.querySelectorAll('[data-odui-component="flex"]');
 
     expect(root.tagName).toBe("DIV");
     expect(root.getAttribute("data-direction")).toBe("horizontal");
     expect(root.classList.contains("flex")).toBe(true);
     expect(root.classList.contains("flex-row")).toBe(true);
     expect(root.classList.contains("min-w-0")).toBe(true);
+    expect(root.classList.contains(flexGaps.md)).toBe(true);
     expect(root.getAttribute("style")).toBeNull();
+
+    expect(noGap.classList.contains("gap-0")).toBe(true);
+  });
+
+  it("supports all 11 OpenDesign spacing tokens (1..11 mapped to --Spacing..--Spacing-11)", () => {
+    expect(FLEX_SPACING_STEPS).toHaveLength(11);
+    expect(FLEX_SPACING_STEPS.map((s) => s.px)).toEqual([2, 4, 6, 8, 10, 12, 18, 22, 26, 32, 40]);
+
+    const host = mountHost(
+      <>
+        {FLEX_SPACING_STEPS.map(({ step }) => (
+          <Flex key={step} gap={step as FlexSpacingStep}>
+            <span>{step}</span>
+          </Flex>
+        ))}
+        <Flex gap={["2", "11"]}>
+          <span>Tuple</span>
+        </Flex>
+      </>,
+    );
+
+    const nodes = host.querySelectorAll('[data-odui-component="flex"]');
+    FLEX_SPACING_STEPS.forEach(({ step, token }, index) => {
+      expect(nodes[index].classList.contains(`gap-(${token})`), `step ${step}`).toBe(true);
+    });
+    const tupleNode = nodes[FLEX_SPACING_STEPS.length];
+    expect(tupleNode.classList.contains("gap-x-(--Spacing-2)")).toBe(true);
+    expect(tupleNode.classList.contains("gap-y-(--Spacing-11)")).toBe(true);
   });
 
   it("resolves vertical precedence over direction and supports all alignment, justify, and wrap modes", () => {

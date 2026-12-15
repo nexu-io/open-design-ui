@@ -8,7 +8,15 @@ import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { Badge, type BadgeSize, type BadgeVariant } from "../src/badge.js";
 import { cleanupMounted, mountHost } from "./mountHost.js";
 
-const VARIANTS: BadgeVariant[] = ["danger", "brand", "success", "warning", "info", "neutral"];
+const VARIANTS: BadgeVariant[] = [
+  "inverted",
+  "danger",
+  "brand",
+  "success",
+  "warning",
+  "info",
+  "neutral",
+];
 const SIZES: BadgeSize[] = ["sm", "md"];
 
 afterEach(cleanupMounted);
@@ -41,6 +49,17 @@ function unresolved(candidates: string[]): string[] {
   return candidates.filter((candidate) => !css.includes(CSS.escape(candidate)));
 }
 
+function undefinedCssVars(candidates: string[]): string[] {
+  const tokensCss = readFileSync(path.join(SRC_DIR, "tokens.css"), "utf8");
+  const missing: string[] = [];
+  for (const candidate of candidates) {
+    for (const match of candidate.matchAll(/--[A-Za-z0-9-]+/g)) {
+      if (!tokensCss.includes(`${match[0]}:`)) missing.push(match[0]);
+    }
+  }
+  return missing;
+}
+
 describe("Badge classes", () => {
   it("emits only classes defined by the library stylesheet", () => {
     const emitted = new Set<string>();
@@ -67,6 +86,7 @@ describe("Badge classes", () => {
 
     expect(emitted.size).toBeGreaterThan(20);
     expect(unresolved([...emitted])).toEqual([]);
+    expect(undefinedCssVars([...emitted])).toEqual([]);
   });
 
   it("fails an undefined class so the stylesheet check is not vacuous", () => {
@@ -78,6 +98,40 @@ describe("Badge classes", () => {
 });
 
 describe("Badge behaviour and accessibility", () => {
+  it("defaults count badges to inverted 22x24px pill and dot badges to 12px Error red dot", () => {
+    const host = mountHost(
+      <>
+        <Badge count={8}>
+          <span>Messages</span>
+        </Badge>
+        <Badge dot>
+          <span>Notifications</span>
+        </Badge>
+      </>,
+    );
+    const [countWrap, dotWrap] = host.querySelectorAll('[data-odui-component="badge"]');
+    const countInd = countWrap.querySelector('[data-slot="badge-indicator"]')!;
+    const dotInd = dotWrap.querySelector('[data-slot="badge-indicator"]')!;
+
+    expect(countInd.getAttribute("data-variant")).toBe("inverted");
+    expect(countInd.classList.contains("bg-(--od-action)")).toBe(true);
+    expect(countInd.classList.contains("text-(--od-on-action)")).toBe(true);
+    expect(countInd.classList.contains("min-w-[22px]")).toBe(true);
+    expect(countInd.classList.contains("h-6")).toBe(true);
+    expect(countInd.classList.contains("px-[5px]")).toBe(true);
+    expect(countInd.classList.contains("py-px")).toBe(true);
+    expect(countInd.classList.contains("text-step-12")).toBe(true);
+    expect(countInd.classList.contains("font-medium")).toBe(true);
+    expect(countInd.classList.contains("border-2")).toBe(true);
+    expect(countInd.classList.contains("border-bg-0")).toBe(true);
+
+    expect(dotInd.getAttribute("data-variant")).toBe("danger");
+    expect(dotInd.classList.contains("bg-(--Error)")).toBe(true);
+    expect(dotInd.classList.contains("size-3")).toBe(true);
+    expect(dotInd.classList.contains("border-2")).toBe(true);
+    expect(dotInd.classList.contains("border-bg-0")).toBe(true);
+  });
+
   it("exposes data-odui-component and overridable data-slot in both wrapped and standalone modes", () => {
     const host = mountHost(
       <>
@@ -110,14 +164,12 @@ describe("Badge behaviour and accessibility", () => {
     );
 
     const standalone = [...host.querySelectorAll('[data-odui-component="badge"]')];
-    // 5 rendered: 8, 99, 99+, 9+, 0, plus the wrapped-zero container (total 6)
     expect(standalone).toHaveLength(6);
     expect(standalone[0].textContent).toBe("8");
     expect(standalone[1].textContent).toBe("99");
     expect(standalone[2].textContent).toBe("99+");
     expect(standalone[3].textContent).toBe("9+");
     expect(standalone[4].textContent).toBe("0");
-    // Wrapped zero still renders child, without indicator
     expect(standalone[5].querySelector('[data-testid="wrapped-zero"]')?.textContent).toBe("Inbox");
     expect(standalone[5].querySelector('[data-slot="badge-indicator"]')).toBeNull();
   });
@@ -141,8 +193,10 @@ describe("Badge behaviour and accessibility", () => {
     expect(indicator.getAttribute("data-dot")).toBe("true");
     expect(indicator.textContent).toBe("");
     expect(indicator.getAttribute("aria-hidden")).toBe("true");
-    expect(indicator.classList.contains("ring-2")).toBe(true);
-    expect(indicator.classList.contains("ring-bg-0")).toBe(true);
+    expect(indicator.classList.contains("border-2")).toBe(true);
+    expect(indicator.classList.contains("border-bg-0")).toBe(true);
+    expect(indicator.classList.contains("translate-x-[35%]")).toBe(true);
+    expect(indicator.classList.contains("-translate-y-[40%]")).toBe(true);
 
     expect(badges[1].getAttribute("data-dot")).toBe("true");
     expect(badges[2].getAttribute("data-dot")).toBe("true");
@@ -196,7 +250,6 @@ describe("Badge behaviour and accessibility", () => {
     expect(indicator.getAttribute("aria-label")).toBe("Online");
     expect(indicator.getAttribute("aria-hidden")).toBeNull();
 
-    // Non-finite standalone count renders nothing
     expect(host.querySelectorAll('[data-odui-component="badge"]')).toHaveLength(1);
   });
 });

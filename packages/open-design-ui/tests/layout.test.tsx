@@ -69,9 +69,9 @@ function collectClasses(host: HTMLElement): string[] {
 function assertPreviewStateParity(element: Element, label: string) {
   const classes = [...element.classList];
   const realPrefix = {
-    hover: ["hover:"],
+    hover: ["not-data-[released]:hover:", "hover:"],
     active: ["active:"],
-    focus: ["focus-visible:"],
+    focus: ["not-data-[pointer-focus]:focus-visible:", "focus-visible:"],
   };
 
   for (const [state, prefixes] of Object.entries(realPrefix)) {
@@ -81,7 +81,10 @@ function assertPreviewStateParity(element: Element, label: string) {
       .map((cls) => cls.slice(previewPrefix.length));
     const real = classes
       .filter((cls) => prefixes.some((prefix) => cls.startsWith(prefix)))
-      .map((cls) => cls.slice(cls.lastIndexOf(":") + 1));
+      .map((cls) => {
+        const matched = prefixes.find((prefix) => cls.startsWith(prefix))!;
+        return cls.slice(matched.length);
+      });
 
     expect([...preview].sort(), `${label} ${state}`).toEqual([...real].sort());
     expect(preview.length, `${label} ${state}`).toBeGreaterThan(0);
@@ -315,14 +318,14 @@ describe("LayoutSider collapse and resize", () => {
     const sider = host.querySelector<HTMLElement>('[data-slot="layout-sider"]')!;
     const trigger = sider.querySelector<HTMLButtonElement>('[data-slot="layout-sider-trigger"]')!;
 
-    expect(sider.style.width).toBe("64px");
+    expect(sider.style.width).toBe("60px");
     expect(sider.getAttribute("data-collapsed")).toBe("true");
     expect(trigger.querySelector('[data-testid="custom-icon"]')?.textContent).toBe("Toggle");
 
     act(() => trigger.click());
     expect(onCollapse).toHaveBeenCalledWith(false);
     // Still collapsed because controlled prop has not changed
-    expect(sider.style.width).toBe("64px");
+    expect(sider.style.width).toBe("60px");
   });
 
   it("resizes via keyboard ArrowLeft/ArrowRight/Home/End and clamps within minWidth/maxWidth", () => {
@@ -435,7 +438,7 @@ describe("LayoutSider collapse and resize", () => {
     // Collapsing hides resizer; expanding restores resized width
     const trigger = leftSider.querySelector<HTMLButtonElement>('[data-slot="layout-sider-trigger"]')!;
     act(() => trigger.click());
-    expect(leftSider.style.width).toBe("64px");
+    expect(leftSider.style.width).toBe("60px");
     expect(leftSider.querySelector('[role="separator"]')).toBeNull();
 
     act(() => trigger.click());
@@ -577,5 +580,157 @@ describe("LayoutSider collapse and resize", () => {
     expect(sider.style.width).toBe("300px");
     act(() => setMinWidthExternal(250));
     expect(sider.style.width).toBe("300px");
+  });
+
+  it("supports container-width responsive auto-collapse via collapseAt and ResizeObserver", () => {
+    const originalRO = globalThis.ResizeObserver;
+    let observerCallback: ResizeObserverCallback | null = null;
+    const disconnectSpy = vi.fn();
+
+    class MockResizeObserver {
+      constructor(cb: ResizeObserverCallback) {
+        observerCallback = cb;
+      }
+      observe = vi.fn();
+      unobserve = vi.fn();
+      disconnect = disconnectSpy;
+    }
+
+    globalThis.ResizeObserver = MockResizeObserver as unknown as typeof ResizeObserver;
+
+    try {
+      const onCollapse = vi.fn();
+      const host = mountHost(
+        <Layout data-testid="responsive-layout">
+          <Layout.Sider collapsible width={200} collapseAt={560} onCollapse={onCollapse}>
+            Nav
+          </Layout.Sider>
+          <Layout.Content as="div">Main</Layout.Content>
+        </Layout>,
+      );
+
+      const layout = host.querySelector('[data-testid="responsive-layout"]')!;
+      const sider = host.querySelector<HTMLElement>('[data-slot="layout-sider"]')!;
+      expect(sider.getAttribute("data-collapsed")).toBe("false");
+      expect(sider.style.width).toBe("200px");
+
+      // Shrink parent Layout below collapseAt -> collapses to v33 default 60px
+      act(() => {
+        observerCallback?.(
+          [
+            {
+              target: layout,
+              contentRect: { width: 520 } as DOMRectReadOnly,
+            } as unknown as ResizeObserverEntry,
+          ],
+          {} as ResizeObserver,
+        );
+      });
+      expect(sider.getAttribute("data-collapsed")).toBe("true");
+      expect(sider.style.width).toBe("60px");
+      expect(onCollapse).toHaveBeenLastCalledWith(true);
+
+      // Expand parent Layout above collapseAt -> restores 200px
+      act(() => {
+        observerCallback?.(
+          [
+            {
+              target: layout,
+              contentRect: { width: 700 } as DOMRectReadOnly,
+            } as unknown as ResizeObserverEntry,
+          ],
+          {} as ResizeObserver,
+        );
+      });
+      expect(sider.getAttribute("data-collapsed")).toBe("false");
+      expect(sider.style.width).toBe("200px");
+      expect(onCollapse).toHaveBeenLastCalledWith(false);
+
+      cleanupMounted();
+      expect(disconnectSpy).toHaveBeenCalledTimes(1);
+    } finally {
+      globalThis.ResizeObserver = originalRO;
+    }
+  });
+
+  it("collapses on drag past minWidth/2 or ArrowLeft at minWidth and restores last expanded width in double-left layout", () => {
+    function DoubleLeftShell() {
+      const [secondaryCollapsed, setSecondaryCollapsed] = useState(false);
+      return (
+        <Layout>
+          <Layout.Sider width={72} minWidth={44} maxWidth={160} resizable data-testid="primary-sider">
+            {secondaryCollapsed ? (
+              <button
+                type="button"
+                data-testid="unfold-secondary"
+                onClick={() => setSecondaryCollapsed(false)}
+              >
+                Unfold
+              </button>
+            ) : null}
+          </Layout.Sider>
+          <Layout.Sider
+            data-testid="secondary-sider"
+            collapsible
+            resizable
+            collapsed={secondaryCollapsed}
+            onCollapse={setSecondaryCollapsed}
+            collapsedWidth={0}
+            trigger={null}
+            width={200}
+            minWidth={120}
+            maxWidth={280}
+          >
+            Secondary
+          </Layout.Sider>
+          <Layout.Content as="div">Canvas</Layout.Content>
+        </Layout>
+      );
+    }
+
+    const host = mountHost(<DoubleLeftShell />);
+    const secondary = host.querySelector<HTMLElement>('[data-testid="secondary-sider"]')!;
+    const resizer = secondary.querySelector<HTMLDivElement>('[role="separator"]')!;
+
+    // Invisible at rest dual-hairline divider
+    expect(resizer.classList.contains("bg-transparent")).toBe(true);
+    expect(resizer.classList.contains("text-transparent")).toBe(true);
+    expect(resizer.querySelector('[data-slot="layout-sider-resizer-line"]')).toBeNull();
+
+    // Widen secondary to 240px first and verify data-released lifecycle on hover release
+    vi.spyOn(resizer, "matches").mockImplementation((sel) => sel === ":hover");
+    act(() => dispatchPointer(resizer, "pointerdown", { clientX: 200, button: 0, pointerId: 1 }));
+    expect(resizer.getAttribute("data-pointer-focus")).toBe("");
+    act(() => dispatchPointer(window, "pointermove", { clientX: 240, pointerId: 1 }));
+    act(() => dispatchPointer(window, "pointerup", { clientX: 240, pointerId: 1 }));
+    expect(secondary.style.width).toBe("240px");
+    expect(resizer.getAttribute("data-released")).toBe("");
+    act(() => {
+      resizer.dispatchEvent(new MouseEvent("pointerout", { bubbles: true, relatedTarget: null }));
+    });
+    expect(resizer.getAttribute("data-released")).toBeNull();
+
+    // Drag past minWidth/2 (60px): start 240 -> delta -190 => proposed 50 <= 60 => collapses to 0px
+    act(() => dispatchPointer(resizer, "pointerdown", { clientX: 240, button: 0, pointerId: 2 }));
+    act(() => dispatchPointer(window, "pointermove", { clientX: 50, pointerId: 2 }));
+    expect(secondary.getAttribute("data-collapsed")).toBe("true");
+    expect(secondary.style.width).toBe("0px");
+
+    // Click primary sider's unfold button -> restores previous 240px width
+    const unfold = host.querySelector<HTMLButtonElement>('[data-testid="unfold-secondary"]')!;
+    act(() => unfold.click());
+    expect(secondary.getAttribute("data-collapsed")).toBe("false");
+    expect(secondary.style.width).toBe("240px");
+
+    // Press Home to minWidth (120px), then ArrowLeft -> collapses cleanly
+    const restoredResizer = secondary.querySelector<HTMLDivElement>('[role="separator"]')!;
+    act(() => {
+      restoredResizer.dispatchEvent(new KeyboardEvent("keydown", { key: "Home", bubbles: true }));
+    });
+    expect(secondary.style.width).toBe("120px");
+    act(() => {
+      restoredResizer.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true }));
+    });
+    expect(secondary.getAttribute("data-collapsed")).toBe("true");
   });
 });

@@ -132,10 +132,38 @@ describe("DarkMode classes", () => {
   it("uses motion tokens that zero themselves under prefers-reduced-motion", () => {
     const host = mountHost(<DarkMode />);
     const btn = host.querySelector('[data-slot="dark-mode-option"]')!;
+    const indicator = host.querySelector('[data-slot="dark-mode-indicator"]')!;
     expect([...btn.classList]).toContain("duration-press");
-    expect(compileLibraryCss(["duration-press"])).toMatch(
-      /\.duration-press \{[\s\S]*?prefers-reduced-motion: reduce[\s\S]*?transition-duration: 0ms/,
+    expect([...btn.classList]).toContain("focus-visible:outline-ring");
+    expect([...indicator.classList]).toContain("duration-hover");
+    expect([...indicator.classList]).toContain("ease-standard");
+    expect(compileLibraryCss(["duration-press", "duration-hover"])).toMatch(
+      /\.duration-hover \{[\s\S]*?prefers-reduced-motion: reduce[\s\S]*?transition-duration: 0ms/,
     );
+  });
+
+  it("renders v33 theme-control sizing and animates sliding indicator across modes", () => {
+    const host = mountHost(<DarkMode defaultValue="system" />);
+    const root = host.querySelector<HTMLElement>('[data-slot="dark-mode"]')!;
+    const indicator = host.querySelector<HTMLElement>('[data-slot="dark-mode-indicator"]')!;
+    const radios = host.querySelectorAll<HTMLButtonElement>('[data-slot="dark-mode-option"]');
+
+    expect(root.classList.contains("p-1")).toBe(true);
+    expect(root.classList.contains("gap-0.5")).toBe(true);
+    expect(radios[0].classList.contains("w-8")).toBe(true);
+    expect(radios[0].classList.contains("h-7")).toBe(true);
+    expect(radios[0].classList.contains("text-text-0")).toBe(true);
+    expect(radios[1].classList.contains("text-text-muted")).toBe(true);
+
+    expect(indicator.classList.contains("bg-bg-0")).toBe(true);
+    expect(indicator.classList.contains("shadow-(--od-shadow-xs)")).toBe(true);
+    expect(indicator.style.transform).toBe("translateX(0px)");
+
+    act(() => radios[1].click());
+    expect(indicator.style.transform).toBe("translateX(34px)");
+
+    act(() => radios[2].click());
+    expect(indicator.style.transform).toBe("translateX(68px)");
   });
 });
 
@@ -332,8 +360,8 @@ describe("DarkMode behaviour and accessibility", () => {
     const host = mountHost(<DarkMode target="document" defaultValue="system" />);
     expect(document.documentElement.dataset.theme).toBe("dark");
     expect(writes).not.toContain("light");
-    const activeBtn = host.querySelector('[data-active]')!;
-    expect(activeBtn.classList.contains("shadow-(--od-shadow-xs)")).toBe(true);
+    const indicator = host.querySelector('[data-slot="dark-mode-indicator"]')!;
+    expect(indicator.classList.contains("shadow-(--od-shadow-xs)")).toBe(true);
     cleanupMounted();
 
     const disabledHost = mountHost(<DarkMode disabled data-preview-state="active" />);
