@@ -199,3 +199,11 @@ html[data-theme="dark"] .library-mark{filter:invert(1)}
     opacity: 1;
   }
 }
+
+#catalog-panel [data-preview-file^="composer-"] .home-hero__submit {
+  --home-hero-submit-bg: var(--asset-paper);
+  --home-hero-submit-fg: var(--asset-ink);
+  border-radius: 50%;
+  background: var(--home-hero-submit-bg);
+  color: var(--home-hero-submit-fg);
+}

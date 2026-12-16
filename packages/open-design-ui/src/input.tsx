@@ -82,8 +82,11 @@ export function Input({
               disabled={disabled || !onSend || !message.trim()}
               onClick={send}
               aria-label="发送"
+              className="size-9! shrink-0 rounded-full! border-0! bg-(--od-neutral-n0)! p-0! text-(--od-neutral-n11)!"
             >
-              ↑
+              <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+                <path d="M10 17V3M3 10l7-7 7 7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
             </Button>
           </div>
         </>
