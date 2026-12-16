@@ -858,7 +858,7 @@ strong,b{font-weight:600}
 .brand-model-hint{grid-column:1/-1;font-size:var(--T0);line-height:1.6;color:var(--foreground-secondary)}
 
 /* New component categories; keep legacy category and example button colors. */
-.catalog-tabs button[data-new="true"][aria-selected="true"]{background:var(--brand-solid);color:var(--B10)}
+.catalog-tabs button[data-selection="brand"][aria-selected="true"]{background:var(--brand-solid);color:var(--B10)}
 .catalog-layout .catalog-tabs{overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--border) transparent}
 @media(max-width:640px){
   .catalog-layout{grid-template-columns:minmax(0,1fr)}

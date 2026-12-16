@@ -192,6 +192,9 @@ const overview = { id: 'overview', label: '组件总览', isNew: true };
 const catalogItems = catalogGroups.flatMap((group) => group.items);
 const referenceCount = catalogItems.filter((item) => item.reference).length;
 const catalogTabs = [overview, ...catalogItems];
+// Selection follows sidebar order, including items in collapsed groups.
+const formIndex = catalogTabs.findIndex((item) => item.id === 'form');
+const brandTabs = new Set(formIndex < 0 ? [] : catalogTabs.slice(formIndex));
 const collapsedCatalogGroups = new Set();
 const usageIncludedInPreview = new Set(['typography', 'divider', 'flex', 'layout']);
 export const componentCount = catalogItems.length;
@@ -376,7 +379,7 @@ function panel(item) {
 function tabButton(item, active) {
   return `<button type="button" role="tab" id="catalog-tab-${item.id}" data-component-tab="${item.id}"${
     item.reference ? ' data-reference title="Ant Design 文档"' : ''
-  } data-new="${!!item.isNew}" aria-controls="catalog-panel" aria-selected="${active}" tabindex="${
+  } data-selection="${brandTabs.has(item) ? 'brand' : 'inverted'}" aria-controls="catalog-panel" aria-selected="${active}" tabindex="${
     active ? 0 : -1
   }">${
     item.showName ? `<span class="catalog-tab-name">${esc(item.name)}</span> ` : ''
