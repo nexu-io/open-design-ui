@@ -28,7 +28,7 @@ document.documentElement.dataset.theme=new URLSearchParams(location.search).get(
      if (appearance === 'system') updateAppearance();
    });
    updateAppearance();
- 
+
 new ResizeObserver(()=>{if(parent!==window)parent.postMessage({type:'od-component-preview',message:'深色模式 · 可交互预览',previewHeight:document.querySelector('.demo').offsetHeight},location.origin)}).observe(document.querySelector('.demo'));
 })();
 }
