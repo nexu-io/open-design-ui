@@ -8,7 +8,7 @@ export interface ComponentExample {
   title: string;
   description?: string;
   code: string;
-  Demo: () => ReactNode;
+  Demo: (props: { assetBase?: string }) => ReactNode;
   /** 'center' = centered flex stage; 'block' = full-width padded stage; 'bleed' = tight-padded full-width stage for photographic media. */
   stage?: ExampleStageLayout;
 }

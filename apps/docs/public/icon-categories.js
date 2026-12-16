@@ -1,0 +1,1 @@
+export const categories={all:'全部',Arrows:'箭头',Buildings:'建筑',Business:'商务',Communication:'通信',Design:'设计',Development:'开发',Device:'设备',Document:'文档',Editor:'编辑器',Finance:'金融',Food:'食物','Game & Sports':'游戏与运动','Health & Medical':'健康与医疗',Logos:'标志',Map:'地图',Media:'媒体',System:'系统','User & Faces':'用户与表情',Weather:'天气',Others:'其他'};

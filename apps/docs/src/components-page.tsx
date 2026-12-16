@@ -1,10 +1,11 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ComponentType } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState, type ComponentType } from 'react';
 import registry from 'open-design-ui/registry.json';
-import { CodeBlock, highlightTsx } from './code-block';
+import { ExampleCode } from './example-code';
+import { CodeBlock } from './code-block';
 import { useCopyFeedback } from './copy-button';
 import { componentDocs, type ComponentExample } from './examples';
 import { DocIcon } from './icons';
-import { DocLink } from './navigation';
+import { DocLink, withBase } from './navigation';
 
 const IconsPage = lazy(() => import('./icons-page'));
 
@@ -54,7 +55,14 @@ export const CATALOG_GROUPS: readonly CatalogGroup[] = [
   },
   {
     title: '数据录入',
-    items: [{ id: 'slider', name: 'Slider', label: '滑块', brandActive: true }],
+    items: [
+      { id: 'cascader', name: 'Cascader', label: '级联选择', brandActive: true },
+      { id: 'checkbox', name: 'Checkbox', label: '多选框', brandActive: true },
+      { id: 'color-picker', name: 'ColorPicker', label: '颜色选择器', brandActive: true },
+      { id: 'date-picker', name: 'DatePicker', label: '日期选择框', brandActive: true },
+      { id: 'input', name: 'Input', label: '输入框', brandActive: true },
+      { id: 'slider', name: 'Slider', label: '滑块', brandActive: true },
+    ],
   },
   {
     title: '数据展示',
@@ -72,6 +80,11 @@ export const CATALOG_GROUPS: readonly CatalogGroup[] = [
     title: 'OpenDesign',
     items: [
       { id: 'dark-mode', name: 'DarkMode', label: '深色模式' },
+      { id: 'canvas-dock', name: 'CanvasDock', label: '画布工具栏', brandActive: true },
+      { id: 'rail-recent-menu', name: 'RailRecentMenu', label: '操作菜单', brandActive: true },
+      { id: 'tabs-sliding', name: 'TabsSliding', label: '滑动标签', brandActive: true },
+      { id: 'thinking-status', name: 'ThinkingStatus', label: '思考中', brandActive: true },
+      { id: 'task-progress', name: 'TaskProgress', label: '任务进度', brandActive: true },
       { id: 'bend-slider', name: 'BendSlider', label: '弹性滑块' },
     ],
   },
@@ -87,7 +100,7 @@ function ExampleCard({
   const [resetKey, setResetKey] = useState(0);
   const notify = useCopyFeedback();
   const { title, description, code, Demo, stage = 'center' } = example;
-  const highlightedCode = useMemo(() => (code ? highlightTsx(code) : null), [code]);
+
 
   const copyCode = async () => {
     if (!code) return;
@@ -121,29 +134,10 @@ function ExampleCard({
       {description ? <p className="sample-description">{description}</p> : null}
       <div className="sample-card">
         <div className={stageClassName} key={resetKey}>
-          <Demo />
+          <Demo assetBase={withBase('/').replace(/\/$/, '')} />
         </div>
         {code ? (
-          <div className="sample-code">
-            <pre tabIndex={0}>
-              <code>{highlightedCode}</code>
-            </pre>
-            <button
-              type="button"
-              className="sample-copy"
-              aria-label={`复制 ${title} 代码`}
-              onClick={copyCode}
-            >
-              <DocIcon name="file-copy-line" size={15} />
-            </button>
-            <details>
-              <summary>
-                <span className="open-code">查看代码</span>
-                <span className="close-code">收起代码</span>
-                <DocIcon name="arrow-down-s-line" size={14} />
-              </summary>
-            </details>
-          </div>
+          <ExampleCode title={title} code={code} copyCode={copyCode} />
         ) : null}
       </div>
     </article>

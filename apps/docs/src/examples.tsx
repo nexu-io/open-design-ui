@@ -1,3 +1,4 @@
+import { extendedDocs } from './examples/extended';
 import { dataAndNavigationDocs } from './examples/data-and-navigation';
 import { generalAndFeedbackDocs } from './examples/general-and-feedback';
 import { layoutAndOpenDesignDocs } from './examples/layout-and-opendesign';
@@ -7,10 +8,20 @@ export type { ComponentDocs, ComponentExample, ExampleStageLayout } from './exam
 
 /**
  * Explicit registry-keyed map checked by `packages/open-design-ui/scripts/check.mjs`.
- * Every component renders real `open-design-ui/*` controls in the OpenDesign v33
+ * Every component renders real `open-design-ui/*` controls in the OpenDesign
  * example-card organization (Chinese section headings, per-card reset + TSX code).
  */
 export const componentDocs: Record<string, ComponentDocs> = {
+  'cascader': extendedDocs['cascader'],
+  'checkbox': extendedDocs['checkbox'],
+  'date-picker': extendedDocs['date-picker'],
+  'color-picker': extendedDocs['color-picker'],
+  'input': extendedDocs['input'],
+  'canvas-dock': extendedDocs['canvas-dock'],
+  'rail-recent-menu': extendedDocs['rail-recent-menu'],
+  'tabs-sliding': extendedDocs['tabs-sliding'],
+  'thinking-status': extendedDocs['thinking-status'],
+  'task-progress': extendedDocs['task-progress'],
   button: generalAndFeedbackDocs.button,
   'icon-button': generalAndFeedbackDocs['icon-button'],
   slider: generalAndFeedbackDocs.slider,

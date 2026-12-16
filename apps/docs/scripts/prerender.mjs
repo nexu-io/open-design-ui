@@ -3,6 +3,7 @@ import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { build } from 'vite';
+import { componentHref, componentIndex, componentsPage } from '../public/component-library.js';
 
 const docsRoot = fileURLToPath(new URL('..', import.meta.url));
 const distDir = path.join(docsRoot, 'dist');
@@ -75,10 +76,29 @@ async function main() {
 
     assert.ok(Array.isArray(PRERENDER_ROUTES) && PRERENDER_ROUTES.length > 0, 'PRERENDER_ROUTES must be non-empty');
 
-    for (const route of PRERENDER_ROUTES) {
-      const rendered = render(route.path);
+    const shell = await readFile(path.join(docsRoot, 'src/catalog-shell.html'), 'utf8');
+    const links = shell.match(/<link rel="stylesheet"[^>]+>/g).join('\n');
+    const body = shell.match(/<body[^>]*>([\s\S]*?)<\/body>/)[1];
+    const routes = new Map(PRERENDER_ROUTES.map(route => [route.path, route]));
+    for (const item of componentIndex) {
+      const path = componentHref(item.id);
+      routes.set(path, { path, title: item.label + ' · OpenDesign 组件库', description: item.desc });
+    }
+
+    for (const route of routes.values()) {
+      const legacy = ['/guide', '/components/icon-button'].includes(route.path);
+      const isCatalog = route.path === '/' || route.path.startsWith('/components');
+      const preview = isCatalog && !legacy ? componentsPage(new URL(route.path, 'https://localhost')) : '';
+      const rendered = legacy ? render(route.path) : {
+        ...route,
+        html: body.replace('<div id="component-library"></div>', () => '<div id="component-library">' + preview + '</div>'),
+      };
       assert.ok(rendered.html && rendered.html.includes('<main'), `Empty SSR render for route ${route.path}`);
-      const pageHtml = injectPage(template, route.path, rendered);
+      const pageTemplate = legacy ? template : template
+        .replace('</head>', () => links + '</head>')
+        .replace('<body>', '<body class="component-site">')
+        .replace(' data-od-ui', '');
+      const pageHtml = injectPage(pageTemplate, route.path, rendered);
       const outPath =
         route.path === '/'
           ? path.join(distDir, 'index.html')
@@ -88,7 +108,7 @@ async function main() {
     }
 
     const siteUrl = process.env.SITE_URL || 'https://ui.open-design.ai';
-    await writeFile(path.join(distDir, 'sitemap.xml'), buildSitemap(PRERENDER_ROUTES, siteUrl), 'utf8');
+    await writeFile(path.join(distDir, 'sitemap.xml'), buildSitemap([...routes.values()], siteUrl), 'utf8');
 
     // Only GitHub Pages uses 404.html fallback (write empty shell template so client routes cleanly without mismatch);
     // Cloudflare Pages serves static route HTML natively with 200 and falls back to index.html when 404.html is absent.
@@ -96,7 +116,7 @@ async function main() {
       await writeFile(path.join(distDir, '404.html'), template, 'utf8');
     }
 
-    console.log(`Prerendered ${PRERENDER_ROUTES.length} static routes + sitemap.xml in apps/docs/dist`);
+    console.log(`Prerendered ${routes.size} static routes + sitemap.xml in apps/docs/dist`);
   } finally {
     await rm(ssrTmpDir, { recursive: true, force: true });
   }

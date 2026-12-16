@@ -1,0 +1,187 @@
+.component-site{--library-header-height:64px}
+.component-site #toast{left:50%}
+.library-header{
+  position:sticky;inset-block-start:0;z-index:20;background:var(--page);
+  border-block-end:1px solid var(--border-subtle)
+}
+.library-header-inner,.library-main{
+  max-inline-size:1440px;margin-inline:auto;padding-inline:var(--Spacing-10)
+}
+.library-header-inner{
+  display:flex;align-items:center;justify-content:space-between;gap:var(--Spacing-7);
+  min-block-size:var(--library-header-height)
+}
+.library-home,.library-tools{display:flex;align-items:center;gap:var(--Spacing-6)}
+.library-home{flex:none;font-weight:600}
+.library-mark{display:block}
+html[data-theme="dark"] .library-mark{filter:invert(1)}
+.library-tools .search-trigger{
+  min-inline-size:204px;background:var(--shell);color:var(--foreground-secondary)
+}
+.library-tools .search-trigger:hover{background:var(--card);border-color:var(--border-hover)}
+.library-tools .theme-control button{inline-size:32px;block-size:28px}
+.library-tools .theme-indicator{
+  inset:var(--Spacing-2) auto auto var(--Spacing-2);width:32px;height:28px
+}
+.library-main{padding-block:var(--Spacing-10) calc(var(--Spacing-11) * 2)}
+.library-main .catalog-layout{grid-template-columns:216px minmax(0,1fr)}
+.library-main .catalog-rail{
+  top:calc(var(--library-header-height) + var(--Spacing-10));
+  max-height:calc(100dvh - var(--library-header-height) - var(--Spacing-10) * 2);
+  padding:var(--Spacing-5);background:var(--shell);
+  border:0;border-radius:var(--r3)
+}
+.library-main .catalog-layout:not(.foundations) .catalog-rail{padding-block:0}
+.library-main .catalog-tabs{padding-inline-end:0}
+.library-main .catalog-tabs[role=tablist]{
+  padding-block:var(--Spacing-5);scroll-padding-block:32px;scrollbar-width:none
+}
+.library-main .catalog-tabs[role=tablist]::-webkit-scrollbar{display:none}
+.catalog-rail[data-more-above]::before,.catalog-rail[data-more-below]::after{
+  content:'';position:absolute;inset-inline:0;height:32px;pointer-events:none;z-index:2;
+  background:color-mix(in srgb,var(--shell) 75%,transparent);
+  -webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);
+  mask-image:linear-gradient(var(--fade-direction),black,transparent)
+}
+.catalog-rail[data-more-above]::before{top:0;--fade-direction:to bottom;border-radius:var(--r3) var(--r3) 0 0}
+.catalog-rail[data-more-below]::after{bottom:0;--fade-direction:to top;border-radius:0 0 var(--r3) var(--r3)}
+.library-main .catalog-tabs button[role=tab]{white-space:normal;overflow-wrap:anywhere}
+.library-main .catalog-overview-card{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.library-main .catalog-overview-card h4 span{display:inline-block}
+.catalog-doc-mark{flex:none;color:var(--foreground-secondary);font-size:var(--T0);border:1px solid var(--border);border-radius:var(--r1);padding:1px 5px}
+/* The stage owns vertical spacing, including for nested standalone demos. */
+#catalog-panel .sample-stage,
+#catalog-panel #catalog-popover-triggers .sample-stage{padding-block:var(--Spacing-11);min-block-size:0}
+#preview-menu .od-preview-body > .entry-nav-rail__recent-menu{
+  position:relative;inset:auto!important;transform:none
+}
+/* Match the dropdown theme even when scoped previews drop nested @supports. */
+.catalog-dom-preview .entry-nav-rail__recent-menu button:hover:not(:disabled,.is-danger),
+.component-recent-menu.dropdown-popup button:hover:not(:disabled,.is-danger){
+  background:var(--component);
+  color:var(--foreground)
+}
+#catalog-panel .sample-stage > .catalog-dropdown-preview,
+#catalog-panel .catalog-dom-preview > .od-preview-body,
+#catalog-panel .catalog-dom-preview > .od-preview-body > :is(main.demo,.bend-demo){
+  padding-block:0;min-height:0
+}
+#catalog-panel .catalog-dom-preview > .od-preview-body > main.demo > :first-child{margin-block-start:0}
+#catalog-panel .catalog-dom-preview > .od-preview-body > main.demo > :last-child{margin-block-end:0}
+#preview-color-picker .cp-trigger:hover,
+#preview-color-picker .cp-trigger:has(+ .cp-panel:popover-open){
+  outline:1px solid #494949;outline-offset:2px
+}
+.catalog-dom-preview{display:block;position:relative;isolation:isolate;contain:layout style;min-width:0;width:100%;overflow:visible}
+.library-main .catalog-tabs [role=tab] .catalog-tab-label{white-space:nowrap}
+.library-main #catalog-panel{scroll-margin-block-start:var(--library-header-height)}
+.library-main #catalog-panel:focus{outline:none}
+.catalog-mobile-toggle{display:none}
+#search-results .search-result small{color:var(--foreground-secondary)}
+#search-results .search-result.selected{background:var(--component)}
+#search-results .search-empty{padding:var(--Spacing-8);color:var(--foreground-secondary)}
+@media(max-width:850px){
+  .library-header-inner,.library-main{padding-inline:var(--Spacing-7)}
+  .library-main .catalog-layout{grid-template-columns:170px minmax(0,1fr)}
+}
+@media(max-width:680px){
+  .component-site{--library-header-height:56px}
+  .library-header-inner,.library-main{padding-inline:var(--Spacing-6)}
+  .library-brand,.library-tools .search-trigger span,.library-tools .search-trigger kbd{display:none}
+  .library-home,.library-tools{gap:var(--Spacing-4)}
+  .library-tools .search-trigger{min-inline-size:0;padding:var(--Spacing-4)}
+  .library-main{padding-block-start:var(--Spacing-6)}
+  .catalog-mobile-toggle{display:inline-flex;margin-block-end:var(--Spacing-7)}
+  .library-main .catalog-layout{grid-template-columns:minmax(0,1fr)}
+  .library-main .catalog-rail{position:relative;top:auto;max-height:none}
+  .library-main .catalog-tabs{max-height:min(40dvh,320px)}
+  .catalog-mobile-toggle[aria-expanded="false"] + #component-library .catalog-rail{display:none}
+  .catalog-mobile-toggle[aria-expanded="true"] .catalog-group-chevron{transform:rotate(180deg)}
+}
+
+.library-header-inner{gap:16px}
+.library-sections{
+  display:flex;align-items:center;gap:20px;margin-inline-end:auto;
+  padding-inline-start:16px;border-inline-start:1px solid var(--border-subtle);
+  white-space:nowrap;font-size:var(--T2);line-height:18px
+}
+.library-sections a{position:relative;color:var(--foreground-secondary);font-weight:500}
+.library-sections a::before{content:"";position:absolute;inset:-11px -4px}
+.library-sections a:hover,.library-sections a[aria-current]{color:var(--foreground)}
+.library-sections a[aria-current]{font-weight:600}
+.library-sections a[aria-current]::after{
+  content:"";position:absolute;inset:auto 0 calc(8px - var(--library-header-height) / 2);
+  height:2px;border-radius:2px;background:currentColor
+}
+.foundations .catalog-tabs a{padding:8px 12px;border-radius:var(--r2);font-weight:500}
+.foundations .catalog-tabs a:hover{background:var(--component)}
+.foundations .catalog-tabs a[aria-current]{background:var(--inverted);color:var(--on-inverted)}
+.foundations #catalog-panel{min-width:0}
+.foundations .page-header{padding:0}
+.foundations .page-header h1{font-size:20px;font-weight:600}
+@media(max-width:680px){
+  .library-header-inner,.library-sections{gap:12px}
+  .library-sections{padding:0;border:0}
+  .library-tools .search-trigger{width:32px;height:32px;justify-content:center;padding:0}
+}
+@media(max-width:380px){
+  .library-header-inner{padding-inline:8px;gap:6px}
+  .library-sections{font-size:13px;gap:10px}
+  .library-tools{gap:4px}
+  .library-tools .theme-control button,.library-tools .theme-indicator{width:26px;inline-size:26px}
+}
+
+.catalog-dom-preview .breadcrumb-demo .breadcrumb-trail{
+  color:var(--foreground-secondary);
+  font-size:13px;
+  font-weight:400
+}
+.catalog-dom-preview[data-theme="dark"] .breadcrumb-demo .breadcrumb-trail{color:#a3a3a3}
+.breadcrumb-demo .breadcrumb-trail .breadcrumb-label{
+  font:inherit;color:inherit;padding:0;border:0;background:transparent
+}
+.breadcrumb-demo .breadcrumb-trail button.breadcrumb-label{cursor:pointer}
+.breadcrumb-demo .breadcrumb-trail .breadcrumb-label:is(:hover,:focus-visible),
+.breadcrumb-demo .breadcrumb-trail [aria-current="page"],
+.breadcrumb-demo .breadcrumb-trail .dropdown-trigger[aria-expanded="true"]{color:var(--foreground)}
+.breadcrumb-demo .breadcrumb-trail [aria-current="page"],
+.breadcrumb-demo .breadcrumb-trail .dropdown-trigger[aria-expanded="true"]{font-weight:500}
+
+/* Breadcrumbs keep a text-only trigger. The checkmark identifies the current option. */
+.breadcrumb-trail .dropdown-example-menu > .dropdown-trigger:is(:hover,:focus-visible,[aria-expanded="true"]){
+  color:var(--foreground);
+  background:transparent;
+  box-shadow:none;
+  border:0
+}
+.breadcrumb-trail .dropdown-popup button[aria-checked="true"]:not(:hover,:focus-visible){
+  background:transparent
+}
+.breadcrumb-trail .dropdown-popup button:hover:not(:disabled){
+  background:var(--component);
+  color:var(--foreground)
+}
+
+/* Only the stage supplies the 40px outer spacing. Keep the gap between tabs and content. */
+#catalog-panel .od-tabs-body{padding:0}
+#catalog-panel .od-tabs-body > [role=tabpanel],
+#catalog-panel .od-tabs-long-content{min-height:0;padding-block:0;margin-block:0}
+#catalog-panel .od-tabs{row-gap:32px}
+#catalog-panel .od-tabs[data-sticky] > .od-tabs-header{top:var(--library-header-height)}
+
+/* Match the shared dropdown when a preview supplies its own trigger or popup. */
+#catalog-panel .dropdown-example-menu > button[aria-expanded="true"],
+#catalog-panel .od-entry:not(.od-cascader-field) .od-field:has([role="combobox"][aria-expanded="true"]),
+#catalog-panel .od-cascader-field .od-options,
+#catalog-panel .component-project-row button[aria-expanded="true"],
+#catalog-panel .entry-nav-rail__recent-more[aria-expanded="true"]{
+  border-color:transparent;
+  box-shadow:none
+}
+#catalog-panel :is(.dropdown-popup,.entry-nav-rail__recent-menu,.plus-menu__popup,.plus-menu__flyout,.plus-menu__detail),
+.component-site .component-recent-menu.dropdown-popup{box-shadow:none}
+
+/* Let the preview stage show through around the composer card. */
+#catalog-panel [data-preview-file^="composer-"] > .od-preview-body {
+  background: transparent;
+}
