@@ -448,6 +448,7 @@ export const layoutAndOpenDesignDocs: Record<
     examples: [
       {
         id: 'dark-mode-switcher',
+        catalogId: 'catalog-dark-mode-example',
         title: '切换外观',
         description:
           '使用滑动胶囊 <DarkMode> 驱动局部主题预览卡片，实时对比浅色、深色与跟随系统外观。',
@@ -490,6 +491,7 @@ export const layoutAndOpenDesignDocs: Record<
     examples: [
       {
         id: 'bend-slider-interactive',
+        catalogId: 'catalog-bend-slider-example',
         title: '弹性滑块 · 交互预览',
         description:
           '全宽 61 刻度标尺随圆形手柄拖动产生弹性弯曲，松手后阻尼弹簧平滑回落。',

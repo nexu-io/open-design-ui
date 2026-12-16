@@ -71,6 +71,7 @@ export const dataAndNavigationDocs: Record<
     examples: [
       {
         id: 'avatar-basic',
+        catalogId: 'catalog-avatar-basic',
         title: '基础用法',
         description: '支持人像照片、首字母字符、图标与图片加载失败自动回退。',
         Demo: AvatarBasicDemo,
@@ -78,6 +79,7 @@ export const dataAndNavigationDocs: Record<
       },
       {
         id: 'avatar-sizes',
+        catalogId: 'catalog-avatar-size',
         title: '大小和形状',
         description:
           '提供圆形与圆角方形两种外观，以及 xl（56px）、lg（48px）、md（40px）、sm（32px）、xs（24px）五档尺寸。',
@@ -86,6 +88,7 @@ export const dataAndNavigationDocs: Record<
       },
       {
         id: 'avatar-group',
+        catalogId: 'catalog-avatar-group',
         title: '头像组',
         description: '通过 AvatarGroup 的 max 属性重叠排布并折叠多余成员，点击 +N 弹出其余成员名单。',
         Demo: AvatarGroupDemo,
@@ -93,6 +96,7 @@ export const dataAndNavigationDocs: Record<
       },
       {
         id: 'avatar-trigger',
+        catalogId: 'catalog-avatar-trigger',
         title: '交互按钮',
         description: '使用 triggerMode="badge"（右下角相机徽标）或 triggerMode="mask"（悬停遮罩）触发头像编辑操作。',
         Demo: AvatarTriggerDemo,
@@ -100,6 +104,7 @@ export const dataAndNavigationDocs: Record<
       },
       {
         id: 'avatar-autofit',
+        catalogId: 'catalog-avatar-fit',
         title: '自动调整文字大小',
         description: '当字符长度超过两个字时，组件自动按容器尺寸缩放字号以完整展示文本。',
         Demo: AvatarAutoFitDemo,
@@ -138,6 +143,7 @@ export const dataAndNavigationDocs: Record<
     examples: [
       {
         id: 'badge-counter-dot',
+        catalogId: 'catalog-badge-example',
         title: '数字徽标和提示圆点',
         description: '输入未读数量或切换提示圆点，预览右上角徽标数与红点状态。',
         Demo: BadgeInteractiveDemo,
@@ -174,6 +180,7 @@ export const dataAndNavigationDocs: Record<
     examples: [
       {
         id: 'popover-placements',
+        catalogId: 'catalog-popover-placement',
         title: '位置',
         description: '支持上、下、左、右及首尾对齐共 12 个方向，点击对应方位弹出无描边柔和阴影气泡卡片。',
         Demo: PopoverPlacementsDemo,
@@ -181,6 +188,7 @@ export const dataAndNavigationDocs: Record<
       },
       {
         id: 'popover-triggers',
+        catalogId: 'catalog-popover-triggers',
         title: '触发元素与尺寸',
         description: '使用 variant="hint" 呈现深色提示气泡，支持默认 38px / 迷你 30px 尺寸、悬停或点击触发及多种触发元素。',
         Demo: PopoverTriggersAndSizeDemo,

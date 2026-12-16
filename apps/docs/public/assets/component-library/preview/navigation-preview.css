@@ -1,3 +1,0 @@
-/* Preserve the supplied rail geometry and its original app-shell background. */
-html,body{margin:0;min-height:0;overflow-x:hidden}
-.navigation-preview{background:var(--veil-page);padding:0}

@@ -1,7 +1,33 @@
 import {libraryIcons} from './icon-data.js';
 export {libraryIcons};
 const esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const iconURL=item=>`/assets/icons/${item.name}.svg`;
+let spritePromise;
+function loadSprite() {
+  if (!spritePromise) {
+    spritePromise = fetch('/assets/remixicon.symbol.svg')
+      .then((res) => {
+        if (!res.ok) throw new Error('Failed to load icon sprite');
+        return res.text();
+      })
+      .then((svgText) => new DOMParser().parseFromString(svgText, 'image/svg+xml'));
+  }
+  return spritePromise;
+}
+async function downloadIconSvg(name) {
+  const doc = await loadSprite();
+  const symbol = doc.getElementById('ri-' + name);
+  if (!symbol) return;
+  const viewBox = symbol.getAttribute('viewBox') || '0 0 24 24';
+  const content = `<!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->\n<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="${viewBox}" fill="currentColor">${symbol.innerHTML}</svg>\n`;
+  const url = URL.createObjectURL(new Blob([content], { type: 'image/svg+xml;charset=utf-8' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `${name}.svg`;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
 const labels={all:'全部',line:'线性',fill:'面性',other:'其他'};
 import {categories} from './icon-categories.js';
 import {categoryMenu} from './assets/component-library/category-menu.js';
@@ -28,7 +54,7 @@ export function iconsPage() {
   <p id="icon-result-count" class="icon-result-count" aria-live="polite"></p>
   <div id="icon-library-grid" class="icon-library-results"></div>
   <div id="icon-library-sentinel" class="icon-library-sentinel" aria-hidden="true"></div>
-  <p class="icon-attribution">图标来自 Remix Icon 4.9.1，保留原始名称与矢量路径。<a href="/assets/icons/NOTICE.txt" download>来源说明</a></p>`;
+  <p class="icon-attribution">图标来自 Remix Icon 4.9.1，保留原始名称与矢量路径。<a href="/remix-icon-LICENSE.txt" download>来源说明</a></p>`;
 }
 
 export function unmountIcons() {
@@ -64,7 +90,7 @@ export function mountIcons(root = document) {
           : '<div class="icon-library-grid"></div>');
         group.grid = group.label ? results.lastElementChild.lastElementChild : results.lastElementChild;
       }
-      group.grid.insertAdjacentHTML('beforeend', batch.map(item => `<article class="library-icon-card"><a class="library-icon-download" href="${iconURL(item)}" download="${item.name}.svg" aria-label="下载 ${item.name} SVG"><span class="library-glyph" aria-hidden="true">&#x${item.code};</span><span class="library-icon-name">${item.name}</span><span class="library-download-label">下载 SVG ↓</span></a></article>`).join(''));
+      group.grid.insertAdjacentHTML('beforeend', batch.map(item => `<article class="library-icon-card"><a class="library-icon-download" href="#icon-${item.name}" data-download-icon="${item.name}" aria-label="下载 ${item.name} SVG"><span class="library-glyph" aria-hidden="true">&#x${item.code};</span><span class="library-icon-name">${item.name}</span><span class="library-download-label">下载 SVG ↓</span></a></article>`).join(''));
       shown += batch.length;
       remaining -= batch.length;
       if (!remaining) break;
@@ -125,6 +151,12 @@ export function mountIcons(root = document) {
     update();
   });
   results.addEventListener('click', event => {
+    const download = event.target.closest('[data-download-icon]');
+    if (download) {
+      event.preventDefault();
+      void downloadIconSvg(download.dataset.downloadIcon);
+      return;
+    }
     if (!event.target.closest('[data-reset-icon-search]')) return;
     query = search.value = '';
     category = 'all';

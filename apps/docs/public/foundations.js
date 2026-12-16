@@ -60,7 +60,7 @@ function sourceSection() {
     'source',
     '来源文件',
     '下载与页面展示一致的最新变量数据，可按模式单独下载。',
-    `<div class="source-list">${groups.flatMap((group) => Object.entries(collections[group.id]).map(([key, obj]) => `<a class="source-file" href="/source-tokens/${group.id}-${key}.tokens.json" download><div>${icon('ecd5')}<span>${group.title} · ${key === 'default' ? '默认模式' : key === 'dark' ? '深色模式' : '浅色模式'}<small>${esc(obj.$extensions['com.figma.modeName'])}.tokens.json</small></span></div><span>下载 ${icon('ec54')}</span></a>`)).join('')}</div>`,
+    `<div class="source-list">${groups.flatMap((group) => Object.entries(collections[group.id]).map(([key, obj]) => `<a class="source-file" href="#source-${group.id}-${key}" data-source-group="${group.id}" data-source-mode="${key}"><div>${icon('ecd5')}<span>${group.title} · ${key === 'default' ? '默认模式' : key === 'dark' ? '深色模式' : '浅色模式'}<small>${esc(obj.$extensions['com.figma.modeName'])}.tokens.json</small></span></div><span>下载 ${icon('ec54')}</span></a>`)).join('')}</div>`,
   );
 }
 
@@ -294,6 +294,17 @@ export function handleFoundationClick(event, copy) {
       'open-design-tokens.' + exportFormat,
       exportFormat === 'css' ? 'text/css' : 'application/json',
     );
+  if (b.dataset.sourceGroup) {
+    event.preventDefault();
+    const obj = collections[b.dataset.sourceGroup]?.[b.dataset.sourceMode];
+    if (obj) {
+      download(
+        JSON.stringify(obj, null, 2),
+        `${b.dataset.sourceGroup}-${b.dataset.sourceMode}.tokens.json`,
+        'application/json',
+      );
+    }
+  }
   if (b.dataset.copy) copy(b.dataset.copy);
   if (b.dataset.copyFont)
     copy(fontUsage(Number(b.dataset.copyFont), selectedFontFamily));

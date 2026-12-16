@@ -158,7 +158,7 @@ export const extendedDocs: Record<string, ComponentDocs> = {
     code: CanvasToolsCode.trim(),
     migration: '切换画布工具，再次点击取消选中。',
     examples: [
-      { title: '工具切换 · 原始样式', Demo: CanvasTools, code: CanvasToolsCode.trim(), stage: 'center' },
+      { title: '工具切换 · 原始样式', catalogId: 'catalog-canvas-dock-example', Demo: CanvasTools, code: CanvasToolsCode.trim(), stage: 'center' },
     ],
     props: [
       ['tools', '{id, label, icon, divider?}[]', '必填', '可选工具'],
@@ -174,7 +174,7 @@ export const extendedDocs: Record<string, ComponentDocs> = {
     code: ProjectActionsCode.trim(),
     migration: '提供重命名、创建副本、分享、导出和删除入口，删除需要再次确认。',
     examples: [
-      { title: '原始菜单样式', Demo: ProjectActions, code: ProjectActionsCode.trim(), stage: 'center' },
+      { title: '原始菜单样式', catalogId: 'catalog-menu-example', Demo: ProjectActions, code: ProjectActionsCode.trim(), stage: 'center' },
     ],
     props: [['onAction', '(action: string) => void', '必填', '将操作交给宿主处理']],
     guidance: ['用方向键浏览菜单，Esc 取消。'],
@@ -187,7 +187,7 @@ export const extendedDocs: Record<string, ComponentDocs> = {
     code: SlidingNavigationCode.trim(),
     migration: '选中背景随标签宽度平滑移动。',
     examples: [
-      { title: '滑动标签', Demo: SlidingNavigation, code: SlidingNavigationCode.trim(), stage: 'block' },
+      { title: '滑动标签 · 交互预览', catalogId: 'catalog-tabs-sliding-example', Demo: SlidingNavigation, code: SlidingNavigationCode.trim(), stage: 'block' },
     ],
     props: [
       ['items', '{value, label, content}[]', '必填', '标签与面板'],
@@ -206,6 +206,7 @@ export const extendedDocs: Record<string, ComponentDocs> = {
     examples: [
       {
         title: '思考中 · 原始浅色样式',
+        catalogId: 'catalog-thinking-example',
         Demo: ThinkingExample,
         code: ThinkingExampleCode.trim(),
         stage: 'block',
@@ -224,7 +225,7 @@ export const extendedDocs: Record<string, ComponentDocs> = {
     Preview: TaskExample,
     code: TaskExampleCode.trim(),
     migration: '查看执行计划、各步骤的状态和文件记录。',
-    examples: [{ title: '任务进度', Demo: TaskExample, code: TaskExampleCode.trim(), stage: 'block' }],
+    examples: [{ title: '任务进度 · 原始浅色样式', catalogId: 'catalog-task-progress-example', Demo: TaskExample, code: TaskExampleCode.trim(), stage: 'block' }],
     props: [
       ['steps', '{id, title, status, details}[]', '必填', '步骤及详情'],
       ['elapsed', 'string', '—', '已用时间'],

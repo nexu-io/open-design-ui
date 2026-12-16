@@ -301,6 +301,7 @@ export const generalAndFeedbackDocs: Record<
     examples: [
       {
         id: 'basic',
+        catalogId: 'catalog-alert-basic',
         title: '基本用法',
         description: '在页面内展示需要关注的简短信息。',
         stage: 'block',
@@ -309,6 +310,7 @@ export const generalAndFeedbackDocs: Record<
       },
       {
         id: 'types',
+        catalogId: 'catalog-alert-types',
         title: '不同类型',
         description: '按消息用途区分信息、成功、警告和错误。',
         stage: 'block',
@@ -317,6 +319,7 @@ export const generalAndFeedbackDocs: Record<
       },
       {
         id: 'actions',
+        catalogId: 'catalog-alert-actions',
         title: '操作项',
         description: '通过 action 插槽与 alertActionClasses 添加胶囊操作按钮，并支持同时关闭提示。',
         stage: 'block',
@@ -325,6 +328,7 @@ export const generalAndFeedbackDocs: Record<
       },
       {
         id: 'no-icon',
+        catalogId: 'catalog-alert-no-icon',
         title: '不含图标',
         description: '在消息本身已说明状态时，可以省略图标。',
         stage: 'block',
@@ -333,6 +337,7 @@ export const generalAndFeedbackDocs: Record<
       },
       {
         id: 'with-title',
+        catalogId: 'catalog-alert-titles',
         title: '含有标题',
         description: '使用标题概括状态，在下方补充说明，容器自动切换为 16px 圆角卡片。',
         stage: 'block',
@@ -341,6 +346,7 @@ export const generalAndFeedbackDocs: Record<
       },
       {
         id: 'closable',
+        catalogId: 'catalog-alert-dismissible',
         title: '可关闭',
         description: '关闭单条提示后，可在当前示例中查看关闭状态并恢复。',
         stage: 'block',

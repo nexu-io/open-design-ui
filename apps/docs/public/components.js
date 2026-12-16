@@ -8,7 +8,7 @@ let cleanup=()=>{};
 export function unmountComponents(){cleanup();cleanup=()=>{};}
 export function componentsPage(){return `<section id="recent-menu" class="docs-section"><div class="component-heading"><div><h2>项目操作菜单</h2><code>RailRecentMenu</code></div><span class="component-tag">菜单</span></div><p class="section-desc">在项目旁展开常用操作。点击右侧更多按钮，体验重命名、复制、分享、导出和删除。</p><div class="catalog-previews example-cards">${exampleCard('最近项目操作',
   '<div class="component-stage"><div class="component-projects" id="component-projects"></div></div><p class="component-feedback" id="component-feedback" role="status">所有操作仅用于当前示例。</p>', {
-    id: 'catalog-recent-menu-example', codeContent: '正在加载源码…', sourceFile: 'RailRecentMenu.tsx',
+    id: 'catalog-recent-menu-example', codeContent: '',
     actions: '<button type="button" class="btn ghost small" id="reset-component-demo">重置示例</button>',
   })}</div></section><section id="component-behavior" class="docs-section"><div class="section-heading"><h2>交互说明</h2></div><div class="component-notes"><p><strong>展开与收起</strong><span>菜单显示在项目旁，点击外部、按 Esc、滚动或调整窗口时收起。</span></p><p><strong>删除确认</strong><span>首次点击删除进入确认状态，再次点击才删除示例项目。</span></p><p><strong>键盘操作</strong><span>使用方向键切换菜单项，按 Enter 执行操作。</span></p></div></section>`;}
 export function mountComponents(dialog){const life=new AbortController(),signal=life.signal;let projects=[{id:1,name:'开放设计 · 设计系统'}],nextId=2,menu=null,trigger=null,armed=false;

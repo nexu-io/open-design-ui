@@ -59,7 +59,7 @@ export function MasonryPhotosDemo({ assetBase = '' }: { assetBase?: string } = {
               className="relative overflow-hidden rounded-(--r2) bg-(--od-shell)"
             >
               <img
-                src={assetBase + '/assets/component-library/example-images/' + file}
+                src={assetBase + '/assets/example-images/' + file}
                 width={width}
                 height={height}
                 alt=""

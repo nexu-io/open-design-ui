@@ -1,28 +1,22 @@
 import { antDesignGroups } from './ant-design-catalog.js';
-import { mountInspectablePreview } from './assets/component-library/inspectable-preview.js';
 import { foundationComponents } from './foundation-components.js';
 import { iconsPage, mountIcons, unmountIcons } from './icons.js';
-import {
-  buttonsPreviewMarkup,
-  mountButtonsPreview,
-} from './assets/component-library/preview/buttons-preview.js';
 import { exampleCard } from './assets/component-library/example-card.js';
-import { mountExampleCode } from './assets/component-library/example-code.js';
-import { mountAlertPreview } from './assets/component-library/alert-preview.js';
-import { mountFlexPreview } from './assets/component-library/flex-preview.js';
-import { mountTabsPreview } from './assets/component-library/tabs-preview.js';
-import { mountPopoverPreview } from './assets/component-library/popover-preview.js';
-import { mountDropdownPreview } from './assets/component-library/dropdown-preview.js';
-import { mountAvatarPreview } from './assets/component-library/avatar-preview.js';
-import { mountGridPreview, mountLayoutExamples } from './assets/component-library/layout-examples.js';
-import { mountLayoutStructure } from './assets/component-library/layout-structure.js';
 import {
   componentsPage as menuPage,
   mountComponents as mountMenu,
   unmountComponents as unmountMenu,
 } from './components.js';
-const base = '/assets/component-library/';
-const primaryNavigationSource = 'PrimaryNavigationRail.tsx';
+const buttonCards = [
+  ['catalog-button-types', '按钮类型'],
+  ['catalog-button-sizes', '按钮尺寸'],
+  ['catalog-button-with-icons', '图标按钮'],
+  ['catalog-button-states', '按钮状态'],
+  ['catalog-button-wide', '宽版按钮'],
+];
+const buttonsPreviewMarkup = `<div class="od-buttons-preview example-cards">${buttonCards
+  .map(([id, title]) => exampleCard(title, '', { id, stageClass: 'row', codeContent: '' }))
+  .join('')}</div>`;
 const [darkMode, avatar, badge, ...remainingFoundations] = foundationComponents;
 const localComponents = [
   darkMode,
@@ -33,7 +27,6 @@ const localComponents = [
     isNew: true,
     label: '按钮',
     name: 'Buttons',
-    sourceFile: 'Buttons.html',
     tag: '基础组件',
     desc: '主按钮、次按钮、描边按钮与文字按钮，包含三种尺寸、图标、下拉菜单、加载及禁用状态，并展示主导航的首页按钮。点击「加载按钮」或「保存更改」体验加载状态。',
     views: [['buttons', '按钮 · 类型与状态', 460]],
@@ -75,7 +68,6 @@ const localComponents = [
     id: 'thinking',
     label: '思考中',
     name: 'ThinkingStatus',
-    sourceFile: 'ThinkingStatus.html',
     desc: '动态圆点与文字闪烁呈现思考状态，内容在固定高度窗口内自动滚动。点击标题展开或收起，支持重置演示。',
     views: [['thinking', '思考中 · 原始浅色样式', 240]],
   },
@@ -83,7 +75,6 @@ const localComponents = [
     id: 'tabs-sliding',
     label: '滑动标签',
     name: 'TabsSliding',
-    sourceFile: 'TabsSliding.html',
     tag: 'Tabs sliding',
     desc: '选中背景在标签之间平滑移动，并随文字宽度调整。支持方向键、Home / End，以及减少动态效果设置。',
     views: [['tabs-sliding', '滑动标签 · 交互预览', 128]],
@@ -92,7 +83,6 @@ const localComponents = [
     id: 'task-progress',
     label: '任务进度',
     name: 'TaskProgress',
-    sourceFile: 'TaskProgress.html',
     desc: '展示执行计划、任务状态与操作明细。点击标题和各步骤展开或收起，保留进行中动效、文件记录和图片生成占位效果。',
     views: [['task-progress', '任务进度 · 原始浅色样式', 560]],
   },
@@ -100,13 +90,11 @@ const localComponents = [
     id: 'bend-slider',
     label: '弹性滑块',
     name: 'BendSlider',
-    sourceFile: 'BendSlider.html',
     tag: 'Bend Slider',
     desc: '点击或拖动圆形手柄调整数值，刻度曲线同步跟随。点击组件外部后平滑回落。支持点击定位、键盘调节与触屏拖动。',
     views: [['bend-slider', '弹性滑块 · 交互预览', 320]],
   },
 ];
-const sourceFile = (item) => item.sourceFile || item.name + '.tsx';
 const localById = new Map(localComponents.map((item) => [item.id, item]));
 const projectGroup = localById.get('disclosure');
 const routes = { button: 'buttons', menu: 'nav-menu', input: 'composer' };
@@ -137,7 +125,6 @@ const categorizedGroups = antDesignGroups.map((group) => {
       return {
         ...local,
         ...entry,
-        sourceFile: sourceFile(local),
         ...(['cascader', 'checkbox', 'color-picker'].includes(id)
           ? { documentation: 'https://ant.design/components/' + id + '-cn/' }
           : {}),
@@ -146,31 +133,19 @@ const categorizedGroups = antDesignGroups.map((group) => {
               desc: '切换顶部导航与滑动标签，也可以展开侧边栏的项目分组。',
               usage: ['在应用顶部或侧边提供主要导航入口。'],
               views: [
-                [
-                  'nav-menu',
-                  '顶部导航菜单',
-                  180,
-                  { html: local.exampleHtml, description: '点击菜单项切换当前页面。' },
-                ],
+                ['nav-menu', '顶部导航菜单', 180, { description: '点击菜单项切换当前页面。' }],
                 [
                   'tabs-sliding',
                   '滑动标签',
                   128,
-                  {
-                    sourceFile: 'TabsSliding.html',
-                    description: '点击或用方向键切换标签，选中背景随内容宽度调整。',
-                  },
+                  { description: '点击或用方向键切换标签，选中背景随内容宽度调整。' },
                 ],
-                ['navigation', '常驻主导航', 984, { sourceFile: primaryNavigationSource }],
+                ['navigation', '常驻主导航', 984],
                 [
                   'workspace-navigation-rail',
                   '工作区导航',
                   416,
-                  {
-                    sourceFile: 'WorkspaceNavigationRailDemo.tsx',
-                    description: '点击放大镜筛选工作室，点击左上角箭头返回 Game Studio。',
-                    standalone: 'WorkspaceNavigationRail.html',
-                  },
+                  { description: '点击放大镜筛选工作室，点击左上角箭头返回 Game Studio。' },
                 ],
               ],
             }
@@ -273,7 +248,7 @@ function usageSection(item) {
   </section>`;
 }
 
-function previewCard([file, label, , example], theme, item) {
+function previewCard([file, label, , example]) {
   if (file === 'buttons') {
     return `<article class="catalog-button-preview">
       <div class="component-demo-top">
@@ -283,26 +258,13 @@ function previewCard([file, label, , example], theme, item) {
       <div id="preview-buttons" class="od-buttons-preview-shell">${buttonsPreviewMarkup}</div>
     </article>`;
   }
-  const exampleHtml = example?.html ?? (example?.sourceFile ? undefined : item.exampleHtml);
-  const preview =
-    item.id === 'date-picker'
-      ? `<div id="preview-${file}" data-react-preview style="width:100%"></div>`
-      : item.id === 'dropdown'
-      ? `<div id="preview-${file}" class="catalog-dropdown-preview">${exampleHtml}</div>`
-      : `<div id="preview-${file}" class="catalog-dom-preview" data-preview-file="${file}" aria-label="${esc(
-          label
-        )}"></div>`;
+  const preview = `<div id="preview-${file}" data-react-preview style="width:100%"></div>`;
   return exampleCard(esc(label), preview, {
     id: 'catalog-' + file + '-example',
     stageClass: 'catalog-frame-wrap',
     description: example?.description,
-    codeContent: example?.exampleCode ?? exampleHtml ?? '正在加载源码…',
-    sourceFile: exampleHtml ? undefined : example?.sourceFile ?? sourceFile(item),
-    actions: `${
-      example?.standalone
-        ? `<a class="btn ghost small" style="margin-inline-start:auto" href="${base}${example.standalone}" download>下载 HTML</a>`
-        : ''
-    }<button type="button" class="btn ghost small" data-reset-preview="${file}" aria-controls="preview-${file}">重置</button>`,
+    codeContent: '',
+    actions: `<button type="button" class="btn ghost small" data-reset-preview="${file}" aria-controls="preview-${file}">重置</button>`,
   });
 }
 
@@ -424,7 +386,6 @@ export function unmountComponents() {
 export function mountComponents(dialog, copy, onSelect, mountCode) {
   const life = new AbortController(),
     signal = life.signal;
-  let request = 0;
   const root = document.querySelector('#catalog-panel'),
     tabs = document.querySelector('.catalog-tabs');
   const rail = tabs.parentElement;
@@ -438,50 +399,7 @@ export function mountComponents(dialog, copy, onSelect, mountCode) {
   signal.addEventListener('abort', () => sizes.disconnect(), { once: true });
   tabs.addEventListener('scroll', updateEdges, { passive: true, signal });
   updateEdges();
-  mountExampleCode(root, copy, signal);
-  mountAlertPreview(root, signal);
-  mountFlexPreview(root, signal);
-  mountAvatarPreview(root, signal);
-  const closePopover = mountPopoverPreview(root, signal);
-  const setupTabs = mountTabsPreview(root, signal);
-  const setupMasonry = mountLayoutExamples(root, signal);
-  const setupGridPreview = mountGridPreview(root, signal);
-  mountLayoutStructure(root, signal);
   let releaseCode = () => {};
-  let unmountButtonPreview = () => {};
-  const dropdownPreviews = new Map();
-  const domPreviews = new Map();
-  async function setupDomPreview(host) {
-    domPreviews.get(host.id)?.abort();
-    const controller = new AbortController();
-    domPreviews.set(host.id, controller);
-    try {
-      await mountInspectablePreview(host, controller.signal, (message) => {
-        const feedback = feedbackFor(host);
-        if (feedback) feedback.textContent = message.slice(0, 300);
-      });
-    } catch (error) {
-      if (!controller.signal.aborted) {
-        host.textContent = '预览加载失败，请刷新重试。';
-        console.error(error);
-      }
-    }
-  }
-  function clearDomPreviews() {
-    domPreviews.forEach((controller) => controller.abort());
-    domPreviews.clear();
-  }
-  function setupDropdownPreview(container) {
-    dropdownPreviews.get(container.id)?.abort();
-    const controller = new AbortController();
-    dropdownPreviews.set(container.id, controller);
-    mountDropdownPreview(container, controller.signal);
-  }
-  function clearDropdownPreviews() {
-    dropdownPreviews.forEach((controller) => controller.abort());
-    dropdownPreviews.clear();
-  }
-  const feedbackFor = (preview) => preview.closest('.docs-section').querySelector('.catalog-feedback');
   const tabButtons = [...tabs.querySelectorAll('[data-component-tab]')];
   const visibleTabs = () => tabButtons.filter((tab) => !tab.closest('[hidden]'));
 
@@ -501,61 +419,17 @@ export function mountComponents(dialog, copy, onSelect, mountCode) {
     else collapsedCatalogGroups.add(id);
   }
 
-  function setupButtonPreview(container) {
-    unmountButtonPreview = mountButtonsPreview(container.querySelector('.od-buttons-preview'), (message) => {
-      feedbackFor(container).textContent = message;
-    });
-  }
-
-  async function setup() {
+  function setup() {
     const item = currentItem();
-    const ticket = ++request;
-    closePopover();
-    clearDropdownPreviews();
-    clearDomPreviews();
     releaseCode = mountCode(root, slugs[item.id] ?? item.id, copy);
-    if (root.querySelector('.catalog-live')) return;
-    root.querySelectorAll('[data-preview-file]').forEach(setupDomPreview);
-    root.querySelectorAll('.catalog-dropdown-preview').forEach(setupDropdownPreview);
-    setupMasonry();
-    setupGridPreview();
-    root.querySelectorAll('#preview-flex,#preview-avatar').forEach(setupDropdownPreview);
-    setupTabs();
     if (item.id === 'menu') mountMenu(dialog);
     if (item.id === 'icon') mountIcons(root);
-    if (item.id === 'buttons') setupButtonPreview(root.querySelector('#preview-buttons'));
-    const sourceBlocks = new Map();
-    for (const block of root.querySelectorAll('[data-catalog-source-code]')) {
-      const file = block.dataset.catalogSourceCode;
-      if (!sourceBlocks.has(file)) sourceBlocks.set(file, []);
-      sourceBlocks.get(file).push(block);
-    }
-    await Promise.all(
-      [...sourceBlocks].map(async ([file, blocks]) => {
-        try {
-          const response = await fetch(base + file, { signal });
-          if (!response.ok) throw new Error('Source unavailable');
-          const contents = await response.text();
-          if (ticket !== request || signal.aborted) return;
-          for (const block of blocks) {
-            block.textContent = contents;
-            const copy = block.closest('.sample-code')?.querySelector('[data-copy-example-code]');
-            if (copy) copy.disabled = false;
-          }
-        } catch {
-          if (ticket === request && !signal.aborted) {
-            for (const block of blocks) block.textContent = '示例代码加载失败，请刷新后重试。';
-          }
-        }
-      })
-    );
   }
   function select(id) {
     const selected = tabButtons.find((tab) => tab.dataset.componentTab === id);
     if (!selected) return;
     unmountMenu();
     unmountIcons();
-    unmountButtonPreview();
     if (currentItem().id !== id) history.pushState(null, '', componentHref(id));
     const group = selected.closest('.catalog-group-items');
     if (group?.hidden) setGroupExpanded(group.previousElementSibling, true);
@@ -627,32 +501,6 @@ export function mountComponents(dialog, copy, onSelect, mountCode) {
     },
     { signal }
   );
-  root.addEventListener(
-    'click',
-    (event) => {
-      const reset = event.target.closest('[data-reset-preview]');
-      if (reset) {
-        const preview = document.getElementById('preview-' + reset.dataset.resetPreview);
-        if (reset.dataset.resetPreview === 'buttons') {
-          unmountButtonPreview();
-          releaseCode();
-          preview.innerHTML = buttonsPreviewMarkup;
-          releaseCode = mountCode(root, 'button', copy);
-          setupButtonPreview(preview);
-        } else if (preview.classList.contains('catalog-dropdown-preview')) {
-          dropdownPreviews.get(preview.id)?.abort();
-          const item = currentItem();
-          const view = item.views.find(([file]) => file === reset.dataset.resetPreview);
-          preview.innerHTML = view[3]?.html ?? item.exampleHtml;
-          setupDropdownPreview(preview);
-        } else if (preview.hasAttribute('data-preview-file')) {
-          setupDomPreview(preview);
-        }
-        feedbackFor(preview).textContent = '预览已重置。';
-      }
-    },
-    { signal }
-  );
   updateTabStops();
   const activeTab = visibleTabs().find((tab) => tab.getAttribute('aria-selected') === 'true');
   if (activeTab) {
@@ -664,11 +512,7 @@ export function mountComponents(dialog, copy, onSelect, mountCode) {
   setup();
   cleanup = () => {
     releaseCode();
-    request++;
-    clearDropdownPreviews();
-    clearDomPreviews();
     life.abort();
     unmountIcons();
-    unmountButtonPreview();
   };
 }
