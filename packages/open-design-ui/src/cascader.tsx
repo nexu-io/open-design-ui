@@ -67,9 +67,7 @@ export function Cascader({
       className={cn(
         "relative flex h-[38px] max-w-full items-center rounded-(--r4) border border-(--od-border-subtle) bg-(--od-bg) text-step-14 text-text-0 motion-safe:transition-[width]",
         "hover:border-(--od-border-strong) data-[preview-state=hover]:border-(--od-border-strong)",
-        mode === "input"
-          ? "focus-within:outline-2 focus-within:outline-ring data-[preview-state=focus]:outline-2 data-[preview-state=focus]:outline-ring"
-          : "focus-within:border-(--od-border-strong) data-[preview-state=focus]:border-(--od-border-strong)",
+        "focus-within:border-(--od-border-strong) data-[preview-state=focus]:border-(--od-border-strong)",
         expanded ? "w-60 pr-0.5 pl-2" : "w-[38px] justify-center",
         disabled && "opacity-50",
         className

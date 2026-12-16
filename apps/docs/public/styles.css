@@ -12,7 +12,9 @@ button{cursor:pointer}
 a{color:inherit;text-decoration:none}
 button{color:inherit}
 button:disabled{cursor:not-allowed}
-button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:1px solid var(--info);outline-offset:var(--Spacing-2)}
+button:focus-visible,a:focus-visible{outline:1px solid var(--info);outline-offset:var(--Spacing-2)}
+/* Let custom fields own their focus state. Keep a neutral fallback for native controls. */
+:where(input,select,textarea):focus-visible{outline:1px solid var(--foreground-secondary);outline-offset:var(--Spacing-2)}
 button{transition:background-color 100ms,border-color 100ms,transform 100ms}
 button:active:not(:disabled){transform:translateY(1px)}
 ::selection{background:var(--brand-solid);color:var(--B10)}
