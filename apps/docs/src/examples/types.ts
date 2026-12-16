@@ -5,12 +5,10 @@ export type ExampleStageLayout = 'center' | 'block' | 'bleed';
 
 export interface ComponentExample {
   id?: string;
-  /** Stable section ID in the migrated catalogue, independent of title and order. */
-  catalogId?: string;
   title: string;
   description?: string;
   code: string;
-  Demo: (props: { assetBase?: string }) => ReactNode;
+  Demo: () => ReactNode;
   /** 'center' = centered flex stage; 'block' = full-width padded stage; 'bleed' = tight-padded full-width stage for photographic media. */
   stage?: ExampleStageLayout;
 }

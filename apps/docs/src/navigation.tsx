@@ -1,5 +1,4 @@
 import { createContext, useContext, useEffect, useState, type AnchorHTMLAttributes, type ReactNode } from 'react';
-import { usesReactEntry } from './route-entry';
 import registry from 'open-design-ui/registry.json';
 
 const rawBase = import.meta.env.BASE_URL || '/';
@@ -43,11 +42,6 @@ export function navigate(path: string) {
   const full = withDebugQuery(withBase(path));
   const current = window.location.pathname + window.location.search;
   if (full === current && !window.location.hash) return;
-  // Crossing between the guide and catalogue requires loading the destination entry.
-  if (usesReactEntry(window.location.pathname) !== usesReactEntry(new URL(full, window.location.origin).pathname)) {
-    window.location.assign(full);
-    return;
-  }
   window.history.pushState(null, '', full);
   window.dispatchEvent(new PopStateEvent('popstate'));
 }
@@ -60,7 +54,7 @@ const COMPONENT_ALIASES: Record<string, string> = {
   'icon-buttons': 'icon-button',
   sliders: 'slider',
   'nav-menu': 'menu',
-  composer: 'input',
+  composer: 'prompt-composer',
   thinking: 'thinking-status',
 };
 

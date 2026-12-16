@@ -63,9 +63,9 @@
       "types": "./dist/date-picker.d.ts",
       "import": "./dist/date-picker.js"
     },
-    "./input": {
-      "types": "./dist/input.d.ts",
-      "import": "./dist/input.js"
+    "./prompt-composer": {
+      "types": "./dist/prompt-composer.d.ts",
+      "import": "./dist/prompt-composer.js"
     },
     "./canvas-dock": {
       "types": "./dist/canvas-dock.d.ts",

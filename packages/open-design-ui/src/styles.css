@@ -12,9 +12,6 @@
 @import "tailwindcss/utilities.css" layer(utilities) source(none);
 @import "./theme.css";
 
-@import "./color-picker.css";
-@import "./date-picker.css";
-
 @source "./*.{ts,tsx}";
 @source "./icons/icon-base.tsx";
 

@@ -181,6 +181,15 @@ async function main() {
       }
     }
   }
+  const cssFiles = (await readdir(srcDir, { recursive: true }))
+    .filter(name => /\.css$/.test(name) && !/^(?:tokens|theme)\.css$/.test(name))
+    .map(name => name.split(path.sep).join('/'));
+  for (const rel of cssFiles) {
+    const content = await readFile(path.join(srcDir, rel), 'utf8');
+    if (/#[\da-f]{3,8}\b|\brgba?\(|\bhsla?\(/i.test(content)) {
+      violations.push(`src/${rel}: component CSS must use semantic tokens, not raw color literals.`);
+    }
+  }
   assert.deepEqual(violations, [], 'Library source boundary violations');
 
   // 6. Registry <-> package.json exports <-> docs catalog parity

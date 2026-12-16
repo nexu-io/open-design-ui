@@ -13,7 +13,7 @@
       "name": "cascader",
       "type": "registry:ui",
       "title": "Cascader",
-      "description": "根据输入内容显示可选建议，支持搜索和清空。",
+      "description": "支持多级树形级联选择与关键词联想，兼容搜索和清空模式。",
       "source": "src/cascader.tsx",
       "export": "Cascader",
       "import": "open-design-ui/cascader",
@@ -96,10 +96,6 @@
         {
           "path": "src/button.tsx",
           "type": "registry:ui"
-        },
-        {
-          "path": "src/color-picker.css",
-          "type": "registry:lib"
         }
       ],
       "adoption": {
@@ -111,33 +107,37 @@
       "name": "date-picker",
       "type": "registry:ui",
       "title": "DatePicker",
-      "description": "选择单个日期或连续日期范围。",
+      "description": "选择单个日期或连续日期范围，内置浮层定位、受控模式与快捷选项。",
       "source": "src/date-picker.tsx",
       "export": "DatePicker",
       "import": "open-design-ui/date-picker",
       "example": "<DatePicker />",
-      "dependencies": [],
+      "dependencies": [
+        "cn",
+        "@base-ui/react"
+      ],
       "files": [
         { "path": "src/date-picker.tsx", "type": "registry:ui" },
-        { "path": "src/date-picker.css", "type": "registry:file" }
+        { "path": "src/cn.ts", "type": "registry:lib" },
+        { "path": "src/button.tsx", "type": "registry:ui" }
       ],
-      "adoption": { "mode": "opt-in", "review": "支持单日、区间、快捷选择与键盘导航。" }
+      "adoption": { "mode": "opt-in", "review": "支持单日、区间、受控值、快捷选择与键盘导航。" }
     },
     {
-      "name": "input",
+      "name": "prompt-composer",
       "type": "registry:ui",
-      "title": "Input",
-      "description": "在首页或浮动面板中输入设计需求，收起时保留草稿。",
-      "source": "src/input.tsx",
-      "export": "Input",
-      "import": "open-design-ui/input",
-      "example": "<Input />",
+      "title": "PromptComposer",
+      "description": "在首页或浮动面板中输入设计需求，支持完整、悬浮与收起三种模式。",
+      "source": "src/prompt-composer.tsx",
+      "export": "PromptComposer",
+      "import": "open-design-ui/prompt-composer",
+      "example": "<PromptComposer />",
       "dependencies": [
         "cn"
       ],
       "files": [
         {
-          "path": "src/input.tsx",
+          "path": "src/prompt-composer.tsx",
           "type": "registry:ui"
         },
         {

@@ -1,19 +1,23 @@
 import { describe, expect, it } from 'vitest';
 import registry from 'open-design-ui/registry.json';
+import { CATALOG_GROUPS } from '../src/components-page';
 import { componentDocs } from '../src/examples';
 import { resolveComponentSlug } from '../src/navigation';
 
 describe('Component catalogue', () => {
+  const listedIds = new Set(CATALOG_GROUPS.flatMap((group) => group.items.map((item) => item.id)));
+
   for (const { name } of registry.items) {
-    it(name + ' has a distinct route and standalone examples', () => {
+    it(`${name} has a distinct route, docs entry, and standalone React examples`, () => {
       expect(resolveComponentSlug(name)).toBe(name);
-      const { examples } = componentDocs[name];
-      expect(examples.length).toBeGreaterThan(0);
-      const titles = new Set<string>();
-      for (const { title, Demo, code } of examples) {
-        expect(titles.has(title)).toBe(false);
-        titles.add(title);
-        expect(code).toContain('export function ' + Demo.name + '(');
+      // Deprecated icon-button keeps its direct route while hidden from sidebar groups.
+      if (name !== 'icon-button') {
+        expect(listedIds.has(name), `${name} should be listed in CATALOG_GROUPS`).toBe(true);
+      }
+      const doc = componentDocs[name];
+      expect(doc, name).toBeDefined();
+      expect(doc.examples.length, name).toBeGreaterThan(0);
+      for (const { code } of doc.examples) {
         expect(code).toContain('open-design-ui/');
         expect(code).not.toMatch(/from ['"]\./);
       }

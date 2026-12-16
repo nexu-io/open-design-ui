@@ -308,13 +308,29 @@ export {
 } from "./dark-mode.js";
 export { BendSlider, type BendSliderProps } from "./bend-slider.js";
 export { cn } from "./cn.js";
-export { Cascader, type CascaderProps } from "./cascader.js";
+export { Cascader, type CascaderOption, type CascaderProps } from "./cascader.js";
 export { Checkbox, type CheckboxProps } from "./checkbox.js";
-export { DatePicker, type DatePickerProps } from "./date-picker.js";
+export {
+  DatePicker,
+  type DatePickerPreset,
+  type DatePickerProps,
+  type DatePickerValue,
+  type DateRangeValue,
+} from "./date-picker.js";
 export { ColorPicker, type ColorPickerProps } from "./color-picker.js";
-export { Input, type InputProps } from "./input.js";
-export { CanvasDock, type CanvasDockProps } from "./canvas-dock.js";
-export { RailRecentMenu, type RailRecentMenuProps } from "./rail-recent-menu.js";
-export { TabsSliding, type TabsSlidingProps } from "./tabs-sliding.js";
+export { PromptComposer, type PromptComposerProps } from "./prompt-composer.js";
+export { CanvasDock, type CanvasDockProps, type CanvasDockTool } from "./canvas-dock.js";
+export {
+  RailRecentMenu,
+  type RailRecentAction,
+  type RailRecentMenuItem,
+  type RailRecentMenuProps,
+} from "./rail-recent-menu.js";
+export { TabsSliding, type TabsSlidingItem, type TabsSlidingProps } from "./tabs-sliding.js";
 export { ThinkingStatus, type ThinkingStatusProps } from "./thinking-status.js";
-export { TaskProgress, type TaskProgressProps } from "./task-progress.js";
+export {
+  TaskProgress,
+  type TaskProgressProps,
+  type TaskProgressStep,
+  type TaskStepStatus,
+} from "./task-progress.js";

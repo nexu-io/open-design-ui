@@ -621,7 +621,7 @@ function Library({ IconsView }: { IconsView?: ComponentType<{ embedded?: boolean
           <DocLink href="/" className="library-home" aria-label="OpenDesign 首页">
             <img
               className="library-mark"
-              src={withBase('/assets/library-mark-09102.svg')}
+              src={withBase('/assets/library-mark.svg')}
               alt=""
               width={28}
               height={28}

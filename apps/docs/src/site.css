@@ -1,8 +1,6 @@
 @import "tailwindcss" source(none);
 @import "../../../packages/open-design-ui/src/theme.css";
 
-@import "../../../packages/open-design-ui/src/color-picker.css";
-
 @source "../../../packages/open-design-ui/src/*.{ts,tsx}";
 @source "../../../packages/open-design-ui/src/icons/icon-base.tsx";
 @source "./demos/*.tsx";
@@ -1099,9 +1097,9 @@ html[data-theme="dark"] .library-mark {
   color: var(--foreground-secondary);
 }
 
-/* Component examples */
+/* Example Cards（完全还原 v33 example-card.css） */
 .example-cards { display: grid; gap: var(--Spacing-10); }
-.sample { display: grid; gap: var(--Spacing-6); min-width: 0; }
+.sample { display: grid; gap: var(--Spacing-5); min-width: 0; }
 .sample-heading { display: flex; align-items: center; justify-content: space-between; gap: var(--Spacing-4); }
 .sample-heading h2,
 .sample-heading h3 { margin: 0; font-size: var(--T3); font-weight: 600; }
@@ -1116,18 +1114,12 @@ html[data-theme="dark"] .library-mark {
 .sample-stage {
   background: var(--page);
   border-radius: var(--r3);
+  min-height: 112px;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: var(--Spacing-11) var(--Spacing-7);
+  padding: var(--Spacing-10) var(--Spacing-8);
   min-width: 0;
-}
-.sample-stage > * { min-width: 0; }
-@media (max-width: 640px) {
-  .sample-card .sample-stage { padding: var(--Spacing-6); }
-  .component-heading { flex-wrap: wrap; }
-  .component-heading code { overflow-wrap: anywhere; }
-  .sample-stage-block > * { max-width: 100%; }
 }
 .sample-stage-block {
   display: block;
@@ -1184,14 +1176,15 @@ html[data-theme="dark"] .library-mark {
   background: transparent;
 }
 
-.catalog-api-details > section { min-width: 0; }
 .catalog-api-details {
-  grid-template-columns: minmax(0, 1fr);
   margin-top: var(--Spacing-10);
   display: grid;
   gap: var(--Spacing-9);
 }
 
+.demo-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--Spacing-5); }
+.range-demo { width: min(100%, 23rem); color: var(--foreground); }
+.range-label { display: flex; justify-content: space-between; gap: var(--Spacing-5); margin-bottom: var(--Spacing-3); font-size: var(--T1); }
 
 /* CodeBlock */
 .code-block {
@@ -2008,17 +2001,4 @@ html[data-theme="dark"] .library-mark {
   .radius-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .home-foundations-grid { grid-template-columns: 1fr; }
   .home-icon-wall { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
-
-@media (max-width: 460px) {
-  .library-header-inner { gap: 8px; }
-  .library-sections { gap: 10px; padding-inline-start: 0; border: 0; font-size: var(--T1); }
-  .library-tools { gap: 4px; }
-  .library-tools .theme-control button { width: 28px; }
-}
-@media (max-width: 374px) {
-  .component-site { --library-header-height: 86px; }
-  .library-header-inner { flex-wrap: wrap; gap: 0; }
-  .library-sections { order: 1; width: 100%; justify-content: space-around; }
-  .library-sections a[aria-current="page"]::after { bottom: -12px; }
 }
