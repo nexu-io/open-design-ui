@@ -241,11 +241,13 @@ function getTriggerClasses(
     return cn(
       triggerBase,
       triggerSizes[size],
+      size === "md" && "text-step-13",
       "bg-transparent text-(--od-tab-idle) font-normal",
       isVertical && "justify-start",
       "not-data-[disabled]:hover:text-text-0 data-[preview-state=hover]:text-text-0",
       "not-data-[disabled]:active:scale-[0.98] data-[preview-state=active]:scale-[0.98]",
-      "data-[active]:text-text-0 data-[active]:font-medium",
+      "data-[active]:text-text-0",
+      size !== "md" && "data-[active]:font-medium",
       dragClasses,
     );
   }
