@@ -1083,7 +1083,7 @@ export const TabsTrigger = forwardRef<HTMLElement, TabsTriggerProps>(
               "gap-0.5 rounded-full px-2 py-1 bg-transparent",
               !hasIndicator && "has-[[data-active]]:bg-(--od-tab-selected-fill)",
             ),
-          draggable && "data-[moving]:z-20 data-[moving]:rounded-md data-[moving]:bg-hover",
+          draggable && "data-[moving]:z-20 data-[moving]:rounded-full data-[moving]:bg-hover",
         )}
       >
         {tabButton}

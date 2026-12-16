@@ -1,0 +1,113 @@
+import { act } from "react";
+import { afterEach, expect, it, vi } from "vitest";
+import { Checkbox } from "../src/checkbox.js";
+import { Cascader } from "../src/cascader.js";
+import { ColorPicker } from "../src/color-picker.js";
+import { Input } from "../src/input.js";
+import { CanvasDock } from "../src/canvas-dock.js";
+import { RailRecentMenu } from "../src/rail-recent-menu.js";
+import { TabsSliding } from "../src/tabs-sliding.js";
+import { ThinkingStatus } from "../src/thinking-status.js";
+import { TaskProgress } from "../src/task-progress.js";
+import { mountHost, cleanupMounted } from "./mountHost.js";
+afterEach(cleanupMounted);
+
+function key(target: Element, key: string) {
+  act(() => {
+    target.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));
+  });
+}
+
+it("checks a labelled native option and respects disabled", () => {
+  const host = mountHost(
+    <>
+      <Checkbox data-preview-state="focus">Apple</Checkbox>
+      <Checkbox disabled>Pear</Checkbox>
+    </>
+  );
+  const [a, b] = host.querySelectorAll("input");
+  act(() => {
+    a.click();
+    b.click();
+  });
+  expect(a.checked).toBe(true);
+  expect(b.checked).toBe(false);
+  expect(a.dataset.previewState).toBe("focus");
+  expect(a.labels?.[0].textContent).toBe("Apple");
+});
+
+it("selects a suggestion by keyboard then clears the field", () => {
+  const host = mountHost(<Cascader mode="clear" defaultValue="示例" label="输入" />);
+  const input = host.querySelector("input")!;
+  key(input, "ArrowDown");
+  expect(host.querySelectorAll('[role="option"]')).toHaveLength(3);
+  key(input, "Enter");
+  expect(input.value).toBe("示例_0");
+  act(() => host.querySelector("button")!.click());
+  expect(input.value).toBe("");
+});
+
+it("synchronizes the color panel, hue plane and alpha", async () => {
+  const change = vi.fn();
+  const host = mountHost(<ColorPicker defaultValue="#FF000080" onValueChange={change} />);
+  const button = host.querySelector("button")!;
+  expect(button.title).toContain("#FF000080");
+  await act(async () => button.click());
+  const dialog = document.querySelector('[role="dialog"]')!;
+  expect(dialog.querySelector<HTMLInputElement>('[aria-label="不透明度"]')?.value).toBe("50");
+  key(dialog.querySelector('[role="group"]')!, "ArrowDown");
+  expect(change).toHaveBeenLastCalledWith("#FC000080");
+});
+it("keeps a draft across collapse and sends only once", () => {
+  const send = vi.fn();
+  const host = mountHost(<Input mode="dock" defaultValue="设计" onSend={send} />);
+  key(host.querySelector("textarea")!, "Escape");
+  act(() => host.querySelector("button")!.click());
+  const field = host.querySelector("textarea")!;
+  expect(field.value).toBe("设计");
+  key(field, "Enter");
+  key(field, "Enter");
+  expect(send).toHaveBeenCalledTimes(1);
+});
+it("moves dock selection and clears on Escape", () => {
+  const change = vi.fn();
+  const host = mountHost(
+    <CanvasDock tools={["a", "b"].map((id) => ({ id, label: id, icon: id }))} onValueChange={change} />
+  );
+  const [a, b] = host.querySelectorAll("button");
+  key(a, "ArrowRight");
+  expect(b.getAttribute("aria-pressed")).toBe("true");
+  key(b, "Escape");
+  expect(change).toHaveBeenLastCalledWith(null);
+});
+it("requires confirmation before removing a project", async () => {
+  const action = vi.fn();
+  const host = mountHost(<RailRecentMenu onAction={action} />);
+  await act(async () => host.querySelector("button")!.click());
+  const find = (text: string) =>
+    Array.from(document.querySelectorAll<HTMLElement>('[role="menuitem"]')).find(
+      (x) => x.textContent === text
+    )!;
+  await act(async () => find("删除").click());
+  expect(action).not.toHaveBeenCalled();
+  await act(async () => find("确认删除").click());
+  expect(action).toHaveBeenCalledWith("delete");
+});
+it("renders a named sliding tablist", () => {
+  const host = mountHost(
+    <TabsSliding label="导航" items={[{ value: "one", label: "示例", content: "内容" }]} />
+  );
+  expect(host.querySelector('[role="tablist"]')?.getAttribute("aria-label")).toBe("导航");
+  expect(host.querySelector('[role="tabpanel"]')?.textContent).toBe("内容");
+});
+it("renders collapsible status and task details", () => {
+  const host = mountHost(
+    <>
+      <ThinkingStatus>草稿</ThinkingStatus>
+      <TaskProgress steps={[{ id: "1", title: "构建", details: "文件", status: "running" }]} />
+    </>
+  );
+  const [thinking, task, step] = host.querySelectorAll("details");
+  expect(thinking.open && task.open && step.open).toBe(true);
+  expect(task.textContent).toContain("0/1");
+});

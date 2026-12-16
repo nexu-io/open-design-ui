@@ -142,7 +142,7 @@ const dropdownTriggerBase = cn(
   "bg-bg-0 text-text-0 border border-border",
   "transition-[background-color,border-color,color,transform] ease-out-quint duration-press",
   "disabled:bg-disabled disabled:text-foreground-disabled disabled:cursor-not-allowed",
-  "data-[popup-open]:bg-hover data-[popup-open]:text-text-0",
+  "data-[popup-open]:border-transparent data-[popup-open]:bg-hover data-[popup-open]:text-text-0",
   "enabled:hover:bg-hover enabled:hover:text-text-0 data-[preview-state=hover]:bg-hover data-[preview-state=hover]:text-text-0",
   "enabled:active:scale-[0.98] data-[preview-state=active]:scale-[0.98]",
   "outline-hidden [&>svg]:size-4 [&>svg]:shrink-0",
@@ -150,7 +150,7 @@ const dropdownTriggerBase = cn(
 );
 
 const dropdownContentBase = cn(
-  "min-w-32 p-1 rounded-lg bg-raised border border-border shadow-dropdown text-text-0 font-sans text-step-14 font-medium outline-hidden",
+  "min-w-32 p-1 rounded-lg bg-raised border border-border shadow-none text-text-0 font-sans text-step-14 font-medium outline-hidden",
   "transition-[opacity,transform] ease-out-quint duration-open data-[ending-style]:duration-close",
   "data-[starting-style]:opacity-0 data-[starting-style]:scale-[0.97]",
   "data-[ending-style]:opacity-0 data-[ending-style]:scale-[0.97]",
