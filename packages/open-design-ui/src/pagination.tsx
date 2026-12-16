@@ -126,20 +126,20 @@ const pageButtonFocus = cn(
 
 const pageButtonBase = cn(
   "inline-flex shrink-0 items-center justify-center select-none font-sans font-medium tabular-nums",
-  "m-0 p-0 border-0 appearance-none bg-transparent cursor-pointer",
+  "m-0 p-0 border-0 rounded-full appearance-none bg-transparent cursor-pointer",
   "transition-[background-color,color,transform] ease-out-quint duration-press",
   "disabled:bg-transparent disabled:text-(--od-tab-disabled) disabled:cursor-not-allowed",
   pageButtonFocus,
 );
 
 const pageButtonIdle = cn(
-  "rounded-sm text-(--od-tab-idle)",
+  "text-(--od-tab-idle)",
   "enabled:hover:bg-hover enabled:hover:text-text-0 data-[preview-state=hover]:bg-hover data-[preview-state=hover]:text-text-0",
   "enabled:active:scale-[0.96] data-[preview-state=active]:scale-[0.96]",
 );
 
 const pageButtonCurrent = cn(
-  "rounded-full bg-(--od-pagination-current-bg) text-text-0 font-medium",
+  "bg-(--od-pagination-current-bg) text-text-0 font-medium",
   "enabled:hover:bg-(--od-pagination-current-bg) data-[preview-state=hover]:bg-(--od-pagination-current-bg)",
   "enabled:active:scale-[0.96] data-[preview-state=active]:scale-[0.96]",
 );

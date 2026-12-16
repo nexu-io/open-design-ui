@@ -147,6 +147,7 @@ describe("Pagination classes", () => {
     expect(currentBtn.classList.contains("size-8")).toBe(true);
 
     const idleBtn = host.querySelector('[aria-label="Page 1"]')!;
+    expect(idleBtn.classList.contains("rounded-full")).toBe(true);
     expect(idleBtn.classList.contains("text-(--od-tab-idle)")).toBe(true);
     expect(idleBtn.classList.contains("disabled:text-(--od-tab-disabled)")).toBe(true);
   });
