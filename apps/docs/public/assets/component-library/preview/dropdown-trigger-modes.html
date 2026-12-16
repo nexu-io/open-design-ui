@@ -1,0 +1,459 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dropdown 下拉菜单 · OpenDesign</title><style>/* 开放设计 · 62 个设计变量（含补充的 full 全圆角）
+ * 空格在 CSS 名称中转换为连字符：Spacing 2 → Spacing-2
+ * 原始名称及 Figma 扩展信息保存在 JSON 导出中。
+ */
+:root {
+  --r1: 4px;
+  --r2: 8px;
+  --r3: 12px;
+  --r4: 16px;
+  --r5: 20px;
+  --r6: 24px;
+  --r7: 28px;
+  --r8: 32px;
+  --r9: 40px;
+  --full: 9999px;
+  --T0: 12px;
+  --T1: 13px;
+  --T2: 14px;
+  --T3: 16px;
+  --T4: 18px;
+  --T5: 20px;
+  --T6: 24px;
+  --T7: 32px;
+  --T8: 36px;
+  --T9: 48px;
+  --T10: 52px;
+  --N0: #FFFFFF;
+  --N1: #FAFAFA;
+  --N2: #F7F7F7;
+  --N3: #EDEDED;
+  --N4: #DBDBDB;
+  --N5: #BDBDBD;
+  --N6: #A3A3A3;
+  --N7: #848484;
+  --N8: #5C5C5C;
+  --N9: #494949;
+  --N10: #353535;
+  --N11: #121212;
+  --Error: #DE2E03;
+  --Link: #1F68FE;
+  --Warning: #FF8D02;
+  --Success: #00D007;
+  --Tags1: #00CCFF;
+  --Tags2: #00E3AE;
+  --Tags3: #9500FF;
+  --Tags4: #F34801;
+  --B1: #EAFFEB;
+  --B2: #D7FFD8;
+  --B3: #AAFFAB;
+  --B4: #75FF77;
+  --B5: #00FF08;
+  --B6: #00D007;
+  --B7: #00A107;
+  --B8: #007106;
+  --B9: #004A04;
+  --B10: #0D350E;
+  --Spacing: 2px;
+  --Spacing-2: 4px;
+  --Spacing-3: 6px;
+  --Spacing-4: 8px;
+  --Spacing-5: 10px;
+  --Spacing-6: 12px;
+  --Spacing-7: 18px;
+  --Spacing-8: 22px;
+  --Spacing-9: 26px;
+  --Spacing-10: 32px;
+  --Spacing-11: 40px;
+}
+
+[data-theme="dark"] {
+  --r1: 4px;
+  --r2: 8px;
+  --r3: 12px;
+  --r4: 16px;
+  --r5: 20px;
+  --r6: 24px;
+  --r7: 28px;
+  --r8: 32px;
+  --r9: 40px;
+  --full: 9999px;
+  --T0: 12px;
+  --T1: 13px;
+  --T2: 14px;
+  --T3: 16px;
+  --T4: 18px;
+  --T5: 20px;
+  --T6: 24px;
+  --T7: 32px;
+  --T8: 36px;
+  --T9: 48px;
+  --T10: 52px;
+  --N0: #121212;
+  --N1: #353535;
+  --N2: #494949;
+  --N3: #5C5C5C;
+  --N4: #848484;
+  --N5: #A3A3A3;
+  --N6: #BDBDBD;
+  --N7: #DBDBDB;
+  --N8: #EDEDED;
+  --N9: #F7F7F7;
+  --N10: #FAFAFA;
+  --N11: #FFFFFF;
+  --Error: rgb(222 46 3 / 0.65);
+  --Link: rgb(31 104 254 / 0.65);
+  --Warning: rgb(255 141 2 / 0.65);
+  --Success: rgb(0 208 7 / 0.65);
+  --Tags1: rgb(0 204 255 / 0.65);
+  --Tags2: rgb(0 227 174 / 0.65);
+  --Tags3: rgb(149 0 255 / 0.65);
+  --Tags4: rgb(243 72 1 / 0.65);
+  --B1: #EAFFEB;
+  --B2: #D7FFD8;
+  --B3: #AAFFAB;
+  --B4: #75FF77;
+  --B5: #00FF08;
+  --B6: #00D007;
+  --B7: #00A107;
+  --B8: #007106;
+  --B9: #004A04;
+  --B10: #0D350E;
+  --Spacing: 2px;
+  --Spacing-2: 4px;
+  --Spacing-3: 6px;
+  --Spacing-4: 8px;
+  --Spacing-5: 10px;
+  --Spacing-6: 12px;
+  --Spacing-7: 18px;
+  --Spacing-8: 22px;
+  --Spacing-9: 26px;
+  --Spacing-10: 32px;
+  --Spacing-11: 40px;
+}
+
+/* 由本站设计变量生成，请勿单独修改。 */
+:root {
+  --asset-canvas: #FAFAFA;
+  --asset-paper: #FFFFFF;
+  --asset-ink: #121212;
+  --shadow-ink: #121212;
+  --page: var(--N0);
+  --shell: var(--N2);
+  --container: var(--N0);
+  --card: var(--N1);
+  --sunken: var(--N3);
+  --modal: var(--N0);
+  --standout: var(--N11);
+  --foreground: var(--N11);
+  --foreground-secondary: var(--N8);
+  --foreground-tertiary: var(--N7);
+  --foreground-disabled: var(--N5);
+  --component: var(--N3);
+  --component-hover: var(--N4);
+  --component-active: var(--N5);
+  --component-on-container: var(--N0);
+  --border: var(--N4);
+  --border-subtle: var(--N3);
+  --border-hover: var(--N5);
+  --border-selected: var(--N6);
+  --inverted: var(--N11);
+  --inverted-hover: var(--N10);
+  --on-inverted: var(--N0);
+  --disabled: var(--N3);
+  --brand-solid: var(--B5);
+  --brand-subtle: var(--B1);
+  --brand-foreground: var(--B9);
+  --brand-border: var(--B3);
+  --success: var(--Success);
+  --info: var(--Link);
+  --danger: var(--Error);
+  --warning: var(--Warning);
+}
+[data-theme="dark"] {
+  --asset-canvas: #FAFAFA;
+  --asset-paper: #FFFFFF;
+  --asset-ink: #121212;
+  --shadow-ink: #121212;
+  --page: var(--N0);
+  --shell: var(--N0);
+  --container: var(--N1);
+  --card: var(--N1);
+  --sunken: var(--N0);
+  --modal: var(--N1);
+  --standout: var(--N11);
+  --foreground: var(--N11);
+  --foreground-secondary: var(--N7);
+  --foreground-tertiary: var(--N6);
+  --foreground-disabled: var(--N5);
+  --component: var(--N2);
+  --component-hover: var(--N3);
+  --component-active: var(--N4);
+  --component-on-container: var(--N0);
+  --border: var(--N2);
+  --border-subtle: var(--N1);
+  --border-hover: var(--N4);
+  --border-selected: var(--N6);
+  --inverted: var(--N11);
+  --inverted-hover: var(--N10);
+  --on-inverted: var(--N0);
+  --disabled: var(--N3);
+  --brand-solid: var(--B5);
+  --brand-subtle: var(--B10);
+  --brand-foreground: var(--B3);
+  --brand-border: var(--B8);
+  --success: var(--Success);
+  --info: var(--Link);
+  --danger: var(--Error);
+  --warning: var(--Warning);
+}
+
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--foreground);font:14px/1.6 'Albert Sans','PingFang SC','Microsoft YaHei',sans-serif}.demo{padding:24px;min-width:0}h1,h2,h3,p{margin:0 0 12px}h1{font-size:28px}h2{font-size:22px}h3{font-size:18px}.muted{color:var(--foreground-tertiary)}.row{display:flex;align-items:center;flex-wrap:wrap;gap:12px}.stack{display:grid;gap:20px}button,input,select{font:inherit;color:inherit}button{cursor:pointer;padding:7px 14px;border:1px solid var(--border);border-radius:var(--r1);background:var(--page)}button:hover:not(:disabled){background:var(--component)}button.primary,button[aria-current="page"],button[aria-selected="true"]{background:var(--inverted);color:var(--on-inverted);border-color:transparent}button:disabled{cursor:not-allowed;color:var(--foreground-disabled);background:var(--disabled)}:focus-visible{outline:2px solid var(--info);outline-offset:3px}input[type=range]{accent-color:var(--inverted);max-width:100%}select{background:var(--page);border:1px solid var(--border);border-radius:var(--r1);padding:5px}.box{padding:16px;border:1px solid var(--border);border-radius:var(--r2);background:var(--shell)}.status{margin:16px 0 0;color:var(--foreground-tertiary);min-height:23px}.controls{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-bottom:24px}.controls label{display:flex;gap:8px;align-items:center}.cell{padding:16px;background:var(--component);border-radius:var(--r1);text-align:center;min-width:0}code{font-family:ui-monospace,monospace;background:var(--component);padding:2px 5px;border-radius:4px}@media(max-width:400px){.demo{padding:16px}.controls{gap:8px}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+.dropdown-stage{
+      display:flex;justify-content:center;align-items:flex-start;flex-wrap:wrap;
+      gap:var(--Spacing-6);min-block-size:222px;padding-block-start:var(--Spacing-8)
+    }
+    [data-theme="dark"] .dropdown-stage{border-color:var(--N10)}
+    .dropdown-placement .dropdown-stage{align-items:center;min-block-size:328px;padding-block-start:0}
+    .dropdown-position-label{
+      display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:var(--Spacing-4);
+      color:var(--dropdown-control-color)
+    }
+    .dropdown-demo{--dropdown-control-color:var(--foreground);font-size:var(--T2);font-weight:500}
+    [data-theme="light"] .dropdown-demo{--dropdown-control-color:var(--N10)}
+    .dropdown-example-menu{position:relative;display:flex}
+    .dropdown-example-menu > button{
+      min-block-size:calc(1.6em + 16px);padding:7px 14px;border:1px solid var(--border);border-radius:var(--full);
+      background:var(--page);color:var(--dropdown-control-color);font:inherit;cursor:pointer;
+      display:inline-flex;align-items:center;justify-content:center;gap:var(--Spacing-2)
+    }
+    .dropdown-example-menu > button:focus-visible{outline:1px solid var(--foreground-tertiary);outline-offset:0}
+    .dropdown-example-menu > button[aria-expanded="true"]{outline:none;background:var(--component);border-color:transparent;box-shadow:none}
+    .dropdown-example-menu svg{inline-size:16px;block-size:16px;flex:none}
+    .dropdown-split > button:first-child{border-start-end-radius:0;border-end-end-radius:0}
+    .dropdown-split > button:last-of-type{border-start-start-radius:0;border-end-start-radius:0;border-inline-start:0}
+    .dropdown-popup{
+      position:absolute;z-index:1;inset-block-start:calc(100% + var(--Spacing-2));inset-inline-start:0;
+      min-inline-size:128px;padding:var(--Spacing-2);border:1px solid var(--border);border-radius:var(--r3);
+      background:var(--modal);box-shadow:none
+    }
+    [data-position="br"] .dropdown-popup,[data-position="tr"] .dropdown-popup{inset-inline: auto 0}
+    [data-position="bottom"] .dropdown-popup,[data-position="top"] .dropdown-popup{inset-inline-start:50%;transform:translateX(-50%)}
+    :is([data-position="tl"],[data-position="top"],[data-position="tr"]) .dropdown-popup{inset-block: auto calc(100% + var(--Spacing-2))}
+    [data-choice] > .dropdown-trigger{width:100%;justify-content:space-between;color:var(--foreground)}
+    [data-floating] .dropdown-popup{min-inline-size:max(128px,100%);max-height: min(320px,50vh);overflow:auto;overscroll-behavior:contain}
+    [data-floating] .dropdown-popup[popover]{position:fixed;inset:auto;margin:0;min-inline-size:128px;box-sizing:border-box}
+    .dropdown-popup[hidden]{display:none}
+    .dropdown-popup{color:var(--foreground);font:500 14px/1.6 var(--font-sans,system-ui,sans-serif)}
+    .dropdown-popup :is(button,[role=option]){font:inherit;color:inherit;cursor:pointer;
+      display:flex;align-items:center;gap:var(--Spacing-4);width:100%;min-block-size:30px;
+      padding:var(--Spacing-2) var(--Spacing-4);border:0;border-radius:var(--r2);background:transparent;
+      text-align:start;white-space:nowrap
+    }
+    .dropdown-popup [role=option]:is(:hover,[aria-selected=true]),.dropdown-popup button:hover:not(:disabled){background:var(--component)}
+    .dropdown-popup button:disabled{background:transparent;cursor:not-allowed;color:var(--foreground-disabled)}
+    .dropdown-popup button:focus-visible{outline:none;background:var(--component-hover)}
+    .dropdown-popup [aria-checked="true"]{background:var(--component)}
+    .dropdown-popup [role="menuitemradio"] svg{margin-inline-start:auto}
+    .dropdown-popup [aria-checked="false"] svg{visibility:hidden}
+    @media(max-width:340px){.dropdown-popup{min-inline-size:112px}}
+    .dropdown-status{display:block;min-block-size:1.6em;text-align:center;color:var(--foreground-secondary);font-size:var(--T1)}
+    .dropdown-examples{max-inline-size:760px;margin-inline:auto;display:grid;gap:var(--Spacing-10)}
+    .dropdown-examples section{padding:var(--Spacing-7);border:1px solid var(--border);border-radius:var(--r3)}
+    .dropdown-examples h2,.dropdown-examples p{margin:0}
+    .dropdown-examples p{color:var(--foreground-secondary)}
+    @media(max-width:340px){.dropdown-stage{min-block-size:270px}}</style></head><body><main class="demo"><div class="dropdown-demo">
+  
+  <div class="dropdown-stage"><div class="dropdown-example-menu"   data-dropdown="click" data-position="bl">
+    <button type="button" class="dropdown-trigger " id="dropdown-click-trigger" aria-haspopup="menu" aria-expanded="false" aria-controls="dropdown-click-menu">点击<!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M11.9999 13.1714L16.9497 8.22168L18.3639 9.63589L11.9999 15.9999L5.63599 9.63589L7.0502 8.22168L11.9999 13.1714Z" /></svg></button>
+    <div class="dropdown-popup " id="dropdown-click-menu" role="menu" aria-labelledby="dropdown-click-trigger" hidden><button type="button" role="menuitem" tabindex="-1"><!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M6.41421 15.89L16.5563 5.74785L15.1421 4.33363L5 14.4758V15.89H6.41421ZM7.24264 17.89H3V13.6473L14.435 2.21231C14.8256 1.82179 15.4587 1.82179 15.8492 2.21231L18.6777 5.04074C19.0682 5.43126 19.0682 6.06443 18.6777 6.45495L7.24264 17.89ZM3 19.89H21V21.89H3V19.89Z" /></svg><span>编辑名称</span></button>
+      <button type="button" role="menuitem" tabindex="-1"><!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M6.9998 6V3C6.9998 2.44772 7.44752 2 7.9998 2H19.9998C20.5521 2 20.9998 2.44772 20.9998 3V17C20.9998 17.5523 20.5521 18 19.9998 18H16.9998V20.9991C16.9998 21.5519 16.5499 22 15.993 22H4.00666C3.45059 22 3 21.5554 3 20.9991L3.0026 7.00087C3.0027 6.44811 3.45264 6 4.00942 6H6.9998ZM5.00242 8L5.00019 20H14.9998V8H5.00242ZM8.9998 6H16.9998V16H18.9998V4H8.9998V6Z" /></svg><span>复制链接</span></button>
+      <button type="button" role="menuitem" tabindex="-1"><!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M3 19H21V21H3V19ZM13 13.1716L19.0711 7.1005L20.4853 8.51472L12 17L3.51472 8.51472L4.92893 7.1005L11 13.1716V2H13V13.1716Z" /></svg><span>下载副本</span></button>
+      <button type="button" role="menuitem" tabindex="-1" disabled><span>归档项目</span></button></div>
+  </div>
+  <div class="dropdown-example-menu"   data-dropdown="hover" data-position="bottom">
+    <button type="button" class="dropdown-trigger " id="dropdown-hover-trigger" aria-haspopup="menu" aria-expanded="false" aria-controls="dropdown-hover-menu">悬停<!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M11.9999 13.1714L16.9497 8.22168L18.3639 9.63589L11.9999 15.9999L5.63599 9.63589L7.0502 8.22168L11.9999 13.1714Z" /></svg></button>
+    <div class="dropdown-popup " id="dropdown-hover-menu" role="menu" aria-labelledby="dropdown-hover-trigger" hidden><button type="button" role="menuitem" tabindex="-1"><!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M6.41421 15.89L16.5563 5.74785L15.1421 4.33363L5 14.4758V15.89H6.41421ZM7.24264 17.89H3V13.6473L14.435 2.21231C14.8256 1.82179 15.4587 1.82179 15.8492 2.21231L18.6777 5.04074C19.0682 5.43126 19.0682 6.06443 18.6777 6.45495L7.24264 17.89ZM3 19.89H21V21.89H3V19.89Z" /></svg><span>编辑名称</span></button>
+      <button type="button" role="menuitem" tabindex="-1"><!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M6.9998 6V3C6.9998 2.44772 7.44752 2 7.9998 2H19.9998C20.5521 2 20.9998 2.44772 20.9998 3V17C20.9998 17.5523 20.5521 18 19.9998 18H16.9998V20.9991C16.9998 21.5519 16.5499 22 15.993 22H4.00666C3.45059 22 3 21.5554 3 20.9991L3.0026 7.00087C3.0027 6.44811 3.45264 6 4.00942 6H6.9998ZM5.00242 8L5.00019 20H14.9998V8H5.00242ZM8.9998 6H16.9998V16H18.9998V4H8.9998V6Z" /></svg><span>复制链接</span></button>
+      <button type="button" role="menuitem" tabindex="-1"><!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M3 19H21V21H3V19ZM13 13.1716L19.0711 7.1005L20.4853 8.51472L12 17L3.51472 8.51472L4.92893 7.1005L11 13.1716V2H13V13.1716Z" /></svg><span>下载副本</span></button>
+      <button type="button" role="menuitem" tabindex="-1" disabled><span>归档项目</span></button></div>
+  </div>
+  <div class="dropdown-example-menu"   data-dropdown="contextmenu" data-position="br">
+    <button type="button" class="dropdown-trigger " id="dropdown-context-trigger" aria-haspopup="menu" aria-expanded="false" aria-controls="dropdown-context-menu">右键<!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M11.9999 13.1714L16.9497 8.22168L18.3639 9.63589L11.9999 15.9999L5.63599 9.63589L7.0502 8.22168L11.9999 13.1714Z" /></svg></button>
+    <div class="dropdown-popup " id="dropdown-context-menu" role="menu" aria-labelledby="dropdown-context-trigger" hidden><button type="button" role="menuitem" tabindex="-1"><!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M6.41421 15.89L16.5563 5.74785L15.1421 4.33363L5 14.4758V15.89H6.41421ZM7.24264 17.89H3V13.6473L14.435 2.21231C14.8256 1.82179 15.4587 1.82179 15.8492 2.21231L18.6777 5.04074C19.0682 5.43126 19.0682 6.06443 18.6777 6.45495L7.24264 17.89ZM3 19.89H21V21.89H3V19.89Z" /></svg><span>编辑名称</span></button>
+      <button type="button" role="menuitem" tabindex="-1"><!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M6.9998 6V3C6.9998 2.44772 7.44752 2 7.9998 2H19.9998C20.5521 2 20.9998 2.44772 20.9998 3V17C20.9998 17.5523 20.5521 18 19.9998 18H16.9998V20.9991C16.9998 21.5519 16.5499 22 15.993 22H4.00666C3.45059 22 3 21.5554 3 20.9991L3.0026 7.00087C3.0027 6.44811 3.45264 6 4.00942 6H6.9998ZM5.00242 8L5.00019 20H14.9998V8H5.00242ZM8.9998 6H16.9998V16H18.9998V4H8.9998V6Z" /></svg><span>复制链接</span></button>
+      <button type="button" role="menuitem" tabindex="-1"><!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M3 19H21V21H3V19ZM13 13.1716L19.0711 7.1005L20.4853 8.51472L12 17L3.51472 8.51472L4.92893 7.1005L11 13.1716V2H13V13.1716Z" /></svg><span>下载副本</span></button>
+      <button type="button" role="menuitem" tabindex="-1" disabled><span>归档项目</span></button></div>
+  </div></div>
+  <output class="dropdown-status" role="status"></output>
+</div></main><script>document.documentElement.dataset.theme=new URLSearchParams(location.search).get('theme')==='dark'?'dark':'light';
+(function mountDropdownPreview(root, signal) {
+  const doc = root.ownerDocument ?? root;
+  const on = (target, type, handler) => target.addEventListener(type, handler, {signal});
+  let opened;
+  let tracking;
+  // Keep the actual menu in its component tree while escaping clipped preview cards.
+  function positionChoice({popup,trigger}) {
+    const bounds = trigger.getBoundingClientRect();
+    const viewport = trigger.ownerDocument.documentElement;
+    const below = viewport.clientHeight - bounds.bottom - 12;
+    const above = bounds.top - 12;
+    popup.style.minWidth = Math.max(128,bounds.width) + 'px';
+    popup.style.maxHeight = Math.min(320,Math.max(above,below)) + 'px';
+    const flip = below < popup.offsetHeight && above > below;
+    popup.style.left = Math.max(4,Math.min(bounds.left,viewport.clientWidth-popup.offsetWidth-4)) + 'px';
+    popup.style.top = (flip ? bounds.top-popup.offsetHeight-4 : bounds.bottom+4) + 'px';
+  }
+
+  let hoverTimer;
+
+  function closeMenu(restoreFocus = false) {
+    clearTimeout(hoverTimer);
+    if (!opened) return;
+    const {popup, trigger} = opened;
+    opened = undefined;
+    trigger.setAttribute('aria-expanded', 'false');
+    if (restoreFocus) trigger.focus();
+    tracking?.abort();
+    if (popup.hasAttribute('popover') && popup.isConnected) popup.hidePopover();
+    popup.hidden = true;
+  }
+
+  function openMenu(entry, focusIndex) {
+    clearTimeout(hoverTimer);
+    if (opened !== entry) closeMenu();
+    opened = entry;
+    const {host,popup} = entry;
+    popup.hidden = false;
+    if (host.hasAttribute('data-floating') && popup.showPopover) {
+      popup.popover = 'manual';
+      popup.showPopover();
+      const update = () => host.isConnected ? positionChoice(entry) : closeMenu();
+      update();
+      tracking?.abort();
+      tracking = new AbortController();
+      const view = host.ownerDocument.defaultView;
+      for (const type of ['resize','scroll']) view.addEventListener(type,update,{capture:true,signal:tracking.signal});
+    }
+    entry.trigger.setAttribute('aria-expanded', 'true');
+    if (focusIndex !== undefined) {
+      const item = entry.items.at(focusIndex);
+      item.focus({preventScroll:true});
+      if (popup.scrollHeight > popup.clientHeight) popup.scrollTop = item.offsetTop - popup.clientHeight/2;
+    }
+  }
+
+  for (const host of root.querySelectorAll('[data-dropdown]')) {
+    const trigger = host.querySelector('.dropdown-trigger');
+    const popup = host.querySelector('.dropdown-popup');
+    const items = [...popup.querySelectorAll('button:not(:disabled)')];
+    const entry = {host, trigger, popup, items};
+    const status = host.closest('.dropdown-demo')?.querySelector('.dropdown-status');
+    const mode = host.dataset.dropdown;
+    const primary = host.querySelector('[data-dropdown-primary]');
+    const placementTarget = host.dataset.dropdownSelects
+      ? doc.getElementById(host.dataset.dropdownSelects)?.closest('[data-dropdown]')
+      : null;
+
+    if (host.hasAttribute('data-choice')) {
+      const name = trigger.getAttribute('aria-label');
+      const initial = host.dataset.value;
+      host.setChoice = value => {
+        const item = items.find(option => option.value === value);
+        if (!item) return;
+        host.dataset.value = value;
+        const label = trigger.querySelector('[data-dropdown-value-label]');
+        if (label) label.textContent = item.querySelector('span').textContent;
+        for (const option of items) option.setAttribute('aria-checked', String(option === item));
+        trigger.setAttribute('aria-label', name + ' ' + item.querySelector('span').textContent);
+      };
+      host.setChoice(initial);
+      const form = host.closest('form');
+      if (form) on(form,'reset',()=>host.setChoice(initial));
+    }
+    on(trigger, 'click', event => {
+      if (mode === 'contextmenu' && event.detail > 0 && (event.pointerType || 'mouse') === 'mouse') return;
+      if (opened === entry) closeMenu();
+      else openMenu(entry, Math.max(0, items.findIndex(item => item.getAttribute('aria-checked') === 'true')));
+    });
+
+    if (mode === 'hover') {
+      on(host, 'pointerenter', event => {
+        if (event.pointerType !== 'touch') openMenu(entry);
+      });
+      on(host, 'pointerleave', () => {
+        if (opened !== entry) return;
+        hoverTimer = setTimeout(() => {
+          if (opened === entry && !popup.contains(doc.activeElement)) closeMenu();
+        }, 160);
+      });
+    }
+
+    if (mode === 'contextmenu') {
+      on(trigger, 'contextmenu', event => {
+        event.preventDefault();
+        openMenu(entry, 0);
+      });
+    }
+
+    on(host, 'keydown', event => {
+      if (event.key === 'Escape' && opened === entry) {
+        event.preventDefault();
+        closeMenu(true);
+      } else if (event.target === trigger && ['ArrowDown', 'ArrowUp'].includes(event.key)) {
+        event.preventDefault();
+        openMenu(entry, event.key === 'ArrowUp' ? -1 : 0);
+      } else if (popup.contains(event.target) && ['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) {
+        event.preventDefault();
+        const current = items.indexOf(doc.activeElement);
+        const next = {ArrowDown:(current + 1) % items.length, ArrowUp:(current - 1 + items.length) % items.length, Home:0, End:-1};
+        items.at(next[event.key]).focus();
+      }
+    });
+
+    // Safari does not always focus buttons on a pointer click.
+    on(popup,'mousedown',event=>event.preventDefault());
+    on(host, 'focusout', event => {
+      if (opened === entry && !host.contains(event.relatedTarget)) closeMenu();
+    });
+
+    for (const item of items) {
+      on(item, 'click', () => {
+        if (item.getAttribute('role') === 'menuitemradio') {
+          if (placementTarget) placementTarget.dataset.position = item.dataset.placementOption;
+          if (host.setChoice) host.setChoice(item.value);
+          else {
+            trigger.querySelector('[data-dropdown-value-label]').textContent = item.querySelector('span').textContent;
+            for (const option of items) option.setAttribute('aria-checked', String(option === item));
+          }
+          host.dispatchEvent(new CustomEvent('dropdown-change', {detail:item.value,bubbles:true}));
+        } else if (status) {
+          status.value = '已选择「' + item.textContent.trim() + '」';
+        }
+        closeMenu(true);
+      });
+    }
+    if (primary) on(primary, 'click', () => {
+      status.value = '已选择「' + primary.textContent.trim() + '」';
+    });
+  }
+
+  on(doc, 'pointerdown', event => {
+    if (opened && !opened.host.contains(event.target)) closeMenu();
+  });
+  signal?.addEventListener('abort', () => closeMenu(), {once:true});
+})(document,typeof env === "undefined" ? undefined : env.signal);
+new ResizeObserver(()=>{if(parent!==window)parent.postMessage({type:'od-component-preview',message:'下拉菜单 · 可交互预览',previewHeight:document.querySelector('.demo').offsetHeight},location.origin)}).observe(document.querySelector('.demo'));</script></body></html>

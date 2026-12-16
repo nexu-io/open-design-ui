@@ -1,0 +1,65 @@
+.example-cards .sample{display:grid;gap:var(--Spacing-6);min-width:0}
+.example-cards .sample h2{margin:0;font-size:var(--T3);font-weight:600}
+.example-cards .sample-card{
+  min-width:0;
+  background:color-mix(in srgb,var(--page) 94%,var(--foreground));
+  border:1px solid var(--border-subtle);
+  border-radius:var(--r4);
+  padding:var(--Spacing-4);
+}
+.example-cards .sample-stage{background:var(--page);border-radius:var(--r3)}
+.example-cards .sample-description{margin:0;color:var(--foreground-secondary);font-size:var(--T1)}
+.example-cards .sample-code{position:relative;box-sizing:border-box;padding:8px var(--Spacing-6) 4px;min-width:0;height:62px}
+.example-cards .sample-code pre{
+  margin:0;
+  padding-inline-end:var(--Spacing-11);
+  height:18px;
+  overflow:clip;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  color:var(--foreground-secondary);
+  font:var(--T0)/18px var(--font-mono,ui-monospace),monospace;
+  tab-size:2;
+}
+.example-cards .sample-code pre code{font:inherit;background:transparent;border:0;padding:0}
+.example-cards .sample-code:not(:has(details[open])) pre{mask-image:linear-gradient(#000 22%,transparent)}
+.example-cards .sample-code:has(details[open]){height:80px}
+.example-cards .sample-code:has(details[open]) pre{height:36px}
+.example-cards .sample-code .sample-full{
+  display:none;position:absolute;right:8px;bottom:4px;height:28px;padding:0 4px;
+  font:inherit;font-size:var(--T0);color:var(--foreground-secondary);background:none;border:0;cursor:pointer
+}
+.example-cards .sample-code:has(details[open]) .sample-full{display:block}
+.example-cards .sample-code .sample-full:hover{color:var(--foreground);text-decoration:underline}
+.example-cards .sample-code details{display:grid;justify-items:center;margin-top:4px}
+.example-cards .sample-code summary,
+.example-cards .sample-copy{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:var(--Spacing-2);
+  border:0;
+  border-radius:var(--full);
+  background:var(--component);
+  color:var(--foreground-secondary);
+  font-size:var(--T0);
+  cursor:pointer;
+}
+.example-cards .sample-code summary{box-sizing:border-box;height:28px;padding:0 var(--Spacing-6);list-style:none}
+.example-cards .sample-code summary::-webkit-details-marker{display:none}
+.example-cards .sample-code summary:hover,.example-cards .sample-copy:hover{background:var(--component-hover)}
+.example-cards .sample-code summary:focus-visible{outline:2px solid var(--info);outline-offset:3px}
+.example-cards .sample-code summary svg,.example-cards .sample-copy svg{width:16px;height:16px}
+.example-cards .sample-code details:not([open]) .close-code,
+.example-cards .sample-code details[open] .open-code{display:none}
+.example-cards .sample-code details[open] summary svg{transform:rotate(180deg)}
+.example-cards .sample-copy{
+  position:absolute;
+  inset-block-start:var(--Spacing-4);
+  inset-inline-end:var(--Spacing-4);
+  height:28px;
+  min-width:28px;
+  padding-inline:var(--Spacing-3);
+  background:transparent;
+}
+.example-cards .sample-copy [hidden]{display:none}

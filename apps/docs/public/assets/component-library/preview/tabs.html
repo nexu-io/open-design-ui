@@ -1,0 +1,1788 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tabs 标签页 · OpenDesign</title><style>/* 开放设计 · 62 个设计变量（含补充的 full 全圆角）
+ * 空格在 CSS 名称中转换为连字符：Spacing 2 → Spacing-2
+ * 原始名称及 Figma 扩展信息保存在 JSON 导出中。
+ */
+:root {
+  --r1: 4px;
+  --r2: 8px;
+  --r3: 12px;
+  --r4: 16px;
+  --r5: 20px;
+  --r6: 24px;
+  --r7: 28px;
+  --r8: 32px;
+  --r9: 40px;
+  --full: 9999px;
+  --T0: 12px;
+  --T1: 13px;
+  --T2: 14px;
+  --T3: 16px;
+  --T4: 18px;
+  --T5: 20px;
+  --T6: 24px;
+  --T7: 32px;
+  --T8: 36px;
+  --T9: 48px;
+  --T10: 52px;
+  --N0: #FFFFFF;
+  --N1: #FAFAFA;
+  --N2: #F7F7F7;
+  --N3: #EDEDED;
+  --N4: #DBDBDB;
+  --N5: #BDBDBD;
+  --N6: #A3A3A3;
+  --N7: #848484;
+  --N8: #5C5C5C;
+  --N9: #494949;
+  --N10: #353535;
+  --N11: #121212;
+  --Error: #DE2E03;
+  --Link: #1F68FE;
+  --Warning: #FF8D02;
+  --Success: #00D007;
+  --Tags1: #00CCFF;
+  --Tags2: #00E3AE;
+  --Tags3: #9500FF;
+  --Tags4: #F34801;
+  --B1: #EAFFEB;
+  --B2: #D7FFD8;
+  --B3: #AAFFAB;
+  --B4: #75FF77;
+  --B5: #00FF08;
+  --B6: #00D007;
+  --B7: #00A107;
+  --B8: #007106;
+  --B9: #004A04;
+  --B10: #0D350E;
+  --Spacing: 2px;
+  --Spacing-2: 4px;
+  --Spacing-3: 6px;
+  --Spacing-4: 8px;
+  --Spacing-5: 10px;
+  --Spacing-6: 12px;
+  --Spacing-7: 18px;
+  --Spacing-8: 22px;
+  --Spacing-9: 26px;
+  --Spacing-10: 32px;
+  --Spacing-11: 40px;
+}
+
+[data-theme="dark"] {
+  --r1: 4px;
+  --r2: 8px;
+  --r3: 12px;
+  --r4: 16px;
+  --r5: 20px;
+  --r6: 24px;
+  --r7: 28px;
+  --r8: 32px;
+  --r9: 40px;
+  --full: 9999px;
+  --T0: 12px;
+  --T1: 13px;
+  --T2: 14px;
+  --T3: 16px;
+  --T4: 18px;
+  --T5: 20px;
+  --T6: 24px;
+  --T7: 32px;
+  --T8: 36px;
+  --T9: 48px;
+  --T10: 52px;
+  --N0: #121212;
+  --N1: #353535;
+  --N2: #494949;
+  --N3: #5C5C5C;
+  --N4: #848484;
+  --N5: #A3A3A3;
+  --N6: #BDBDBD;
+  --N7: #DBDBDB;
+  --N8: #EDEDED;
+  --N9: #F7F7F7;
+  --N10: #FAFAFA;
+  --N11: #FFFFFF;
+  --Error: rgb(222 46 3 / 0.65);
+  --Link: rgb(31 104 254 / 0.65);
+  --Warning: rgb(255 141 2 / 0.65);
+  --Success: rgb(0 208 7 / 0.65);
+  --Tags1: rgb(0 204 255 / 0.65);
+  --Tags2: rgb(0 227 174 / 0.65);
+  --Tags3: rgb(149 0 255 / 0.65);
+  --Tags4: rgb(243 72 1 / 0.65);
+  --B1: #EAFFEB;
+  --B2: #D7FFD8;
+  --B3: #AAFFAB;
+  --B4: #75FF77;
+  --B5: #00FF08;
+  --B6: #00D007;
+  --B7: #00A107;
+  --B8: #007106;
+  --B9: #004A04;
+  --B10: #0D350E;
+  --Spacing: 2px;
+  --Spacing-2: 4px;
+  --Spacing-3: 6px;
+  --Spacing-4: 8px;
+  --Spacing-5: 10px;
+  --Spacing-6: 12px;
+  --Spacing-7: 18px;
+  --Spacing-8: 22px;
+  --Spacing-9: 26px;
+  --Spacing-10: 32px;
+  --Spacing-11: 40px;
+}
+
+/* 由本站设计变量生成，请勿单独修改。 */
+:root {
+  --asset-canvas: #FAFAFA;
+  --asset-paper: #FFFFFF;
+  --asset-ink: #121212;
+  --shadow-ink: #121212;
+  --page: var(--N0);
+  --shell: var(--N2);
+  --container: var(--N0);
+  --card: var(--N1);
+  --sunken: var(--N3);
+  --modal: var(--N0);
+  --standout: var(--N11);
+  --foreground: var(--N11);
+  --foreground-secondary: var(--N8);
+  --foreground-tertiary: var(--N7);
+  --foreground-disabled: var(--N5);
+  --component: var(--N3);
+  --component-hover: var(--N4);
+  --component-active: var(--N5);
+  --component-on-container: var(--N0);
+  --border: var(--N4);
+  --border-subtle: var(--N3);
+  --border-hover: var(--N5);
+  --border-selected: var(--N6);
+  --inverted: var(--N11);
+  --inverted-hover: var(--N10);
+  --on-inverted: var(--N0);
+  --disabled: var(--N3);
+  --brand-solid: var(--B5);
+  --brand-subtle: var(--B1);
+  --brand-foreground: var(--B9);
+  --brand-border: var(--B3);
+  --success: var(--Success);
+  --info: var(--Link);
+  --danger: var(--Error);
+  --warning: var(--Warning);
+}
+[data-theme="dark"] {
+  --asset-canvas: #FAFAFA;
+  --asset-paper: #FFFFFF;
+  --asset-ink: #121212;
+  --shadow-ink: #121212;
+  --page: var(--N0);
+  --shell: var(--N0);
+  --container: var(--N1);
+  --card: var(--N1);
+  --sunken: var(--N0);
+  --modal: var(--N1);
+  --standout: var(--N11);
+  --foreground: var(--N11);
+  --foreground-secondary: var(--N7);
+  --foreground-tertiary: var(--N6);
+  --foreground-disabled: var(--N5);
+  --component: var(--N2);
+  --component-hover: var(--N3);
+  --component-active: var(--N4);
+  --component-on-container: var(--N0);
+  --border: var(--N2);
+  --border-subtle: var(--N1);
+  --border-hover: var(--N4);
+  --border-selected: var(--N6);
+  --inverted: var(--N11);
+  --inverted-hover: var(--N10);
+  --on-inverted: var(--N0);
+  --disabled: var(--N3);
+  --brand-solid: var(--B5);
+  --brand-subtle: var(--B10);
+  --brand-foreground: var(--B3);
+  --brand-border: var(--B8);
+  --success: var(--Success);
+  --info: var(--Link);
+  --danger: var(--Error);
+  --warning: var(--Warning);
+}
+
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--foreground);font:14px/1.6 'Albert Sans','PingFang SC','Microsoft YaHei',sans-serif}.demo{padding:24px;min-width:0}h1,h2,h3,p{margin:0 0 12px}h1{font-size:28px}h2{font-size:22px}h3{font-size:18px}.muted{color:var(--foreground-tertiary)}.row{display:flex;align-items:center;flex-wrap:wrap;gap:12px}.stack{display:grid;gap:20px}button,input,select{font:inherit;color:inherit}button{cursor:pointer;padding:7px 14px;border:1px solid var(--border);border-radius:var(--r1);background:var(--page)}button:hover:not(:disabled){background:var(--component)}button.primary,button[aria-current="page"],button[aria-selected="true"]{background:var(--inverted);color:var(--on-inverted);border-color:transparent}button:disabled{cursor:not-allowed;color:var(--foreground-disabled);background:var(--disabled)}:focus-visible{outline:2px solid var(--info);outline-offset:3px}input[type=range]{accent-color:var(--inverted);max-width:100%}select{background:var(--page);border:1px solid var(--border);border-radius:var(--r1);padding:5px}.box{padding:16px;border:1px solid var(--border);border-radius:var(--r2);background:var(--shell)}.status{margin:16px 0 0;color:var(--foreground-tertiary);min-height:23px}.controls{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-bottom:24px}.controls label{display:flex;gap:8px;align-items:center}.cell{padding:16px;background:var(--component);border-radius:var(--r1);text-align:center;min-width:0}code{font-family:ui-monospace,monospace;background:var(--component);padding:2px 5px;border-radius:4px}@media(max-width:400px){.demo{padding:16px}.controls{gap:8px}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+.example-cards .sample{display:grid;gap:var(--Spacing-6);min-width:0}
+.example-cards .sample h2{margin:0;font-size:var(--T3);font-weight:600}
+.example-cards .sample-card{
+  min-width:0;
+  background:color-mix(in srgb,var(--page) 94%,var(--foreground));
+  border:1px solid var(--border-subtle);
+  border-radius:var(--r4);
+  padding:var(--Spacing-4);
+}
+.example-cards .sample-stage{background:var(--page);border-radius:var(--r3)}
+.example-cards .sample-description{margin:0;color:var(--foreground-secondary);font-size:var(--T1)}
+.example-cards .sample-code{position:relative;box-sizing:border-box;padding:8px var(--Spacing-6) 4px;min-width:0;height:62px}
+.example-cards .sample-code pre{
+  margin:0;
+  padding-inline-end:var(--Spacing-11);
+  height:18px;
+  overflow:clip;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  color:var(--foreground-secondary);
+  font:var(--T0)/18px var(--font-mono,ui-monospace),monospace;
+  tab-size:2;
+}
+.example-cards .sample-code pre code{font:inherit;background:transparent;border:0;padding:0}
+.example-cards .sample-code:not(:has(details[open])) pre{mask-image:linear-gradient(#000 22%,transparent)}
+.example-cards .sample-code:has(details[open]){height:80px}
+.example-cards .sample-code:has(details[open]) pre{height:36px}
+.example-cards .sample-code .sample-full{
+  display:none;position:absolute;right:8px;bottom:4px;height:28px;padding:0 4px;
+  font:inherit;font-size:var(--T0);color:var(--foreground-secondary);background:none;border:0;cursor:pointer
+}
+.example-cards .sample-code:has(details[open]) .sample-full{display:block}
+.example-cards .sample-code .sample-full:hover{color:var(--foreground);text-decoration:underline}
+.example-cards .sample-code details{display:grid;justify-items:center;margin-top:4px}
+.example-cards .sample-code summary,
+.example-cards .sample-copy{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:var(--Spacing-2);
+  border:0;
+  border-radius:var(--full);
+  background:var(--component);
+  color:var(--foreground-secondary);
+  font-size:var(--T0);
+  cursor:pointer;
+}
+.example-cards .sample-code summary{box-sizing:border-box;height:28px;padding:0 var(--Spacing-6);list-style:none}
+.example-cards .sample-code summary::-webkit-details-marker{display:none}
+.example-cards .sample-code summary:hover,.example-cards .sample-copy:hover{background:var(--component-hover)}
+.example-cards .sample-code summary:focus-visible{outline:2px solid var(--info);outline-offset:3px}
+.example-cards .sample-code summary svg,.example-cards .sample-copy svg{width:16px;height:16px}
+.example-cards .sample-code details:not([open]) .close-code,
+.example-cards .sample-code details[open] .open-code{display:none}
+.example-cards .sample-code details[open] summary svg{transform:rotate(180deg)}
+.example-cards .sample-copy{
+  position:absolute;
+  inset-block-start:var(--Spacing-4);
+  inset-inline-end:var(--Spacing-4);
+  height:28px;
+  min-width:28px;
+  padding-inline:var(--Spacing-3);
+  background:transparent;
+}
+.example-cards .sample-copy [hidden]{display:none}
+
+.od-tabs-examples{display:grid;gap:var(--Spacing-10);min-width:0}
+.od-tabs-examples .sample-stage{padding:var(--Spacing-9);overflow:visible}
+.od-tabs-examples .sample-card{overflow:visible}
+.od-tabs-examples .sample-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.od-tabs-examples [data-tabs-reset]{padding:0 8px;border:0;background:transparent;color:var(--foreground);font:500 12px/28px var(--font-sans, sans-serif);cursor:pointer}
+.od-tabs-example{--tab-gap:4px;--tab-padding-block:4px;--tab-padding-inline:8px;min-width:0;font:500 14px/1.6 var(--font-sans,'Albert Sans','PingFang SC',sans-serif);color:var(--foreground)}
+.od-tabs-controls{display:flex;flex-wrap:wrap;gap:16px;margin-bottom:28px}
+.od-tabs-type-control{display:flex;align-items:center;gap:8px}
+.od-size-option{position:relative}
+.od-size-option input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.od-tabs-type-list{display:flex;flex-wrap:wrap;gap:var(--tab-gap)}
+.od-tabs-type-list :is([role=tab],.od-size-option span){border:0;border-radius:var(--full);background:transparent;color:#A3A3A3;font:400 14px/1.6 var(--font-sans,sans-serif);padding:var(--tab-padding-block) var(--tab-padding-inline);white-space:nowrap;cursor:pointer}
+.od-tabs-type-list :is([role=tab][aria-selected=true],.od-size-option input:checked + span){color:#121212;background:var(--component);font-weight:500}
+[data-theme="dark"] .od-tabs-type-list :is([role=tab],.od-size-option span){color:#BDBDBD}
+[data-theme="dark"] .od-tabs-type-list :is([role=tab][aria-selected=true],.od-size-option input:checked + span){color:#FFFFFF;background:var(--component-hover)}
+.od-tabs-type-list :is([role=tab]:focus-visible,.od-size-option input:focus-visible + span){outline:2px solid currentColor;outline-offset:2px}
+.od-tabs-controls :is(label,.od-tabs-choice){display:flex;align-items:center;gap:8px}
+.dropdown-demo{--dropdown-control-color:var(--foreground);font-size:var(--T2);font-weight:500}
+    [data-theme="light"] .dropdown-demo{--dropdown-control-color:var(--N10)}
+    .dropdown-example-menu{position:relative;display:flex}
+    .dropdown-example-menu > button{
+      min-block-size:calc(1.6em + 16px);padding:7px 14px;border:1px solid var(--border);border-radius:var(--full);
+      background:var(--page);color:var(--dropdown-control-color);font:inherit;cursor:pointer;
+      display:inline-flex;align-items:center;justify-content:center;gap:var(--Spacing-2)
+    }
+    .dropdown-example-menu > button:focus-visible{outline:1px solid var(--foreground-tertiary);outline-offset:0}
+    .dropdown-example-menu > button[aria-expanded="true"]{outline:none;background:var(--component);border-color:transparent;box-shadow:none}
+    .dropdown-example-menu svg{inline-size:16px;block-size:16px;flex:none}
+    .dropdown-split > button:first-child{border-start-end-radius:0;border-end-end-radius:0}
+    .dropdown-split > button:last-of-type{border-start-start-radius:0;border-end-start-radius:0;border-inline-start:0}
+    .dropdown-popup{
+      position:absolute;z-index:1;inset-block-start:calc(100% + var(--Spacing-2));inset-inline-start:0;
+      min-inline-size:128px;padding:var(--Spacing-2);border:1px solid var(--border);border-radius:var(--r3);
+      background:var(--modal);box-shadow:none
+    }
+    [data-position="br"] .dropdown-popup,[data-position="tr"] .dropdown-popup{inset-inline: auto 0}
+    [data-position="bottom"] .dropdown-popup,[data-position="top"] .dropdown-popup{inset-inline-start:50%;transform:translateX(-50%)}
+    :is([data-position="tl"],[data-position="top"],[data-position="tr"]) .dropdown-popup{inset-block: auto calc(100% + var(--Spacing-2))}
+    [data-choice] > .dropdown-trigger{width:100%;justify-content:space-between;color:var(--foreground)}
+    [data-floating] .dropdown-popup{min-inline-size:max(128px,100%);max-height: min(320px,50vh);overflow:auto;overscroll-behavior:contain}
+    [data-floating] .dropdown-popup[popover]{position:fixed;inset:auto;margin:0;min-inline-size:128px;box-sizing:border-box}
+    .dropdown-popup[hidden]{display:none}
+    .dropdown-popup{color:var(--foreground);font:500 14px/1.6 var(--font-sans,system-ui,sans-serif)}
+    .dropdown-popup :is(button,[role=option]){font:inherit;color:inherit;cursor:pointer;
+      display:flex;align-items:center;gap:var(--Spacing-4);width:100%;min-block-size:30px;
+      padding:var(--Spacing-2) var(--Spacing-4);border:0;border-radius:var(--r2);background:transparent;
+      text-align:start;white-space:nowrap
+    }
+    .dropdown-popup [role=option]:is(:hover,[aria-selected=true]),.dropdown-popup button:hover:not(:disabled){background:var(--component)}
+    .dropdown-popup button:disabled{background:transparent;cursor:not-allowed;color:var(--foreground-disabled)}
+    .dropdown-popup button:focus-visible{outline:none;background:var(--component-hover)}
+    .dropdown-popup [aria-checked="true"]{background:var(--component)}
+    .dropdown-popup [role="menuitemradio"] svg{margin-inline-start:auto}
+    .dropdown-popup [aria-checked="false"] svg{visibility:hidden}
+    @media(max-width:340px){.dropdown-popup{min-inline-size:112px}}
+.od-tabs-controls .dropdown-trigger{min-block-size:0;font:inherit;color:inherit;padding:4px 10px;border:1px solid var(--border);border-radius:var(--r1);background:var(--page)}
+.od-tabs{--tab-font:14px;--tab-idle:#A3A3A3;--tab-hover:var(--tab-idle);--tab-selected:#121212;--tab-disabled:#DBDBDB;--tab-selected-fill:color-mix(in srgb,var(--tab-selected) 12%,var(--page));min-width:0;display:flex;flex-direction:column;gap:20px}
+[data-theme="dark"] .od-tabs{--tab-idle:#BDBDBD;--tab-hover:#FFFFFF;--tab-selected:#FFFFFF;--tab-disabled:#5C5C5C;--tab-selected-fill:#353535}
+.od-tabs-header{display:flex;align-items:center;gap:8px;min-width:0;border-bottom:1px solid var(--border-subtle)}
+.od-tabs-list{position:relative;display:flex;align-items:stretch;gap:var(--tab-gap);flex:1;min-width:0;overflow:auto;scrollbar-width:none}
+.od-tabs-list::-webkit-scrollbar{display:none}
+.od-tabs[data-scrollable]>.od-tabs-header{position:relative;--tab-edge-size:24px}
+.od-tabs[data-scrollable]>.od-tabs-header::before,.od-tabs[data-scrollable]>.od-tabs-header::after{content:'';position:absolute;z-index:1;pointer-events:none;top:var(--tab-edge-top);width:var(--tab-edge-size);height:var(--tab-edge-height);opacity:0;backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);background:color-mix(in srgb,var(--page) 80%,transparent)}
+.od-tabs[data-scrollable]>.od-tabs-header::before{left:var(--tab-edge-left);mask-image:linear-gradient(to right,#000,transparent);-webkit-mask-image:linear-gradient(to right,#000,transparent)}
+.od-tabs[data-scrollable]>.od-tabs-header::after{left:calc(var(--tab-edge-left) + var(--tab-edge-width) - var(--tab-edge-size));mask-image:linear-gradient(to left,#000,transparent);-webkit-mask-image:linear-gradient(to left,#000,transparent)}
+.od-tabs[data-overflow-start]>.od-tabs-header::before,.od-tabs[data-overflow-end]>.od-tabs-header::after{opacity:1}
+.od-tabs[data-scrollable]:is([data-position=left],[data-position=right])>.od-tabs-header::before,.od-tabs[data-scrollable]:is([data-position=left],[data-position=right])>.od-tabs-header::after{left:var(--tab-edge-left);width:var(--tab-edge-width);height:var(--tab-edge-size)}
+.od-tabs[data-scrollable]:is([data-position=left],[data-position=right])>.od-tabs-header::before{mask-image:linear-gradient(to bottom,#000,transparent);-webkit-mask-image:linear-gradient(to bottom,#000,transparent)}
+.od-tabs[data-scrollable]:is([data-position=left],[data-position=right])>.od-tabs-header::after{top:calc(var(--tab-edge-top) + var(--tab-edge-height) - var(--tab-edge-size));mask-image:linear-gradient(to top,#000,transparent);-webkit-mask-image:linear-gradient(to top,#000,transparent)}
+.od-tab-item{display:flex;position:relative;flex:none;align-items:stretch}
+.od-tabs [role=tab]{display:flex;align-items:center;gap:6px;white-space:nowrap;border:0;border-radius:0;padding:var(--tab-padding-block) var(--tab-padding-inline);background:transparent;color:var(--tab-idle);font:400 var(--tab-font)/1.6 var(--font-sans,'Albert Sans','PingFang SC',sans-serif);cursor:pointer}
+.od-tabs [role=tab] svg{width:16px;height:16px;fill:currentColor}
+.od-tabs [role=tab]:hover:not(:disabled,[aria-selected=true]){background:transparent;color:var(--tab-hover)}
+.od-tabs [role=tab][aria-selected=true]{background:transparent;color:var(--tab-selected);font-weight:500}
+.od-tabs [role=tab]:disabled{background:transparent;color:var(--tab-disabled);cursor:not-allowed}
+.od-tabs :focus-visible{outline:2px solid var(--tab-selected);outline-offset:-2px}
+.od-tabs-body{flex:1;min-width:0;padding:0 0 16px}
+.od-tabs-body>[role=tabpanel]{min-height:64px;text-align:center;padding:12px 0;overflow-wrap:anywhere}
+.od-tabs [hidden]{display:none!important}
+.od-tabs-action,.od-tabs-arrow,.od-tabs [data-tabs-remove]{font:inherit;border:0;background:var(--component);color:var(--foreground);border-radius:var(--r1);cursor:pointer;padding:4px 10px;flex:none}
+.od-tabs [data-tabs-remove]{background:transparent;padding:0 6px;font-size:18px;color:var(--tab-idle)}
+.od-tabs [role=tab][aria-selected=true]+[data-tabs-remove]{color:var(--tab-selected)}
+.od-tabs-action:hover,.od-tabs-arrow:hover{background:var(--component-hover)}
+.od-tabs .od-tabs-arrow,.od-tabs [data-tabs-add]{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;min-width:28px;padding:0;border-radius:50%;flex:0 0 28px}
+.od-tabs-arrow svg{display:block;width:12px;height:12px;fill:currentColor}
+.od-tabs:is([data-position=left],[data-position=right])>.od-tabs-header>.od-tabs-arrow svg{transform:rotate(90deg)}
+.od-tabs-empty{margin:0;text-align:center;color:var(--foreground-secondary)}
+.od-tabs:is([data-type=text],[data-type=rounded],[data-type=capsule])>.od-tabs-header{border:0}
+.od-tabs:is([data-type=rounded],[data-type=capsule])>.od-tabs-header>.od-tabs-list{flex:0 1 auto}
+.od-tabs:is([data-type=rounded],[data-type=capsule])>.od-tabs-header [role=tab]{border-radius:var(--full);background:transparent}
+.od-tabs:is([data-type=rounded],[data-type=capsule])>.od-tabs-header [role=tab][aria-selected=true]{background:var(--tab-selected-fill)}
+.od-tabs[data-type=capsule]>.od-tabs-header>.od-tabs-list{background:var(--component);padding:4px;border-radius:var(--full)}
+.od-tabs[data-type=capsule]>.od-tabs-header [role=tab][aria-selected=true]{background:var(--page)}
+.od-tabs[data-editable]>.od-tabs-header{gap:4px}
+.od-tabs[data-editable]>.od-tabs-header .od-tab-item{padding:var(--tab-padding-block) var(--tab-padding-inline);align-items:center;border-radius:var(--full);background:transparent}
+.od-tabs[data-editable]>.od-tabs-header .od-tab-item:has([aria-selected=true]){background:var(--tab-selected-fill)}
+.od-tabs[data-editable]>.od-tabs-header .od-tab-item [role=tab]{padding:0 4px 0 0;background:transparent}
+.od-tabs[data-editable]>.od-tabs-header .od-tab-item [data-tabs-remove]{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;padding:0;margin-inline-end:0;border-radius:50%}
+.od-tabs[data-editable]>.od-tabs-header .od-tab-item [data-tabs-remove]:hover{background:var(--component-hover)}
+.od-tabs[data-position=bottom]{flex-direction:column-reverse}
+.od-tabs:is([data-position=left],[data-position=right]){flex-direction:row;align-items:stretch}
+.od-tabs[data-position=right]{flex-direction:row-reverse}
+.od-tabs:is([data-position=left],[data-position=right])>.od-tabs-header{flex-direction:column;flex:none;border:0;padding-inline-end:16px;max-width:40%}
+.od-tabs[data-position=right]>.od-tabs-header{border:0;padding-inline-end:0;padding-inline-start:16px}
+.od-tabs:is([data-position=left],[data-position=right])>.od-tabs-header>.od-tabs-list{flex-direction:column}
+.od-tabs[data-scrollable]:is([data-position=left],[data-position=right])>.od-tabs-header>.od-tabs-list{max-height:200px;flex:0 1 auto}
+.od-tabs[data-size=mini]{--tab-font:12px}
+.od-tabs[data-size=small]{--tab-font:14px}
+.od-tabs[data-size=large]{--tab-font:16px}
+.od-tabs[data-sticky]>.od-tabs-header{position:sticky;top:0;z-index:2;background:var(--page)}
+.od-tabs-long-content{min-height:220px;color:var(--foreground-secondary)}
+.od-tabs[data-draggable] [role=tab]{cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.od-tabs[data-draggable] .od-tab-item[data-moving]{z-index:2;background:var(--component);border-radius:var(--full)}
+.od-tabs[data-draggable] .od-tab-item[data-moving] [role=tab]{cursor:grabbing;border-radius:inherit;color:var(--foreground)}
+@media(prefers-reduced-motion:no-preference){
+  .od-tabs-list[data-sorting] .od-tab-item:not([data-moving]){transition:transform 160ms cubic-bezier(.2,.8,.2,1)}
+}
+@media(max-width:600px){.od-tabs-examples .sample-stage{padding:var(--Spacing-6)}.od-tabs-controls{gap:12px}.od-tabs-action{font-size:12px}}</style></head><body><main class="demo"><div id="preview-tabs" class="od-tabs-examples example-cards"><section class="sample" id="catalog-tabs-basic" aria-labelledby="catalog-tabs-basic-heading">
+  <div class="sample-heading"><h2 id="catalog-tabs-basic-heading">基础用法</h2><button type="button" class="btn ghost small" data-tabs-reset="tabs-demo-basic">重置</button></div>
+  <p class="sample-description">点击页签切换内容；禁用项不可选择。</p>
+  <div class="sample-card">
+    <div class="sample-stage"><div class="od-tabs-example" id="tabs-demo-basic"><div class="od-tabs" id="tabs-basic" data-type="text" data-position="top">
+  <div class="od-tabs-header">
+
+    <div class="od-tabs-list" role="tablist" aria-label="标签页" aria-orientation="horizontal">
+      <span class="od-tab-item"><button type="button" role="tab" id="tabs-basic-tab-1" data-key="1" aria-controls="tabs-basic-panel-1" aria-selected="true" tabindex="0">Tab 1</button></span>
+      <span class="od-tab-item"><button type="button" role="tab" id="tabs-basic-tab-2" data-key="2" aria-controls="tabs-basic-panel-2" aria-selected="false" tabindex="-1" disabled>Tab 2</button></span>
+      <span class="od-tab-item"><button type="button" role="tab" id="tabs-basic-tab-3" data-key="3" aria-controls="tabs-basic-panel-3" aria-selected="false" tabindex="-1">Tab 3</button></span>
+    </div>
+
+
+
+  </div>
+  <div class="od-tabs-body">
+    <section role="tabpanel" id="tabs-basic-panel-1" aria-labelledby="tabs-basic-tab-1" tabindex="0">标签 1 的内容</section>
+    <section role="tabpanel" id="tabs-basic-panel-2" aria-labelledby="tabs-basic-tab-2" tabindex="0" hidden>标签 2 的内容</section>
+    <section role="tabpanel" id="tabs-basic-panel-3" aria-labelledby="tabs-basic-tab-3" tabindex="0" hidden>标签 3 的内容</section>
+
+  </div>
+</div></div></div>
+    <div class="sample-code">
+      <pre><code>&lt;div class="od-tabs-example" id="tabs-demo-basic"&gt;&lt;div class="od-tabs" id="tabs-basic" data-type="text" data-position="top"&gt;
+  &lt;div class="od-tabs-header"&gt;
+
+&lt;div class="od-tabs-list" role="tablist" aria-label="标签页" aria-orientation="horizontal"&gt;
+  &lt;span class="od-tab-item"&gt;&lt;button type="button" role="tab" id="tabs-basic-tab-1" data-key="1" aria-controls="tabs-basic-panel-1" aria-selected="true" tabindex="0"&gt;Tab 1&lt;/button&gt;&lt;/span&gt;
+  &lt;span class="od-tab-item"&gt;&lt;button type="button" role="tab" id="tabs-basic-tab-2" data-key="2" aria-controls="tabs-basic-panel-2" aria-selected="false" tabindex="-1" disabled&gt;Tab 2&lt;/button&gt;&lt;/span&gt;
+  &lt;span class="od-tab-item"&gt;&lt;button type="button" role="tab" id="tabs-basic-tab-3" data-key="3" aria-controls="tabs-basic-panel-3" aria-selected="false" tabindex="-1"&gt;Tab 3&lt;/button&gt;&lt;/span&gt;
+&lt;/div&gt;
+
+
+
+  &lt;/div&gt;
+  &lt;div class="od-tabs-body"&gt;
+&lt;section role="tabpanel" id="tabs-basic-panel-1" aria-labelledby="tabs-basic-tab-1" tabindex="0"&gt;标签 1 的内容&lt;/section&gt;
+&lt;section role="tabpanel" id="tabs-basic-panel-2" aria-labelledby="tabs-basic-tab-2" tabindex="0" hidden&gt;标签 2 的内容&lt;/section&gt;
+&lt;section role="tabpanel" id="tabs-basic-panel-3" aria-labelledby="tabs-basic-tab-3" tabindex="0" hidden&gt;标签 3 的内容&lt;/section&gt;
+
+  &lt;/div&gt;
+&lt;/div&gt;&lt;/div&gt;</code></pre>
+      <button type="button" class="sample-copy" data-copy-example-code aria-label="复制基础用法代码" title="复制基础用法代码"><!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M6.9998 6V3C6.9998 2.44772 7.44752 2 7.9998 2H19.9998C20.5521 2 20.9998 2.44772 20.9998 3V17C20.9998 17.5523 20.5521 18 19.9998 18H16.9998V20.9991C16.9998 21.5519 16.5499 22 15.993 22H4.00666C3.45059 22 3 21.5554 3 20.9991L3.0026 7.00087C3.0027 6.44811 3.45264 6 4.00942 6H6.9998ZM5.00242 8L5.00019 20H14.9998V8H5.00242ZM8.9998 6H16.9998V16H18.9998V4H8.9998V6Z" /></svg><span hidden>已复制</span></button>
+      <button type="button" class="sample-full" data-full-example-code aria-label="在新标签页查看基础用法完整代码">完整代码 ↗</button>
+      <details>
+        <summary><span class="open-code">查看代码</span><span class="close-code">收起代码</span><!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M11.9999 13.1714L16.9497 8.22168L18.3639 9.63589L11.9999 15.9999L5.63599 9.63589L7.0502 8.22168L11.9999 13.1714Z" /></svg></summary>
+      </details>
+    </div>
+  </div>
+</section>
+<section class="sample" id="catalog-tabs-icons" aria-labelledby="catalog-tabs-icons-heading">
+  <div class="sample-heading"><h2 id="catalog-tabs-icons-heading">带图标的页签</h2><button type="button" class="btn ghost small" data-tabs-reset="tabs-demo-icons">重置</button></div>
+  <p class="sample-description">用图标辅助区分页签内容。</p>
+  <div class="sample-card">
+    <div class="sample-stage"><div class="od-tabs-example" id="tabs-demo-icons"><div class="od-tabs" id="tabs-icons" data-type="text" data-position="top">
+  <div class="od-tabs-header">
+
+    <div class="od-tabs-list" role="tablist" aria-label="标签页" aria-orientation="horizontal">
+      <span class="od-tab-item"><button type="button" role="tab" id="tabs-icons-tab-1" data-key="1" aria-controls="tabs-icons-panel-1" aria-selected="true" tabindex="0"><!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M9 1V3H15V1H17V3H21C21.5523 3 22 3.44772 22 4V20C22 20.5523 21.5523 21 21 21H3C2.44772 21 2 20.5523 2 20V4C2 3.44772 2.44772 3 3 3H7V1H9ZM20 11H4V19H20V11ZM7 5H4V9H20V5H17V7H15V5H9V7H7V5Z" /></svg>Tab 1</button></span>
+      <span class="od-tab-item"><button type="button" role="tab" id="tabs-icons-tab-2" data-key="2" aria-controls="tabs-icons-panel-2" aria-selected="false" tabindex="-1" disabled><!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12C22 17.5228 17.5228 22 12 22ZM12 20C16.4183 20 20 16.4183 20 12C20 7.58172 16.4183 4 12 4C7.58172 4 4 7.58172 4 12C4 16.4183 7.58172 20 12 20ZM13 12H17V14H11V7H13V12Z" /></svg>Tab 2</button></span>
+      <span class="od-tab-item"><button type="button" role="tab" id="tabs-icons-tab-3" data-key="3" aria-controls="tabs-icons-panel-3" aria-selected="false" tabindex="-1"><!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M4 22C4 17.5817 7.58172 14 12 14C16.4183 14 20 17.5817 20 22H18C18 18.6863 15.3137 16 12 16C8.68629 16 6 18.6863 6 22H4ZM12 13C8.685 13 6 10.315 6 7C6 3.685 8.685 1 12 1C15.315 1 18 3.685 18 7C18 10.315 15.315 13 12 13ZM12 11C14.21 11 16 9.21 16 7C16 4.79 14.21 3 12 3C9.79 3 8 4.79 8 7C8 9.21 9.79 11 12 11Z" /></svg>Tab 3</button></span>
+    </div>
+
+
+
+  </div>
+  <div class="od-tabs-body">
+    <section role="tabpanel" id="tabs-icons-panel-1" aria-labelledby="tabs-icons-tab-1" tabindex="0">标签 1 的内容</section>
+    <section role="tabpanel" id="tabs-icons-panel-2" aria-labelledby="tabs-icons-tab-2" tabindex="0" hidden>标签 2 的内容</section>
+    <section role="tabpanel" id="tabs-icons-panel-3" aria-labelledby="tabs-icons-tab-3" tabindex="0" hidden>标签 3 的内容</section>
+
+  </div>
+</div></div></div>
+    <div class="sample-code">
+      <pre><code>&lt;div class="od-tabs-example" id="tabs-demo-icons"&gt;&lt;div class="od-tabs" id="tabs-icons" data-type="text" data-position="top"&gt;
+  &lt;div class="od-tabs-header"&gt;
+
+&lt;div class="od-tabs-list" role="tablist" aria-label="标签页" aria-orientation="horizontal"&gt;
+  &lt;span class="od-tab-item"&gt;&lt;button type="button" role="tab" id="tabs-icons-tab-1" data-key="1" aria-controls="tabs-icons-panel-1" aria-selected="true" tabindex="0"&gt;&lt;!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 --&gt;
+&lt;svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"&gt;&lt;path d="M9 1V3H15V1H17V3H21C21.5523 3 22 3.44772 22 4V20C22 20.5523 21.5523 21 21 21H3C2.44772 21 2 20.5523 2 20V4C2 3.44772 2.44772 3 3 3H7V1H9ZM20 11H4V19H20V11ZM7 5H4V9H20V5H17V7H15V5H9V7H7V5Z" /&gt;&lt;/svg&gt;Tab 1&lt;/button&gt;&lt;/span&gt;
+  &lt;span class="od-tab-item"&gt;&lt;button type="button" role="tab" id="tabs-icons-tab-2" data-key="2" aria-controls="tabs-icons-panel-2" aria-selected="false" tabindex="-1" disabled&gt;&lt;!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 --&gt;
+&lt;svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"&gt;&lt;path d="M12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12C22 17.5228 17.5228 22 12 22ZM12 20C16.4183 20 20 16.4183 20 12C20 7.58172 16.4183 4 12 4C7.58172 4 4 7.58172 4 12C4 16.4183 7.58172 20 12 20ZM13 12H17V14H11V7H13V12Z" /&gt;&lt;/svg&gt;Tab 2&lt;/button&gt;&lt;/span&gt;
+  &lt;span class="od-tab-item"&gt;&lt;button type="button" role="tab" id="tabs-icons-tab-3" data-key="3" aria-controls="tabs-icons-panel-3" aria-selected="false" tabindex="-1"&gt;&lt;!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 --&gt;
+&lt;svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"&gt;&lt;path d="M4 22C4 17.5817 7.58172 14 12 14C16.4183 14 20 17.5817 20 22H18C18 18.6863 15.3137 16 12 16C8.68629 16 6 18.6863 6 22H4ZM12 13C8.685 13 6 10.315 6 7C6 3.685 8.685 1 12 1C15.315 1 18 3.685 18 7C18 10.315 15.315 13 12 13ZM12 11C14.21 11 16 9.21 16 7C16 4.79 14.21 3 12 3C9.79 3 8 4.79 8 7C8 9.21 9.79 11 12 11Z" /&gt;&lt;/svg&gt;Tab 3&lt;/button&gt;&lt;/span&gt;
+&lt;/div&gt;
+
+
+
+  &lt;/div&gt;
+  &lt;div class="od-tabs-body"&gt;
+&lt;section role="tabpanel" id="tabs-icons-panel-1" aria-labelledby="tabs-icons-tab-1" tabindex="0"&gt;标签 1 的内容&lt;/section&gt;
+&lt;section role="tabpanel" id="tabs-icons-panel-2" aria-labelledby="tabs-icons-tab-2" tabindex="0" hidden&gt;标签 2 的内容&lt;/section&gt;
+&lt;section role="tabpanel" id="tabs-icons-panel-3" aria-labelledby="tabs-icons-tab-3" tabindex="0" hidden&gt;标签 3 的内容&lt;/section&gt;
+
+  &lt;/div&gt;
+&lt;/div&gt;&lt;/div&gt;</code></pre>
+      <button type="button" class="sample-copy" data-copy-example-code aria-label="复制带图标的页签代码" title="复制带图标的页签代码"><!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M6.9998 6V3C6.9998 2.44772 7.44752 2 7.9998 2H19.9998C20.5521 2 20.9998 2.44772 20.9998 3V17C20.9998 17.5523 20.5521 18 19.9998 18H16.9998V20.9991C16.9998 21.5519 16.5499 22 15.993 22H4.00666C3.45059 22 3 21.5554 3 20.9991L3.0026 7.00087C3.0027 6.44811 3.45264 6 4.00942 6H6.9998ZM5.00242 8L5.00019 20H14.9998V8H5.00242ZM8.9998 6H16.9998V16H18.9998V4H8.9998V6Z" /></svg><span hidden>已复制</span></button>
+      <button type="button" class="sample-full" data-full-example-code aria-label="在新标签页查看带图标的页签完整代码">完整代码 ↗</button>
+      <details>
+        <summary><span class="open-code">查看代码</span><span class="close-code">收起代码</span><!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M11.9999 13.1714L16.9497 8.22168L18.3639 9.63589L11.9999 15.9999L5.63599 9.63589L7.0502 8.22168L11.9999 13.1714Z" /></svg></summary>
+      </details>
+    </div>
+  </div>
+</section>
+<section class="sample" id="catalog-tabs-position" aria-labelledby="catalog-tabs-position-heading">
+  <div class="sample-heading"><h2 id="catalog-tabs-position-heading">位置</h2><button type="button" class="btn ghost small" data-tabs-reset="tabs-demo-position">重置</button></div>
+  <p class="sample-description">页签可放在内容的上、下、左或右侧。</p>
+  <div class="sample-card">
+    <div class="sample-stage"><div class="od-tabs-example" id="tabs-demo-position"><div class="od-tabs-controls"><div class="od-tabs-choice">位置<div class="dropdown-example-menu" id="tabs-position-位置" data-choice data-floating data-value="top" data-tabs-control="position" data-dropdown="click" data-position="bl">
+    <button type="button" class="dropdown-trigger " id="tabs-position-位置-trigger" aria-haspopup="menu" aria-expanded="false" aria-controls="tabs-position-位置-menu" aria-label="位置"><span id="tabs-position-位置-value" data-dropdown-value-label>上</span><!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M11.9999 13.1714L16.9497 8.22168L18.3639 9.63589L11.9999 15.9999L5.63599 9.63589L7.0502 8.22168L11.9999 13.1714Z" /></svg></button>
+    <div class="dropdown-popup " id="tabs-position-位置-menu" role="menu" aria-labelledby="tabs-position-位置-trigger" hidden><button type="button" role="menuitemradio" tabindex="-1" aria-checked="true" value="top"><span>上</span><!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M9.9997 15.1709L19.1921 5.97852L20.6063 7.39273L9.9997 17.9993L3.63574 11.6354L5.04996 10.2212L9.9997 15.1709Z" /></svg></button>
+      <button type="button" role="menuitemradio" tabindex="-1" aria-checked="false" value="bottom"><span>下</span><!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M9.9997 15.1709L19.1921 5.97852L20.6063 7.39273L9.9997 17.9993L3.63574 11.6354L5.04996 10.2212L9.9997 15.1709Z" /></svg></button>
+      <button type="button" role="menuitemradio" tabindex="-1" aria-checked="false" value="left"><span>左</span><!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M9.9997 15.1709L19.1921 5.97852L20.6063 7.39273L9.9997 17.9993L3.63574 11.6354L5.04996 10.2212L9.9997 15.1709Z" /></svg></button>
+      <button type="button" role="menuitemradio" tabindex="-1" aria-checked="false" value="right"><span>右</span><!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M9.9997 15.1709L19.1921 5.97852L20.6063 7.39273L9.9997 17.9993L3.63574 11.6354L5.04996 10.2212L9.9997 15.1709Z" /></svg></button></div>
+  </div></div></div><div class="od-tabs" id="tabs-position" data-type="text" data-position="top">
+  <div class="od-tabs-header">
+
+    <div class="od-tabs-list" role="tablist" aria-label="标签页" aria-orientation="horizontal">
+      <span class="od-tab-item"><button type="button" role="tab" id="tabs-position-tab-1" data-key="1" aria-controls="tabs-position-panel-1" aria-selected="true" tabindex="0">Tab 1</button></span>
+      <span class="od-tab-item"><button type="button" role="tab" id="tabs-position-tab-2" data-key="2" aria-controls="tabs-position-panel-2" aria-selected="false" tabindex="-1">Tab 2</button></span>
+      <span class="od-tab-item"><button type="button" role="tab" id="tabs-position-tab-3" data-key="3" aria-controls="tabs-position-panel-3" aria-selected="false" tabindex="-1">Tab 3</button></span>
+    </div>
+
+
+
+  </div>
+  <div class="od-tabs-body">
+    <section role="tabpanel" id="tabs-position-panel-1" aria-labelledby="tabs-position-tab-1" tabindex="0">标签 1 的内容</section>
+    <section role="tabpanel" id="tabs-position-panel-2" aria-labelledby="tabs-position-tab-2" tabindex="0" hidden>标签 2 的内容</section>
+    <section role="tabpanel" id="tabs-position-panel-3" aria-labelledby="tabs-position-tab-3" tabindex="0" hidden>标签 3 的内容</section>
+
+  </div>
+</div></div></div>
+    <div class="sample-code">
+      <pre><code>&lt;div class="od-tabs-example" id="tabs-demo-position"&gt;&lt;div class="od-tabs-controls"&gt;&lt;div class="od-tabs-choice"&gt;位置&lt;div class="dropdown-example-menu" id="tabs-position-位置" data-choice data-floating data-value="top" data-tabs-control="position" data-dropdown="click" data-position="bl"&gt;
+&lt;button type="button" class="dropdown-trigger " id="tabs-position-位置-trigger" aria-haspopup="menu" aria-expanded="false" aria-controls="tabs-position-位置-menu" aria-label="位置"&gt;&lt;span id="tabs-position-位置-value" data-dropdown-value-label&gt;上&lt;/span&gt;&lt;!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 --&gt;
+&lt;svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"&gt;&lt;path d="M11.9999 13.1714L16.9497 8.22168L18.3639 9.63589L11.9999 15.9999L5.63599 9.63589L7.0502 8.22168L11.9999 13.1714Z" /&gt;&lt;/svg&gt;&lt;/button&gt;
+&lt;div class="dropdown-popup " id="tabs-position-位置-menu" role="menu" aria-labelledby="tabs-position-位置-trigger" hidden&gt;&lt;button type="button" role="menuitemradio" tabindex="-1" aria-checked="true" value="top"&gt;&lt;span&gt;上&lt;/span&gt;&lt;!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 --&gt;
+&lt;svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"&gt;&lt;path d="M9.9997 15.1709L19.1921 5.97852L20.6063 7.39273L9.9997 17.9993L3.63574 11.6354L5.04996 10.2212L9.9997 15.1709Z" /&gt;&lt;/svg&gt;&lt;/button&gt;
+  &lt;button type="button" role="menuitemradio" tabindex="-1" aria-checked="false" value="bottom"&gt;&lt;span&gt;下&lt;/span&gt;&lt;!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 --&gt;
+&lt;svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"&gt;&lt;path d="M9.9997 15.1709L19.1921 5.97852L20.6063 7.39273L9.9997 17.9993L3.63574 11.6354L5.04996 10.2212L9.9997 15.1709Z" /&gt;&lt;/svg&gt;&lt;/button&gt;
+  &lt;button type="button" role="menuitemradio" tabindex="-1" aria-checked="false" value="left"&gt;&lt;span&gt;左&lt;/span&gt;&lt;!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 --&gt;
+&lt;svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"&gt;&lt;path d="M9.9997 15.1709L19.1921 5.97852L20.6063 7.39273L9.9997 17.9993L3.63574 11.6354L5.04996 10.2212L9.9997 15.1709Z" /&gt;&lt;/svg&gt;&lt;/button&gt;
+  &lt;button type="button" role="menuitemradio" tabindex="-1" aria-checked="false" value="right"&gt;&lt;span&gt;右&lt;/span&gt;&lt;!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 --&gt;
+&lt;svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"&gt;&lt;path d="M9.9997 15.1709L19.1921 5.97852L20.6063 7.39273L9.9997 17.9993L3.63574 11.6354L5.04996 10.2212L9.9997 15.1709Z" /&gt;&lt;/svg&gt;&lt;/button&gt;&lt;/div&gt;
+  &lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class="od-tabs" id="tabs-position" data-type="text" data-position="top"&gt;
+  &lt;div class="od-tabs-header"&gt;
+
+&lt;div class="od-tabs-list" role="tablist" aria-label="标签页" aria-orientation="horizontal"&gt;
+  &lt;span class="od-tab-item"&gt;&lt;button type="button" role="tab" id="tabs-position-tab-1" data-key="1" aria-controls="tabs-position-panel-1" aria-selected="true" tabindex="0"&gt;Tab 1&lt;/button&gt;&lt;/span&gt;
+  &lt;span class="od-tab-item"&gt;&lt;button type="button" role="tab" id="tabs-position-tab-2" data-key="2" aria-controls="tabs-position-panel-2" aria-selected="false" tabindex="-1"&gt;Tab 2&lt;/button&gt;&lt;/span&gt;
+  &lt;span class="od-tab-item"&gt;&lt;button type="button" role="tab" id="tabs-position-tab-3" data-key="3" aria-controls="tabs-position-panel-3" aria-selected="false" tabindex="-1"&gt;Tab 3&lt;/button&gt;&lt;/span&gt;
+&lt;/div&gt;
+
+
+
+  &lt;/div&gt;
+  &lt;div class="od-tabs-body"&gt;
+&lt;section role="tabpanel" id="tabs-position-panel-1" aria-labelledby="tabs-position-tab-1" tabindex="0"&gt;标签 1 的内容&lt;/section&gt;
+&lt;section role="tabpanel" id="tabs-position-panel-2" aria-labelledby="tabs-position-tab-2" tabindex="0" hidden&gt;标签 2 的内容&lt;/section&gt;
+&lt;section role="tabpanel" id="tabs-position-panel-3" aria-labelledby="tabs-position-tab-3" tabindex="0" hidden&gt;标签 3 的内容&lt;/section&gt;
+
+  &lt;/div&gt;
+&lt;/div&gt;&lt;/div&gt;</code></pre>
+      <button type="button" class="sample-copy" data-copy-example-code aria-label="复制位置代码" title="复制位置代码"><!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M6.9998 6V3C6.9998 2.44772 7.44752 2 7.9998 2H19.9998C20.5521 2 20.9998 2.44772 20.9998 3V17C20.9998 17.5523 20.5521 18 19.9998 18H16.9998V20.9991C16.9998 21.5519 16.5499 22 15.993 22H4.00666C3.45059 22 3 21.5554 3 20.9991L3.0026 7.00087C3.0027 6.44811 3.45264 6 4.00942 6H6.9998ZM5.00242 8L5.00019 20H14.9998V8H5.00242ZM8.9998 6H16.9998V16H18.9998V4H8.9998V6Z" /></svg><span hidden>已复制</span></button>
+      <button type="button" class="sample-full" data-full-example-code aria-label="在新标签页查看位置完整代码">完整代码 ↗</button>
+      <details>
+        <summary><span class="open-code">查看代码</span><span class="close-code">收起代码</span><!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M11.9999 13.1714L16.9497 8.22168L18.3639 9.63589L11.9999 15.9999L5.63599 9.63589L7.0502 8.22168L11.9999 13.1714Z" /></svg></summary>
+      </details>
+    </div>
+  </div>
+</section>
+<section class="sample" id="catalog-tabs-types" aria-labelledby="catalog-tabs-types-heading">
+  <div class="sample-heading"><h2 id="catalog-tabs-types-heading">不同类型</h2><button type="button" class="btn ghost small" data-tabs-reset="tabs-demo-types">重置</button></div>
+  <p class="sample-description">切换文本、圆角和胶囊三种页签外观。</p>
+  <div class="sample-card">
+    <div class="sample-stage"><div class="od-tabs-example" id="tabs-demo-types"><div class="od-tabs-controls"><div class="od-tabs-type-control"><span>类型</span><div class="od-tabs-type-list" role="tablist" aria-label="页签类型"><button type="button" role="tab" id="tabs-types-type-text" data-tabs-type="text" aria-controls="tabs-types" aria-selected="true" tabindex="0">文本</button><button type="button" role="tab" id="tabs-types-type-rounded" data-tabs-type="rounded" aria-controls="tabs-types" aria-selected="false" tabindex="-1">圆角</button><button type="button" role="tab" id="tabs-types-type-capsule" data-tabs-type="capsule" aria-controls="tabs-types" aria-selected="false" tabindex="-1">胶囊</button></div></div></div><div class="od-tabs" id="tabs-types" data-type="text" data-position="top" role="tabpanel" aria-labelledby="tabs-types-type-text">
+  <div class="od-tabs-header">
+
+    <div class="od-tabs-list" role="tablist" aria-label="标签页" aria-orientation="horizontal">
+      <span class="od-tab-item"><button type="button" role="tab" id="tabs-types-tab-1" data-key="1" aria-controls="tabs-types-panel-1" aria-selected="true" tabindex="0">Tab 1</button></span>
+      <span class="od-tab-item"><button type="button" role="tab" id="tabs-types-tab-2" data-key="2" aria-controls="tabs-types-panel-2" aria-selected="false" tabindex="-1" disabled>Tab 2</button></span>
+      <span class="od-tab-item"><button type="button" role="tab" id="tabs-types-tab-3" data-key="3" aria-controls="tabs-types-panel-3" aria-selected="false" tabindex="-1">Tab 3</button></span>
+      <span class="od-tab-item"><button type="button" role="tab" id="tabs-types-tab-4" data-key="4" aria-controls="tabs-types-panel-4" aria-selected="false" tabindex="-1">Tab 4</button></span>
+    </div>
+
+
+
+  </div>
+  <div class="od-tabs-body">
+    <section role="tabpanel" id="tabs-types-panel-1" aria-labelledby="tabs-types-tab-1" tabindex="0">标签 1 的内容</section>
+    <section role="tabpanel" id="tabs-types-panel-2" aria-labelledby="tabs-types-tab-2" tabindex="0" hidden>标签 2 的内容</section>
+    <section role="tabpanel" id="tabs-types-panel-3" aria-labelledby="tabs-types-tab-3" tabindex="0" hidden>标签 3 的内容</section>
+    <section role="tabpanel" id="tabs-types-panel-4" aria-labelledby="tabs-types-tab-4" tabindex="0" hidden>标签 4 的内容</section>
+
+  </div>
+</div></div></div>
+    <div class="sample-code">
+      <pre><code>&lt;div class="od-tabs-example" id="tabs-demo-types"&gt;&lt;div class="od-tabs-controls"&gt;&lt;div class="od-tabs-type-control"&gt;&lt;span&gt;类型&lt;/span&gt;&lt;div class="od-tabs-type-list" role="tablist" aria-label="页签类型"&gt;&lt;button type="button" role="tab" id="tabs-types-type-text" data-tabs-type="text" aria-controls="tabs-types" aria-selected="true" tabindex="0"&gt;文本&lt;/button&gt;&lt;button type="button" role="tab" id="tabs-types-type-rounded" data-tabs-type="rounded" aria-controls="tabs-types" aria-selected="false" tabindex="-1"&gt;圆角&lt;/button&gt;&lt;button type="button" role="tab" id="tabs-types-type-capsule" data-tabs-type="capsule" aria-controls="tabs-types" aria-selected="false" tabindex="-1"&gt;胶囊&lt;/button&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class="od-tabs" id="tabs-types" data-type="text" data-position="top" role="tabpanel" aria-labelledby="tabs-types-type-text"&gt;
+  &lt;div class="od-tabs-header"&gt;
+
+&lt;div class="od-tabs-list" role="tablist" aria-label="标签页" aria-orientation="horizontal"&gt;
+  &lt;span class="od-tab-item"&gt;&lt;button type="button" role="tab" id="tabs-types-tab-1" data-key="1" aria-controls="tabs-types-panel-1" aria-selected="true" tabindex="0"&gt;Tab 1&lt;/button&gt;&lt;/span&gt;
+  &lt;span class="od-tab-item"&gt;&lt;button type="button" role="tab" id="tabs-types-tab-2" data-key="2" aria-controls="tabs-types-panel-2" aria-selected="false" tabindex="-1" disabled&gt;Tab 2&lt;/button&gt;&lt;/span&gt;
+  &lt;span class="od-tab-item"&gt;&lt;button type="button" role="tab" id="tabs-types-tab-3" data-key="3" aria-controls="tabs-types-panel-3" aria-selected="false" tabindex="-1"&gt;Tab 3&lt;/button&gt;&lt;/span&gt;
+  &lt;span class="od-tab-item"&gt;&lt;button type="button" role="tab" id="tabs-types-tab-4" data-key="4" aria-controls="tabs-types-panel-4" aria-selected="false" tabindex="-1"&gt;Tab 4&lt;/button&gt;&lt;/span&gt;
+&lt;/div&gt;
+
+
+
+  &lt;/div&gt;
+  &lt;div class="od-tabs-body"&gt;
+&lt;section role="tabpanel" id="tabs-types-panel-1" aria-labelledby="tabs-types-tab-1" tabindex="0"&gt;标签 1 的内容&lt;/section&gt;
+&lt;section role="tabpanel" id="tabs-types-panel-2" aria-labelledby="tabs-types-tab-2" tabindex="0" hidden&gt;标签 2 的内容&lt;/section&gt;
+&lt;section role="tabpanel" id="tabs-types-panel-3" aria-labelledby="tabs-types-tab-3" tabindex="0" hidden&gt;标签 3 的内容&lt;/section&gt;
+&lt;section role="tabpanel" id="tabs-types-panel-4" aria-labelledby="tabs-types-tab-4" tabindex="0" hidden&gt;标签 4 的内容&lt;/section&gt;
+
+  &lt;/div&gt;
+&lt;/div&gt;&lt;/div&gt;</code></pre>
+      <button type="button" class="sample-copy" data-copy-example-code aria-label="复制不同类型代码" title="复制不同类型代码"><!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M6.9998 6V3C6.9998 2.44772 7.44752 2 7.9998 2H19.9998C20.5521 2 20.9998 2.44772 20.9998 3V17C20.9998 17.5523 20.5521 18 19.9998 18H16.9998V20.9991C16.9998 21.5519 16.5499 22 15.993 22H4.00666C3.45059 22 3 21.5554 3 20.9991L3.0026 7.00087C3.0027 6.44811 3.45264 6 4.00942 6H6.9998ZM5.00242 8L5.00019 20H14.9998V8H5.00242ZM8.9998 6H16.9998V16H18.9998V4H8.9998V6Z" /></svg><span hidden>已复制</span></button>
+      <button type="button" class="sample-full" data-full-example-code aria-label="在新标签页查看不同类型完整代码">完整代码 ↗</button>
+      <details>
+        <summary><span class="open-code">查看代码</span><span class="close-code">收起代码</span><!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M11.9999 13.1714L16.9497 8.22168L18.3639 9.63589L11.9999 15.9999L5.63599 9.63589L7.0502 8.22168L11.9999 13.1714Z" /></svg></summary>
+      </details>
+    </div>
+  </div>
+</section>
+<section class="sample" id="catalog-tabs-extra" aria-labelledby="catalog-tabs-extra-heading">
+  <div class="sample-heading"><h2 id="catalog-tabs-extra-heading">附加</h2><button type="button" class="btn ghost small" data-tabs-reset="tabs-demo-extra">重置</button></div>
+  <p class="sample-description">在页签栏末尾放置相关操作。</p>
+  <div class="sample-card">
+    <div class="sample-stage"><div class="od-tabs-example" id="tabs-demo-extra"><div class="od-tabs" id="tabs-extra" data-type="text" data-position="top">
+  <div class="od-tabs-header">
+
+    <div class="od-tabs-list" role="tablist" aria-label="标签页" aria-orientation="horizontal">
+      <span class="od-tab-item"><button type="button" role="tab" id="tabs-extra-tab-1" data-key="1" aria-controls="tabs-extra-panel-1" aria-selected="true" tabindex="0">Tab 1</button></span>
+      <span class="od-tab-item"><button type="button" role="tab" id="tabs-extra-tab-2" data-key="2" aria-controls="tabs-extra-panel-2" aria-selected="false" tabindex="-1">Tab 2</button></span>
+      <span class="od-tab-item"><button type="button" role="tab" id="tabs-extra-tab-3" data-key="3" aria-controls="tabs-extra-panel-3" aria-selected="false" tabindex="-1">Tab 3</button></span>
+    </div>
+
+
+    <button type="button" class="od-tabs-arrow" data-tabs-extra aria-label="切换下一项"><!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M13.1717 12.0007L8.22192 7.05093L9.63614 5.63672L16.0001 12.0007L9.63614 18.3646L8.22192 16.9504L13.1717 12.0007Z" /></svg></button>
+  </div>
+  <div class="od-tabs-body">
+    <section role="tabpanel" id="tabs-extra-panel-1" aria-labelledby="tabs-extra-tab-1" tabindex="0">标签 1 的内容</section>
+    <section role="tabpanel" id="tabs-extra-panel-2" aria-labelledby="tabs-extra-tab-2" tabindex="0" hidden>标签 2 的内容</section>
+    <section role="tabpanel" id="tabs-extra-panel-3" aria-labelledby="tabs-extra-tab-3" tabindex="0" hidden>标签 3 的内容</section>
+
+  </div>
+</div></div></div>
+    <div class="sample-code">
+      <pre><code>&lt;div class="od-tabs-example" id="tabs-demo-extra"&gt;&lt;div class="od-tabs" id="tabs-extra" data-type="text" data-position="top"&gt;
+  &lt;div class="od-tabs-header"&gt;
+
+&lt;div class="od-tabs-list" role="tablist" aria-label="标签页" aria-orientation="horizontal"&gt;
+  &lt;span class="od-tab-item"&gt;&lt;button type="button" role="tab" id="tabs-extra-tab-1" data-key="1" aria-controls="tabs-extra-panel-1" aria-selected="true" tabindex="0"&gt;Tab 1&lt;/button&gt;&lt;/span&gt;
+  &lt;span class="od-tab-item"&gt;&lt;button type="button" role="tab" id="tabs-extra-tab-2" data-key="2" aria-controls="tabs-extra-panel-2" aria-selected="false" tabindex="-1"&gt;Tab 2&lt;/button&gt;&lt;/span&gt;
+  &lt;span class="od-tab-item"&gt;&lt;button type="button" role="tab" id="tabs-extra-tab-3" data-key="3" aria-controls="tabs-extra-panel-3" aria-selected="false" tabindex="-1"&gt;Tab 3&lt;/button&gt;&lt;/span&gt;
+&lt;/div&gt;
+
+
+&lt;button type="button" class="od-tabs-arrow" data-tabs-extra aria-label="切换下一项"&gt;&lt;!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 --&gt;
+&lt;svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"&gt;&lt;path d="M13.1717 12.0007L8.22192 7.05093L9.63614 5.63672L16.0001 12.0007L9.63614 18.3646L8.22192 16.9504L13.1717 12.0007Z" /&gt;&lt;/svg&gt;&lt;/button&gt;
+  &lt;/div&gt;
+  &lt;div class="od-tabs-body"&gt;
+&lt;section role="tabpanel" id="tabs-extra-panel-1" aria-labelledby="tabs-extra-tab-1" tabindex="0"&gt;标签 1 的内容&lt;/section&gt;
+&lt;section role="tabpanel" id="tabs-extra-panel-2" aria-labelledby="tabs-extra-tab-2" tabindex="0" hidden&gt;标签 2 的内容&lt;/section&gt;
+&lt;section role="tabpanel" id="tabs-extra-panel-3" aria-labelledby="tabs-extra-tab-3" tabindex="0" hidden&gt;标签 3 的内容&lt;/section&gt;
+
+  &lt;/div&gt;
+&lt;/div&gt;&lt;/div&gt;</code></pre>
+      <button type="button" class="sample-copy" data-copy-example-code aria-label="复制附加代码" title="复制附加代码"><!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M6.9998 6V3C6.9998 2.44772 7.44752 2 7.9998 2H19.9998C20.5521 2 20.9998 2.44772 20.9998 3V17C20.9998 17.5523 20.5521 18 19.9998 18H16.9998V20.9991C16.9998 21.5519 16.5499 22 15.993 22H4.00666C3.45059 22 3 21.5554 3 20.9991L3.0026 7.00087C3.0027 6.44811 3.45264 6 4.00942 6H6.9998ZM5.00242 8L5.00019 20H14.9998V8H5.00242ZM8.9998 6H16.9998V16H18.9998V4H8.9998V6Z" /></svg><span hidden>已复制</span></button>
+      <button type="button" class="sample-full" data-full-example-code aria-label="在新标签页查看附加完整代码">完整代码 ↗</button>
+      <details>
+        <summary><span class="open-code">查看代码</span><span class="close-code">收起代码</span><!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M11.9999 13.1714L16.9497 8.22168L18.3639 9.63589L11.9999 15.9999L5.63599 9.63589L7.0502 8.22168L11.9999 13.1714Z" /></svg></summary>
+      </details>
+    </div>
+  </div>
+</section>
+<section class="sample" id="catalog-tabs-editable" aria-labelledby="catalog-tabs-editable-heading">
+  <div class="sample-heading"><h2 id="catalog-tabs-editable-heading">动态增减页签</h2><button type="button" class="btn ghost small" data-tabs-reset="tabs-demo-editable">重置</button></div>
+  <p class="sample-description">新增或关闭页签，关闭当前项后切换到相邻项。</p>
+  <div class="sample-card">
+    <div class="sample-stage"><div class="od-tabs-example" id="tabs-demo-editable"><div class="od-tabs" id="tabs-editable" data-type="rounded" data-position="top" data-editable data-next="4">
+  <div class="od-tabs-header">
+
+    <div class="od-tabs-list" role="tablist" aria-label="标签页" aria-orientation="horizontal">
+      <span class="od-tab-item"><button type="button" role="tab" id="tabs-editable-tab-1" data-key="1" aria-controls="tabs-editable-panel-1" aria-selected="true" tabindex="0">Tab 1</button><button type="button" data-tabs-remove aria-label="关闭 Tab 1">×</button></span>
+      <span class="od-tab-item"><button type="button" role="tab" id="tabs-editable-tab-2" data-key="2" aria-controls="tabs-editable-panel-2" aria-selected="false" tabindex="-1">Tab 2</button><button type="button" data-tabs-remove aria-label="关闭 Tab 2">×</button></span>
+      <span class="od-tab-item"><button type="button" role="tab" id="tabs-editable-tab-3" data-key="3" aria-controls="tabs-editable-panel-3" aria-selected="false" tabindex="-1">Tab 3</button><button type="button" data-tabs-remove aria-label="关闭 Tab 3">×</button></span>
+    </div>
+
+    <button type="button" class="od-tabs-action" data-tabs-add aria-label="新增页签">+</button>
+
+  </div>
+  <div class="od-tabs-body">
+    <section role="tabpanel" id="tabs-editable-panel-1" aria-labelledby="tabs-editable-tab-1" tabindex="0">标签 1 的内容</section>
+    <section role="tabpanel" id="tabs-editable-panel-2" aria-labelledby="tabs-editable-tab-2" tabindex="0" hidden>标签 2 的内容</section>
+    <section role="tabpanel" id="tabs-editable-panel-3" aria-labelledby="tabs-editable-tab-3" tabindex="0" hidden>标签 3 的内容</section>
+    <p class="od-tabs-empty" hidden>暂无页签，点击 + 新增。</p>
+  </div>
+</div></div></div>
+    <div class="sample-code">
+      <pre><code>&lt;div class="od-tabs-example" id="tabs-demo-editable"&gt;&lt;div class="od-tabs" id="tabs-editable" data-type="rounded" data-position="top" data-editable data-next="4"&gt;
+  &lt;div class="od-tabs-header"&gt;
+
+&lt;div class="od-tabs-list" role="tablist" aria-label="标签页" aria-orientation="horizontal"&gt;
+  &lt;span class="od-tab-item"&gt;&lt;button type="button" role="tab" id="tabs-editable-tab-1" data-key="1" aria-controls="tabs-editable-panel-1" aria-selected="true" tabindex="0"&gt;Tab 1&lt;/button&gt;&lt;button type="button" data-tabs-remove aria-label="关闭 Tab 1"&gt;×&lt;/button&gt;&lt;/span&gt;
+  &lt;span class="od-tab-item"&gt;&lt;button type="button" role="tab" id="tabs-editable-tab-2" data-key="2" aria-controls="tabs-editable-panel-2" aria-selected="false" tabindex="-1"&gt;Tab 2&lt;/button&gt;&lt;button type="button" data-tabs-remove aria-label="关闭 Tab 2"&gt;×&lt;/button&gt;&lt;/span&gt;
+  &lt;span class="od-tab-item"&gt;&lt;button type="button" role="tab" id="tabs-editable-tab-3" data-key="3" aria-controls="tabs-editable-panel-3" aria-selected="false" tabindex="-1"&gt;Tab 3&lt;/button&gt;&lt;button type="button" data-tabs-remove aria-label="关闭 Tab 3"&gt;×&lt;/button&gt;&lt;/span&gt;
+&lt;/div&gt;
+
+&lt;button type="button" class="od-tabs-action" data-tabs-add aria-label="新增页签"&gt;+&lt;/button&gt;
+
+  &lt;/div&gt;
+  &lt;div class="od-tabs-body"&gt;
+&lt;section role="tabpanel" id="tabs-editable-panel-1" aria-labelledby="tabs-editable-tab-1" tabindex="0"&gt;标签 1 的内容&lt;/section&gt;
+&lt;section role="tabpanel" id="tabs-editable-panel-2" aria-labelledby="tabs-editable-tab-2" tabindex="0" hidden&gt;标签 2 的内容&lt;/section&gt;
+&lt;section role="tabpanel" id="tabs-editable-panel-3" aria-labelledby="tabs-editable-tab-3" tabindex="0" hidden&gt;标签 3 的内容&lt;/section&gt;
+&lt;p class="od-tabs-empty" hidden&gt;暂无页签，点击 + 新增。&lt;/p&gt;
+  &lt;/div&gt;
+&lt;/div&gt;&lt;/div&gt;</code></pre>
+      <button type="button" class="sample-copy" data-copy-example-code aria-label="复制动态增减页签代码" title="复制动态增减页签代码"><!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M6.9998 6V3C6.9998 2.44772 7.44752 2 7.9998 2H19.9998C20.5521 2 20.9998 2.44772 20.9998 3V17C20.9998 17.5523 20.5521 18 19.9998 18H16.9998V20.9991C16.9998 21.5519 16.5499 22 15.993 22H4.00666C3.45059 22 3 21.5554 3 20.9991L3.0026 7.00087C3.0027 6.44811 3.45264 6 4.00942 6H6.9998ZM5.00242 8L5.00019 20H14.9998V8H5.00242ZM8.9998 6H16.9998V16H18.9998V4H8.9998V6Z" /></svg><span hidden>已复制</span></button>
+      <button type="button" class="sample-full" data-full-example-code aria-label="在新标签页查看动态增减页签完整代码">完整代码 ↗</button>
+      <details>
+        <summary><span class="open-code">查看代码</span><span class="close-code">收起代码</span><!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M11.9999 13.1714L16.9497 8.22168L18.3639 9.63589L11.9999 15.9999L5.63599 9.63589L7.0502 8.22168L11.9999 13.1714Z" /></svg></summary>
+      </details>
+    </div>
+  </div>
+</section>
+<section class="sample" id="catalog-tabs-controlled" aria-labelledby="catalog-tabs-controlled-heading">
+  <div class="sample-heading"><h2 id="catalog-tabs-controlled-heading">受控模式</h2><button type="button" class="btn ghost small" data-tabs-reset="tabs-demo-controlled">重置</button></div>
+  <p class="sample-description">通过外部控件选择当前页签，状态与页签同步。</p>
+  <div class="sample-card">
+    <div class="sample-stage"><div class="od-tabs-example" id="tabs-demo-controlled"><div class="od-tabs-controls"><div class="od-tabs-choice">当前页签<div class="dropdown-example-menu" id="tabs-active-当前页签" data-choice data-floating data-value="1" data-tabs-control="active" data-dropdown="click" data-position="bl">
+    <button type="button" class="dropdown-trigger " id="tabs-active-当前页签-trigger" aria-haspopup="menu" aria-expanded="false" aria-controls="tabs-active-当前页签-menu" aria-label="当前页签"><span id="tabs-active-当前页签-value" data-dropdown-value-label>Tab 1</span><!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M11.9999 13.1714L16.9497 8.22168L18.3639 9.63589L11.9999 15.9999L5.63599 9.63589L7.0502 8.22168L11.9999 13.1714Z" /></svg></button>
+    <div class="dropdown-popup " id="tabs-active-当前页签-menu" role="menu" aria-labelledby="tabs-active-当前页签-trigger" hidden><button type="button" role="menuitemradio" tabindex="-1" aria-checked="true" value="1"><span>Tab 1</span><!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M9.9997 15.1709L19.1921 5.97852L20.6063 7.39273L9.9997 17.9993L3.63574 11.6354L5.04996 10.2212L9.9997 15.1709Z" /></svg></button>
+      <button type="button" role="menuitemradio" tabindex="-1" aria-checked="false" value="2"><span>Tab 2</span><!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M9.9997 15.1709L19.1921 5.97852L20.6063 7.39273L9.9997 17.9993L3.63574 11.6354L5.04996 10.2212L9.9997 15.1709Z" /></svg></button>
+      <button type="button" role="menuitemradio" tabindex="-1" aria-checked="false" value="3"><span>Tab 3</span><!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M9.9997 15.1709L19.1921 5.97852L20.6063 7.39273L9.9997 17.9993L3.63574 11.6354L5.04996 10.2212L9.9997 15.1709Z" /></svg></button></div>
+  </div></div></div><div class="od-tabs" id="tabs-controlled" data-type="text" data-position="top">
+  <div class="od-tabs-header">
+
+    <div class="od-tabs-list" role="tablist" aria-label="标签页" aria-orientation="horizontal">
+      <span class="od-tab-item"><button type="button" role="tab" id="tabs-controlled-tab-1" data-key="1" aria-controls="tabs-controlled-panel-1" aria-selected="true" tabindex="0">Tab 1</button></span>
+      <span class="od-tab-item"><button type="button" role="tab" id="tabs-controlled-tab-2" data-key="2" aria-controls="tabs-controlled-panel-2" aria-selected="false" tabindex="-1">Tab 2</button></span>
+      <span class="od-tab-item"><button type="button" role="tab" id="tabs-controlled-tab-3" data-key="3" aria-controls="tabs-controlled-panel-3" aria-selected="false" tabindex="-1">Tab 3</button></span>
+    </div>
+
+
+
+  </div>
+  <div class="od-tabs-body">
+    <section role="tabpanel" id="tabs-controlled-panel-1" aria-labelledby="tabs-controlled-tab-1" tabindex="0">标签 1 的内容</section>
+    <section role="tabpanel" id="tabs-controlled-panel-2" aria-labelledby="tabs-controlled-tab-2" tabindex="0" hidden>标签 2 的内容</section>
+    <section role="tabpanel" id="tabs-controlled-panel-3" aria-labelledby="tabs-controlled-tab-3" tabindex="0" hidden>标签 3 的内容</section>
+
+  </div>
+</div></div></div>
+    <div class="sample-code">
+      <pre><code>&lt;div class="od-tabs-example" id="tabs-demo-controlled"&gt;&lt;div class="od-tabs-controls"&gt;&lt;div class="od-tabs-choice"&gt;当前页签&lt;div class="dropdown-example-menu" id="tabs-active-当前页签" data-choice data-floating data-value="1" data-tabs-control="active" data-dropdown="click" data-position="bl"&gt;
+&lt;button type="button" class="dropdown-trigger " id="tabs-active-当前页签-trigger" aria-haspopup="menu" aria-expanded="false" aria-controls="tabs-active-当前页签-menu" aria-label="当前页签"&gt;&lt;span id="tabs-active-当前页签-value" data-dropdown-value-label&gt;Tab 1&lt;/span&gt;&lt;!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 --&gt;
+&lt;svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"&gt;&lt;path d="M11.9999 13.1714L16.9497 8.22168L18.3639 9.63589L11.9999 15.9999L5.63599 9.63589L7.0502 8.22168L11.9999 13.1714Z" /&gt;&lt;/svg&gt;&lt;/button&gt;
+&lt;div class="dropdown-popup " id="tabs-active-当前页签-menu" role="menu" aria-labelledby="tabs-active-当前页签-trigger" hidden&gt;&lt;button type="button" role="menuitemradio" tabindex="-1" aria-checked="true" value="1"&gt;&lt;span&gt;Tab 1&lt;/span&gt;&lt;!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 --&gt;
+&lt;svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"&gt;&lt;path d="M9.9997 15.1709L19.1921 5.97852L20.6063 7.39273L9.9997 17.9993L3.63574 11.6354L5.04996 10.2212L9.9997 15.1709Z" /&gt;&lt;/svg&gt;&lt;/button&gt;
+  &lt;button type="button" role="menuitemradio" tabindex="-1" aria-checked="false" value="2"&gt;&lt;span&gt;Tab 2&lt;/span&gt;&lt;!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 --&gt;
+&lt;svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"&gt;&lt;path d="M9.9997 15.1709L19.1921 5.97852L20.6063 7.39273L9.9997 17.9993L3.63574 11.6354L5.04996 10.2212L9.9997 15.1709Z" /&gt;&lt;/svg&gt;&lt;/button&gt;
+  &lt;button type="button" role="menuitemradio" tabindex="-1" aria-checked="false" value="3"&gt;&lt;span&gt;Tab 3&lt;/span&gt;&lt;!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 --&gt;
+&lt;svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"&gt;&lt;path d="M9.9997 15.1709L19.1921 5.97852L20.6063 7.39273L9.9997 17.9993L3.63574 11.6354L5.04996 10.2212L9.9997 15.1709Z" /&gt;&lt;/svg&gt;&lt;/button&gt;&lt;/div&gt;
+  &lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class="od-tabs" id="tabs-controlled" data-type="text" data-position="top"&gt;
+  &lt;div class="od-tabs-header"&gt;
+
+&lt;div class="od-tabs-list" role="tablist" aria-label="标签页" aria-orientation="horizontal"&gt;
+  &lt;span class="od-tab-item"&gt;&lt;button type="button" role="tab" id="tabs-controlled-tab-1" data-key="1" aria-controls="tabs-controlled-panel-1" aria-selected="true" tabindex="0"&gt;Tab 1&lt;/button&gt;&lt;/span&gt;
+  &lt;span class="od-tab-item"&gt;&lt;button type="button" role="tab" id="tabs-controlled-tab-2" data-key="2" aria-controls="tabs-controlled-panel-2" aria-selected="false" tabindex="-1"&gt;Tab 2&lt;/button&gt;&lt;/span&gt;
+  &lt;span class="od-tab-item"&gt;&lt;button type="button" role="tab" id="tabs-controlled-tab-3" data-key="3" aria-controls="tabs-controlled-panel-3" aria-selected="false" tabindex="-1"&gt;Tab 3&lt;/button&gt;&lt;/span&gt;
+&lt;/div&gt;
+
+
+
+  &lt;/div&gt;
+  &lt;div class="od-tabs-body"&gt;
+&lt;section role="tabpanel" id="tabs-controlled-panel-1" aria-labelledby="tabs-controlled-tab-1" tabindex="0"&gt;标签 1 的内容&lt;/section&gt;
+&lt;section role="tabpanel" id="tabs-controlled-panel-2" aria-labelledby="tabs-controlled-tab-2" tabindex="0" hidden&gt;标签 2 的内容&lt;/section&gt;
+&lt;section role="tabpanel" id="tabs-controlled-panel-3" aria-labelledby="tabs-controlled-tab-3" tabindex="0" hidden&gt;标签 3 的内容&lt;/section&gt;
+
+  &lt;/div&gt;
+&lt;/div&gt;&lt;/div&gt;</code></pre>
+      <button type="button" class="sample-copy" data-copy-example-code aria-label="复制受控模式代码" title="复制受控模式代码"><!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M6.9998 6V3C6.9998 2.44772 7.44752 2 7.9998 2H19.9998C20.5521 2 20.9998 2.44772 20.9998 3V17C20.9998 17.5523 20.5521 18 19.9998 18H16.9998V20.9991C16.9998 21.5519 16.5499 22 15.993 22H4.00666C3.45059 22 3 21.5554 3 20.9991L3.0026 7.00087C3.0027 6.44811 3.45264 6 4.00942 6H6.9998ZM5.00242 8L5.00019 20H14.9998V8H5.00242ZM8.9998 6H16.9998V16H18.9998V4H8.9998V6Z" /></svg><span hidden>已复制</span></button>
+      <button type="button" class="sample-full" data-full-example-code aria-label="在新标签页查看受控模式完整代码">完整代码 ↗</button>
+      <details>
+        <summary><span class="open-code">查看代码</span><span class="close-code">收起代码</span><!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M11.9999 13.1714L16.9497 8.22168L18.3639 9.63589L11.9999 15.9999L5.63599 9.63589L7.0502 8.22168L11.9999 13.1714Z" /></svg></summary>
+      </details>
+    </div>
+  </div>
+</section>
+<section class="sample" id="catalog-tabs-nested" aria-labelledby="catalog-tabs-nested-heading">
+  <div class="sample-heading"><h2 id="catalog-tabs-nested-heading">嵌套使用</h2><button type="button" class="btn ghost small" data-tabs-reset="tabs-demo-nested">重置</button></div>
+  <p class="sample-description">外层与内层页签独立切换并保留各自状态。</p>
+  <div class="sample-card">
+    <div class="sample-stage"><div class="od-tabs-example" id="tabs-demo-nested"><div class="od-tabs" id="tabs-nested" data-type="text" data-position="left">
+  <div class="od-tabs-header">
+
+    <div class="od-tabs-list" role="tablist" aria-label="标签页" aria-orientation="vertical">
+      <span class="od-tab-item"><button type="button" role="tab" id="tabs-nested-tab-1" data-key="1" aria-controls="tabs-nested-panel-1" aria-selected="true" tabindex="0">Tab 1</button></span>
+      <span class="od-tab-item"><button type="button" role="tab" id="tabs-nested-tab-2" data-key="2" aria-controls="tabs-nested-panel-2" aria-selected="false" tabindex="-1">Tab 2</button></span>
+      <span class="od-tab-item"><button type="button" role="tab" id="tabs-nested-tab-3" data-key="3" aria-controls="tabs-nested-panel-3" aria-selected="false" tabindex="-1">Tab 3</button></span>
+    </div>
+
+
+
+  </div>
+  <div class="od-tabs-body">
+    <section role="tabpanel" id="tabs-nested-panel-1" aria-labelledby="tabs-nested-tab-1" tabindex="0"><div class="od-tabs" id="tabs-nested-nested" data-type="text" data-position="top">
+  <div class="od-tabs-header">
+
+    <div class="od-tabs-list" role="tablist" aria-label="标签页" aria-orientation="horizontal">
+      <span class="od-tab-item"><button type="button" role="tab" id="tabs-nested-nested-tab-1" data-key="1" aria-controls="tabs-nested-nested-panel-1" aria-selected="true" tabindex="0">Tab 1</button></span>
+      <span class="od-tab-item"><button type="button" role="tab" id="tabs-nested-nested-tab-2" data-key="2" aria-controls="tabs-nested-nested-panel-2" aria-selected="false" tabindex="-1">Tab 2</button></span>
+      <span class="od-tab-item"><button type="button" role="tab" id="tabs-nested-nested-tab-3" data-key="3" aria-controls="tabs-nested-nested-panel-3" aria-selected="false" tabindex="-1">Tab 3</button></span>
+    </div>
+
+
+
+  </div>
+  <div class="od-tabs-body">
+    <section role="tabpanel" id="tabs-nested-nested-panel-1" aria-labelledby="tabs-nested-nested-tab-1" tabindex="0">标签 1 的内容</section>
+    <section role="tabpanel" id="tabs-nested-nested-panel-2" aria-labelledby="tabs-nested-nested-tab-2" tabindex="0" hidden>标签 2 的内容</section>
+    <section role="tabpanel" id="tabs-nested-nested-panel-3" aria-labelledby="tabs-nested-nested-tab-3" tabindex="0" hidden>标签 3 的内容</section>
+
+  </div>
+</div></section>
+    <section role="tabpanel" id="tabs-nested-panel-2" aria-labelledby="tabs-nested-tab-2" tabindex="0" hidden>标签 2 的内容</section>
+    <section role="tabpanel" id="tabs-nested-panel-3" aria-labelledby="tabs-nested-tab-3" tabindex="0" hidden>标签 3 的内容</section>
+
+  </div>
+</div></div></div>
+    <div class="sample-code">
+      <pre><code>&lt;div class="od-tabs-example" id="tabs-demo-nested"&gt;&lt;div class="od-tabs" id="tabs-nested" data-type="text" data-position="left"&gt;
+  &lt;div class="od-tabs-header"&gt;
+
+&lt;div class="od-tabs-list" role="tablist" aria-label="标签页" aria-orientation="vertical"&gt;
+  &lt;span class="od-tab-item"&gt;&lt;button type="button" role="tab" id="tabs-nested-tab-1" data-key="1" aria-controls="tabs-nested-panel-1" aria-selected="true" tabindex="0"&gt;Tab 1&lt;/button&gt;&lt;/span&gt;
+  &lt;span class="od-tab-item"&gt;&lt;button type="button" role="tab" id="tabs-nested-tab-2" data-key="2" aria-controls="tabs-nested-panel-2" aria-selected="false" tabindex="-1"&gt;Tab 2&lt;/button&gt;&lt;/span&gt;
+  &lt;span class="od-tab-item"&gt;&lt;button type="button" role="tab" id="tabs-nested-tab-3" data-key="3" aria-controls="tabs-nested-panel-3" aria-selected="false" tabindex="-1"&gt;Tab 3&lt;/button&gt;&lt;/span&gt;
+&lt;/div&gt;
+
+
+
+  &lt;/div&gt;
+  &lt;div class="od-tabs-body"&gt;
+&lt;section role="tabpanel" id="tabs-nested-panel-1" aria-labelledby="tabs-nested-tab-1" tabindex="0"&gt;&lt;div class="od-tabs" id="tabs-nested-nested" data-type="text" data-position="top"&gt;
+  &lt;div class="od-tabs-header"&gt;
+
+&lt;div class="od-tabs-list" role="tablist" aria-label="标签页" aria-orientation="horizontal"&gt;
+  &lt;span class="od-tab-item"&gt;&lt;button type="button" role="tab" id="tabs-nested-nested-tab-1" data-key="1" aria-controls="tabs-nested-nested-panel-1" aria-selected="true" tabindex="0"&gt;Tab 1&lt;/button&gt;&lt;/span&gt;
+  &lt;span class="od-tab-item"&gt;&lt;button type="button" role="tab" id="tabs-nested-nested-tab-2" data-key="2" aria-controls="tabs-nested-nested-panel-2" aria-selected="false" tabindex="-1"&gt;Tab 2&lt;/button&gt;&lt;/span&gt;
+  &lt;span class="od-tab-item"&gt;&lt;button type="button" role="tab" id="tabs-nested-nested-tab-3" data-key="3" aria-controls="tabs-nested-nested-panel-3" aria-selected="false" tabindex="-1"&gt;Tab 3&lt;/button&gt;&lt;/span&gt;
+&lt;/div&gt;
+
+
+
+  &lt;/div&gt;
+  &lt;div class="od-tabs-body"&gt;
+&lt;section role="tabpanel" id="tabs-nested-nested-panel-1" aria-labelledby="tabs-nested-nested-tab-1" tabindex="0"&gt;标签 1 的内容&lt;/section&gt;
+&lt;section role="tabpanel" id="tabs-nested-nested-panel-2" aria-labelledby="tabs-nested-nested-tab-2" tabindex="0" hidden&gt;标签 2 的内容&lt;/section&gt;
+&lt;section role="tabpanel" id="tabs-nested-nested-panel-3" aria-labelledby="tabs-nested-nested-tab-3" tabindex="0" hidden&gt;标签 3 的内容&lt;/section&gt;
+
+  &lt;/div&gt;
+&lt;/div&gt;&lt;/section&gt;
+&lt;section role="tabpanel" id="tabs-nested-panel-2" aria-labelledby="tabs-nested-tab-2" tabindex="0" hidden&gt;标签 2 的内容&lt;/section&gt;
+&lt;section role="tabpanel" id="tabs-nested-panel-3" aria-labelledby="tabs-nested-tab-3" tabindex="0" hidden&gt;标签 3 的内容&lt;/section&gt;
+
+  &lt;/div&gt;
+&lt;/div&gt;&lt;/div&gt;</code></pre>
+      <button type="button" class="sample-copy" data-copy-example-code aria-label="复制嵌套使用代码" title="复制嵌套使用代码"><!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M6.9998 6V3C6.9998 2.44772 7.44752 2 7.9998 2H19.9998C20.5521 2 20.9998 2.44772 20.9998 3V17C20.9998 17.5523 20.5521 18 19.9998 18H16.9998V20.9991C16.9998 21.5519 16.5499 22 15.993 22H4.00666C3.45059 22 3 21.5554 3 20.9991L3.0026 7.00087C3.0027 6.44811 3.45264 6 4.00942 6H6.9998ZM5.00242 8L5.00019 20H14.9998V8H5.00242ZM8.9998 6H16.9998V16H18.9998V4H8.9998V6Z" /></svg><span hidden>已复制</span></button>
+      <button type="button" class="sample-full" data-full-example-code aria-label="在新标签页查看嵌套使用完整代码">完整代码 ↗</button>
+      <details>
+        <summary><span class="open-code">查看代码</span><span class="close-code">收起代码</span><!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M11.9999 13.1714L16.9497 8.22168L18.3639 9.63589L11.9999 15.9999L5.63599 9.63589L7.0502 8.22168L11.9999 13.1714Z" /></svg></summary>
+      </details>
+    </div>
+  </div>
+</section>
+<section class="sample" id="catalog-tabs-sizes" aria-labelledby="catalog-tabs-sizes-heading">
+  <div class="sample-heading"><h2 id="catalog-tabs-sizes-heading">不同尺寸</h2><button type="button" class="btn ghost small" data-tabs-reset="tabs-demo-sizes">重置</button></div>
+  <p class="sample-description">对比四种尺寸在不同类型下的效果。</p>
+  <div class="sample-card">
+    <div class="sample-stage"><div class="od-tabs-example" id="tabs-demo-sizes"><div class="od-tabs-controls"><div class="od-tabs-type-control"><span>尺寸</span><div class="od-tabs-type-list" role="radiogroup" aria-label="页签尺寸"><label class="od-size-option"><input type="radio" name="tabs-size" data-tabs-control="size" value="default" checked><span>默认</span></label><label class="od-size-option"><input type="radio" name="tabs-size" data-tabs-control="size" value="mini"><span>迷你</span></label><label class="od-size-option"><input type="radio" name="tabs-size" data-tabs-control="size" value="small"><span>小</span></label><label class="od-size-option"><input type="radio" name="tabs-size" data-tabs-control="size" value="large"><span>大</span></label></div></div><div class="od-tabs-type-control"><span>类型</span><div class="od-tabs-type-list" role="tablist" aria-label="页签类型"><button type="button" role="tab" id="tabs-sizes-type-text" data-tabs-type="text" aria-controls="tabs-sizes" aria-selected="true" tabindex="0">文本</button><button type="button" role="tab" id="tabs-sizes-type-rounded" data-tabs-type="rounded" aria-controls="tabs-sizes" aria-selected="false" tabindex="-1">圆角</button><button type="button" role="tab" id="tabs-sizes-type-capsule" data-tabs-type="capsule" aria-controls="tabs-sizes" aria-selected="false" tabindex="-1">胶囊</button></div></div></div><div class="od-tabs" id="tabs-sizes" data-type="text" data-position="top" role="tabpanel" aria-labelledby="tabs-sizes-type-text">
+  <div class="od-tabs-header">
+
+    <div class="od-tabs-list" role="tablist" aria-label="标签页" aria-orientation="horizontal">
+      <span class="od-tab-item"><button type="button" role="tab" id="tabs-sizes-tab-1" data-key="1" aria-controls="tabs-sizes-panel-1" aria-selected="true" tabindex="0">Tab 1</button></span>
+      <span class="od-tab-item"><button type="button" role="tab" id="tabs-sizes-tab-2" data-key="2" aria-controls="tabs-sizes-panel-2" aria-selected="false" tabindex="-1">Tab 2</button></span>
+      <span class="od-tab-item"><button type="button" role="tab" id="tabs-sizes-tab-3" data-key="3" aria-controls="tabs-sizes-panel-3" aria-selected="false" tabindex="-1">Tab 3</button></span>
+    </div>
+
+
+
+  </div>
+  <div class="od-tabs-body">
+    <section role="tabpanel" id="tabs-sizes-panel-1" aria-labelledby="tabs-sizes-tab-1" tabindex="0">标签 1 的内容</section>
+    <section role="tabpanel" id="tabs-sizes-panel-2" aria-labelledby="tabs-sizes-tab-2" tabindex="0" hidden>标签 2 的内容</section>
+    <section role="tabpanel" id="tabs-sizes-panel-3" aria-labelledby="tabs-sizes-tab-3" tabindex="0" hidden>标签 3 的内容</section>
+
+  </div>
+</div></div></div>
+    <div class="sample-code">
+      <pre><code>&lt;div class="od-tabs-example" id="tabs-demo-sizes"&gt;&lt;div class="od-tabs-controls"&gt;&lt;div class="od-tabs-type-control"&gt;&lt;span&gt;尺寸&lt;/span&gt;&lt;div class="od-tabs-type-list" role="radiogroup" aria-label="页签尺寸"&gt;&lt;label class="od-size-option"&gt;&lt;input type="radio" name="tabs-size" data-tabs-control="size" value="default" checked&gt;&lt;span&gt;默认&lt;/span&gt;&lt;/label&gt;&lt;label class="od-size-option"&gt;&lt;input type="radio" name="tabs-size" data-tabs-control="size" value="mini"&gt;&lt;span&gt;迷你&lt;/span&gt;&lt;/label&gt;&lt;label class="od-size-option"&gt;&lt;input type="radio" name="tabs-size" data-tabs-control="size" value="small"&gt;&lt;span&gt;小&lt;/span&gt;&lt;/label&gt;&lt;label class="od-size-option"&gt;&lt;input type="radio" name="tabs-size" data-tabs-control="size" value="large"&gt;&lt;span&gt;大&lt;/span&gt;&lt;/label&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class="od-tabs-type-control"&gt;&lt;span&gt;类型&lt;/span&gt;&lt;div class="od-tabs-type-list" role="tablist" aria-label="页签类型"&gt;&lt;button type="button" role="tab" id="tabs-sizes-type-text" data-tabs-type="text" aria-controls="tabs-sizes" aria-selected="true" tabindex="0"&gt;文本&lt;/button&gt;&lt;button type="button" role="tab" id="tabs-sizes-type-rounded" data-tabs-type="rounded" aria-controls="tabs-sizes" aria-selected="false" tabindex="-1"&gt;圆角&lt;/button&gt;&lt;button type="button" role="tab" id="tabs-sizes-type-capsule" data-tabs-type="capsule" aria-controls="tabs-sizes" aria-selected="false" tabindex="-1"&gt;胶囊&lt;/button&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class="od-tabs" id="tabs-sizes" data-type="text" data-position="top" role="tabpanel" aria-labelledby="tabs-sizes-type-text"&gt;
+  &lt;div class="od-tabs-header"&gt;
+
+&lt;div class="od-tabs-list" role="tablist" aria-label="标签页" aria-orientation="horizontal"&gt;
+  &lt;span class="od-tab-item"&gt;&lt;button type="button" role="tab" id="tabs-sizes-tab-1" data-key="1" aria-controls="tabs-sizes-panel-1" aria-selected="true" tabindex="0"&gt;Tab 1&lt;/button&gt;&lt;/span&gt;
+  &lt;span class="od-tab-item"&gt;&lt;button type="button" role="tab" id="tabs-sizes-tab-2" data-key="2" aria-controls="tabs-sizes-panel-2" aria-selected="false" tabindex="-1"&gt;Tab 2&lt;/button&gt;&lt;/span&gt;
+  &lt;span class="od-tab-item"&gt;&lt;button type="button" role="tab" id="tabs-sizes-tab-3" data-key="3" aria-controls="tabs-sizes-panel-3" aria-selected="false" tabindex="-1"&gt;Tab 3&lt;/button&gt;&lt;/span&gt;
+&lt;/div&gt;
+
+
+
+  &lt;/div&gt;
+  &lt;div class="od-tabs-body"&gt;
+&lt;section role="tabpanel" id="tabs-sizes-panel-1" aria-labelledby="tabs-sizes-tab-1" tabindex="0"&gt;标签 1 的内容&lt;/section&gt;
+&lt;section role="tabpanel" id="tabs-sizes-panel-2" aria-labelledby="tabs-sizes-tab-2" tabindex="0" hidden&gt;标签 2 的内容&lt;/section&gt;
+&lt;section role="tabpanel" id="tabs-sizes-panel-3" aria-labelledby="tabs-sizes-tab-3" tabindex="0" hidden&gt;标签 3 的内容&lt;/section&gt;
+
+  &lt;/div&gt;
+&lt;/div&gt;&lt;/div&gt;</code></pre>
+      <button type="button" class="sample-copy" data-copy-example-code aria-label="复制不同尺寸代码" title="复制不同尺寸代码"><!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M6.9998 6V3C6.9998 2.44772 7.44752 2 7.9998 2H19.9998C20.5521 2 20.9998 2.44772 20.9998 3V17C20.9998 17.5523 20.5521 18 19.9998 18H16.9998V20.9991C16.9998 21.5519 16.5499 22 15.993 22H4.00666C3.45059 22 3 21.5554 3 20.9991L3.0026 7.00087C3.0027 6.44811 3.45264 6 4.00942 6H6.9998ZM5.00242 8L5.00019 20H14.9998V8H5.00242ZM8.9998 6H16.9998V16H18.9998V4H8.9998V6Z" /></svg><span hidden>已复制</span></button>
+      <button type="button" class="sample-full" data-full-example-code aria-label="在新标签页查看不同尺寸完整代码">完整代码 ↗</button>
+      <details>
+        <summary><span class="open-code">查看代码</span><span class="close-code">收起代码</span><!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M11.9999 13.1714L16.9497 8.22168L18.3639 9.63589L11.9999 15.9999L5.63599 9.63589L7.0502 8.22168L11.9999 13.1714Z" /></svg></summary>
+      </details>
+    </div>
+  </div>
+</section>
+<section class="sample" id="catalog-tabs-header" aria-labelledby="catalog-tabs-header-heading">
+  <div class="sample-heading"><h2 id="catalog-tabs-header-heading">自定义选项卡头部</h2><button type="button" class="btn ghost small" data-tabs-reset="tabs-demo-header">重置</button></div>
+  <p class="sample-description">页签头部随页面滚动吸顶，内容区域完整展开。</p>
+  <div class="sample-card">
+    <div class="sample-stage"><div class="od-tabs-example" id="tabs-demo-header"><div class="od-tabs" id="tabs-header" data-type="text" data-position="top" data-sticky>
+  <div class="od-tabs-header">
+
+    <div class="od-tabs-list" role="tablist" aria-label="标签页" aria-orientation="horizontal">
+      <span class="od-tab-item"><button type="button" role="tab" id="tabs-header-tab-1" data-key="1" aria-controls="tabs-header-panel-1" aria-selected="true" tabindex="0">Tab 1</button></span>
+      <span class="od-tab-item"><button type="button" role="tab" id="tabs-header-tab-2" data-key="2" aria-controls="tabs-header-panel-2" aria-selected="false" tabindex="-1">Tab 2</button></span>
+      <span class="od-tab-item"><button type="button" role="tab" id="tabs-header-tab-3" data-key="3" aria-controls="tabs-header-panel-3" aria-selected="false" tabindex="-1">Tab 3</button></span>
+    </div>
+
+
+
+  </div>
+  <div class="od-tabs-body">
+    <section role="tabpanel" id="tabs-header-panel-1" aria-labelledby="tabs-header-tab-1" tabindex="0"><p>标签 1 的内容</p><p class="od-tabs-long-content">向下滚动页面，查看页签头部吸顶效果。</p></section>
+    <section role="tabpanel" id="tabs-header-panel-2" aria-labelledby="tabs-header-tab-2" tabindex="0" hidden><p>标签 2 的内容</p><p class="od-tabs-long-content">向下滚动页面，查看页签头部吸顶效果。</p></section>
+    <section role="tabpanel" id="tabs-header-panel-3" aria-labelledby="tabs-header-tab-3" tabindex="0" hidden><p>标签 3 的内容</p><p class="od-tabs-long-content">向下滚动页面，查看页签头部吸顶效果。</p></section>
+
+  </div>
+</div></div></div>
+    <div class="sample-code">
+      <pre><code>&lt;div class="od-tabs-example" id="tabs-demo-header"&gt;&lt;div class="od-tabs" id="tabs-header" data-type="text" data-position="top" data-sticky&gt;
+  &lt;div class="od-tabs-header"&gt;
+
+&lt;div class="od-tabs-list" role="tablist" aria-label="标签页" aria-orientation="horizontal"&gt;
+  &lt;span class="od-tab-item"&gt;&lt;button type="button" role="tab" id="tabs-header-tab-1" data-key="1" aria-controls="tabs-header-panel-1" aria-selected="true" tabindex="0"&gt;Tab 1&lt;/button&gt;&lt;/span&gt;
+  &lt;span class="od-tab-item"&gt;&lt;button type="button" role="tab" id="tabs-header-tab-2" data-key="2" aria-controls="tabs-header-panel-2" aria-selected="false" tabindex="-1"&gt;Tab 2&lt;/button&gt;&lt;/span&gt;
+  &lt;span class="od-tab-item"&gt;&lt;button type="button" role="tab" id="tabs-header-tab-3" data-key="3" aria-controls="tabs-header-panel-3" aria-selected="false" tabindex="-1"&gt;Tab 3&lt;/button&gt;&lt;/span&gt;
+&lt;/div&gt;
+
+
+
+  &lt;/div&gt;
+  &lt;div class="od-tabs-body"&gt;
+&lt;section role="tabpanel" id="tabs-header-panel-1" aria-labelledby="tabs-header-tab-1" tabindex="0"&gt;&lt;p&gt;标签 1 的内容&lt;/p&gt;&lt;p class="od-tabs-long-content"&gt;向下滚动页面，查看页签头部吸顶效果。&lt;/p&gt;&lt;/section&gt;
+&lt;section role="tabpanel" id="tabs-header-panel-2" aria-labelledby="tabs-header-tab-2" tabindex="0" hidden&gt;&lt;p&gt;标签 2 的内容&lt;/p&gt;&lt;p class="od-tabs-long-content"&gt;向下滚动页面，查看页签头部吸顶效果。&lt;/p&gt;&lt;/section&gt;
+&lt;section role="tabpanel" id="tabs-header-panel-3" aria-labelledby="tabs-header-tab-3" tabindex="0" hidden&gt;&lt;p&gt;标签 3 的内容&lt;/p&gt;&lt;p class="od-tabs-long-content"&gt;向下滚动页面，查看页签头部吸顶效果。&lt;/p&gt;&lt;/section&gt;
+
+  &lt;/div&gt;
+&lt;/div&gt;&lt;/div&gt;</code></pre>
+      <button type="button" class="sample-copy" data-copy-example-code aria-label="复制自定义选项卡头部代码" title="复制自定义选项卡头部代码"><!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M6.9998 6V3C6.9998 2.44772 7.44752 2 7.9998 2H19.9998C20.5521 2 20.9998 2.44772 20.9998 3V17C20.9998 17.5523 20.5521 18 19.9998 18H16.9998V20.9991C16.9998 21.5519 16.5499 22 15.993 22H4.00666C3.45059 22 3 21.5554 3 20.9991L3.0026 7.00087C3.0027 6.44811 3.45264 6 4.00942 6H6.9998ZM5.00242 8L5.00019 20H14.9998V8H5.00242ZM8.9998 6H16.9998V16H18.9998V4H8.9998V6Z" /></svg><span hidden>已复制</span></button>
+      <button type="button" class="sample-full" data-full-example-code aria-label="在新标签页查看自定义选项卡头部完整代码">完整代码 ↗</button>
+      <details>
+        <summary><span class="open-code">查看代码</span><span class="close-code">收起代码</span><!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M11.9999 13.1714L16.9497 8.22168L18.3639 9.63589L11.9999 15.9999L5.63599 9.63589L7.0502 8.22168L11.9999 13.1714Z" /></svg></summary>
+      </details>
+    </div>
+  </div>
+</section>
+<section class="sample" id="catalog-tabs-draggable" aria-labelledby="catalog-tabs-draggable-heading">
+  <div class="sample-heading"><h2 id="catalog-tabs-draggable-heading">可拖拽页签</h2><button type="button" class="btn ghost small" data-tabs-reset="tabs-demo-draggable">重置</button></div>
+  <p class="sample-description">拖动页签调整顺序，也可聚焦页签后按 Alt + 左右方向键排序。</p>
+  <div class="sample-card">
+    <div class="sample-stage"><div class="od-tabs-example" id="tabs-demo-draggable"><div class="od-tabs" id="tabs-draggable" data-type="text" data-position="top" data-draggable>
+  <div class="od-tabs-header">
+
+    <div class="od-tabs-list" role="tablist" aria-label="标签页" aria-orientation="horizontal">
+      <span class="od-tab-item"><button type="button" role="tab" id="tabs-draggable-tab-1" data-key="1" aria-controls="tabs-draggable-panel-1" aria-selected="true" tabindex="0">Tab 1</button></span>
+      <span class="od-tab-item"><button type="button" role="tab" id="tabs-draggable-tab-2" data-key="2" aria-controls="tabs-draggable-panel-2" aria-selected="false" tabindex="-1">Tab 2</button></span>
+      <span class="od-tab-item"><button type="button" role="tab" id="tabs-draggable-tab-3" data-key="3" aria-controls="tabs-draggable-panel-3" aria-selected="false" tabindex="-1">Tab 3</button></span>
+    </div>
+
+
+
+  </div>
+  <div class="od-tabs-body">
+    <section role="tabpanel" id="tabs-draggable-panel-1" aria-labelledby="tabs-draggable-tab-1" tabindex="0">标签 1 的内容</section>
+    <section role="tabpanel" id="tabs-draggable-panel-2" aria-labelledby="tabs-draggable-tab-2" tabindex="0" hidden>标签 2 的内容</section>
+    <section role="tabpanel" id="tabs-draggable-panel-3" aria-labelledby="tabs-draggable-tab-3" tabindex="0" hidden>标签 3 的内容</section>
+
+  </div>
+</div></div></div>
+    <div class="sample-code">
+      <pre><code>&lt;div class="od-tabs-example" id="tabs-demo-draggable"&gt;&lt;div class="od-tabs" id="tabs-draggable" data-type="text" data-position="top" data-draggable&gt;
+  &lt;div class="od-tabs-header"&gt;
+
+&lt;div class="od-tabs-list" role="tablist" aria-label="标签页" aria-orientation="horizontal"&gt;
+  &lt;span class="od-tab-item"&gt;&lt;button type="button" role="tab" id="tabs-draggable-tab-1" data-key="1" aria-controls="tabs-draggable-panel-1" aria-selected="true" tabindex="0"&gt;Tab 1&lt;/button&gt;&lt;/span&gt;
+  &lt;span class="od-tab-item"&gt;&lt;button type="button" role="tab" id="tabs-draggable-tab-2" data-key="2" aria-controls="tabs-draggable-panel-2" aria-selected="false" tabindex="-1"&gt;Tab 2&lt;/button&gt;&lt;/span&gt;
+  &lt;span class="od-tab-item"&gt;&lt;button type="button" role="tab" id="tabs-draggable-tab-3" data-key="3" aria-controls="tabs-draggable-panel-3" aria-selected="false" tabindex="-1"&gt;Tab 3&lt;/button&gt;&lt;/span&gt;
+&lt;/div&gt;
+
+
+
+  &lt;/div&gt;
+  &lt;div class="od-tabs-body"&gt;
+&lt;section role="tabpanel" id="tabs-draggable-panel-1" aria-labelledby="tabs-draggable-tab-1" tabindex="0"&gt;标签 1 的内容&lt;/section&gt;
+&lt;section role="tabpanel" id="tabs-draggable-panel-2" aria-labelledby="tabs-draggable-tab-2" tabindex="0" hidden&gt;标签 2 的内容&lt;/section&gt;
+&lt;section role="tabpanel" id="tabs-draggable-panel-3" aria-labelledby="tabs-draggable-tab-3" tabindex="0" hidden&gt;标签 3 的内容&lt;/section&gt;
+
+  &lt;/div&gt;
+&lt;/div&gt;&lt;/div&gt;</code></pre>
+      <button type="button" class="sample-copy" data-copy-example-code aria-label="复制可拖拽页签代码" title="复制可拖拽页签代码"><!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M6.9998 6V3C6.9998 2.44772 7.44752 2 7.9998 2H19.9998C20.5521 2 20.9998 2.44772 20.9998 3V17C20.9998 17.5523 20.5521 18 19.9998 18H16.9998V20.9991C16.9998 21.5519 16.5499 22 15.993 22H4.00666C3.45059 22 3 21.5554 3 20.9991L3.0026 7.00087C3.0027 6.44811 3.45264 6 4.00942 6H6.9998ZM5.00242 8L5.00019 20H14.9998V8H5.00242ZM8.9998 6H16.9998V16H18.9998V4H8.9998V6Z" /></svg><span hidden>已复制</span></button>
+      <button type="button" class="sample-full" data-full-example-code aria-label="在新标签页查看可拖拽页签完整代码">完整代码 ↗</button>
+      <details>
+        <summary><span class="open-code">查看代码</span><span class="close-code">收起代码</span><!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M11.9999 13.1714L16.9497 8.22168L18.3639 9.63589L11.9999 15.9999L5.63599 9.63589L7.0502 8.22168L11.9999 13.1714Z" /></svg></summary>
+      </details>
+    </div>
+  </div>
+</section>
+<section class="sample" id="catalog-tabs-scroll" aria-labelledby="catalog-tabs-scroll-heading">
+  <div class="sample-heading"><h2 id="catalog-tabs-scroll-heading">滚动</h2><button type="button" class="btn ghost small" data-tabs-reset="tabs-demo-scroll">重置</button></div>
+  <p class="sample-description">较多页签在页签栏内滚动，内容面板保持展开。</p>
+  <div class="sample-card">
+    <div class="sample-stage"><div class="od-tabs-example" id="tabs-demo-scroll"><div class="od-tabs-controls"><div class="od-tabs-choice">方向<div class="dropdown-example-menu" id="tabs-position-方向" data-choice data-floating data-value="top" data-tabs-control="position" data-dropdown="click" data-position="bl">
+    <button type="button" class="dropdown-trigger " id="tabs-position-方向-trigger" aria-haspopup="menu" aria-expanded="false" aria-controls="tabs-position-方向-menu" aria-label="方向"><span id="tabs-position-方向-value" data-dropdown-value-label>横向</span><!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M11.9999 13.1714L16.9497 8.22168L18.3639 9.63589L11.9999 15.9999L5.63599 9.63589L7.0502 8.22168L11.9999 13.1714Z" /></svg></button>
+    <div class="dropdown-popup " id="tabs-position-方向-menu" role="menu" aria-labelledby="tabs-position-方向-trigger" hidden><button type="button" role="menuitemradio" tabindex="-1" aria-checked="true" value="top"><span>横向</span><!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M9.9997 15.1709L19.1921 5.97852L20.6063 7.39273L9.9997 17.9993L3.63574 11.6354L5.04996 10.2212L9.9997 15.1709Z" /></svg></button>
+      <button type="button" role="menuitemradio" tabindex="-1" aria-checked="false" value="left"><span>纵向</span><!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M9.9997 15.1709L19.1921 5.97852L20.6063 7.39273L9.9997 17.9993L3.63574 11.6354L5.04996 10.2212L9.9997 15.1709Z" /></svg></button></div>
+  </div></div></div><div class="od-tabs" id="tabs-scroll" data-type="text" data-position="top" data-scrollable>
+  <div class="od-tabs-header">
+    <button type="button" class="od-tabs-arrow" data-tabs-scroll="-1" aria-label="向前滚动页签"><!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M10.8284 12.0007L15.7782 16.9504L14.364 18.3646L8 12.0007L14.364 5.63672L15.7782 7.05093L10.8284 12.0007Z" /></svg></button>
+    <div class="od-tabs-list" role="tablist" aria-label="标签页" aria-orientation="horizontal">
+      <span class="od-tab-item"><button type="button" role="tab" id="tabs-scroll-tab-1" data-key="1" aria-controls="tabs-scroll-panel-1" aria-selected="true" tabindex="0">Tab 1</button></span>
+      <span class="od-tab-item"><button type="button" role="tab" id="tabs-scroll-tab-2" data-key="2" aria-controls="tabs-scroll-panel-2" aria-selected="false" tabindex="-1">Tab 2</button></span>
+      <span class="od-tab-item"><button type="button" role="tab" id="tabs-scroll-tab-3" data-key="3" aria-controls="tabs-scroll-panel-3" aria-selected="false" tabindex="-1">Tab 3</button></span>
+      <span class="od-tab-item"><button type="button" role="tab" id="tabs-scroll-tab-4" data-key="4" aria-controls="tabs-scroll-panel-4" aria-selected="false" tabindex="-1">Tab 4</button></span>
+      <span class="od-tab-item"><button type="button" role="tab" id="tabs-scroll-tab-5" data-key="5" aria-controls="tabs-scroll-panel-5" aria-selected="false" tabindex="-1">Tab 5</button></span>
+      <span class="od-tab-item"><button type="button" role="tab" id="tabs-scroll-tab-6" data-key="6" aria-controls="tabs-scroll-panel-6" aria-selected="false" tabindex="-1">Tab 6</button></span>
+      <span class="od-tab-item"><button type="button" role="tab" id="tabs-scroll-tab-7" data-key="7" aria-controls="tabs-scroll-panel-7" aria-selected="false" tabindex="-1">Tab 7</button></span>
+      <span class="od-tab-item"><button type="button" role="tab" id="tabs-scroll-tab-8" data-key="8" aria-controls="tabs-scroll-panel-8" aria-selected="false" tabindex="-1">Tab 8</button></span>
+      <span class="od-tab-item"><button type="button" role="tab" id="tabs-scroll-tab-9" data-key="9" aria-controls="tabs-scroll-panel-9" aria-selected="false" tabindex="-1">Tab 9</button></span>
+      <span class="od-tab-item"><button type="button" role="tab" id="tabs-scroll-tab-10" data-key="10" aria-controls="tabs-scroll-panel-10" aria-selected="false" tabindex="-1">Tab 10</button></span>
+      <span class="od-tab-item"><button type="button" role="tab" id="tabs-scroll-tab-11" data-key="11" aria-controls="tabs-scroll-panel-11" aria-selected="false" tabindex="-1">Tab 11</button></span>
+      <span class="od-tab-item"><button type="button" role="tab" id="tabs-scroll-tab-12" data-key="12" aria-controls="tabs-scroll-panel-12" aria-selected="false" tabindex="-1">Tab 12</button></span>
+      <span class="od-tab-item"><button type="button" role="tab" id="tabs-scroll-tab-13" data-key="13" aria-controls="tabs-scroll-panel-13" aria-selected="false" tabindex="-1">Tab 13</button></span>
+      <span class="od-tab-item"><button type="button" role="tab" id="tabs-scroll-tab-14" data-key="14" aria-controls="tabs-scroll-panel-14" aria-selected="false" tabindex="-1">Tab 14</button></span>
+      <span class="od-tab-item"><button type="button" role="tab" id="tabs-scroll-tab-15" data-key="15" aria-controls="tabs-scroll-panel-15" aria-selected="false" tabindex="-1">Tab 15</button></span>
+      <span class="od-tab-item"><button type="button" role="tab" id="tabs-scroll-tab-16" data-key="16" aria-controls="tabs-scroll-panel-16" aria-selected="false" tabindex="-1">Tab 16</button></span>
+      <span class="od-tab-item"><button type="button" role="tab" id="tabs-scroll-tab-17" data-key="17" aria-controls="tabs-scroll-panel-17" aria-selected="false" tabindex="-1">Tab 17</button></span>
+      <span class="od-tab-item"><button type="button" role="tab" id="tabs-scroll-tab-18" data-key="18" aria-controls="tabs-scroll-panel-18" aria-selected="false" tabindex="-1">Tab 18</button></span>
+      <span class="od-tab-item"><button type="button" role="tab" id="tabs-scroll-tab-19" data-key="19" aria-controls="tabs-scroll-panel-19" aria-selected="false" tabindex="-1">Tab 19</button></span>
+      <span class="od-tab-item"><button type="button" role="tab" id="tabs-scroll-tab-20" data-key="20" aria-controls="tabs-scroll-panel-20" aria-selected="false" tabindex="-1">Tab 20</button></span>
+    </div>
+    <button type="button" class="od-tabs-arrow" data-tabs-scroll="1" aria-label="向后滚动页签"><!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M13.1717 12.0007L8.22192 7.05093L9.63614 5.63672L16.0001 12.0007L9.63614 18.3646L8.22192 16.9504L13.1717 12.0007Z" /></svg></button>
+
+
+  </div>
+  <div class="od-tabs-body">
+    <section role="tabpanel" id="tabs-scroll-panel-1" aria-labelledby="tabs-scroll-tab-1" tabindex="0">标签 1 的内容</section>
+    <section role="tabpanel" id="tabs-scroll-panel-2" aria-labelledby="tabs-scroll-tab-2" tabindex="0" hidden>标签 2 的内容</section>
+    <section role="tabpanel" id="tabs-scroll-panel-3" aria-labelledby="tabs-scroll-tab-3" tabindex="0" hidden>标签 3 的内容</section>
+    <section role="tabpanel" id="tabs-scroll-panel-4" aria-labelledby="tabs-scroll-tab-4" tabindex="0" hidden>标签 4 的内容</section>
+    <section role="tabpanel" id="tabs-scroll-panel-5" aria-labelledby="tabs-scroll-tab-5" tabindex="0" hidden>标签 5 的内容</section>
+    <section role="tabpanel" id="tabs-scroll-panel-6" aria-labelledby="tabs-scroll-tab-6" tabindex="0" hidden>标签 6 的内容</section>
+    <section role="tabpanel" id="tabs-scroll-panel-7" aria-labelledby="tabs-scroll-tab-7" tabindex="0" hidden>标签 7 的内容</section>
+    <section role="tabpanel" id="tabs-scroll-panel-8" aria-labelledby="tabs-scroll-tab-8" tabindex="0" hidden>标签 8 的内容</section>
+    <section role="tabpanel" id="tabs-scroll-panel-9" aria-labelledby="tabs-scroll-tab-9" tabindex="0" hidden>标签 9 的内容</section>
+    <section role="tabpanel" id="tabs-scroll-panel-10" aria-labelledby="tabs-scroll-tab-10" tabindex="0" hidden>标签 10 的内容</section>
+    <section role="tabpanel" id="tabs-scroll-panel-11" aria-labelledby="tabs-scroll-tab-11" tabindex="0" hidden>标签 11 的内容</section>
+    <section role="tabpanel" id="tabs-scroll-panel-12" aria-labelledby="tabs-scroll-tab-12" tabindex="0" hidden>标签 12 的内容</section>
+    <section role="tabpanel" id="tabs-scroll-panel-13" aria-labelledby="tabs-scroll-tab-13" tabindex="0" hidden>标签 13 的内容</section>
+    <section role="tabpanel" id="tabs-scroll-panel-14" aria-labelledby="tabs-scroll-tab-14" tabindex="0" hidden>标签 14 的内容</section>
+    <section role="tabpanel" id="tabs-scroll-panel-15" aria-labelledby="tabs-scroll-tab-15" tabindex="0" hidden>标签 15 的内容</section>
+    <section role="tabpanel" id="tabs-scroll-panel-16" aria-labelledby="tabs-scroll-tab-16" tabindex="0" hidden>标签 16 的内容</section>
+    <section role="tabpanel" id="tabs-scroll-panel-17" aria-labelledby="tabs-scroll-tab-17" tabindex="0" hidden>标签 17 的内容</section>
+    <section role="tabpanel" id="tabs-scroll-panel-18" aria-labelledby="tabs-scroll-tab-18" tabindex="0" hidden>标签 18 的内容</section>
+    <section role="tabpanel" id="tabs-scroll-panel-19" aria-labelledby="tabs-scroll-tab-19" tabindex="0" hidden>标签 19 的内容</section>
+    <section role="tabpanel" id="tabs-scroll-panel-20" aria-labelledby="tabs-scroll-tab-20" tabindex="0" hidden>标签 20 的内容</section>
+
+  </div>
+</div></div></div>
+    <div class="sample-code">
+      <pre><code>&lt;div class="od-tabs-example" id="tabs-demo-scroll"&gt;&lt;div class="od-tabs-controls"&gt;&lt;div class="od-tabs-choice"&gt;方向&lt;div class="dropdown-example-menu" id="tabs-position-方向" data-choice data-floating data-value="top" data-tabs-control="position" data-dropdown="click" data-position="bl"&gt;
+&lt;button type="button" class="dropdown-trigger " id="tabs-position-方向-trigger" aria-haspopup="menu" aria-expanded="false" aria-controls="tabs-position-方向-menu" aria-label="方向"&gt;&lt;span id="tabs-position-方向-value" data-dropdown-value-label&gt;横向&lt;/span&gt;&lt;!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 --&gt;
+&lt;svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"&gt;&lt;path d="M11.9999 13.1714L16.9497 8.22168L18.3639 9.63589L11.9999 15.9999L5.63599 9.63589L7.0502 8.22168L11.9999 13.1714Z" /&gt;&lt;/svg&gt;&lt;/button&gt;
+&lt;div class="dropdown-popup " id="tabs-position-方向-menu" role="menu" aria-labelledby="tabs-position-方向-trigger" hidden&gt;&lt;button type="button" role="menuitemradio" tabindex="-1" aria-checked="true" value="top"&gt;&lt;span&gt;横向&lt;/span&gt;&lt;!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 --&gt;
+&lt;svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"&gt;&lt;path d="M9.9997 15.1709L19.1921 5.97852L20.6063 7.39273L9.9997 17.9993L3.63574 11.6354L5.04996 10.2212L9.9997 15.1709Z" /&gt;&lt;/svg&gt;&lt;/button&gt;
+  &lt;button type="button" role="menuitemradio" tabindex="-1" aria-checked="false" value="left"&gt;&lt;span&gt;纵向&lt;/span&gt;&lt;!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 --&gt;
+&lt;svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"&gt;&lt;path d="M9.9997 15.1709L19.1921 5.97852L20.6063 7.39273L9.9997 17.9993L3.63574 11.6354L5.04996 10.2212L9.9997 15.1709Z" /&gt;&lt;/svg&gt;&lt;/button&gt;&lt;/div&gt;
+  &lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class="od-tabs" id="tabs-scroll" data-type="text" data-position="top" data-scrollable&gt;
+  &lt;div class="od-tabs-header"&gt;
+&lt;button type="button" class="od-tabs-arrow" data-tabs-scroll="-1" aria-label="向前滚动页签"&gt;&lt;!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 --&gt;
+&lt;svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"&gt;&lt;path d="M10.8284 12.0007L15.7782 16.9504L14.364 18.3646L8 12.0007L14.364 5.63672L15.7782 7.05093L10.8284 12.0007Z" /&gt;&lt;/svg&gt;&lt;/button&gt;
+&lt;div class="od-tabs-list" role="tablist" aria-label="标签页" aria-orientation="horizontal"&gt;
+  &lt;span class="od-tab-item"&gt;&lt;button type="button" role="tab" id="tabs-scroll-tab-1" data-key="1" aria-controls="tabs-scroll-panel-1" aria-selected="true" tabindex="0"&gt;Tab 1&lt;/button&gt;&lt;/span&gt;
+  &lt;span class="od-tab-item"&gt;&lt;button type="button" role="tab" id="tabs-scroll-tab-2" data-key="2" aria-controls="tabs-scroll-panel-2" aria-selected="false" tabindex="-1"&gt;Tab 2&lt;/button&gt;&lt;/span&gt;
+  &lt;span class="od-tab-item"&gt;&lt;button type="button" role="tab" id="tabs-scroll-tab-3" data-key="3" aria-controls="tabs-scroll-panel-3" aria-selected="false" tabindex="-1"&gt;Tab 3&lt;/button&gt;&lt;/span&gt;
+  &lt;span class="od-tab-item"&gt;&lt;button type="button" role="tab" id="tabs-scroll-tab-4" data-key="4" aria-controls="tabs-scroll-panel-4" aria-selected="false" tabindex="-1"&gt;Tab 4&lt;/button&gt;&lt;/span&gt;
+  &lt;span class="od-tab-item"&gt;&lt;button type="button" role="tab" id="tabs-scroll-tab-5" data-key="5" aria-controls="tabs-scroll-panel-5" aria-selected="false" tabindex="-1"&gt;Tab 5&lt;/button&gt;&lt;/span&gt;
+  &lt;span class="od-tab-item"&gt;&lt;button type="button" role="tab" id="tabs-scroll-tab-6" data-key="6" aria-controls="tabs-scroll-panel-6" aria-selected="false" tabindex="-1"&gt;Tab 6&lt;/button&gt;&lt;/span&gt;
+  &lt;span class="od-tab-item"&gt;&lt;button type="button" role="tab" id="tabs-scroll-tab-7" data-key="7" aria-controls="tabs-scroll-panel-7" aria-selected="false" tabindex="-1"&gt;Tab 7&lt;/button&gt;&lt;/span&gt;
+  &lt;span class="od-tab-item"&gt;&lt;button type="button" role="tab" id="tabs-scroll-tab-8" data-key="8" aria-controls="tabs-scroll-panel-8" aria-selected="false" tabindex="-1"&gt;Tab 8&lt;/button&gt;&lt;/span&gt;
+  &lt;span class="od-tab-item"&gt;&lt;button type="button" role="tab" id="tabs-scroll-tab-9" data-key="9" aria-controls="tabs-scroll-panel-9" aria-selected="false" tabindex="-1"&gt;Tab 9&lt;/button&gt;&lt;/span&gt;
+  &lt;span class="od-tab-item"&gt;&lt;button type="button" role="tab" id="tabs-scroll-tab-10" data-key="10" aria-controls="tabs-scroll-panel-10" aria-selected="false" tabindex="-1"&gt;Tab 10&lt;/button&gt;&lt;/span&gt;
+  &lt;span class="od-tab-item"&gt;&lt;button type="button" role="tab" id="tabs-scroll-tab-11" data-key="11" aria-controls="tabs-scroll-panel-11" aria-selected="false" tabindex="-1"&gt;Tab 11&lt;/button&gt;&lt;/span&gt;
+  &lt;span class="od-tab-item"&gt;&lt;button type="button" role="tab" id="tabs-scroll-tab-12" data-key="12" aria-controls="tabs-scroll-panel-12" aria-selected="false" tabindex="-1"&gt;Tab 12&lt;/button&gt;&lt;/span&gt;
+  &lt;span class="od-tab-item"&gt;&lt;button type="button" role="tab" id="tabs-scroll-tab-13" data-key="13" aria-controls="tabs-scroll-panel-13" aria-selected="false" tabindex="-1"&gt;Tab 13&lt;/button&gt;&lt;/span&gt;
+  &lt;span class="od-tab-item"&gt;&lt;button type="button" role="tab" id="tabs-scroll-tab-14" data-key="14" aria-controls="tabs-scroll-panel-14" aria-selected="false" tabindex="-1"&gt;Tab 14&lt;/button&gt;&lt;/span&gt;
+  &lt;span class="od-tab-item"&gt;&lt;button type="button" role="tab" id="tabs-scroll-tab-15" data-key="15" aria-controls="tabs-scroll-panel-15" aria-selected="false" tabindex="-1"&gt;Tab 15&lt;/button&gt;&lt;/span&gt;
+  &lt;span class="od-tab-item"&gt;&lt;button type="button" role="tab" id="tabs-scroll-tab-16" data-key="16" aria-controls="tabs-scroll-panel-16" aria-selected="false" tabindex="-1"&gt;Tab 16&lt;/button&gt;&lt;/span&gt;
+  &lt;span class="od-tab-item"&gt;&lt;button type="button" role="tab" id="tabs-scroll-tab-17" data-key="17" aria-controls="tabs-scroll-panel-17" aria-selected="false" tabindex="-1"&gt;Tab 17&lt;/button&gt;&lt;/span&gt;
+  &lt;span class="od-tab-item"&gt;&lt;button type="button" role="tab" id="tabs-scroll-tab-18" data-key="18" aria-controls="tabs-scroll-panel-18" aria-selected="false" tabindex="-1"&gt;Tab 18&lt;/button&gt;&lt;/span&gt;
+  &lt;span class="od-tab-item"&gt;&lt;button type="button" role="tab" id="tabs-scroll-tab-19" data-key="19" aria-controls="tabs-scroll-panel-19" aria-selected="false" tabindex="-1"&gt;Tab 19&lt;/button&gt;&lt;/span&gt;
+  &lt;span class="od-tab-item"&gt;&lt;button type="button" role="tab" id="tabs-scroll-tab-20" data-key="20" aria-controls="tabs-scroll-panel-20" aria-selected="false" tabindex="-1"&gt;Tab 20&lt;/button&gt;&lt;/span&gt;
+&lt;/div&gt;
+&lt;button type="button" class="od-tabs-arrow" data-tabs-scroll="1" aria-label="向后滚动页签"&gt;&lt;!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 --&gt;
+&lt;svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"&gt;&lt;path d="M13.1717 12.0007L8.22192 7.05093L9.63614 5.63672L16.0001 12.0007L9.63614 18.3646L8.22192 16.9504L13.1717 12.0007Z" /&gt;&lt;/svg&gt;&lt;/button&gt;
+
+
+  &lt;/div&gt;
+  &lt;div class="od-tabs-body"&gt;
+&lt;section role="tabpanel" id="tabs-scroll-panel-1" aria-labelledby="tabs-scroll-tab-1" tabindex="0"&gt;标签 1 的内容&lt;/section&gt;
+&lt;section role="tabpanel" id="tabs-scroll-panel-2" aria-labelledby="tabs-scroll-tab-2" tabindex="0" hidden&gt;标签 2 的内容&lt;/section&gt;
+&lt;section role="tabpanel" id="tabs-scroll-panel-3" aria-labelledby="tabs-scroll-tab-3" tabindex="0" hidden&gt;标签 3 的内容&lt;/section&gt;
+&lt;section role="tabpanel" id="tabs-scroll-panel-4" aria-labelledby="tabs-scroll-tab-4" tabindex="0" hidden&gt;标签 4 的内容&lt;/section&gt;
+&lt;section role="tabpanel" id="tabs-scroll-panel-5" aria-labelledby="tabs-scroll-tab-5" tabindex="0" hidden&gt;标签 5 的内容&lt;/section&gt;
+&lt;section role="tabpanel" id="tabs-scroll-panel-6" aria-labelledby="tabs-scroll-tab-6" tabindex="0" hidden&gt;标签 6 的内容&lt;/section&gt;
+&lt;section role="tabpanel" id="tabs-scroll-panel-7" aria-labelledby="tabs-scroll-tab-7" tabindex="0" hidden&gt;标签 7 的内容&lt;/section&gt;
+&lt;section role="tabpanel" id="tabs-scroll-panel-8" aria-labelledby="tabs-scroll-tab-8" tabindex="0" hidden&gt;标签 8 的内容&lt;/section&gt;
+&lt;section role="tabpanel" id="tabs-scroll-panel-9" aria-labelledby="tabs-scroll-tab-9" tabindex="0" hidden&gt;标签 9 的内容&lt;/section&gt;
+&lt;section role="tabpanel" id="tabs-scroll-panel-10" aria-labelledby="tabs-scroll-tab-10" tabindex="0" hidden&gt;标签 10 的内容&lt;/section&gt;
+&lt;section role="tabpanel" id="tabs-scroll-panel-11" aria-labelledby="tabs-scroll-tab-11" tabindex="0" hidden&gt;标签 11 的内容&lt;/section&gt;
+&lt;section role="tabpanel" id="tabs-scroll-panel-12" aria-labelledby="tabs-scroll-tab-12" tabindex="0" hidden&gt;标签 12 的内容&lt;/section&gt;
+&lt;section role="tabpanel" id="tabs-scroll-panel-13" aria-labelledby="tabs-scroll-tab-13" tabindex="0" hidden&gt;标签 13 的内容&lt;/section&gt;
+&lt;section role="tabpanel" id="tabs-scroll-panel-14" aria-labelledby="tabs-scroll-tab-14" tabindex="0" hidden&gt;标签 14 的内容&lt;/section&gt;
+&lt;section role="tabpanel" id="tabs-scroll-panel-15" aria-labelledby="tabs-scroll-tab-15" tabindex="0" hidden&gt;标签 15 的内容&lt;/section&gt;
+&lt;section role="tabpanel" id="tabs-scroll-panel-16" aria-labelledby="tabs-scroll-tab-16" tabindex="0" hidden&gt;标签 16 的内容&lt;/section&gt;
+&lt;section role="tabpanel" id="tabs-scroll-panel-17" aria-labelledby="tabs-scroll-tab-17" tabindex="0" hidden&gt;标签 17 的内容&lt;/section&gt;
+&lt;section role="tabpanel" id="tabs-scroll-panel-18" aria-labelledby="tabs-scroll-tab-18" tabindex="0" hidden&gt;标签 18 的内容&lt;/section&gt;
+&lt;section role="tabpanel" id="tabs-scroll-panel-19" aria-labelledby="tabs-scroll-tab-19" tabindex="0" hidden&gt;标签 19 的内容&lt;/section&gt;
+&lt;section role="tabpanel" id="tabs-scroll-panel-20" aria-labelledby="tabs-scroll-tab-20" tabindex="0" hidden&gt;标签 20 的内容&lt;/section&gt;
+
+  &lt;/div&gt;
+&lt;/div&gt;&lt;/div&gt;</code></pre>
+      <button type="button" class="sample-copy" data-copy-example-code aria-label="复制滚动代码" title="复制滚动代码"><!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M6.9998 6V3C6.9998 2.44772 7.44752 2 7.9998 2H19.9998C20.5521 2 20.9998 2.44772 20.9998 3V17C20.9998 17.5523 20.5521 18 19.9998 18H16.9998V20.9991C16.9998 21.5519 16.5499 22 15.993 22H4.00666C3.45059 22 3 21.5554 3 20.9991L3.0026 7.00087C3.0027 6.44811 3.45264 6 4.00942 6H6.9998ZM5.00242 8L5.00019 20H14.9998V8H5.00242ZM8.9998 6H16.9998V16H18.9998V4H8.9998V6Z" /></svg><span hidden>已复制</span></button>
+      <button type="button" class="sample-full" data-full-example-code aria-label="在新标签页查看滚动完整代码">完整代码 ↗</button>
+      <details>
+        <summary><span class="open-code">查看代码</span><span class="close-code">收起代码</span><!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M11.9999 13.1714L16.9497 8.22168L18.3639 9.63589L11.9999 15.9999L5.63599 9.63589L7.0502 8.22168L11.9999 13.1714Z" /></svg></summary>
+      </details>
+    </div>
+  </div>
+</section>
+<section class="sample" id="catalog-tabs-scroll-position" aria-labelledby="catalog-tabs-scroll-position-heading">
+  <div class="sample-heading"><h2 id="catalog-tabs-scroll-position-heading">滚动偏移位置</h2><button type="button" class="btn ghost small" data-tabs-reset="tabs-demo-scroll-position">重置</button></div>
+  <p class="sample-description">选择页签时，将其移动到页签栏的指定位置。</p>
+  <div class="sample-card">
+    <div class="sample-stage"><div class="od-tabs-example" id="tabs-demo-scroll-position"><div class="od-tabs-controls"><div class="od-tabs-choice">对齐<div class="dropdown-example-menu" id="tabs-align-对齐" data-choice data-floating data-value="auto" data-tabs-control="align" data-dropdown="click" data-position="bl">
+    <button type="button" class="dropdown-trigger " id="tabs-align-对齐-trigger" aria-haspopup="menu" aria-expanded="false" aria-controls="tabs-align-对齐-menu" aria-label="对齐"><span id="tabs-align-对齐-value" data-dropdown-value-label>自动</span><!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M11.9999 13.1714L16.9497 8.22168L18.3639 9.63589L11.9999 15.9999L5.63599 9.63589L7.0502 8.22168L11.9999 13.1714Z" /></svg></button>
+    <div class="dropdown-popup " id="tabs-align-对齐-menu" role="menu" aria-labelledby="tabs-align-对齐-trigger" hidden><button type="button" role="menuitemradio" tabindex="-1" aria-checked="true" value="auto"><span>自动</span><!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M9.9997 15.1709L19.1921 5.97852L20.6063 7.39273L9.9997 17.9993L3.63574 11.6354L5.04996 10.2212L9.9997 15.1709Z" /></svg></button>
+      <button type="button" role="menuitemradio" tabindex="-1" aria-checked="false" value="start"><span>起始</span><!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M9.9997 15.1709L19.1921 5.97852L20.6063 7.39273L9.9997 17.9993L3.63574 11.6354L5.04996 10.2212L9.9997 15.1709Z" /></svg></button>
+      <button type="button" role="menuitemradio" tabindex="-1" aria-checked="false" value="center"><span>居中</span><!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M9.9997 15.1709L19.1921 5.97852L20.6063 7.39273L9.9997 17.9993L3.63574 11.6354L5.04996 10.2212L9.9997 15.1709Z" /></svg></button>
+      <button type="button" role="menuitemradio" tabindex="-1" aria-checked="false" value="end"><span>末尾</span><!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M9.9997 15.1709L19.1921 5.97852L20.6063 7.39273L9.9997 17.9993L3.63574 11.6354L5.04996 10.2212L9.9997 15.1709Z" /></svg></button></div>
+  </div></div></div><div class="od-tabs" id="tabs-scroll-position" data-type="text" data-position="top" data-scrollable>
+  <div class="od-tabs-header">
+    <button type="button" class="od-tabs-arrow" data-tabs-scroll="-1" aria-label="向前滚动页签"><!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M10.8284 12.0007L15.7782 16.9504L14.364 18.3646L8 12.0007L14.364 5.63672L15.7782 7.05093L10.8284 12.0007Z" /></svg></button>
+    <div class="od-tabs-list" role="tablist" aria-label="标签页" aria-orientation="horizontal">
+      <span class="od-tab-item"><button type="button" role="tab" id="tabs-scroll-position-tab-1" data-key="1" aria-controls="tabs-scroll-position-panel-1" aria-selected="true" tabindex="0">Tab 1</button></span>
+      <span class="od-tab-item"><button type="button" role="tab" id="tabs-scroll-position-tab-2" data-key="2" aria-controls="tabs-scroll-position-panel-2" aria-selected="false" tabindex="-1">Tab 2</button></span>
+      <span class="od-tab-item"><button type="button" role="tab" id="tabs-scroll-position-tab-3" data-key="3" aria-controls="tabs-scroll-position-panel-3" aria-selected="false" tabindex="-1">Tab 3</button></span>
+      <span class="od-tab-item"><button type="button" role="tab" id="tabs-scroll-position-tab-4" data-key="4" aria-controls="tabs-scroll-position-panel-4" aria-selected="false" tabindex="-1">Tab 4</button></span>
+      <span class="od-tab-item"><button type="button" role="tab" id="tabs-scroll-position-tab-5" data-key="5" aria-controls="tabs-scroll-position-panel-5" aria-selected="false" tabindex="-1">Tab 5</button></span>
+      <span class="od-tab-item"><button type="button" role="tab" id="tabs-scroll-position-tab-6" data-key="6" aria-controls="tabs-scroll-position-panel-6" aria-selected="false" tabindex="-1">Tab 6</button></span>
+      <span class="od-tab-item"><button type="button" role="tab" id="tabs-scroll-position-tab-7" data-key="7" aria-controls="tabs-scroll-position-panel-7" aria-selected="false" tabindex="-1">Tab 7</button></span>
+      <span class="od-tab-item"><button type="button" role="tab" id="tabs-scroll-position-tab-8" data-key="8" aria-controls="tabs-scroll-position-panel-8" aria-selected="false" tabindex="-1">Tab 8</button></span>
+      <span class="od-tab-item"><button type="button" role="tab" id="tabs-scroll-position-tab-9" data-key="9" aria-controls="tabs-scroll-position-panel-9" aria-selected="false" tabindex="-1">Tab 9</button></span>
+      <span class="od-tab-item"><button type="button" role="tab" id="tabs-scroll-position-tab-10" data-key="10" aria-controls="tabs-scroll-position-panel-10" aria-selected="false" tabindex="-1">Tab 10</button></span>
+      <span class="od-tab-item"><button type="button" role="tab" id="tabs-scroll-position-tab-11" data-key="11" aria-controls="tabs-scroll-position-panel-11" aria-selected="false" tabindex="-1">Tab 11</button></span>
+      <span class="od-tab-item"><button type="button" role="tab" id="tabs-scroll-position-tab-12" data-key="12" aria-controls="tabs-scroll-position-panel-12" aria-selected="false" tabindex="-1">Tab 12</button></span>
+      <span class="od-tab-item"><button type="button" role="tab" id="tabs-scroll-position-tab-13" data-key="13" aria-controls="tabs-scroll-position-panel-13" aria-selected="false" tabindex="-1">Tab 13</button></span>
+      <span class="od-tab-item"><button type="button" role="tab" id="tabs-scroll-position-tab-14" data-key="14" aria-controls="tabs-scroll-position-panel-14" aria-selected="false" tabindex="-1">Tab 14</button></span>
+      <span class="od-tab-item"><button type="button" role="tab" id="tabs-scroll-position-tab-15" data-key="15" aria-controls="tabs-scroll-position-panel-15" aria-selected="false" tabindex="-1">Tab 15</button></span>
+      <span class="od-tab-item"><button type="button" role="tab" id="tabs-scroll-position-tab-16" data-key="16" aria-controls="tabs-scroll-position-panel-16" aria-selected="false" tabindex="-1">Tab 16</button></span>
+      <span class="od-tab-item"><button type="button" role="tab" id="tabs-scroll-position-tab-17" data-key="17" aria-controls="tabs-scroll-position-panel-17" aria-selected="false" tabindex="-1">Tab 17</button></span>
+      <span class="od-tab-item"><button type="button" role="tab" id="tabs-scroll-position-tab-18" data-key="18" aria-controls="tabs-scroll-position-panel-18" aria-selected="false" tabindex="-1">Tab 18</button></span>
+      <span class="od-tab-item"><button type="button" role="tab" id="tabs-scroll-position-tab-19" data-key="19" aria-controls="tabs-scroll-position-panel-19" aria-selected="false" tabindex="-1">Tab 19</button></span>
+      <span class="od-tab-item"><button type="button" role="tab" id="tabs-scroll-position-tab-20" data-key="20" aria-controls="tabs-scroll-position-panel-20" aria-selected="false" tabindex="-1">Tab 20</button></span>
+    </div>
+    <button type="button" class="od-tabs-arrow" data-tabs-scroll="1" aria-label="向后滚动页签"><!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M13.1717 12.0007L8.22192 7.05093L9.63614 5.63672L16.0001 12.0007L9.63614 18.3646L8.22192 16.9504L13.1717 12.0007Z" /></svg></button>
+
+
+  </div>
+  <div class="od-tabs-body">
+    <section role="tabpanel" id="tabs-scroll-position-panel-1" aria-labelledby="tabs-scroll-position-tab-1" tabindex="0">标签 1 的内容</section>
+    <section role="tabpanel" id="tabs-scroll-position-panel-2" aria-labelledby="tabs-scroll-position-tab-2" tabindex="0" hidden>标签 2 的内容</section>
+    <section role="tabpanel" id="tabs-scroll-position-panel-3" aria-labelledby="tabs-scroll-position-tab-3" tabindex="0" hidden>标签 3 的内容</section>
+    <section role="tabpanel" id="tabs-scroll-position-panel-4" aria-labelledby="tabs-scroll-position-tab-4" tabindex="0" hidden>标签 4 的内容</section>
+    <section role="tabpanel" id="tabs-scroll-position-panel-5" aria-labelledby="tabs-scroll-position-tab-5" tabindex="0" hidden>标签 5 的内容</section>
+    <section role="tabpanel" id="tabs-scroll-position-panel-6" aria-labelledby="tabs-scroll-position-tab-6" tabindex="0" hidden>标签 6 的内容</section>
+    <section role="tabpanel" id="tabs-scroll-position-panel-7" aria-labelledby="tabs-scroll-position-tab-7" tabindex="0" hidden>标签 7 的内容</section>
+    <section role="tabpanel" id="tabs-scroll-position-panel-8" aria-labelledby="tabs-scroll-position-tab-8" tabindex="0" hidden>标签 8 的内容</section>
+    <section role="tabpanel" id="tabs-scroll-position-panel-9" aria-labelledby="tabs-scroll-position-tab-9" tabindex="0" hidden>标签 9 的内容</section>
+    <section role="tabpanel" id="tabs-scroll-position-panel-10" aria-labelledby="tabs-scroll-position-tab-10" tabindex="0" hidden>标签 10 的内容</section>
+    <section role="tabpanel" id="tabs-scroll-position-panel-11" aria-labelledby="tabs-scroll-position-tab-11" tabindex="0" hidden>标签 11 的内容</section>
+    <section role="tabpanel" id="tabs-scroll-position-panel-12" aria-labelledby="tabs-scroll-position-tab-12" tabindex="0" hidden>标签 12 的内容</section>
+    <section role="tabpanel" id="tabs-scroll-position-panel-13" aria-labelledby="tabs-scroll-position-tab-13" tabindex="0" hidden>标签 13 的内容</section>
+    <section role="tabpanel" id="tabs-scroll-position-panel-14" aria-labelledby="tabs-scroll-position-tab-14" tabindex="0" hidden>标签 14 的内容</section>
+    <section role="tabpanel" id="tabs-scroll-position-panel-15" aria-labelledby="tabs-scroll-position-tab-15" tabindex="0" hidden>标签 15 的内容</section>
+    <section role="tabpanel" id="tabs-scroll-position-panel-16" aria-labelledby="tabs-scroll-position-tab-16" tabindex="0" hidden>标签 16 的内容</section>
+    <section role="tabpanel" id="tabs-scroll-position-panel-17" aria-labelledby="tabs-scroll-position-tab-17" tabindex="0" hidden>标签 17 的内容</section>
+    <section role="tabpanel" id="tabs-scroll-position-panel-18" aria-labelledby="tabs-scroll-position-tab-18" tabindex="0" hidden>标签 18 的内容</section>
+    <section role="tabpanel" id="tabs-scroll-position-panel-19" aria-labelledby="tabs-scroll-position-tab-19" tabindex="0" hidden>标签 19 的内容</section>
+    <section role="tabpanel" id="tabs-scroll-position-panel-20" aria-labelledby="tabs-scroll-position-tab-20" tabindex="0" hidden>标签 20 的内容</section>
+
+  </div>
+</div></div></div>
+    <div class="sample-code">
+      <pre><code>&lt;div class="od-tabs-example" id="tabs-demo-scroll-position"&gt;&lt;div class="od-tabs-controls"&gt;&lt;div class="od-tabs-choice"&gt;对齐&lt;div class="dropdown-example-menu" id="tabs-align-对齐" data-choice data-floating data-value="auto" data-tabs-control="align" data-dropdown="click" data-position="bl"&gt;
+&lt;button type="button" class="dropdown-trigger " id="tabs-align-对齐-trigger" aria-haspopup="menu" aria-expanded="false" aria-controls="tabs-align-对齐-menu" aria-label="对齐"&gt;&lt;span id="tabs-align-对齐-value" data-dropdown-value-label&gt;自动&lt;/span&gt;&lt;!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 --&gt;
+&lt;svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"&gt;&lt;path d="M11.9999 13.1714L16.9497 8.22168L18.3639 9.63589L11.9999 15.9999L5.63599 9.63589L7.0502 8.22168L11.9999 13.1714Z" /&gt;&lt;/svg&gt;&lt;/button&gt;
+&lt;div class="dropdown-popup " id="tabs-align-对齐-menu" role="menu" aria-labelledby="tabs-align-对齐-trigger" hidden&gt;&lt;button type="button" role="menuitemradio" tabindex="-1" aria-checked="true" value="auto"&gt;&lt;span&gt;自动&lt;/span&gt;&lt;!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 --&gt;
+&lt;svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"&gt;&lt;path d="M9.9997 15.1709L19.1921 5.97852L20.6063 7.39273L9.9997 17.9993L3.63574 11.6354L5.04996 10.2212L9.9997 15.1709Z" /&gt;&lt;/svg&gt;&lt;/button&gt;
+  &lt;button type="button" role="menuitemradio" tabindex="-1" aria-checked="false" value="start"&gt;&lt;span&gt;起始&lt;/span&gt;&lt;!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 --&gt;
+&lt;svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"&gt;&lt;path d="M9.9997 15.1709L19.1921 5.97852L20.6063 7.39273L9.9997 17.9993L3.63574 11.6354L5.04996 10.2212L9.9997 15.1709Z" /&gt;&lt;/svg&gt;&lt;/button&gt;
+  &lt;button type="button" role="menuitemradio" tabindex="-1" aria-checked="false" value="center"&gt;&lt;span&gt;居中&lt;/span&gt;&lt;!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 --&gt;
+&lt;svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"&gt;&lt;path d="M9.9997 15.1709L19.1921 5.97852L20.6063 7.39273L9.9997 17.9993L3.63574 11.6354L5.04996 10.2212L9.9997 15.1709Z" /&gt;&lt;/svg&gt;&lt;/button&gt;
+  &lt;button type="button" role="menuitemradio" tabindex="-1" aria-checked="false" value="end"&gt;&lt;span&gt;末尾&lt;/span&gt;&lt;!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 --&gt;
+&lt;svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"&gt;&lt;path d="M9.9997 15.1709L19.1921 5.97852L20.6063 7.39273L9.9997 17.9993L3.63574 11.6354L5.04996 10.2212L9.9997 15.1709Z" /&gt;&lt;/svg&gt;&lt;/button&gt;&lt;/div&gt;
+  &lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class="od-tabs" id="tabs-scroll-position" data-type="text" data-position="top" data-scrollable&gt;
+  &lt;div class="od-tabs-header"&gt;
+&lt;button type="button" class="od-tabs-arrow" data-tabs-scroll="-1" aria-label="向前滚动页签"&gt;&lt;!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 --&gt;
+&lt;svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"&gt;&lt;path d="M10.8284 12.0007L15.7782 16.9504L14.364 18.3646L8 12.0007L14.364 5.63672L15.7782 7.05093L10.8284 12.0007Z" /&gt;&lt;/svg&gt;&lt;/button&gt;
+&lt;div class="od-tabs-list" role="tablist" aria-label="标签页" aria-orientation="horizontal"&gt;
+  &lt;span class="od-tab-item"&gt;&lt;button type="button" role="tab" id="tabs-scroll-position-tab-1" data-key="1" aria-controls="tabs-scroll-position-panel-1" aria-selected="true" tabindex="0"&gt;Tab 1&lt;/button&gt;&lt;/span&gt;
+  &lt;span class="od-tab-item"&gt;&lt;button type="button" role="tab" id="tabs-scroll-position-tab-2" data-key="2" aria-controls="tabs-scroll-position-panel-2" aria-selected="false" tabindex="-1"&gt;Tab 2&lt;/button&gt;&lt;/span&gt;
+  &lt;span class="od-tab-item"&gt;&lt;button type="button" role="tab" id="tabs-scroll-position-tab-3" data-key="3" aria-controls="tabs-scroll-position-panel-3" aria-selected="false" tabindex="-1"&gt;Tab 3&lt;/button&gt;&lt;/span&gt;
+  &lt;span class="od-tab-item"&gt;&lt;button type="button" role="tab" id="tabs-scroll-position-tab-4" data-key="4" aria-controls="tabs-scroll-position-panel-4" aria-selected="false" tabindex="-1"&gt;Tab 4&lt;/button&gt;&lt;/span&gt;
+  &lt;span class="od-tab-item"&gt;&lt;button type="button" role="tab" id="tabs-scroll-position-tab-5" data-key="5" aria-controls="tabs-scroll-position-panel-5" aria-selected="false" tabindex="-1"&gt;Tab 5&lt;/button&gt;&lt;/span&gt;
+  &lt;span class="od-tab-item"&gt;&lt;button type="button" role="tab" id="tabs-scroll-position-tab-6" data-key="6" aria-controls="tabs-scroll-position-panel-6" aria-selected="false" tabindex="-1"&gt;Tab 6&lt;/button&gt;&lt;/span&gt;
+  &lt;span class="od-tab-item"&gt;&lt;button type="button" role="tab" id="tabs-scroll-position-tab-7" data-key="7" aria-controls="tabs-scroll-position-panel-7" aria-selected="false" tabindex="-1"&gt;Tab 7&lt;/button&gt;&lt;/span&gt;
+  &lt;span class="od-tab-item"&gt;&lt;button type="button" role="tab" id="tabs-scroll-position-tab-8" data-key="8" aria-controls="tabs-scroll-position-panel-8" aria-selected="false" tabindex="-1"&gt;Tab 8&lt;/button&gt;&lt;/span&gt;
+  &lt;span class="od-tab-item"&gt;&lt;button type="button" role="tab" id="tabs-scroll-position-tab-9" data-key="9" aria-controls="tabs-scroll-position-panel-9" aria-selected="false" tabindex="-1"&gt;Tab 9&lt;/button&gt;&lt;/span&gt;
+  &lt;span class="od-tab-item"&gt;&lt;button type="button" role="tab" id="tabs-scroll-position-tab-10" data-key="10" aria-controls="tabs-scroll-position-panel-10" aria-selected="false" tabindex="-1"&gt;Tab 10&lt;/button&gt;&lt;/span&gt;
+  &lt;span class="od-tab-item"&gt;&lt;button type="button" role="tab" id="tabs-scroll-position-tab-11" data-key="11" aria-controls="tabs-scroll-position-panel-11" aria-selected="false" tabindex="-1"&gt;Tab 11&lt;/button&gt;&lt;/span&gt;
+  &lt;span class="od-tab-item"&gt;&lt;button type="button" role="tab" id="tabs-scroll-position-tab-12" data-key="12" aria-controls="tabs-scroll-position-panel-12" aria-selected="false" tabindex="-1"&gt;Tab 12&lt;/button&gt;&lt;/span&gt;
+  &lt;span class="od-tab-item"&gt;&lt;button type="button" role="tab" id="tabs-scroll-position-tab-13" data-key="13" aria-controls="tabs-scroll-position-panel-13" aria-selected="false" tabindex="-1"&gt;Tab 13&lt;/button&gt;&lt;/span&gt;
+  &lt;span class="od-tab-item"&gt;&lt;button type="button" role="tab" id="tabs-scroll-position-tab-14" data-key="14" aria-controls="tabs-scroll-position-panel-14" aria-selected="false" tabindex="-1"&gt;Tab 14&lt;/button&gt;&lt;/span&gt;
+  &lt;span class="od-tab-item"&gt;&lt;button type="button" role="tab" id="tabs-scroll-position-tab-15" data-key="15" aria-controls="tabs-scroll-position-panel-15" aria-selected="false" tabindex="-1"&gt;Tab 15&lt;/button&gt;&lt;/span&gt;
+  &lt;span class="od-tab-item"&gt;&lt;button type="button" role="tab" id="tabs-scroll-position-tab-16" data-key="16" aria-controls="tabs-scroll-position-panel-16" aria-selected="false" tabindex="-1"&gt;Tab 16&lt;/button&gt;&lt;/span&gt;
+  &lt;span class="od-tab-item"&gt;&lt;button type="button" role="tab" id="tabs-scroll-position-tab-17" data-key="17" aria-controls="tabs-scroll-position-panel-17" aria-selected="false" tabindex="-1"&gt;Tab 17&lt;/button&gt;&lt;/span&gt;
+  &lt;span class="od-tab-item"&gt;&lt;button type="button" role="tab" id="tabs-scroll-position-tab-18" data-key="18" aria-controls="tabs-scroll-position-panel-18" aria-selected="false" tabindex="-1"&gt;Tab 18&lt;/button&gt;&lt;/span&gt;
+  &lt;span class="od-tab-item"&gt;&lt;button type="button" role="tab" id="tabs-scroll-position-tab-19" data-key="19" aria-controls="tabs-scroll-position-panel-19" aria-selected="false" tabindex="-1"&gt;Tab 19&lt;/button&gt;&lt;/span&gt;
+  &lt;span class="od-tab-item"&gt;&lt;button type="button" role="tab" id="tabs-scroll-position-tab-20" data-key="20" aria-controls="tabs-scroll-position-panel-20" aria-selected="false" tabindex="-1"&gt;Tab 20&lt;/button&gt;&lt;/span&gt;
+&lt;/div&gt;
+&lt;button type="button" class="od-tabs-arrow" data-tabs-scroll="1" aria-label="向后滚动页签"&gt;&lt;!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 --&gt;
+&lt;svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"&gt;&lt;path d="M13.1717 12.0007L8.22192 7.05093L9.63614 5.63672L16.0001 12.0007L9.63614 18.3646L8.22192 16.9504L13.1717 12.0007Z" /&gt;&lt;/svg&gt;&lt;/button&gt;
+
+
+  &lt;/div&gt;
+  &lt;div class="od-tabs-body"&gt;
+&lt;section role="tabpanel" id="tabs-scroll-position-panel-1" aria-labelledby="tabs-scroll-position-tab-1" tabindex="0"&gt;标签 1 的内容&lt;/section&gt;
+&lt;section role="tabpanel" id="tabs-scroll-position-panel-2" aria-labelledby="tabs-scroll-position-tab-2" tabindex="0" hidden&gt;标签 2 的内容&lt;/section&gt;
+&lt;section role="tabpanel" id="tabs-scroll-position-panel-3" aria-labelledby="tabs-scroll-position-tab-3" tabindex="0" hidden&gt;标签 3 的内容&lt;/section&gt;
+&lt;section role="tabpanel" id="tabs-scroll-position-panel-4" aria-labelledby="tabs-scroll-position-tab-4" tabindex="0" hidden&gt;标签 4 的内容&lt;/section&gt;
+&lt;section role="tabpanel" id="tabs-scroll-position-panel-5" aria-labelledby="tabs-scroll-position-tab-5" tabindex="0" hidden&gt;标签 5 的内容&lt;/section&gt;
+&lt;section role="tabpanel" id="tabs-scroll-position-panel-6" aria-labelledby="tabs-scroll-position-tab-6" tabindex="0" hidden&gt;标签 6 的内容&lt;/section&gt;
+&lt;section role="tabpanel" id="tabs-scroll-position-panel-7" aria-labelledby="tabs-scroll-position-tab-7" tabindex="0" hidden&gt;标签 7 的内容&lt;/section&gt;
+&lt;section role="tabpanel" id="tabs-scroll-position-panel-8" aria-labelledby="tabs-scroll-position-tab-8" tabindex="0" hidden&gt;标签 8 的内容&lt;/section&gt;
+&lt;section role="tabpanel" id="tabs-scroll-position-panel-9" aria-labelledby="tabs-scroll-position-tab-9" tabindex="0" hidden&gt;标签 9 的内容&lt;/section&gt;
+&lt;section role="tabpanel" id="tabs-scroll-position-panel-10" aria-labelledby="tabs-scroll-position-tab-10" tabindex="0" hidden&gt;标签 10 的内容&lt;/section&gt;
+&lt;section role="tabpanel" id="tabs-scroll-position-panel-11" aria-labelledby="tabs-scroll-position-tab-11" tabindex="0" hidden&gt;标签 11 的内容&lt;/section&gt;
+&lt;section role="tabpanel" id="tabs-scroll-position-panel-12" aria-labelledby="tabs-scroll-position-tab-12" tabindex="0" hidden&gt;标签 12 的内容&lt;/section&gt;
+&lt;section role="tabpanel" id="tabs-scroll-position-panel-13" aria-labelledby="tabs-scroll-position-tab-13" tabindex="0" hidden&gt;标签 13 的内容&lt;/section&gt;
+&lt;section role="tabpanel" id="tabs-scroll-position-panel-14" aria-labelledby="tabs-scroll-position-tab-14" tabindex="0" hidden&gt;标签 14 的内容&lt;/section&gt;
+&lt;section role="tabpanel" id="tabs-scroll-position-panel-15" aria-labelledby="tabs-scroll-position-tab-15" tabindex="0" hidden&gt;标签 15 的内容&lt;/section&gt;
+&lt;section role="tabpanel" id="tabs-scroll-position-panel-16" aria-labelledby="tabs-scroll-position-tab-16" tabindex="0" hidden&gt;标签 16 的内容&lt;/section&gt;
+&lt;section role="tabpanel" id="tabs-scroll-position-panel-17" aria-labelledby="tabs-scroll-position-tab-17" tabindex="0" hidden&gt;标签 17 的内容&lt;/section&gt;
+&lt;section role="tabpanel" id="tabs-scroll-position-panel-18" aria-labelledby="tabs-scroll-position-tab-18" tabindex="0" hidden&gt;标签 18 的内容&lt;/section&gt;
+&lt;section role="tabpanel" id="tabs-scroll-position-panel-19" aria-labelledby="tabs-scroll-position-tab-19" tabindex="0" hidden&gt;标签 19 的内容&lt;/section&gt;
+&lt;section role="tabpanel" id="tabs-scroll-position-panel-20" aria-labelledby="tabs-scroll-position-tab-20" tabindex="0" hidden&gt;标签 20 的内容&lt;/section&gt;
+
+  &lt;/div&gt;
+&lt;/div&gt;&lt;/div&gt;</code></pre>
+      <button type="button" class="sample-copy" data-copy-example-code aria-label="复制滚动偏移位置代码" title="复制滚动偏移位置代码"><!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M6.9998 6V3C6.9998 2.44772 7.44752 2 7.9998 2H19.9998C20.5521 2 20.9998 2.44772 20.9998 3V17C20.9998 17.5523 20.5521 18 19.9998 18H16.9998V20.9991C16.9998 21.5519 16.5499 22 15.993 22H4.00666C3.45059 22 3 21.5554 3 20.9991L3.0026 7.00087C3.0027 6.44811 3.45264 6 4.00942 6H6.9998ZM5.00242 8L5.00019 20H14.9998V8H5.00242ZM8.9998 6H16.9998V16H18.9998V4H8.9998V6Z" /></svg><span hidden>已复制</span></button>
+      <button type="button" class="sample-full" data-full-example-code aria-label="在新标签页查看滚动偏移位置完整代码">完整代码 ↗</button>
+      <details>
+        <summary><span class="open-code">查看代码</span><span class="close-code">收起代码</span><!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M11.9999 13.1714L16.9497 8.22168L18.3639 9.63589L11.9999 15.9999L5.63599 9.63589L7.0502 8.22168L11.9999 13.1714Z" /></svg></summary>
+      </details>
+    </div>
+  </div>
+</section></div></main><script>document.documentElement.dataset.theme=new URLSearchParams(location.search).get('theme')==='dark'?'dark':'light';
+function mountDropdownPreview(root, signal) {
+  const doc = root.ownerDocument ?? root;
+  const on = (target, type, handler) => target.addEventListener(type, handler, {signal});
+  let opened;
+  let tracking;
+  // Keep the actual menu in its component tree while escaping clipped preview cards.
+  function positionChoice({popup,trigger}) {
+    const bounds = trigger.getBoundingClientRect();
+    const viewport = trigger.ownerDocument.documentElement;
+    const below = viewport.clientHeight - bounds.bottom - 12;
+    const above = bounds.top - 12;
+    popup.style.minWidth = Math.max(128,bounds.width) + 'px';
+    popup.style.maxHeight = Math.min(320,Math.max(above,below)) + 'px';
+    const flip = below < popup.offsetHeight && above > below;
+    popup.style.left = Math.max(4,Math.min(bounds.left,viewport.clientWidth-popup.offsetWidth-4)) + 'px';
+    popup.style.top = (flip ? bounds.top-popup.offsetHeight-4 : bounds.bottom+4) + 'px';
+  }
+
+  let hoverTimer;
+
+  function closeMenu(restoreFocus = false) {
+    clearTimeout(hoverTimer);
+    if (!opened) return;
+    const {popup, trigger} = opened;
+    opened = undefined;
+    trigger.setAttribute('aria-expanded', 'false');
+    if (restoreFocus) trigger.focus();
+    tracking?.abort();
+    if (popup.hasAttribute('popover') && popup.isConnected) popup.hidePopover();
+    popup.hidden = true;
+  }
+
+  function openMenu(entry, focusIndex) {
+    clearTimeout(hoverTimer);
+    if (opened !== entry) closeMenu();
+    opened = entry;
+    const {host,popup} = entry;
+    popup.hidden = false;
+    if (host.hasAttribute('data-floating') && popup.showPopover) {
+      popup.popover = 'manual';
+      popup.showPopover();
+      const update = () => host.isConnected ? positionChoice(entry) : closeMenu();
+      update();
+      tracking?.abort();
+      tracking = new AbortController();
+      const view = host.ownerDocument.defaultView;
+      for (const type of ['resize','scroll']) view.addEventListener(type,update,{capture:true,signal:tracking.signal});
+    }
+    entry.trigger.setAttribute('aria-expanded', 'true');
+    if (focusIndex !== undefined) {
+      const item = entry.items.at(focusIndex);
+      item.focus({preventScroll:true});
+      if (popup.scrollHeight > popup.clientHeight) popup.scrollTop = item.offsetTop - popup.clientHeight/2;
+    }
+  }
+
+  for (const host of root.querySelectorAll('[data-dropdown]')) {
+    const trigger = host.querySelector('.dropdown-trigger');
+    const popup = host.querySelector('.dropdown-popup');
+    const items = [...popup.querySelectorAll('button:not(:disabled)')];
+    const entry = {host, trigger, popup, items};
+    const status = host.closest('.dropdown-demo')?.querySelector('.dropdown-status');
+    const mode = host.dataset.dropdown;
+    const primary = host.querySelector('[data-dropdown-primary]');
+    const placementTarget = host.dataset.dropdownSelects
+      ? doc.getElementById(host.dataset.dropdownSelects)?.closest('[data-dropdown]')
+      : null;
+
+    if (host.hasAttribute('data-choice')) {
+      const name = trigger.getAttribute('aria-label');
+      const initial = host.dataset.value;
+      host.setChoice = value => {
+        const item = items.find(option => option.value === value);
+        if (!item) return;
+        host.dataset.value = value;
+        const label = trigger.querySelector('[data-dropdown-value-label]');
+        if (label) label.textContent = item.querySelector('span').textContent;
+        for (const option of items) option.setAttribute('aria-checked', String(option === item));
+        trigger.setAttribute('aria-label', name + ' ' + item.querySelector('span').textContent);
+      };
+      host.setChoice(initial);
+      const form = host.closest('form');
+      if (form) on(form,'reset',()=>host.setChoice(initial));
+    }
+    on(trigger, 'click', event => {
+      if (mode === 'contextmenu' && event.detail > 0 && (event.pointerType || 'mouse') === 'mouse') return;
+      if (opened === entry) closeMenu();
+      else openMenu(entry, Math.max(0, items.findIndex(item => item.getAttribute('aria-checked') === 'true')));
+    });
+
+    if (mode === 'hover') {
+      on(host, 'pointerenter', event => {
+        if (event.pointerType !== 'touch') openMenu(entry);
+      });
+      on(host, 'pointerleave', () => {
+        if (opened !== entry) return;
+        hoverTimer = setTimeout(() => {
+          if (opened === entry && !popup.contains(doc.activeElement)) closeMenu();
+        }, 160);
+      });
+    }
+
+    if (mode === 'contextmenu') {
+      on(trigger, 'contextmenu', event => {
+        event.preventDefault();
+        openMenu(entry, 0);
+      });
+    }
+
+    on(host, 'keydown', event => {
+      if (event.key === 'Escape' && opened === entry) {
+        event.preventDefault();
+        closeMenu(true);
+      } else if (event.target === trigger && ['ArrowDown', 'ArrowUp'].includes(event.key)) {
+        event.preventDefault();
+        openMenu(entry, event.key === 'ArrowUp' ? -1 : 0);
+      } else if (popup.contains(event.target) && ['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) {
+        event.preventDefault();
+        const current = items.indexOf(doc.activeElement);
+        const next = {ArrowDown:(current + 1) % items.length, ArrowUp:(current - 1 + items.length) % items.length, Home:0, End:-1};
+        items.at(next[event.key]).focus();
+      }
+    });
+
+    // Safari does not always focus buttons on a pointer click.
+    on(popup,'mousedown',event=>event.preventDefault());
+    on(host, 'focusout', event => {
+      if (opened === entry && !host.contains(event.relatedTarget)) closeMenu();
+    });
+
+    for (const item of items) {
+      on(item, 'click', () => {
+        if (item.getAttribute('role') === 'menuitemradio') {
+          if (placementTarget) placementTarget.dataset.position = item.dataset.placementOption;
+          if (host.setChoice) host.setChoice(item.value);
+          else {
+            trigger.querySelector('[data-dropdown-value-label]').textContent = item.querySelector('span').textContent;
+            for (const option of items) option.setAttribute('aria-checked', String(option === item));
+          }
+          host.dispatchEvent(new CustomEvent('dropdown-change', {detail:item.value,bubbles:true}));
+        } else if (status) {
+          status.value = '已选择「' + item.textContent.trim() + '」';
+        }
+        closeMenu(true);
+      });
+    }
+    if (primary) on(primary, 'click', () => {
+      status.value = '已选择「' + primary.textContent.trim() + '」';
+    });
+  }
+
+  on(doc, 'pointerdown', event => {
+    if (opened && !opened.host.contains(event.target)) closeMenu();
+  });
+  signal?.addEventListener('abort', () => closeMenu(), {once:true});
+}
+function mountExampleCode(root, copyCode, signal) {
+  root.addEventListener('click', async event => {
+    const full = event.target.closest('[data-full-example-code]');
+    if (full) {
+      const source = full.closest('.sample-code').querySelector('pre code');
+      const url = URL.createObjectURL(new Blob([source.textContent], {type:'text/plain;charset=utf-8'}));
+      window.open(url, '_blank', 'noopener');
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+      return;
+    }
+    const button = event.target.closest('[data-copy-example-code]');
+    if (!button) return;
+
+    const panel = button.closest('.sample-code');
+    const source = panel.querySelector('pre code');
+    if (copyCode) {
+      await copyCode(source.textContent);
+      return;
+    }
+
+    const document = root.ownerDocument;
+    try {
+      await document.defaultView.navigator.clipboard.writeText(source.textContent);
+      if (signal?.aborted) return;
+      button.querySelector('span').hidden = false;
+    } catch {
+      if (signal?.aborted) return;
+      panel.querySelector('details').open = true;
+      const range = document.createRange();
+      range.selectNodeContents(source);
+      const selection = document.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+    }
+  }, {signal});
+}
+function mountTabsPreview(root, signal) {
+  const originals = new WeakMap();
+  const owned = (widget, selector) => [...widget.querySelectorAll(selector)].filter(el => el.closest('.od-tabs') === widget);
+  const tabs = widget => owned(widget, '[role="tab"]');
+  const updateEdges = list => {
+    const widget = list.closest('.od-tabs[data-scrollable]');
+    if (!widget) return;
+    const vertical = ['left','right'].includes(widget.dataset.position);
+    const position = vertical ? list.scrollTop : list.scrollLeft;
+    const maximum = vertical ? list.scrollHeight - list.clientHeight : list.scrollWidth - list.clientWidth;
+    widget.toggleAttribute('data-overflow-start', position > 1);
+    widget.toggleAttribute('data-overflow-end', position < maximum - 1);
+    const header = list.parentElement;
+    // Measure the list itself so the effect never covers the arrow controls.
+    for (const [name, value] of Object.entries({left:list.offsetLeft, top:list.offsetTop, width:list.offsetWidth, height:list.offsetHeight})) {
+      header.style.setProperty('--tab-edge-' + name, value + 'px');
+    }
+  };
+  const edgeObserver = new ResizeObserver(entries => entries.forEach(entry => updateEdges(entry.target)));
+  signal?.addEventListener('abort', () => edgeObserver.disconnect(), {once:true});
+  const panelFor = (widget, tab) => owned(widget, '[role="tabpanel"]').find(panel => panel.id === tab.getAttribute('aria-controls'));
+  const align = (widget, tab) => {
+    const list = owned(widget, '[role="tablist"]')[0];
+    const vertical = ['left','right'].includes(widget.dataset.position);
+    const item = tab.closest('.od-tab-item');
+    const start = vertical ? item.offsetTop : item.offsetLeft;
+    const size = vertical ? item.offsetHeight : item.offsetWidth;
+    const viewport = vertical ? list.clientHeight : list.clientWidth;
+    const current = vertical ? list.scrollTop : list.scrollLeft;
+    const mode = widget.dataset.align || 'auto';
+    const next = mode === 'start' ? start : mode === 'end' ? start + size - viewport : mode === 'center' ? start + (size - viewport) / 2
+      : start < current ? start : start + size > current + viewport ? start + size - viewport : current;
+    list.scrollTo(vertical ? {top:next} : {left:next});
+  };
+  const select = (widget, tab, focus = false) => {
+    if (!tab || tab.disabled) return;
+    tabs(widget).forEach(item => {
+      const active = item === tab;
+      item.setAttribute('aria-selected', String(active));
+      item.tabIndex = active ? 0 : -1;
+      const panel = panelFor(widget, item);
+      if (panel) panel.hidden = !active;
+    });
+    if (focus) tab.focus({preventScroll:true});
+    align(widget, tab);
+    const demo = widget.closest('.od-tabs-example');
+    const control = demo?.querySelector('[data-tabs-control="active"]');
+    if (control) control.setChoice(tab.dataset.key);
+  };
+  const selectType = (control, focus = false) => {
+    const demo = control.closest('.od-tabs-example');
+    const widget = demo.querySelector('.od-tabs');
+    demo.querySelectorAll('[data-tabs-type]').forEach(item => {
+      const selected = item === control;
+      item.setAttribute('aria-selected', String(selected));
+      item.tabIndex = selected ? 0 : -1;
+    });
+    widget.dataset.type = control.dataset.tabsType;
+    widget.setAttribute('aria-labelledby', control.id);
+    if (focus) control.focus();
+  };
+  let menus;
+  signal?.addEventListener('abort',()=>menus?.abort(),{once:true});
+  const setup = () => {
+    menus?.abort();
+    menus = new AbortController();
+    root.querySelectorAll('.od-tabs-example').forEach(demo => {
+      if (!originals.has(demo)) originals.set(demo, demo.innerHTML);
+      if (demo.querySelector('[data-choice]')) mountDropdownPreview(demo,menus.signal);
+    });
+    edgeObserver.disconnect();
+    root.querySelectorAll('.od-tabs[data-scrollable] > .od-tabs-header > .od-tabs-list').forEach(list => {
+      updateEdges(list);
+      edgeObserver.observe(list);
+    });
+  };
+  setup();
+  const options = signal ? {signal} : undefined;
+  root.addEventListener('scroll', event => {
+    if (event.target.matches?.('.od-tabs-list')) updateEdges(event.target);
+  }, {capture:true, passive:true, ...options});
+  root.addEventListener('click', event => {
+    const reset = event.target.closest('[data-tabs-reset]');
+    if (reset) {
+      const demo = root.querySelector('#' + reset.dataset.tabsReset);
+      if (demo && originals.has(demo)) demo.innerHTML = originals.get(demo);
+      setup();
+      return;
+    }
+    const typeControl = event.target.closest('[data-tabs-type]');
+    if (typeControl) { selectType(typeControl); return; }
+    const widget = event.target.closest('.od-tabs');
+    if (!widget || !root.contains(widget)) return;
+    const tab = event.target.closest('[role="tab"]');
+    if (tab) { select(widget, tab); return; }
+    const remove = event.target.closest('[data-tabs-remove]');
+    if (remove) {
+      const item = remove.closest('.od-tab-item');
+      const removed = item.querySelector('[role="tab"]');
+      const all = tabs(widget), index = all.indexOf(removed);
+      const active = removed.getAttribute('aria-selected') === 'true';
+      panelFor(widget, removed)?.remove(); item.remove();
+      const remaining = tabs(widget);
+      if (active && remaining.length) select(widget, remaining[Math.min(index,remaining.length-1)], true);
+      widget.querySelector('.od-tabs-empty').hidden = remaining.length !== 0;
+      return;
+    }
+    if (event.target.closest('[data-tabs-add]')) {
+      const n = Number(widget.dataset.next || 4); widget.dataset.next = String(n+1);
+      const key = widget.id + '-new-' + n;
+      const item = document.createElement('span'); item.className = 'od-tab-item';
+      item.innerHTML = '<button type="button" role="tab" id="'+key+'" data-key="'+n+'" aria-controls="'+key+'-panel" aria-selected="false" tabindex="-1">Tab '+n+'</button><button type="button" data-tabs-remove aria-label="关闭 Tab '+n+'">×</button>';
+      owned(widget, '[role="tablist"]')[0].append(item);
+      const panel = document.createElement('section'); panel.id = key + '-panel'; panel.setAttribute('role','tabpanel'); panel.setAttribute('aria-labelledby',key); panel.tabIndex = 0; panel.textContent = '标签 ' + n + ' 的内容';
+      widget.querySelector('.od-tabs-body').append(panel);
+      widget.querySelector('.od-tabs-empty').hidden = true;
+      select(widget, item.querySelector('[role="tab"]'), true);
+    }
+    const scroll = event.target.closest('[data-tabs-scroll]');
+    if (scroll) {
+      const list = owned(widget, '[role="tablist"]')[0];
+      const vertical = ['left','right'].includes(widget.dataset.position);
+      list.scrollBy(vertical ? {top:Number(scroll.dataset.tabsScroll)*120} : {left:Number(scroll.dataset.tabsScroll)*200});
+    }
+    if (event.target.closest('[data-tabs-extra]')) {
+      const all = tabs(widget).filter(t=>!t.disabled);
+      select(widget, all[(all.findIndex(t=>t.getAttribute('aria-selected')==='true')+1)%all.length]);
+    }
+  }, options);
+  root.addEventListener('keydown', event => {
+    const typeControl = event.target.closest('[data-tabs-type]');
+    if (typeControl && ['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) {
+      event.preventDefault();
+      const all = [...typeControl.parentElement.querySelectorAll('[data-tabs-type]')];
+      const index = all.indexOf(typeControl);
+      const next = event.key === 'Home' ? 0 : event.key === 'End' ? all.length - 1 : (index + (event.key === 'ArrowRight' ? 1 : -1) + all.length) % all.length;
+      selectType(all[next], true);
+      return;
+    }
+    const tab = event.target.closest('.od-tabs [role="tab"]');
+    if (!tab || tab.disabled) return;
+    const widget = tab.closest('.od-tabs');
+    if (event.altKey && widget.hasAttribute('data-draggable') && ['ArrowLeft','ArrowRight'].includes(event.key)) {
+      event.preventDefault(); const item = tab.closest('.od-tab-item');
+      if (event.key === 'ArrowLeft' && item.previousElementSibling) item.parentNode.insertBefore(item,item.previousElementSibling);
+      if (event.key === 'ArrowRight' && item.nextElementSibling) item.parentNode.insertBefore(item.nextElementSibling,item);
+      tab.focus({preventScroll:true}); return;
+    }
+    const vertical = ['left','right'].includes(widget.dataset.position);
+    const prev = vertical ? 'ArrowUp' : 'ArrowLeft', next = vertical ? 'ArrowDown' : 'ArrowRight';
+    if (![prev,next,'Home','End'].includes(event.key)) return;
+    event.preventDefault();
+    const all = tabs(widget).filter(t=>!t.disabled), i = all.indexOf(tab);
+    select(widget, all[event.key === 'Home' ? 0 : event.key === 'End' ? all.length-1 : (i+(event.key === next?1:-1)+all.length)%all.length], true);
+  }, options);
+  function changeControl(event) {
+    const control = event.target.closest('[data-tabs-control]');
+    if (!control) return;
+    const widget = control.closest('.od-tabs-example').querySelector('.od-tabs');
+    const key = control.dataset.tabsControl;
+    const value = control.dataset.value ?? control.value;
+    if (key === 'active') {select(widget,tabs(widget).find(t=>t.dataset.key===value));return;}
+    widget.dataset[key] = value;
+    if (key === 'position') owned(widget,'[role="tablist"]')[0].setAttribute('aria-orientation',['left','right'].includes(value)?'vertical':'horizontal');
+    const active = tabs(widget).find(t=>t.getAttribute('aria-selected')==='true');
+    if (active) align(widget, active);
+    const list = owned(widget, '[role="tablist"]')[0];
+    if (list) updateEdges(list);
+  }
+  root.addEventListener('change',changeControl,options);
+  root.addEventListener('dropdown-change',changeControl,options);
+  // Keep the original slots fixed until release so animated neighbors never change hit testing.
+  let drag;
+  let suppressClick;
+  root.addEventListener('pointerdown', event => {
+    suppressClick = null;
+    const tab = event.target.closest('[data-draggable] [role=tab]');
+    if (!tab || drag || event.button !== 0 || !event.isPrimary) return;
+    const item = tab.closest('.od-tab-item');
+    const list = item.parentElement;
+    const items = [...list.children];
+    const slots = items.map(el => el.getBoundingClientRect());
+    const from = items.indexOf(item);
+    tab.setPointerCapture(event.pointerId);
+    drag = {tab, item, list, items, slots, from, to:from, start:event.clientX, id:event.pointerId};
+  }, options);
+  root.addEventListener('pointermove', event => {
+    if (!drag || drag.id !== event.pointerId) return;
+    const {item, list, items, slots, from, start} = drag;
+    const delta = event.clientX - start;
+    if (!drag.moving) {
+      if (Math.abs(delta) < 4) return;
+      drag.moving = true;
+      list.setAttribute('data-sorting','');
+      item.setAttribute('data-moving','');
+    }
+    const left = Math.max(slots[0].left, Math.min(slots.at(-1).right - slots[from].width, slots[from].left + delta));
+    item.style.transform = 'translateX(' + (left - slots[from].left) + 'px)';
+    const center = left + slots[from].width / 2;
+    let to = from;
+    while (to > 0 && center < slots[to].left) to--;
+    while (to < items.length - 1 && center > slots[to].right) to++;
+    if (to === drag.to) return;
+    drag.to = to;
+    const stride = slots[from].width + slots[1].left - slots[0].right;
+    items.forEach((el,i) => {
+      if (i === from) return;
+      const shift = i > from && i <= to ? -stride : i < from && i >= to ? stride : 0;
+      el.style.transform = 'translateX(' + shift + 'px)';
+    });
+  }, options);
+  function finishDrag(event) {
+    if (!drag || drag.id !== event.pointerId) return;
+    const {tab, item, list, items, moving, from, to} = drag;
+    drag = null;
+    if (!moving) return;
+    suppressClick = tab;
+    const before = items.map(el => el.getBoundingClientRect().left);
+    list.removeAttribute('data-sorting');
+    item.removeAttribute('data-moving');
+    items.forEach(el => el.style.removeProperty('transform'));
+    if (event.type === 'pointerup' && from !== to) {
+      list.insertBefore(item, from < to ? items[to].nextSibling : items[to]);
+      tab.focus({preventScroll:true});
+    }
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      items.forEach((el,i) => {
+        const dx = before[i] - el.getBoundingClientRect().left;
+        if (dx) el.animate([{transform:'translateX('+dx+'px)'},{transform:'none'}],{duration:150,easing:'ease-out'});
+      });
+    }
+  }
+  for (const type of ['pointerup','pointercancel','lostpointercapture']) root.addEventListener(type,finishDrag,options);
+  root.addEventListener('click', event => {
+    if (event.detail && suppressClick?.contains(event.target)) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }
+    suppressClick = null;
+  }, {capture:true, ...options});
+  return setup;
+}
+const root=document.querySelector("#preview-tabs");mountExampleCode(root);mountTabsPreview(root);
+new ResizeObserver(()=>{if(parent!==window)parent.postMessage({type:'od-component-preview',message:'标签页 · 可交互预览',previewHeight:document.querySelector('.demo').offsetHeight},location.origin)}).observe(document.querySelector('.demo'));</script></body></html>

@@ -1,0 +1,40 @@
+.popover-examples{display:grid;gap:var(--Spacing-10)}
+.popover-examples .sample-stage{padding:96px var(--Spacing-9);overflow:visible}
+.popover-position-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--Spacing-9) var(--Spacing-6);max-inline-size:460px;margin-inline:0 auto}
+.popover-host{grid-row:var(--popover-row);grid-column:var(--popover-col);min-inline-size:0}
+.popover-host .popover-trigger{display:block;inline-size:100%;min-block-size:36px;padding:var(--Spacing-4) var(--Spacing-2);border:1px solid transparent;border-radius:var(--r1);background:var(--component);color:var(--foreground-secondary);font:500 var(--T0)/1.4 var(--font-sans,'Albert Sans','PingFang SC',sans-serif);cursor:pointer}
+.popover-host .popover-trigger:is(:hover,[aria-expanded="true"]){background:var(--component-hover);color:var(--foreground)}
+.popover-host .popover-trigger:focus-visible{outline:2px solid var(--info);outline-offset:3px}
+.popover-card{position:fixed;z-index:100;inline-size:max-content;max-inline-size:calc(100vw - 16px);padding:var(--Spacing-6);border-radius:var(--r2);background:var(--modal);color:var(--foreground);box-shadow:0 4px 16px color-mix(in srgb,var(--shadow-ink) 16%,transparent);font:500 var(--T0)/1.6 var(--font-sans,'Albert Sans','PingFang SC',sans-serif);overflow-wrap:anywhere}
+.popover-card[hidden]{display:none}
+.popover-card strong{display:block;font:inherit;margin-block-end:var(--Spacing-2)}
+.popover-card p{margin:0;font:inherit;font-size:var(--T0)}
+.popover-card::before{content:'';position:absolute;inline-size:8px;block-size:8px;background:inherit;transform:rotate(45deg)}
+.popover-card[data-side="t"]::before{left:calc(var(--arrow-x) - 4px);bottom:-4px}
+.popover-card[data-side="b"]::before{left:calc(var(--arrow-x) - 4px);top:-4px}
+.popover-card[data-side="l"]::before{top:calc(var(--arrow-y) - 4px);right:-4px}
+.popover-card[data-side="r"]::before{top:calc(var(--arrow-y) - 4px);left:-4px}
+@media(max-width:600px){.popover-examples .sample-stage{padding:48px var(--Spacing-6)}.popover-position-grid{gap:var(--Spacing-7) var(--Spacing-2)}}
+
+#catalog-popover-triggers{font-size:var(--T0)}
+#catalog-popover-triggers :is(h2,.sample-description,.popover-trigger){font-size:inherit}
+#catalog-popover-triggers .sample-stage{padding:var(--Spacing-10) var(--Spacing-9)}
+.popover-hint-sizes{margin:0;padding:0;border:0;min-inline-size:0}
+.popover-hint-sizes legend{padding:0;margin-block-end:var(--Spacing-4);font-weight:600}
+.popover-hint-options{display:flex;flex-wrap:wrap;align-items:center;gap:var(--Spacing-4) var(--Spacing-7)}
+.popover-hint-options label{display:inline-flex;align-items:center;gap:var(--Spacing-3);cursor:pointer}
+.popover-hint-options input{margin:0;accent-color:var(--inverted)}
+.popover-trigger-examples{display:flex;flex-wrap:wrap;gap:var(--Spacing-7);margin-block-start:calc(var(--Spacing-11) + var(--Spacing-8))}
+.popover-trigger-example{flex:1 1 80px;display:grid;justify-items:center;gap:var(--Spacing-6);margin:0}
+.popover-trigger-example figcaption{color:var(--foreground-secondary)}
+.popover-host .popover-trigger--action{padding-inline:var(--Spacing-6);background:var(--danger);color:var(--asset-paper)}
+.popover-host .popover-trigger--action:is(:hover,[aria-expanded="true"]){background:color-mix(in srgb,var(--danger) 88%,var(--asset-ink));color:var(--asset-paper)}
+.popover-host :is(.popover-trigger--text,.popover-trigger--icon){background:transparent}
+.popover-host .popover-trigger--text{text-decoration:underline dotted;text-underline-offset:var(--Spacing-2)}
+.popover-host .popover-trigger--icon{display:grid;place-items:center;inline-size:36px;block-size:36px;padding:0;border-radius:var(--full)}
+.popover-trigger--icon svg{inline-size:var(--T4);block-size:var(--T4)}
+.popover-hint-demo:has(input[value="mini"]:checked){--popover-hint-padding-block:var(--Spacing-2)}
+.popover-card--hint{inline-size:max-content;padding-block:var(--popover-hint-padding-block,var(--Spacing-4));font-size:inherit;line-height:var(--Spacing-8);background:var(--N10);color:var(--asset-paper)}
+[data-theme="dark"] .popover-card--hint{background:var(--modal)}
+@media(max-width:600px){#catalog-popover-triggers .sample-stage{padding-inline:var(--Spacing-6)}}
+.popover-reference a{color:var(--foreground);text-decoration:underline;text-underline-offset:var(--Spacing)}

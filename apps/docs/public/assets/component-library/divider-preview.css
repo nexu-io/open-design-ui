@@ -1,0 +1,31 @@
+.divider-examples{
+  --divider-color:var(--N3);--divider-line-style:solid;
+  display:grid;gap:var(--Spacing-10);container:divider-examples / inline-size
+}
+[data-theme="dark"] .divider-examples{--divider-color:var(--N2)}
+.divider-examples:has([data-divider-dashed]:checked){--divider-line-style:dashed}
+.divider-examples ul.sample-description{padding-inline-start:var(--Spacing-7);list-style:disc outside}
+.divider-examples .sample-description li+li{margin-block-start:var(--Spacing-2)}
+.divider-examples .divider-toolbar{
+  display:flex;align-items:center;justify-content:space-between;gap:var(--Spacing-6)
+}
+.divider-examples .divider-toolbar label{display:inline-flex;align-items:center;gap:var(--Spacing-4);font-size:var(--T1);cursor:pointer}
+.divider-examples .divider-toolbar input{margin:0;accent-color:var(--inverted)}
+.divider-examples .divider-reset{
+  border:0;border-radius:var(--full);padding:var(--Spacing-3) var(--Spacing-6);
+  background:transparent;color:var(--foreground);font-size:var(--T1);cursor:pointer
+}
+.divider-examples .divider-reset:hover{background:var(--component)}
+.divider-examples .sample-stage{
+  display:grid;align-content:center;gap:var(--Spacing-7);min-block-size:160px;padding:var(--Spacing-10)
+}
+.divider-examples .sample-stage p{margin:0}
+.divider-examples .divider-horizontal{margin:0;border:0;border-block-start:1px var(--divider-line-style) var(--divider-color)}
+.divider-examples .divider-labeled{display:flex;align-items:center;gap:16px;text-align:center}
+.divider-examples .divider-labeled::before,
+.divider-examples .divider-labeled::after{content:'';flex:1;border-block-start:1px var(--divider-line-style) var(--divider-color)}
+.divider-examples .divider-vertical-example{display:flex;align-items:center;justify-content:center;gap:var(--Spacing-6)}
+.divider-examples .divider-vertical{block-size:18px;border-inline-start:1px var(--divider-line-style) var(--divider-color)}
+@container divider-examples (max-width:520px){
+  .divider-examples .sample-stage{padding:var(--Spacing-7)}
+}

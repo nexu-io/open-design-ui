@@ -1,0 +1,54 @@
+.entry-nav-rail__recent-menu {
+  position: fixed;
+  transform: translateY(-50%);
+  z-index: 1200;
+  min-width: 140px;
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border: 1px solid var(--material-separator);
+  /* 12px (per product) — `--radius-lg`, the same corner the hover preview that
+     shares this slot takes, so the two popups cannot read as different
+     surfaces. It was `--radius` (8). */
+  border-radius: var(--radius-lg);
+  background: var(--bg-elevated, var(--bg-panel));
+  box-shadow: none;
+}
+.entry-nav-rail__recent-menu button {
+  display: flex;
+  align-items: center;
+  /* primitives.css centres every button's content; a menu row reads as a list,
+     so it starts at the leading edge instead. */
+  justify-content: flex-start;
+  gap: 8px;
+  width: 100%;
+  height: auto;
+  padding: 7px 8px;
+  border: 0;
+  /* The hover fill takes the CARD's corner, not a tighter one of its own (per
+     product: hover 的按钮圆角和外边白色框一致) — same token as the menu above,
+     so the two can never drift apart. */
+  border-radius: var(--radius-lg);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  /* 13 (per product, was 12). The marks beside it are already 14 — see
+     `RenameMark` / `DeleteMark` in RailRecentMarks.tsx and the export glyph in
+     RailRecentMenu.tsx, all
+     drawn at that size — so the row now reads label-and-mark at one weight
+     instead of a 14px glyph over a 12px word. */
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+.entry-nav-rail__recent-menu button:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--text-strong) 10%, transparent);
+  color: var(--text-strong);
+}
+/* Armed delete: the second click is the destructive one, so it says so. */
+.entry-nav-rail__recent-menu button.is-danger,
+.entry-nav-rail__recent-menu button.is-danger:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--red, #f04142) 12%, transparent);
+  color: var(--red, #f04142);
+}

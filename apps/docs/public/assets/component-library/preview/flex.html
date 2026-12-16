@@ -1,0 +1,933 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Flex 弹性布局 · OpenDesign</title><style>/* 开放设计 · 62 个设计变量（含补充的 full 全圆角）
+ * 空格在 CSS 名称中转换为连字符：Spacing 2 → Spacing-2
+ * 原始名称及 Figma 扩展信息保存在 JSON 导出中。
+ */
+:root {
+  --r1: 4px;
+  --r2: 8px;
+  --r3: 12px;
+  --r4: 16px;
+  --r5: 20px;
+  --r6: 24px;
+  --r7: 28px;
+  --r8: 32px;
+  --r9: 40px;
+  --full: 9999px;
+  --T0: 12px;
+  --T1: 13px;
+  --T2: 14px;
+  --T3: 16px;
+  --T4: 18px;
+  --T5: 20px;
+  --T6: 24px;
+  --T7: 32px;
+  --T8: 36px;
+  --T9: 48px;
+  --T10: 52px;
+  --N0: #FFFFFF;
+  --N1: #FAFAFA;
+  --N2: #F7F7F7;
+  --N3: #EDEDED;
+  --N4: #DBDBDB;
+  --N5: #BDBDBD;
+  --N6: #A3A3A3;
+  --N7: #848484;
+  --N8: #5C5C5C;
+  --N9: #494949;
+  --N10: #353535;
+  --N11: #121212;
+  --Error: #DE2E03;
+  --Link: #1F68FE;
+  --Warning: #FF8D02;
+  --Success: #00D007;
+  --Tags1: #00CCFF;
+  --Tags2: #00E3AE;
+  --Tags3: #9500FF;
+  --Tags4: #F34801;
+  --B1: #EAFFEB;
+  --B2: #D7FFD8;
+  --B3: #AAFFAB;
+  --B4: #75FF77;
+  --B5: #00FF08;
+  --B6: #00D007;
+  --B7: #00A107;
+  --B8: #007106;
+  --B9: #004A04;
+  --B10: #0D350E;
+  --Spacing: 2px;
+  --Spacing-2: 4px;
+  --Spacing-3: 6px;
+  --Spacing-4: 8px;
+  --Spacing-5: 10px;
+  --Spacing-6: 12px;
+  --Spacing-7: 18px;
+  --Spacing-8: 22px;
+  --Spacing-9: 26px;
+  --Spacing-10: 32px;
+  --Spacing-11: 40px;
+}
+
+[data-theme="dark"] {
+  --r1: 4px;
+  --r2: 8px;
+  --r3: 12px;
+  --r4: 16px;
+  --r5: 20px;
+  --r6: 24px;
+  --r7: 28px;
+  --r8: 32px;
+  --r9: 40px;
+  --full: 9999px;
+  --T0: 12px;
+  --T1: 13px;
+  --T2: 14px;
+  --T3: 16px;
+  --T4: 18px;
+  --T5: 20px;
+  --T6: 24px;
+  --T7: 32px;
+  --T8: 36px;
+  --T9: 48px;
+  --T10: 52px;
+  --N0: #121212;
+  --N1: #353535;
+  --N2: #494949;
+  --N3: #5C5C5C;
+  --N4: #848484;
+  --N5: #A3A3A3;
+  --N6: #BDBDBD;
+  --N7: #DBDBDB;
+  --N8: #EDEDED;
+  --N9: #F7F7F7;
+  --N10: #FAFAFA;
+  --N11: #FFFFFF;
+  --Error: rgb(222 46 3 / 0.65);
+  --Link: rgb(31 104 254 / 0.65);
+  --Warning: rgb(255 141 2 / 0.65);
+  --Success: rgb(0 208 7 / 0.65);
+  --Tags1: rgb(0 204 255 / 0.65);
+  --Tags2: rgb(0 227 174 / 0.65);
+  --Tags3: rgb(149 0 255 / 0.65);
+  --Tags4: rgb(243 72 1 / 0.65);
+  --B1: #EAFFEB;
+  --B2: #D7FFD8;
+  --B3: #AAFFAB;
+  --B4: #75FF77;
+  --B5: #00FF08;
+  --B6: #00D007;
+  --B7: #00A107;
+  --B8: #007106;
+  --B9: #004A04;
+  --B10: #0D350E;
+  --Spacing: 2px;
+  --Spacing-2: 4px;
+  --Spacing-3: 6px;
+  --Spacing-4: 8px;
+  --Spacing-5: 10px;
+  --Spacing-6: 12px;
+  --Spacing-7: 18px;
+  --Spacing-8: 22px;
+  --Spacing-9: 26px;
+  --Spacing-10: 32px;
+  --Spacing-11: 40px;
+}
+
+/* 由本站设计变量生成，请勿单独修改。 */
+:root {
+  --asset-canvas: #FAFAFA;
+  --asset-paper: #FFFFFF;
+  --asset-ink: #121212;
+  --shadow-ink: #121212;
+  --page: var(--N0);
+  --shell: var(--N2);
+  --container: var(--N0);
+  --card: var(--N1);
+  --sunken: var(--N3);
+  --modal: var(--N0);
+  --standout: var(--N11);
+  --foreground: var(--N11);
+  --foreground-secondary: var(--N8);
+  --foreground-tertiary: var(--N7);
+  --foreground-disabled: var(--N5);
+  --component: var(--N3);
+  --component-hover: var(--N4);
+  --component-active: var(--N5);
+  --component-on-container: var(--N0);
+  --border: var(--N4);
+  --border-subtle: var(--N3);
+  --border-hover: var(--N5);
+  --border-selected: var(--N6);
+  --inverted: var(--N11);
+  --inverted-hover: var(--N10);
+  --on-inverted: var(--N0);
+  --disabled: var(--N3);
+  --brand-solid: var(--B5);
+  --brand-subtle: var(--B1);
+  --brand-foreground: var(--B9);
+  --brand-border: var(--B3);
+  --success: var(--Success);
+  --info: var(--Link);
+  --danger: var(--Error);
+  --warning: var(--Warning);
+}
+[data-theme="dark"] {
+  --asset-canvas: #FAFAFA;
+  --asset-paper: #FFFFFF;
+  --asset-ink: #121212;
+  --shadow-ink: #121212;
+  --page: var(--N0);
+  --shell: var(--N0);
+  --container: var(--N1);
+  --card: var(--N1);
+  --sunken: var(--N0);
+  --modal: var(--N1);
+  --standout: var(--N11);
+  --foreground: var(--N11);
+  --foreground-secondary: var(--N7);
+  --foreground-tertiary: var(--N6);
+  --foreground-disabled: var(--N5);
+  --component: var(--N2);
+  --component-hover: var(--N3);
+  --component-active: var(--N4);
+  --component-on-container: var(--N0);
+  --border: var(--N2);
+  --border-subtle: var(--N1);
+  --border-hover: var(--N4);
+  --border-selected: var(--N6);
+  --inverted: var(--N11);
+  --inverted-hover: var(--N10);
+  --on-inverted: var(--N0);
+  --disabled: var(--N3);
+  --brand-solid: var(--B5);
+  --brand-subtle: var(--B10);
+  --brand-foreground: var(--B3);
+  --brand-border: var(--B8);
+  --success: var(--Success);
+  --info: var(--Link);
+  --danger: var(--Error);
+  --warning: var(--Warning);
+}
+
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--foreground);font:14px/1.6 'Albert Sans','PingFang SC','Microsoft YaHei',sans-serif}.demo{padding:24px;min-width:0}h1,h2,h3,p{margin:0 0 12px}h1{font-size:28px}h2{font-size:22px}h3{font-size:18px}.muted{color:var(--foreground-tertiary)}.row{display:flex;align-items:center;flex-wrap:wrap;gap:12px}.stack{display:grid;gap:20px}button,input,select{font:inherit;color:inherit}button{cursor:pointer;padding:7px 14px;border:1px solid var(--border);border-radius:var(--r1);background:var(--page)}button:hover:not(:disabled){background:var(--component)}button.primary,button[aria-current="page"],button[aria-selected="true"]{background:var(--inverted);color:var(--on-inverted);border-color:transparent}button:disabled{cursor:not-allowed;color:var(--foreground-disabled);background:var(--disabled)}:focus-visible{outline:2px solid var(--info);outline-offset:3px}input[type=range]{accent-color:var(--inverted);max-width:100%}select{background:var(--page);border:1px solid var(--border);border-radius:var(--r1);padding:5px}.box{padding:16px;border:1px solid var(--border);border-radius:var(--r2);background:var(--shell)}.status{margin:16px 0 0;color:var(--foreground-tertiary);min-height:23px}.controls{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-bottom:24px}.controls label{display:flex;gap:8px;align-items:center}.cell{padding:16px;background:var(--component);border-radius:var(--r1);text-align:center;min-width:0}code{font-family:ui-monospace,monospace;background:var(--component);padding:2px 5px;border-radius:4px}@media(max-width:400px){.demo{padding:16px}.controls{gap:8px}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+.example-cards .sample{display:grid;gap:var(--Spacing-6);min-width:0}
+.example-cards .sample h2{margin:0;font-size:var(--T3);font-weight:600}
+.example-cards .sample-card{
+  min-width:0;
+  background:color-mix(in srgb,var(--page) 94%,var(--foreground));
+  border:1px solid var(--border-subtle);
+  border-radius:var(--r4);
+  padding:var(--Spacing-4);
+}
+.example-cards .sample-stage{background:var(--page);border-radius:var(--r3)}
+.example-cards .sample-description{margin:0;color:var(--foreground-secondary);font-size:var(--T1)}
+.example-cards .sample-code{position:relative;box-sizing:border-box;padding:8px var(--Spacing-6) 4px;min-width:0;height:62px}
+.example-cards .sample-code pre{
+  margin:0;
+  padding-inline-end:var(--Spacing-11);
+  height:18px;
+  overflow:clip;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  color:var(--foreground-secondary);
+  font:var(--T0)/18px var(--font-mono,ui-monospace),monospace;
+  tab-size:2;
+}
+.example-cards .sample-code pre code{font:inherit;background:transparent;border:0;padding:0}
+.example-cards .sample-code:not(:has(details[open])) pre{mask-image:linear-gradient(#000 22%,transparent)}
+.example-cards .sample-code:has(details[open]){height:80px}
+.example-cards .sample-code:has(details[open]) pre{height:36px}
+.example-cards .sample-code .sample-full{
+  display:none;position:absolute;right:8px;bottom:4px;height:28px;padding:0 4px;
+  font:inherit;font-size:var(--T0);color:var(--foreground-secondary);background:none;border:0;cursor:pointer
+}
+.example-cards .sample-code:has(details[open]) .sample-full{display:block}
+.example-cards .sample-code .sample-full:hover{color:var(--foreground);text-decoration:underline}
+.example-cards .sample-code details{display:grid;justify-items:center;margin-top:4px}
+.example-cards .sample-code summary,
+.example-cards .sample-copy{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:var(--Spacing-2);
+  border:0;
+  border-radius:var(--full);
+  background:var(--component);
+  color:var(--foreground-secondary);
+  font-size:var(--T0);
+  cursor:pointer;
+}
+.example-cards .sample-code summary{box-sizing:border-box;height:28px;padding:0 var(--Spacing-6);list-style:none}
+.example-cards .sample-code summary::-webkit-details-marker{display:none}
+.example-cards .sample-code summary:hover,.example-cards .sample-copy:hover{background:var(--component-hover)}
+.example-cards .sample-code summary:focus-visible{outline:2px solid var(--info);outline-offset:3px}
+.example-cards .sample-code summary svg,.example-cards .sample-copy svg{width:16px;height:16px}
+.example-cards .sample-code details:not([open]) .close-code,
+.example-cards .sample-code details[open] .open-code{display:none}
+.example-cards .sample-code details[open] summary svg{transform:rotate(180deg)}
+.example-cards .sample-copy{
+  position:absolute;
+  inset-block-start:var(--Spacing-4);
+  inset-inline-end:var(--Spacing-4);
+  height:28px;
+  min-width:28px;
+  padding-inline:var(--Spacing-3);
+  background:transparent;
+}
+.example-cards .sample-copy [hidden]{display:none}
+.flex-examples{display:grid;gap:var(--Spacing-10);container:flex-examples / inline-size}
+.flex-examples .flex-usage{display:grid;gap:var(--Spacing-4)}
+.flex-examples .flex-usage p{margin:0}
+.flex-examples .flex-usage ul{padding-inline-start:var(--Spacing-7);list-style:disc outside}
+.flex-examples .flex-usage li+li{margin-block-start:var(--Spacing-2)}
+.flex-examples .flex-usage h3{margin:0;font-size:var(--T2);font-weight:600}
+.flex-examples .sample-stage{display:grid;gap:var(--Spacing-6);padding:var(--Spacing-10)}
+.flex-examples .flex-toolbar{text-align:end}
+.flex-examples .flex-controls{display:flex;align-items:center;flex-wrap:wrap;gap:var(--Spacing-6)}
+.flex-examples .flex-controls label{display:flex;align-items:center;flex-wrap:wrap;gap:var(--Spacing-4)}
+.flex-examples .flex-controls .dropdown-trigger,.flex-examples .flex-reset{
+  min-block-size:32px;padding:var(--Spacing-2) var(--Spacing-6);font:inherit;font-size:var(--T1);
+  border:1px solid var(--border);border-radius:var(--full);background:var(--page);color:var(--foreground)
+}
+.flex-examples .flex-controls .dropdown-trigger{border-radius:var(--r3);cursor:pointer}
+.flex-examples .flex-reset{border-color:transparent;cursor:pointer}
+.flex-examples .flex-reset:hover{background:var(--component)}
+.flex-examples input[type="range"]{max-inline-size:100%;min-inline-size:0;accent-color:var(--inverted)}
+.flex-examples :is(.flex-reset,input):focus-visible{outline:2px solid var(--info);outline-offset:3px}
+.dropdown-demo{--dropdown-control-color:var(--foreground);font-size:var(--T2);font-weight:500}
+    [data-theme="light"] .dropdown-demo{--dropdown-control-color:var(--N10)}
+    .dropdown-example-menu{position:relative;display:flex}
+    .dropdown-example-menu > button{
+      min-block-size:calc(1.6em + 16px);padding:7px 14px;border:1px solid var(--border);border-radius:var(--full);
+      background:var(--page);color:var(--dropdown-control-color);font:inherit;cursor:pointer;
+      display:inline-flex;align-items:center;justify-content:center;gap:var(--Spacing-2)
+    }
+    .dropdown-example-menu > button:focus-visible{outline:1px solid var(--foreground-tertiary);outline-offset:0}
+    .dropdown-example-menu > button[aria-expanded="true"]{outline:none;background:var(--component);border-color:transparent;box-shadow:none}
+    .dropdown-example-menu svg{inline-size:16px;block-size:16px;flex:none}
+    .dropdown-split > button:first-child{border-start-end-radius:0;border-end-end-radius:0}
+    .dropdown-split > button:last-of-type{border-start-start-radius:0;border-end-start-radius:0;border-inline-start:0}
+    .dropdown-popup{
+      position:absolute;z-index:1;inset-block-start:calc(100% + var(--Spacing-2));inset-inline-start:0;
+      min-inline-size:128px;padding:var(--Spacing-2);border:1px solid var(--border);border-radius:var(--r3);
+      background:var(--modal);box-shadow:none
+    }
+    [data-position="br"] .dropdown-popup,[data-position="tr"] .dropdown-popup{inset-inline: auto 0}
+    [data-position="bottom"] .dropdown-popup,[data-position="top"] .dropdown-popup{inset-inline-start:50%;transform:translateX(-50%)}
+    :is([data-position="tl"],[data-position="top"],[data-position="tr"]) .dropdown-popup{inset-block: auto calc(100% + var(--Spacing-2))}
+    [data-choice] > .dropdown-trigger{width:100%;justify-content:space-between;color:var(--foreground)}
+    [data-floating] .dropdown-popup{min-inline-size:max(128px,100%);max-height: min(320px,50vh);overflow:auto;overscroll-behavior:contain}
+    [data-floating] .dropdown-popup[popover]{position:fixed;inset:auto;margin:0;min-inline-size:128px;box-sizing:border-box}
+    .dropdown-popup[hidden]{display:none}
+    .dropdown-popup{color:var(--foreground);font:500 14px/1.6 var(--font-sans,system-ui,sans-serif)}
+    .dropdown-popup :is(button,[role=option]){font:inherit;color:inherit;cursor:pointer;
+      display:flex;align-items:center;gap:var(--Spacing-4);width:100%;min-block-size:30px;
+      padding:var(--Spacing-2) var(--Spacing-4);border:0;border-radius:var(--r2);background:transparent;
+      text-align:start;white-space:nowrap
+    }
+    .dropdown-popup [role=option]:is(:hover,[aria-selected=true]),.dropdown-popup button:hover:not(:disabled){background:var(--component)}
+    .dropdown-popup button:disabled{background:transparent;cursor:not-allowed;color:var(--foreground-disabled)}
+    .dropdown-popup button:focus-visible{outline:none;background:var(--component-hover)}
+    .dropdown-popup [aria-checked="true"]{background:var(--component)}
+    .dropdown-popup [role="menuitemradio"] svg{margin-inline-start:auto}
+    .dropdown-popup [aria-checked="false"] svg{visibility:hidden}
+    @media(max-width:340px){.dropdown-popup{min-inline-size:112px}}
+.flex-examples .flex-choice{display:flex;align-items:center;gap:var(--Spacing-4)}
+.flex-examples .flex-track{
+  display:flex;align-items:flex-start;gap:var(--Spacing-6);min-inline-size:0;min-block-size:96px;
+  padding:var(--Spacing-4);overflow:auto;background:var(--shell);
+  border:1px solid var(--border-subtle);border-radius:var(--r2)
+}
+.flex-examples .flex-track-align{min-block-size:128px}
+.flex-examples .flex-item{
+  display:grid;place-items:center;flex:none;min-inline-size:36px;min-block-size:36px;padding:var(--Spacing-4);
+  border-radius:var(--r1);background:var(--component);color:var(--foreground);font-size:var(--T1)
+}
+.flex-examples .flex-track-align .flex-item:nth-child(2){min-block-size:56px}
+.flex-examples .flex-wrap-preview{position:relative;max-inline-size:320px}
+.flex-examples .flex-track-wrap{flex-wrap:wrap;gap:var(--Spacing-4)}
+.flex-examples .flex-track-wrap .flex-item{min-inline-size:48px;min-block-size:32px;border-radius:var(--full)}
+.flex-examples .flex-track-wrap:focus-visible{outline:2px solid var(--info);outline-offset:3px}
+.flex-examples .flex-wrap-preview::before,.flex-examples .flex-wrap-preview::after{
+  content:'';display:none;position:absolute;z-index:1;inset-block-start:1px;
+  block-size:calc(32px + 2 * var(--Spacing-4));inline-size:var(--Spacing-9);pointer-events:none;
+  --fade-color:color-mix(in srgb,var(--shell) 92%,transparent)
+}
+.flex-examples .flex-wrap-preview[data-overflow-start]::before{
+  display:block;inset-inline-start:1px;border-start-start-radius:var(--r2);
+  background:linear-gradient(to left,transparent,var(--fade-color))
+}
+.flex-examples .flex-wrap-preview[data-overflow-end]::after{
+  display:block;inset-inline-end:1px;border-start-end-radius:var(--r2);
+  background:linear-gradient(to right,transparent,var(--fade-color))
+}
+.flex-examples .flex-composition{
+  display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:var(--Spacing-7);
+  padding:var(--Spacing-7);border:1px solid var(--border-subtle);border-radius:var(--r2)
+}
+.flex-examples .flex-composition-content{display:flex;flex-direction:column;gap:var(--Spacing-3)}
+.flex-examples .flex-composition-content h3,.flex-examples .flex-composition-content p{margin:0}
+.flex-examples .flex-composition-content h3{font-size:var(--T3);font-weight:600}
+.flex-examples .flex-composition-content p{color:var(--foreground-secondary);font-size:var(--T1)}
+.flex-examples .flex-composition-tags{display:flex;flex-wrap:wrap;gap:var(--Spacing-4)}
+.flex-examples .flex-composition-tags span{
+  border-radius:var(--full);padding:var(--Spacing-2) var(--Spacing-6);background:var(--component);font-size:var(--T0)
+}
+@container flex-examples (max-width:520px){
+  .flex-examples .sample-stage{padding:var(--Spacing-7)}
+}
+</style></head><body><main class="demo"><form id="preview-flex" class="flex-examples example-cards" aria-label="弹性布局预览">
+  <section class="sample flex-usage" id="catalog-flex-usage" aria-labelledby="catalog-flex-usage-heading">
+    <h2 id="catalog-flex-usage-heading">何时使用</h2>
+    <ul class="sample-description">
+      <li>为同一组元素设置间距，并在容器变窄时控制换行。</li>
+      <li>沿水平或垂直方向排列内容，分别设置两轴的对齐方式。</li>
+    </ul>
+    <h3>与 Space 的区别</h3>
+    <p class="sample-description">Space 适合给一组内容统一间距。Flex 直接排列容器的子元素，还可以控制对齐与剩余空间的分配。</p>
+  </section>
+  <div class="flex-toolbar"><button type="reset" class="flex-reset">重置</button></div>
+  <section class="sample" id="catalog-flex-direction" aria-labelledby="catalog-flex-direction-heading">
+  <h2 id="catalog-flex-direction-heading">基本布局</h2>
+  <p class="sample-description">切换主轴方向，观察同一组元素横排和竖排的效果。</p>
+  <div class="sample-card">
+    <div class="sample-stage">
+    <div class="flex-controls">
+      
+      <div class="flex-choice">方向<div class="dropdown-example-menu" id="flex-direction" data-choice data-floating data-value="row" data-flex-property="flex-direction" data-dropdown="click" data-position="bl">
+    <button type="button" class="dropdown-trigger " id="flex-direction-trigger" aria-haspopup="menu" aria-expanded="false" aria-controls="flex-direction-menu" aria-label="方向"><span id="flex-direction-value" data-dropdown-value-label>水平</span><!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M11.9999 13.1714L16.9497 8.22168L18.3639 9.63589L11.9999 15.9999L5.63599 9.63589L7.0502 8.22168L11.9999 13.1714Z" /></svg></button>
+    <div class="dropdown-popup " id="flex-direction-menu" role="menu" aria-labelledby="flex-direction-trigger" hidden><button type="button" role="menuitemradio" tabindex="-1" aria-checked="true" value="row"><span>水平</span><!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M9.9997 15.1709L19.1921 5.97852L20.6063 7.39273L9.9997 17.9993L3.63574 11.6354L5.04996 10.2212L9.9997 15.1709Z" /></svg></button>
+      <button type="button" role="menuitemradio" tabindex="-1" aria-checked="false" value="column"><span>垂直</span><!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M9.9997 15.1709L19.1921 5.97852L20.6063 7.39273L9.9997 17.9993L3.63574 11.6354L5.04996 10.2212L9.9997 15.1709Z" /></svg></button></div>
+  </div></div>
+    </div>
+    <div class="flex-track" data-flex-track>
+      <span class="flex-item">1</span>
+      <span class="flex-item">2</span>
+      <span class="flex-item">3</span>
+    </div></div>
+    <div class="sample-code">
+      <pre><code>&lt;div class="flex-controls"&gt;
+  
+  &lt;div class="flex-choice"&gt;方向&lt;div class="dropdown-example-menu" id="flex-direction" data-choice data-floating data-value="row" data-flex-property="flex-direction" data-dropdown="click" data-position="bl"&gt;
+&lt;button type="button" class="dropdown-trigger " id="flex-direction-trigger" aria-haspopup="menu" aria-expanded="false" aria-controls="flex-direction-menu" aria-label="方向"&gt;&lt;span id="flex-direction-value" data-dropdown-value-label&gt;水平&lt;/span&gt;&lt;!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 --&gt;
+&lt;svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"&gt;&lt;path d="M11.9999 13.1714L16.9497 8.22168L18.3639 9.63589L11.9999 15.9999L5.63599 9.63589L7.0502 8.22168L11.9999 13.1714Z" /&gt;&lt;/svg&gt;&lt;/button&gt;
+&lt;div class="dropdown-popup " id="flex-direction-menu" role="menu" aria-labelledby="flex-direction-trigger" hidden&gt;&lt;button type="button" role="menuitemradio" tabindex="-1" aria-checked="true" value="row"&gt;&lt;span&gt;水平&lt;/span&gt;&lt;!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 --&gt;
+&lt;svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"&gt;&lt;path d="M9.9997 15.1709L19.1921 5.97852L20.6063 7.39273L9.9997 17.9993L3.63574 11.6354L5.04996 10.2212L9.9997 15.1709Z" /&gt;&lt;/svg&gt;&lt;/button&gt;
+  &lt;button type="button" role="menuitemradio" tabindex="-1" aria-checked="false" value="column"&gt;&lt;span&gt;垂直&lt;/span&gt;&lt;!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 --&gt;
+&lt;svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"&gt;&lt;path d="M9.9997 15.1709L19.1921 5.97852L20.6063 7.39273L9.9997 17.9993L3.63574 11.6354L5.04996 10.2212L9.9997 15.1709Z" /&gt;&lt;/svg&gt;&lt;/button&gt;&lt;/div&gt;
+  &lt;/div&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;div class="flex-track" data-flex-track&gt;
+  &lt;span class="flex-item"&gt;1&lt;/span&gt;
+  &lt;span class="flex-item"&gt;2&lt;/span&gt;
+  &lt;span class="flex-item"&gt;3&lt;/span&gt;
+&lt;/div&gt;</code></pre>
+      <button type="button" class="sample-copy" data-copy-example-code aria-label="复制基本布局代码" title="复制基本布局代码"><!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M6.9998 6V3C6.9998 2.44772 7.44752 2 7.9998 2H19.9998C20.5521 2 20.9998 2.44772 20.9998 3V17C20.9998 17.5523 20.5521 18 19.9998 18H16.9998V20.9991C16.9998 21.5519 16.5499 22 15.993 22H4.00666C3.45059 22 3 21.5554 3 20.9991L3.0026 7.00087C3.0027 6.44811 3.45264 6 4.00942 6H6.9998ZM5.00242 8L5.00019 20H14.9998V8H5.00242ZM8.9998 6H16.9998V16H18.9998V4H8.9998V6Z" /></svg><span hidden>已复制</span></button>
+      <button type="button" class="sample-full" data-full-example-code aria-label="在新标签页查看基本布局完整代码">完整代码 ↗</button>
+      <details>
+        <summary><span class="open-code">查看代码</span><span class="close-code">收起代码</span><!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M11.9999 13.1714L16.9497 8.22168L18.3639 9.63589L11.9999 15.9999L5.63599 9.63589L7.0502 8.22168L11.9999 13.1714Z" /></svg></summary>
+      </details>
+    </div>
+  </div>
+</section>
+<section class="sample" id="catalog-flex-align" aria-labelledby="catalog-flex-align-heading">
+  <h2 id="catalog-flex-align-heading">对齐方式</h2>
+  <p class="sample-description">分别调整主轴分布与交叉轴对齐。</p>
+  <div class="sample-card">
+    <div class="sample-stage">
+    <div class="flex-controls">
+      
+      <div class="flex-choice">主轴对齐<div class="dropdown-example-menu" id="flex-justify-content" data-choice data-floating data-value="flex-start" data-flex-property="justify-content" data-dropdown="click" data-position="bl">
+    <button type="button" class="dropdown-trigger " id="flex-justify-content-trigger" aria-haspopup="menu" aria-expanded="false" aria-controls="flex-justify-content-menu" aria-label="主轴对齐"><span id="flex-justify-content-value" data-dropdown-value-label>起点</span><!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M11.9999 13.1714L16.9497 8.22168L18.3639 9.63589L11.9999 15.9999L5.63599 9.63589L7.0502 8.22168L11.9999 13.1714Z" /></svg></button>
+    <div class="dropdown-popup " id="flex-justify-content-menu" role="menu" aria-labelledby="flex-justify-content-trigger" hidden><button type="button" role="menuitemradio" tabindex="-1" aria-checked="true" value="flex-start"><span>起点</span><!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M9.9997 15.1709L19.1921 5.97852L20.6063 7.39273L9.9997 17.9993L3.63574 11.6354L5.04996 10.2212L9.9997 15.1709Z" /></svg></button>
+      <button type="button" role="menuitemradio" tabindex="-1" aria-checked="false" value="center"><span>居中</span><!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M9.9997 15.1709L19.1921 5.97852L20.6063 7.39273L9.9997 17.9993L3.63574 11.6354L5.04996 10.2212L9.9997 15.1709Z" /></svg></button>
+      <button type="button" role="menuitemradio" tabindex="-1" aria-checked="false" value="flex-end"><span>终点</span><!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M9.9997 15.1709L19.1921 5.97852L20.6063 7.39273L9.9997 17.9993L3.63574 11.6354L5.04996 10.2212L9.9997 15.1709Z" /></svg></button>
+      <button type="button" role="menuitemradio" tabindex="-1" aria-checked="false" value="space-between"><span>两端对齐</span><!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M9.9997 15.1709L19.1921 5.97852L20.6063 7.39273L9.9997 17.9993L3.63574 11.6354L5.04996 10.2212L9.9997 15.1709Z" /></svg></button>
+      <button type="button" role="menuitemradio" tabindex="-1" aria-checked="false" value="space-around"><span>两侧留白</span><!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M9.9997 15.1709L19.1921 5.97852L20.6063 7.39273L9.9997 17.9993L3.63574 11.6354L5.04996 10.2212L9.9997 15.1709Z" /></svg></button>
+      <button type="button" role="menuitemradio" tabindex="-1" aria-checked="false" value="space-evenly"><span>均匀分布</span><!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M9.9997 15.1709L19.1921 5.97852L20.6063 7.39273L9.9997 17.9993L3.63574 11.6354L5.04996 10.2212L9.9997 15.1709Z" /></svg></button></div>
+  </div></div>
+      <div class="flex-choice">交叉轴对齐<div class="dropdown-example-menu" id="flex-align-items" data-choice data-floating data-value="flex-start" data-flex-property="align-items" data-dropdown="click" data-position="bl">
+    <button type="button" class="dropdown-trigger " id="flex-align-items-trigger" aria-haspopup="menu" aria-expanded="false" aria-controls="flex-align-items-menu" aria-label="交叉轴对齐"><span id="flex-align-items-value" data-dropdown-value-label>起点</span><!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M11.9999 13.1714L16.9497 8.22168L18.3639 9.63589L11.9999 15.9999L5.63599 9.63589L7.0502 8.22168L11.9999 13.1714Z" /></svg></button>
+    <div class="dropdown-popup " id="flex-align-items-menu" role="menu" aria-labelledby="flex-align-items-trigger" hidden><button type="button" role="menuitemradio" tabindex="-1" aria-checked="true" value="flex-start"><span>起点</span><!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M9.9997 15.1709L19.1921 5.97852L20.6063 7.39273L9.9997 17.9993L3.63574 11.6354L5.04996 10.2212L9.9997 15.1709Z" /></svg></button>
+      <button type="button" role="menuitemradio" tabindex="-1" aria-checked="false" value="center"><span>居中</span><!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M9.9997 15.1709L19.1921 5.97852L20.6063 7.39273L9.9997 17.9993L3.63574 11.6354L5.04996 10.2212L9.9997 15.1709Z" /></svg></button>
+      <button type="button" role="menuitemradio" tabindex="-1" aria-checked="false" value="flex-end"><span>终点</span><!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M9.9997 15.1709L19.1921 5.97852L20.6063 7.39273L9.9997 17.9993L3.63574 11.6354L5.04996 10.2212L9.9997 15.1709Z" /></svg></button>
+      <button type="button" role="menuitemradio" tabindex="-1" aria-checked="false" value="stretch"><span>拉伸</span><!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M9.9997 15.1709L19.1921 5.97852L20.6063 7.39273L9.9997 17.9993L3.63574 11.6354L5.04996 10.2212L9.9997 15.1709Z" /></svg></button></div>
+  </div></div>
+    </div>
+    <div class="flex-track flex-track-align" data-flex-track>
+      <span class="flex-item">1</span>
+      <span class="flex-item">2</span>
+      <span class="flex-item">3</span>
+    </div></div>
+    <div class="sample-code">
+      <pre><code>&lt;div class="flex-controls"&gt;
+  
+  &lt;div class="flex-choice"&gt;主轴对齐&lt;div class="dropdown-example-menu" id="flex-justify-content" data-choice data-floating data-value="flex-start" data-flex-property="justify-content" data-dropdown="click" data-position="bl"&gt;
+&lt;button type="button" class="dropdown-trigger " id="flex-justify-content-trigger" aria-haspopup="menu" aria-expanded="false" aria-controls="flex-justify-content-menu" aria-label="主轴对齐"&gt;&lt;span id="flex-justify-content-value" data-dropdown-value-label&gt;起点&lt;/span&gt;&lt;!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 --&gt;
+&lt;svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"&gt;&lt;path d="M11.9999 13.1714L16.9497 8.22168L18.3639 9.63589L11.9999 15.9999L5.63599 9.63589L7.0502 8.22168L11.9999 13.1714Z" /&gt;&lt;/svg&gt;&lt;/button&gt;
+&lt;div class="dropdown-popup " id="flex-justify-content-menu" role="menu" aria-labelledby="flex-justify-content-trigger" hidden&gt;&lt;button type="button" role="menuitemradio" tabindex="-1" aria-checked="true" value="flex-start"&gt;&lt;span&gt;起点&lt;/span&gt;&lt;!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 --&gt;
+&lt;svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"&gt;&lt;path d="M9.9997 15.1709L19.1921 5.97852L20.6063 7.39273L9.9997 17.9993L3.63574 11.6354L5.04996 10.2212L9.9997 15.1709Z" /&gt;&lt;/svg&gt;&lt;/button&gt;
+  &lt;button type="button" role="menuitemradio" tabindex="-1" aria-checked="false" value="center"&gt;&lt;span&gt;居中&lt;/span&gt;&lt;!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 --&gt;
+&lt;svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"&gt;&lt;path d="M9.9997 15.1709L19.1921 5.97852L20.6063 7.39273L9.9997 17.9993L3.63574 11.6354L5.04996 10.2212L9.9997 15.1709Z" /&gt;&lt;/svg&gt;&lt;/button&gt;
+  &lt;button type="button" role="menuitemradio" tabindex="-1" aria-checked="false" value="flex-end"&gt;&lt;span&gt;终点&lt;/span&gt;&lt;!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 --&gt;
+&lt;svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"&gt;&lt;path d="M9.9997 15.1709L19.1921 5.97852L20.6063 7.39273L9.9997 17.9993L3.63574 11.6354L5.04996 10.2212L9.9997 15.1709Z" /&gt;&lt;/svg&gt;&lt;/button&gt;
+  &lt;button type="button" role="menuitemradio" tabindex="-1" aria-checked="false" value="space-between"&gt;&lt;span&gt;两端对齐&lt;/span&gt;&lt;!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 --&gt;
+&lt;svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"&gt;&lt;path d="M9.9997 15.1709L19.1921 5.97852L20.6063 7.39273L9.9997 17.9993L3.63574 11.6354L5.04996 10.2212L9.9997 15.1709Z" /&gt;&lt;/svg&gt;&lt;/button&gt;
+  &lt;button type="button" role="menuitemradio" tabindex="-1" aria-checked="false" value="space-around"&gt;&lt;span&gt;两侧留白&lt;/span&gt;&lt;!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 --&gt;
+&lt;svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"&gt;&lt;path d="M9.9997 15.1709L19.1921 5.97852L20.6063 7.39273L9.9997 17.9993L3.63574 11.6354L5.04996 10.2212L9.9997 15.1709Z" /&gt;&lt;/svg&gt;&lt;/button&gt;
+  &lt;button type="button" role="menuitemradio" tabindex="-1" aria-checked="false" value="space-evenly"&gt;&lt;span&gt;均匀分布&lt;/span&gt;&lt;!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 --&gt;
+&lt;svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"&gt;&lt;path d="M9.9997 15.1709L19.1921 5.97852L20.6063 7.39273L9.9997 17.9993L3.63574 11.6354L5.04996 10.2212L9.9997 15.1709Z" /&gt;&lt;/svg&gt;&lt;/button&gt;&lt;/div&gt;
+  &lt;/div&gt;&lt;/div&gt;
+  &lt;div class="flex-choice"&gt;交叉轴对齐&lt;div class="dropdown-example-menu" id="flex-align-items" data-choice data-floating data-value="flex-start" data-flex-property="align-items" data-dropdown="click" data-position="bl"&gt;
+&lt;button type="button" class="dropdown-trigger " id="flex-align-items-trigger" aria-haspopup="menu" aria-expanded="false" aria-controls="flex-align-items-menu" aria-label="交叉轴对齐"&gt;&lt;span id="flex-align-items-value" data-dropdown-value-label&gt;起点&lt;/span&gt;&lt;!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 --&gt;
+&lt;svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"&gt;&lt;path d="M11.9999 13.1714L16.9497 8.22168L18.3639 9.63589L11.9999 15.9999L5.63599 9.63589L7.0502 8.22168L11.9999 13.1714Z" /&gt;&lt;/svg&gt;&lt;/button&gt;
+&lt;div class="dropdown-popup " id="flex-align-items-menu" role="menu" aria-labelledby="flex-align-items-trigger" hidden&gt;&lt;button type="button" role="menuitemradio" tabindex="-1" aria-checked="true" value="flex-start"&gt;&lt;span&gt;起点&lt;/span&gt;&lt;!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 --&gt;
+&lt;svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"&gt;&lt;path d="M9.9997 15.1709L19.1921 5.97852L20.6063 7.39273L9.9997 17.9993L3.63574 11.6354L5.04996 10.2212L9.9997 15.1709Z" /&gt;&lt;/svg&gt;&lt;/button&gt;
+  &lt;button type="button" role="menuitemradio" tabindex="-1" aria-checked="false" value="center"&gt;&lt;span&gt;居中&lt;/span&gt;&lt;!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 --&gt;
+&lt;svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"&gt;&lt;path d="M9.9997 15.1709L19.1921 5.97852L20.6063 7.39273L9.9997 17.9993L3.63574 11.6354L5.04996 10.2212L9.9997 15.1709Z" /&gt;&lt;/svg&gt;&lt;/button&gt;
+  &lt;button type="button" role="menuitemradio" tabindex="-1" aria-checked="false" value="flex-end"&gt;&lt;span&gt;终点&lt;/span&gt;&lt;!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 --&gt;
+&lt;svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"&gt;&lt;path d="M9.9997 15.1709L19.1921 5.97852L20.6063 7.39273L9.9997 17.9993L3.63574 11.6354L5.04996 10.2212L9.9997 15.1709Z" /&gt;&lt;/svg&gt;&lt;/button&gt;
+  &lt;button type="button" role="menuitemradio" tabindex="-1" aria-checked="false" value="stretch"&gt;&lt;span&gt;拉伸&lt;/span&gt;&lt;!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 --&gt;
+&lt;svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"&gt;&lt;path d="M9.9997 15.1709L19.1921 5.97852L20.6063 7.39273L9.9997 17.9993L3.63574 11.6354L5.04996 10.2212L9.9997 15.1709Z" /&gt;&lt;/svg&gt;&lt;/button&gt;&lt;/div&gt;
+  &lt;/div&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;div class="flex-track flex-track-align" data-flex-track&gt;
+  &lt;span class="flex-item"&gt;1&lt;/span&gt;
+  &lt;span class="flex-item"&gt;2&lt;/span&gt;
+  &lt;span class="flex-item"&gt;3&lt;/span&gt;
+&lt;/div&gt;</code></pre>
+      <button type="button" class="sample-copy" data-copy-example-code aria-label="复制对齐方式代码" title="复制对齐方式代码"><!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M6.9998 6V3C6.9998 2.44772 7.44752 2 7.9998 2H19.9998C20.5521 2 20.9998 2.44772 20.9998 3V17C20.9998 17.5523 20.5521 18 19.9998 18H16.9998V20.9991C16.9998 21.5519 16.5499 22 15.993 22H4.00666C3.45059 22 3 21.5554 3 20.9991L3.0026 7.00087C3.0027 6.44811 3.45264 6 4.00942 6H6.9998ZM5.00242 8L5.00019 20H14.9998V8H5.00242ZM8.9998 6H16.9998V16H18.9998V4H8.9998V6Z" /></svg><span hidden>已复制</span></button>
+      <button type="button" class="sample-full" data-full-example-code aria-label="在新标签页查看对齐方式完整代码">完整代码 ↗</button>
+      <details>
+        <summary><span class="open-code">查看代码</span><span class="close-code">收起代码</span><!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M11.9999 13.1714L16.9497 8.22168L18.3639 9.63589L11.9999 15.9999L5.63599 9.63589L7.0502 8.22168L11.9999 13.1714Z" /></svg></summary>
+      </details>
+    </div>
+  </div>
+</section>
+<section class="sample" id="catalog-flex-gap" aria-labelledby="catalog-flex-gap-heading">
+  <h2 id="catalog-flex-gap-heading">设置间隙</h2>
+  <p class="sample-description">拖动滑块，在设计基础的间距档位间切换。</p>
+  <div class="sample-card">
+    <div class="sample-stage">
+    <div class="flex-controls">
+      
+      <label for="flex-gap">间距</label>
+      <input type="range" id="flex-gap" min="0" max="10" step="1" value="5"
+        list="flex-gap-stops" aria-valuetext="12px" data-flex-gap>
+      <datalist id="flex-gap-stops">
+        <option value="0" label="2px" data-spacing-token="--Spacing"></option>
+        <option value="1" label="4px" data-spacing-token="--Spacing-2"></option>
+        <option value="2" label="6px" data-spacing-token="--Spacing-3"></option>
+        <option value="3" label="8px" data-spacing-token="--Spacing-4"></option>
+        <option value="4" label="10px" data-spacing-token="--Spacing-5"></option>
+        <option value="5" label="12px" data-spacing-token="--Spacing-6"></option>
+        <option value="6" label="18px" data-spacing-token="--Spacing-7"></option>
+        <option value="7" label="22px" data-spacing-token="--Spacing-8"></option>
+        <option value="8" label="26px" data-spacing-token="--Spacing-9"></option>
+        <option value="9" label="32px" data-spacing-token="--Spacing-10"></option>
+        <option value="10" label="40px" data-spacing-token="--Spacing-11"></option>
+      </datalist>
+      <output for="flex-gap" data-flex-gap-value>12px</output>
+    </div>
+    <div class="flex-track" data-flex-track>
+      <span class="flex-item">1</span>
+      <span class="flex-item">2</span>
+      <span class="flex-item">3</span>
+    </div></div>
+    <div class="sample-code">
+      <pre><code>&lt;div class="flex-controls"&gt;
+  
+  &lt;label for="flex-gap"&gt;间距&lt;/label&gt;
+  &lt;input type="range" id="flex-gap" min="0" max="10" step="1" value="5"
+    list="flex-gap-stops" aria-valuetext="12px" data-flex-gap&gt;
+  &lt;datalist id="flex-gap-stops"&gt;
+    &lt;option value="0" label="2px" data-spacing-token="--Spacing"&gt;&lt;/option&gt;
+    &lt;option value="1" label="4px" data-spacing-token="--Spacing-2"&gt;&lt;/option&gt;
+    &lt;option value="2" label="6px" data-spacing-token="--Spacing-3"&gt;&lt;/option&gt;
+    &lt;option value="3" label="8px" data-spacing-token="--Spacing-4"&gt;&lt;/option&gt;
+    &lt;option value="4" label="10px" data-spacing-token="--Spacing-5"&gt;&lt;/option&gt;
+    &lt;option value="5" label="12px" data-spacing-token="--Spacing-6"&gt;&lt;/option&gt;
+    &lt;option value="6" label="18px" data-spacing-token="--Spacing-7"&gt;&lt;/option&gt;
+    &lt;option value="7" label="22px" data-spacing-token="--Spacing-8"&gt;&lt;/option&gt;
+    &lt;option value="8" label="26px" data-spacing-token="--Spacing-9"&gt;&lt;/option&gt;
+    &lt;option value="9" label="32px" data-spacing-token="--Spacing-10"&gt;&lt;/option&gt;
+    &lt;option value="10" label="40px" data-spacing-token="--Spacing-11"&gt;&lt;/option&gt;
+  &lt;/datalist&gt;
+  &lt;output for="flex-gap" data-flex-gap-value&gt;12px&lt;/output&gt;
+&lt;/div&gt;
+&lt;div class="flex-track" data-flex-track&gt;
+  &lt;span class="flex-item"&gt;1&lt;/span&gt;
+  &lt;span class="flex-item"&gt;2&lt;/span&gt;
+  &lt;span class="flex-item"&gt;3&lt;/span&gt;
+&lt;/div&gt;</code></pre>
+      <button type="button" class="sample-copy" data-copy-example-code aria-label="复制设置间隙代码" title="复制设置间隙代码"><!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M6.9998 6V3C6.9998 2.44772 7.44752 2 7.9998 2H19.9998C20.5521 2 20.9998 2.44772 20.9998 3V17C20.9998 17.5523 20.5521 18 19.9998 18H16.9998V20.9991C16.9998 21.5519 16.5499 22 15.993 22H4.00666C3.45059 22 3 21.5554 3 20.9991L3.0026 7.00087C3.0027 6.44811 3.45264 6 4.00942 6H6.9998ZM5.00242 8L5.00019 20H14.9998V8H5.00242ZM8.9998 6H16.9998V16H18.9998V4H8.9998V6Z" /></svg><span hidden>已复制</span></button>
+      <button type="button" class="sample-full" data-full-example-code aria-label="在新标签页查看设置间隙完整代码">完整代码 ↗</button>
+      <details>
+        <summary><span class="open-code">查看代码</span><span class="close-code">收起代码</span><!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M11.9999 13.1714L16.9497 8.22168L18.3639 9.63589L11.9999 15.9999L5.63599 9.63589L7.0502 8.22168L11.9999 13.1714Z" /></svg></summary>
+      </details>
+    </div>
+  </div>
+</section>
+<section class="sample" id="catalog-flex-wrap" aria-labelledby="catalog-flex-wrap-heading">
+  <h2 id="catalog-flex-wrap-heading">自动换行</h2>
+  <p class="sample-description">对比可用宽度不足时的换行与单行排列。</p>
+  <div class="sample-card">
+    <div class="sample-stage">
+    <div class="flex-controls">
+      
+      <div class="flex-choice">换行<div class="dropdown-example-menu" id="flex-wrap" data-choice data-floating data-value="wrap" data-flex-property="flex-wrap" data-dropdown="click" data-position="bl">
+    <button type="button" class="dropdown-trigger " id="flex-wrap-trigger" aria-haspopup="menu" aria-expanded="false" aria-controls="flex-wrap-menu" aria-label="换行"><span id="flex-wrap-value" data-dropdown-value-label>自动换行</span><!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M11.9999 13.1714L16.9497 8.22168L18.3639 9.63589L11.9999 15.9999L5.63599 9.63589L7.0502 8.22168L11.9999 13.1714Z" /></svg></button>
+    <div class="dropdown-popup " id="flex-wrap-menu" role="menu" aria-labelledby="flex-wrap-trigger" hidden><button type="button" role="menuitemradio" tabindex="-1" aria-checked="true" value="wrap"><span>自动换行</span><!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M9.9997 15.1709L19.1921 5.97852L20.6063 7.39273L9.9997 17.9993L3.63574 11.6354L5.04996 10.2212L9.9997 15.1709Z" /></svg></button>
+      <button type="button" role="menuitemradio" tabindex="-1" aria-checked="false" value="nowrap"><span>保持单行</span><!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M9.9997 15.1709L19.1921 5.97852L20.6063 7.39273L9.9997 17.9993L3.63574 11.6354L5.04996 10.2212L9.9997 15.1709Z" /></svg></button></div>
+  </div></div>
+    </div>
+    <div class="flex-wrap-preview"><div class="flex-track flex-track-wrap" data-flex-track data-flex-overflow-track role="region" aria-label="换行排布预览">
+      <span class="flex-item">1</span>
+      <span class="flex-item">2</span>
+      <span class="flex-item">3</span>
+      <span class="flex-item">4</span>
+      <span class="flex-item">5</span>
+      <span class="flex-item">6</span>
+      <span class="flex-item">7</span>
+      <span class="flex-item">8</span>
+    </div></div></div>
+    <div class="sample-code">
+      <pre><code>&lt;div class="flex-controls"&gt;
+  
+  &lt;div class="flex-choice"&gt;换行&lt;div class="dropdown-example-menu" id="flex-wrap" data-choice data-floating data-value="wrap" data-flex-property="flex-wrap" data-dropdown="click" data-position="bl"&gt;
+&lt;button type="button" class="dropdown-trigger " id="flex-wrap-trigger" aria-haspopup="menu" aria-expanded="false" aria-controls="flex-wrap-menu" aria-label="换行"&gt;&lt;span id="flex-wrap-value" data-dropdown-value-label&gt;自动换行&lt;/span&gt;&lt;!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 --&gt;
+&lt;svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"&gt;&lt;path d="M11.9999 13.1714L16.9497 8.22168L18.3639 9.63589L11.9999 15.9999L5.63599 9.63589L7.0502 8.22168L11.9999 13.1714Z" /&gt;&lt;/svg&gt;&lt;/button&gt;
+&lt;div class="dropdown-popup " id="flex-wrap-menu" role="menu" aria-labelledby="flex-wrap-trigger" hidden&gt;&lt;button type="button" role="menuitemradio" tabindex="-1" aria-checked="true" value="wrap"&gt;&lt;span&gt;自动换行&lt;/span&gt;&lt;!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 --&gt;
+&lt;svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"&gt;&lt;path d="M9.9997 15.1709L19.1921 5.97852L20.6063 7.39273L9.9997 17.9993L3.63574 11.6354L5.04996 10.2212L9.9997 15.1709Z" /&gt;&lt;/svg&gt;&lt;/button&gt;
+  &lt;button type="button" role="menuitemradio" tabindex="-1" aria-checked="false" value="nowrap"&gt;&lt;span&gt;保持单行&lt;/span&gt;&lt;!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 --&gt;
+&lt;svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"&gt;&lt;path d="M9.9997 15.1709L19.1921 5.97852L20.6063 7.39273L9.9997 17.9993L3.63574 11.6354L5.04996 10.2212L9.9997 15.1709Z" /&gt;&lt;/svg&gt;&lt;/button&gt;&lt;/div&gt;
+  &lt;/div&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;div class="flex-wrap-preview"&gt;&lt;div class="flex-track flex-track-wrap" data-flex-track data-flex-overflow-track role="region" aria-label="换行排布预览"&gt;
+  &lt;span class="flex-item"&gt;1&lt;/span&gt;
+  &lt;span class="flex-item"&gt;2&lt;/span&gt;
+  &lt;span class="flex-item"&gt;3&lt;/span&gt;
+  &lt;span class="flex-item"&gt;4&lt;/span&gt;
+  &lt;span class="flex-item"&gt;5&lt;/span&gt;
+  &lt;span class="flex-item"&gt;6&lt;/span&gt;
+  &lt;span class="flex-item"&gt;7&lt;/span&gt;
+  &lt;span class="flex-item"&gt;8&lt;/span&gt;
+&lt;/div&gt;&lt;/div&gt;</code></pre>
+      <button type="button" class="sample-copy" data-copy-example-code aria-label="复制自动换行代码" title="复制自动换行代码"><!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M6.9998 6V3C6.9998 2.44772 7.44752 2 7.9998 2H19.9998C20.5521 2 20.9998 2.44772 20.9998 3V17C20.9998 17.5523 20.5521 18 19.9998 18H16.9998V20.9991C16.9998 21.5519 16.5499 22 15.993 22H4.00666C3.45059 22 3 21.5554 3 20.9991L3.0026 7.00087C3.0027 6.44811 3.45264 6 4.00942 6H6.9998ZM5.00242 8L5.00019 20H14.9998V8H5.00242ZM8.9998 6H16.9998V16H18.9998V4H8.9998V6Z" /></svg><span hidden>已复制</span></button>
+      <button type="button" class="sample-full" data-full-example-code aria-label="在新标签页查看自动换行完整代码">完整代码 ↗</button>
+      <details>
+        <summary><span class="open-code">查看代码</span><span class="close-code">收起代码</span><!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M11.9999 13.1714L16.9497 8.22168L18.3639 9.63589L11.9999 15.9999L5.63599 9.63589L7.0502 8.22168L11.9999 13.1714Z" /></svg></summary>
+      </details>
+    </div>
+  </div>
+</section>
+<section class="sample" id="catalog-flex-composition" aria-labelledby="catalog-flex-composition-heading">
+  <h2 id="catalog-flex-composition-heading">组合使用</h2>
+  <p class="sample-description">在横向布局中嵌套纵向信息和横向标签。</p>
+  <div class="sample-card">
+    <div class="sample-stage">
+    <div class="flex-composition">
+      <div class="flex-composition-content">
+        <h3>项目资料</h3>
+        <p>文档与设计资源</p>
+      </div>
+      <div class="flex-composition-tags">
+        <span>6 个文件</span><span>协作中</span>
+      </div>
+    </div></div>
+    <div class="sample-code">
+      <pre><code>&lt;div class="flex-composition"&gt;
+  &lt;div class="flex-composition-content"&gt;
+    &lt;h3&gt;项目资料&lt;/h3&gt;
+    &lt;p&gt;文档与设计资源&lt;/p&gt;
+  &lt;/div&gt;
+  &lt;div class="flex-composition-tags"&gt;
+    &lt;span&gt;6 个文件&lt;/span&gt;&lt;span&gt;协作中&lt;/span&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+      <button type="button" class="sample-copy" data-copy-example-code aria-label="复制组合使用代码" title="复制组合使用代码"><!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M6.9998 6V3C6.9998 2.44772 7.44752 2 7.9998 2H19.9998C20.5521 2 20.9998 2.44772 20.9998 3V17C20.9998 17.5523 20.5521 18 19.9998 18H16.9998V20.9991C16.9998 21.5519 16.5499 22 15.993 22H4.00666C3.45059 22 3 21.5554 3 20.9991L3.0026 7.00087C3.0027 6.44811 3.45264 6 4.00942 6H6.9998ZM5.00242 8L5.00019 20H14.9998V8H5.00242ZM8.9998 6H16.9998V16H18.9998V4H8.9998V6Z" /></svg><span hidden>已复制</span></button>
+      <button type="button" class="sample-full" data-full-example-code aria-label="在新标签页查看组合使用完整代码">完整代码 ↗</button>
+      <details>
+        <summary><span class="open-code">查看代码</span><span class="close-code">收起代码</span><!-- Remix Icon v4.9.1 | Copyright RemixIcon.com | Remix Icon License 1.0 -->
+<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M11.9999 13.1714L16.9497 8.22168L18.3639 9.63589L11.9999 15.9999L5.63599 9.63589L7.0502 8.22168L11.9999 13.1714Z" /></svg></summary>
+      </details>
+    </div>
+  </div>
+</section>
+</form></main><script>document.documentElement.dataset.theme=new URLSearchParams(location.search).get('theme')==='dark'?'dark':'light';
+(function mountDropdownPreview(root, signal) {
+  const doc = root.ownerDocument ?? root;
+  const on = (target, type, handler) => target.addEventListener(type, handler, {signal});
+  let opened;
+  let tracking;
+  // Keep the actual menu in its component tree while escaping clipped preview cards.
+  function positionChoice({popup,trigger}) {
+    const bounds = trigger.getBoundingClientRect();
+    const viewport = trigger.ownerDocument.documentElement;
+    const below = viewport.clientHeight - bounds.bottom - 12;
+    const above = bounds.top - 12;
+    popup.style.minWidth = Math.max(128,bounds.width) + 'px';
+    popup.style.maxHeight = Math.min(320,Math.max(above,below)) + 'px';
+    const flip = below < popup.offsetHeight && above > below;
+    popup.style.left = Math.max(4,Math.min(bounds.left,viewport.clientWidth-popup.offsetWidth-4)) + 'px';
+    popup.style.top = (flip ? bounds.top-popup.offsetHeight-4 : bounds.bottom+4) + 'px';
+  }
+
+  let hoverTimer;
+
+  function closeMenu(restoreFocus = false) {
+    clearTimeout(hoverTimer);
+    if (!opened) return;
+    const {popup, trigger} = opened;
+    opened = undefined;
+    trigger.setAttribute('aria-expanded', 'false');
+    if (restoreFocus) trigger.focus();
+    tracking?.abort();
+    if (popup.hasAttribute('popover') && popup.isConnected) popup.hidePopover();
+    popup.hidden = true;
+  }
+
+  function openMenu(entry, focusIndex) {
+    clearTimeout(hoverTimer);
+    if (opened !== entry) closeMenu();
+    opened = entry;
+    const {host,popup} = entry;
+    popup.hidden = false;
+    if (host.hasAttribute('data-floating') && popup.showPopover) {
+      popup.popover = 'manual';
+      popup.showPopover();
+      const update = () => host.isConnected ? positionChoice(entry) : closeMenu();
+      update();
+      tracking?.abort();
+      tracking = new AbortController();
+      const view = host.ownerDocument.defaultView;
+      for (const type of ['resize','scroll']) view.addEventListener(type,update,{capture:true,signal:tracking.signal});
+    }
+    entry.trigger.setAttribute('aria-expanded', 'true');
+    if (focusIndex !== undefined) {
+      const item = entry.items.at(focusIndex);
+      item.focus({preventScroll:true});
+      if (popup.scrollHeight > popup.clientHeight) popup.scrollTop = item.offsetTop - popup.clientHeight/2;
+    }
+  }
+
+  for (const host of root.querySelectorAll('[data-dropdown]')) {
+    const trigger = host.querySelector('.dropdown-trigger');
+    const popup = host.querySelector('.dropdown-popup');
+    const items = [...popup.querySelectorAll('button:not(:disabled)')];
+    const entry = {host, trigger, popup, items};
+    const status = host.closest('.dropdown-demo')?.querySelector('.dropdown-status');
+    const mode = host.dataset.dropdown;
+    const primary = host.querySelector('[data-dropdown-primary]');
+    const placementTarget = host.dataset.dropdownSelects
+      ? doc.getElementById(host.dataset.dropdownSelects)?.closest('[data-dropdown]')
+      : null;
+
+    if (host.hasAttribute('data-choice')) {
+      const name = trigger.getAttribute('aria-label');
+      const initial = host.dataset.value;
+      host.setChoice = value => {
+        const item = items.find(option => option.value === value);
+        if (!item) return;
+        host.dataset.value = value;
+        const label = trigger.querySelector('[data-dropdown-value-label]');
+        if (label) label.textContent = item.querySelector('span').textContent;
+        for (const option of items) option.setAttribute('aria-checked', String(option === item));
+        trigger.setAttribute('aria-label', name + ' ' + item.querySelector('span').textContent);
+      };
+      host.setChoice(initial);
+      const form = host.closest('form');
+      if (form) on(form,'reset',()=>host.setChoice(initial));
+    }
+    on(trigger, 'click', event => {
+      if (mode === 'contextmenu' && event.detail > 0 && (event.pointerType || 'mouse') === 'mouse') return;
+      if (opened === entry) closeMenu();
+      else openMenu(entry, Math.max(0, items.findIndex(item => item.getAttribute('aria-checked') === 'true')));
+    });
+
+    if (mode === 'hover') {
+      on(host, 'pointerenter', event => {
+        if (event.pointerType !== 'touch') openMenu(entry);
+      });
+      on(host, 'pointerleave', () => {
+        if (opened !== entry) return;
+        hoverTimer = setTimeout(() => {
+          if (opened === entry && !popup.contains(doc.activeElement)) closeMenu();
+        }, 160);
+      });
+    }
+
+    if (mode === 'contextmenu') {
+      on(trigger, 'contextmenu', event => {
+        event.preventDefault();
+        openMenu(entry, 0);
+      });
+    }
+
+    on(host, 'keydown', event => {
+      if (event.key === 'Escape' && opened === entry) {
+        event.preventDefault();
+        closeMenu(true);
+      } else if (event.target === trigger && ['ArrowDown', 'ArrowUp'].includes(event.key)) {
+        event.preventDefault();
+        openMenu(entry, event.key === 'ArrowUp' ? -1 : 0);
+      } else if (popup.contains(event.target) && ['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) {
+        event.preventDefault();
+        const current = items.indexOf(doc.activeElement);
+        const next = {ArrowDown:(current + 1) % items.length, ArrowUp:(current - 1 + items.length) % items.length, Home:0, End:-1};
+        items.at(next[event.key]).focus();
+      }
+    });
+
+    // Safari does not always focus buttons on a pointer click.
+    on(popup,'mousedown',event=>event.preventDefault());
+    on(host, 'focusout', event => {
+      if (opened === entry && !host.contains(event.relatedTarget)) closeMenu();
+    });
+
+    for (const item of items) {
+      on(item, 'click', () => {
+        if (item.getAttribute('role') === 'menuitemradio') {
+          if (placementTarget) placementTarget.dataset.position = item.dataset.placementOption;
+          if (host.setChoice) host.setChoice(item.value);
+          else {
+            trigger.querySelector('[data-dropdown-value-label]').textContent = item.querySelector('span').textContent;
+            for (const option of items) option.setAttribute('aria-checked', String(option === item));
+          }
+          host.dispatchEvent(new CustomEvent('dropdown-change', {detail:item.value,bubbles:true}));
+        } else if (status) {
+          status.value = '已选择「' + item.textContent.trim() + '」';
+        }
+        closeMenu(true);
+      });
+    }
+    if (primary) on(primary, 'click', () => {
+      status.value = '已选择「' + primary.textContent.trim() + '」';
+    });
+  }
+
+  on(doc, 'pointerdown', event => {
+    if (opened && !opened.host.contains(event.target)) closeMenu();
+  });
+  signal?.addEventListener('abort', () => closeMenu(), {once:true});
+})(document,typeof env === "undefined" ? undefined : env.signal);
+function mountExampleCode(root, copyCode, signal) {
+  root.addEventListener('click', async event => {
+    const full = event.target.closest('[data-full-example-code]');
+    if (full) {
+      const source = full.closest('.sample-code').querySelector('pre code');
+      const url = URL.createObjectURL(new Blob([source.textContent], {type:'text/plain;charset=utf-8'}));
+      window.open(url, '_blank', 'noopener');
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+      return;
+    }
+    const button = event.target.closest('[data-copy-example-code]');
+    if (!button) return;
+
+    const panel = button.closest('.sample-code');
+    const source = panel.querySelector('pre code');
+    if (copyCode) {
+      await copyCode(source.textContent);
+      return;
+    }
+
+    const document = root.ownerDocument;
+    try {
+      await document.defaultView.navigator.clipboard.writeText(source.textContent);
+      if (signal?.aborted) return;
+      button.querySelector('span').hidden = false;
+    } catch {
+      if (signal?.aborted) return;
+      panel.querySelector('details').open = true;
+      const range = document.createRange();
+      range.selectNodeContents(source);
+      const selection = document.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+    }
+  }, {signal});
+}
+function mountFlexPreview(root, signal) {
+  function updateOverflow(track) {
+    const preview = track.parentElement;
+    const overflow = track.scrollWidth - track.clientWidth;
+    preview.toggleAttribute('data-overflow-start', track.scrollLeft > 1);
+    preview.toggleAttribute('data-overflow-end', overflow - track.scrollLeft > 1);
+    if (overflow > 1) track.tabIndex = 0;
+    else track.removeAttribute('tabindex');
+  }
+
+  function setGap(control, index) {
+    const sample = control.closest('.sample');
+    const step = control.list.options[index];
+    sample.querySelector('[data-flex-track]').style.gap = 'var(' + step.dataset.spacingToken + ')';
+    sample.querySelector('[data-flex-gap-value]').value = step.label;
+    control.setAttribute('aria-valuetext', step.label);
+  }
+
+  root.addEventListener('dropdown-change', event => {
+    const control = event.target;
+    const sample = control.closest('#preview-flex .sample');
+    if (!sample) return;
+
+    if (control.matches('[data-flex-property]')) {
+      const track = sample.querySelector('[data-flex-track]');
+      track.style.setProperty(control.dataset.flexProperty, event.detail);
+      if (track.hasAttribute('data-flex-overflow-track')) updateOverflow(track);
+    }
+  }, {signal});
+  root.addEventListener('input', event => {
+    const control = event.target;
+    if (control.matches('[data-flex-gap]')) setGap(control, control.valueAsNumber);
+  }, {signal});
+
+  root.addEventListener('scroll', event => {
+    if (event.target.matches?.('[data-flex-overflow-track]')) updateOverflow(event.target);
+  }, {capture:true,signal});
+
+  window.addEventListener('resize', () => {
+    const track = root.querySelector('[data-flex-overflow-track]');
+    if (track) updateOverflow(track);
+  }, {signal});
+
+  root.addEventListener('reset', event => {
+    const form = event.target;
+    if (form.id !== 'preview-flex') return;
+
+    for (const track of form.querySelectorAll('[data-flex-track]')) track.removeAttribute('style');
+    updateOverflow(form.querySelector('[data-flex-overflow-track]'));
+    const gap = form.querySelector('[data-flex-gap]');
+    setGap(gap, Number(gap.defaultValue));
+  }, {signal});
+}
+const preview = document.querySelector('#preview-flex');
+mountExampleCode(preview);
+mountFlexPreview(preview);
+new ResizeObserver(()=>{if(parent!==window)parent.postMessage({type:'od-component-preview',message:'弹性布局 · 可交互预览',previewHeight:document.querySelector('.demo').offsetHeight},location.origin)}).observe(document.querySelector('.demo'));</script></body></html>
