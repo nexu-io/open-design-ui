@@ -1,59 +1,55 @@
+import {
+  Dropdown,
+  DropdownTrigger,
+  DropdownContent,
+  DropdownRadioGroup,
+  DropdownRadioItem,
+} from 'open-design-ui/dropdown';
+import { RiArrowDownSLine } from 'open-design-ui/icons';
 import { useState } from 'react';
 import { Flex } from 'open-design-ui/flex';
-import { Button } from 'open-design-ui/button';
-import { Text } from 'open-design-ui/typography';
 
-const WRAP_ITEMS = [
-  '按钮 Button',
-  '分割线 Divider',
-  '弹性布局 Flex',
-  '栅格 Grid',
-  '布局 Layout',
-  '瀑布流 Masonry',
-  '间距 Space',
-  '分隔面板 Splitter',
-  '深色模式 DarkMode',
-  '弹性滑块 BendSlider',
+const wrapOptions = [
+  ['wrap', '自动换行'],
+  ['nowrap', '保持单行'],
 ] as const;
 
 export function FlexWrapDemo() {
-  const [wrap, setWrap] = useState(true);
-
+  const [wrap, setWrap] = useState<'wrap' | 'nowrap'>('wrap');
   return (
-    <Flex vertical gap="md" className="w-full">
-      <Flex align="center" justify="between" wrap gap="sm">
-        <Flex gap="xs">
-          <Button
-            type="button"
-            size="xs"
-            variant={wrap ? 'primary' : 'secondary'}
-            onClick={() => setWrap(true)}
-          >
-            自动换行 wrap
-          </Button>
-          <Button
-            type="button"
-            size="xs"
-            variant={!wrap ? 'primary' : 'secondary'}
-            onClick={() => setWrap(false)}
-          >
-            单行 nowrap
-          </Button>
-        </Flex>
-        <Text size="xs" tone="muted">
-          {wrap ? '超出宽度自动折行' : '超出宽度保持单行滚动'}
-        </Text>
-      </Flex>
-
-      <div className="w-full overflow-x-auto rounded-lg border border-(--od-border-subtle) bg-(--od-shell) p-4">
-        <Flex wrap={wrap} gap={['sm', 'sm']}>
-          {WRAP_ITEMS.map((label) => (
-            <Button key={label} type="button" size="sm" variant="secondary" className="shrink-0">
-              {label}
-            </Button>
-          ))}
-        </Flex>
+    <div className="grid w-full gap-4">
+      <div className="flex flex-wrap items-center gap-4">
+        <div className="flex items-center gap-2">
+          换行
+          <Dropdown>
+            <DropdownTrigger aria-label="换行">
+              {wrapOptions.find(([value]) => value === wrap)?.[1]}
+              <RiArrowDownSLine />
+            </DropdownTrigger>
+            <DropdownContent>
+              <DropdownRadioGroup value={wrap} onValueChange={(v) => setWrap(v as typeof wrap)}>
+                {wrapOptions.map(([value, text]) => (
+                  <DropdownRadioItem key={value} value={value}>
+                    {text}
+                  </DropdownRadioItem>
+                ))}
+              </DropdownRadioGroup>
+            </DropdownContent>
+          </Dropdown>
+        </div>
       </div>
-    </Flex>
+      <Flex wrap={wrap} className="min-w-0 overflow-auto ">
+        {' '}
+        {Array.from({ length: 8 }, (_, i) => (
+          <div
+            key={i}
+            className="grid min-w-16 place-items-center rounded-lg bg-(--od-shell) p-4"
+            style={{ flexShrink: 0, width: '22%', minHeight: 48 }}
+          >
+            {i + 1}
+          </div>
+        ))}
+      </Flex>
+    </div>
   );
 }

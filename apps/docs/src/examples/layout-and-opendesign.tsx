@@ -71,6 +71,7 @@ export const layoutAndOpenDesignDocs: Record<
         id: 'divider-horizontal',
         title: '水平分割线',
         stage: 'block',
+        catalogId: 'catalog-divider-horizontal',
         Demo: HorizontalDivider,
         code: horizontalCode.trim(),
       },
@@ -78,12 +79,14 @@ export const layoutAndOpenDesignDocs: Record<
         id: 'divider-labeled',
         title: '带文字的分割线',
         stage: 'block',
+        catalogId: 'catalog-divider-labeled',
         Demo: DividerLabeledDemo,
         code: DividerLabeledDemoCode.trim(),
       },
       {
         id: 'divider-vertical',
         title: '垂直分割线',
+        catalogId: 'catalog-divider-vertical',
         Demo: DividerVerticalDemo,
         code: DividerVerticalDemoCode.trim(),
       },
@@ -120,6 +123,7 @@ export const layoutAndOpenDesignDocs: Record<
         title: '基本布局',
         description: '通过 vertical 或 direction 切换水平排布与垂直堆叠，快速搭建一维结构。',
         stage: 'block',
+        catalogId: 'catalog-flex-direction',
         Demo: FlexBasicDemo,
         code: FlexBasicDemoCode.trim(),
       },
@@ -128,6 +132,7 @@ export const layoutAndOpenDesignDocs: Record<
         title: '对齐方式',
         description: '交互式组合 justify 与 align 属性，实时预览主轴分布与交叉轴对齐效果。',
         stage: 'block',
+        catalogId: 'catalog-flex-align',
         Demo: FlexAlignDemo,
         code: FlexAlignDemoCode.trim(),
       },
@@ -137,6 +142,7 @@ export const layoutAndOpenDesignDocs: Record<
         description:
           '可在 xs / sm / md / lg / xl 语义别名与 OpenDesign 1–11 档间距阶梯（2px–40px）之间自由切换。',
         stage: 'block',
+        catalogId: 'catalog-flex-gap',
         Demo: FlexGapDemo,
         code: FlexGapDemoCode.trim(),
       },
@@ -145,6 +151,7 @@ export const layoutAndOpenDesignDocs: Record<
         title: '自动换行',
         description: '开启 wrap 后，子元素超出容器宽度会自动折行，并支持以元组分别配置列间距和行间距。',
         stage: 'block',
+        catalogId: 'catalog-flex-wrap',
         Demo: FlexWrapDemo,
         code: FlexWrapDemoCode.trim(),
       },
@@ -153,6 +160,7 @@ export const layoutAndOpenDesignDocs: Record<
         title: '组合使用',
         description: '嵌套横向与纵向 Flex，将左侧视觉图、右侧文案与底部操作区整齐对齐。',
         stage: 'block',
+        catalogId: 'catalog-flex-composition',
         Demo: FlexCompositionDemo,
         code: FlexCompositionDemoCode.trim(),
       },
@@ -195,6 +203,7 @@ export const layoutAndOpenDesignDocs: Record<
         description:
           '基于 1920px 画布划分为 24 列（列宽 62px、槽宽 16px、边距 32px），展示 12+12、8+8+8 与 6+6+6+6 等分组合及对应像素宽度。',
         stage: 'block',
+        catalogId: 'catalog-grid-example',
         Demo: Grid24ColumnsDemo,
         code: Grid24ColumnsDemoCode.trim(),
       },
@@ -204,15 +213,17 @@ export const layoutAndOpenDesignDocs: Record<
         description:
           '拖动滑块调整最后一项跨列数（1–24），实时查看像素宽与总跨度超过 24 列时的自动换行效果。',
         stage: 'block',
+        catalogId: 'catalog-grid-wrap',
         Demo: GridSpanWrapDemo,
         code: GridSpanWrapDemoCode.trim(),
       },
       {
         id: 'grid-breakpoints',
-        title: '断点与流式边距',
+        title: '断点',
         description:
           '拖动 320–1920px 视口滑块或点击 6 档断点预设，通过 resolveResponsiveGridMetrics 实时计算列数、62px 列宽、16px 槽宽与对称流式左右边距。',
         stage: 'block',
+        catalogId: 'catalog-grid-breakpoints',
         Demo: GridBreakpointsDemo,
         code: GridBreakpointsDemoCode.trim(),
       },
@@ -250,6 +261,7 @@ export const layoutAndOpenDesignDocs: Record<
         description:
           '典型的页头、侧边栏、主内容区与页脚四段式骨架；当 Layout 直接包含 Layout.Sider 时会自动切换为横向排布。',
         stage: 'block',
+        catalogId: 'catalog-layout-basic',
         Demo: LayoutBasicDemo,
         code: LayoutBasicDemoCode.trim(),
       },
@@ -259,6 +271,7 @@ export const layoutAndOpenDesignDocs: Record<
         description:
           '在 Layout.Sider 上启用 collapsible，自动在侧栏底部渲染圆形折叠按钮并同步展开/收起宽度。',
         stage: 'block',
+        catalogId: 'catalog-layout-icon',
         Demo: LayoutBuiltinTriggerDemo,
         code: LayoutBuiltinTriggerDemoCode.trim(),
       },
@@ -268,6 +281,7 @@ export const layoutAndOpenDesignDocs: Record<
         description:
           '传入 trigger={null} 隐藏内置底部触发器，通过受控 collapsed / onCollapse 由页头按钮自由控制侧栏状态。',
         stage: 'block',
+        catalogId: 'catalog-layout-example',
         Demo: LayoutCustomTriggerDemo,
         code: LayoutCustomTriggerDemoCode.trim(),
       },
@@ -278,6 +292,7 @@ export const layoutAndOpenDesignDocs: Record<
         description:
           '组合主侧栏与二级侧栏，悬停边缘显露无感双细线拖拽条；向左拖过阈值可折叠为 0px，重新展开后恢复上次记忆宽度。',
         stage: 'block',
+        catalogId: 'catalog-layout-combined',
         Demo: LayoutResizableDualDemo,
         code: LayoutResizableDualDemoCode.trim(),
       },
@@ -319,6 +334,7 @@ export const layoutAndOpenDesignDocs: Record<
         description:
           '自动监听子项真实高度与图片加载事件并将卡片排入当前最短列；支持切换 2 / 3 / 4 列与 sm / md 间距，容器变窄时自动减列。',
         stage: 'block',
+        catalogId: 'catalog-masonry-example',
         Demo: MasonryPhotosDemo,
         code: MasonryPhotosDemoCode.trim(),
       },
@@ -357,6 +373,7 @@ export const layoutAndOpenDesignDocs: Record<
         title: '方向与间距',
         description:
           '切换水平/垂直方向并滑动调节 OpenDesign 1–11 档间距刻度（--Spacing 2px 至 --Spacing-11 40px）。',
+        catalogId: 'catalog-space-example',
         Demo: SpaceDirectionGapDemo,
         code: SpaceDirectionGapDemoCode.trim(),
       },
@@ -396,6 +413,7 @@ export const layoutAndOpenDesignDocs: Record<
         description:
           '拖动左右接缝处的无感双细线调节宽度，实时反馈百分比比例；松手后双细线立即收起，双击分隔条复位。',
         stage: 'block',
+        catalogId: 'catalog-splitter-example',
         Demo: SplitterHorizontalDemo,
         code: SplitterHorizontalDemoCode.trim(),
       },

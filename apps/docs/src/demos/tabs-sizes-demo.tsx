@@ -1,29 +1,67 @@
-import { type TabsSize, Tabs, TabsList, TabsTrigger, TabsPanel } from 'open-design-ui/tabs';
-
-const TABS_SIZE_SPECS: ReadonlyArray<{ size: TabsSize; label: string }> = [
-  { size: 'mini', label: 'mini · 12px' },
-  { size: 'small', label: 'small · 14px' },
-  { size: 'large', label: 'large · 16px' },
-];
+import { useState } from 'react';
+import { Tabs, TabsList, TabsTrigger, TabsPanel } from 'open-design-ui/tabs';
 
 export function TabsSizesDemo() {
+  const [size, setSize] = useState<'md' | 'mini' | 'small' | 'large'>('md');
+  const [variant, setVariant] = useState<'text' | 'rounded' | 'capsule'>('text');
+  const ids = Array.from({ length: 3 }, (_, i) => String(i + 1));
   return (
-    <div className="flex w-full flex-col gap-6">
-      {TABS_SIZE_SPECS.map(({ size, label }) => (
-        <div key={size} className="flex flex-col gap-2">
-          <span className="text-step-11 font-medium text-text-muted">{label}</span>
-          <Tabs defaultValue="a" variant="sliding" size={size}>
-            <TabsList aria-label={`${size} 尺寸标签页`}>
-              <TabsTrigger value="a">设计稿</TabsTrigger>
-              <TabsTrigger value="b">原型交互</TabsTrigger>
-              <TabsTrigger value="c">切图标注</TabsTrigger>
-            </TabsList>
-            <TabsPanel value="a">当前尺寸：{label} — 设计稿视图</TabsPanel>
-            <TabsPanel value="b">当前尺寸：{label} — 原型交互视图</TabsPanel>
-            <TabsPanel value="c">当前尺寸：{label} — 切图标注视图</TabsPanel>
-          </Tabs>
-        </div>
-      ))}
+    <div className="grid gap-4 w-full min-w-0">
+      <div className="flex flex-wrap items-center gap-2">
+        尺寸{' '}
+        {(
+          [
+            ['md', '默认'],
+            ['mini', '迷你'],
+            ['small', '小'],
+            ['large', '大'],
+          ] as const
+        ).map(([value, text]) => (
+          <button
+            type="button"
+            key={value}
+            aria-pressed={size === value}
+            className="rounded-full px-3 py-1 aria-pressed:bg-(--od-action) aria-pressed:text-(--od-on-action)"
+            onClick={() => setSize(value)}
+          >
+            {text}
+          </button>
+        ))}
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        类型{' '}
+        {(
+          [
+            ['text', '文本'],
+            ['rounded', '圆角'],
+            ['capsule', '胶囊'],
+          ] as const
+        ).map(([value, text]) => (
+          <button
+            type="button"
+            key={value}
+            aria-pressed={variant === value}
+            className="rounded-full px-3 py-1 aria-pressed:bg-(--od-action) aria-pressed:text-(--od-on-action)"
+            onClick={() => setVariant(value)}
+          >
+            {text}
+          </button>
+        ))}
+      </div>
+      <Tabs variant={variant} size={size} defaultValue="1" className="w-full min-w-0">
+        <TabsList aria-label="标签页">
+          {ids.map((id) => (
+            <TabsTrigger value={id} key={id}>
+              Tab {id}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+        {ids.map((id) => (
+          <TabsPanel value={id} key={id} className="text-center">
+            标签 {id} 的内容
+          </TabsPanel>
+        ))}
+      </Tabs>
     </div>
   );
 }

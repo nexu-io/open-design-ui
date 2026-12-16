@@ -1,31 +1,62 @@
+import {
+  Dropdown,
+  DropdownTrigger,
+  DropdownContent,
+  DropdownRadioGroup,
+  DropdownRadioItem,
+} from 'open-design-ui/dropdown';
+import { RiArrowDownSLine } from 'open-design-ui/icons';
 import { useState } from 'react';
 import { Tabs, TabsList, TabsTrigger, TabsPanel } from 'open-design-ui/tabs';
 
+const activeOptions = [
+  ['1', 'Tab 1'],
+  ['2', 'Tab 2'],
+  ['3', 'Tab 3'],
+] as const;
+
 export function ControlledTabs() {
-  const [active, setActive] = useState('概览');
-  const items = ['概览', '设计变量', '设置'];
+  const ids = Array.from({ length: 3 }, (_, i) => String(i + 1));
+  const [active, setActive] = useState('1');
   return (
-    <Tabs value={active} onValueChange={(v) => setActive(String(v))} className="w-full min-w-0">
-      <label>
-        当前页签{' '}
-        <select value={active} onChange={(e) => setActive(e.target.value)}>
-          {items.map((name) => (
-            <option key={name}>{name}</option>
+    <div className="grid gap-4 w-full min-w-0">
+      <div className="flex items-center gap-2">
+        当前页签
+        <Dropdown>
+          <DropdownTrigger aria-label="当前页签">
+            {activeOptions.find(([value]) => value === active)?.[1]}
+            <RiArrowDownSLine />
+          </DropdownTrigger>
+          <DropdownContent>
+            <DropdownRadioGroup value={active} onValueChange={(v) => setActive(v as typeof active)}>
+              {activeOptions.map(([value, text]) => (
+                <DropdownRadioItem key={value} value={value}>
+                  {text}
+                </DropdownRadioItem>
+              ))}
+            </DropdownRadioGroup>
+          </DropdownContent>
+        </Dropdown>
+      </div>
+      <Tabs
+        variant="text"
+        value={active || null}
+        onValueChange={(v) => setActive(String(v))}
+        className="w-full min-w-0"
+      >
+        <TabsList aria-label="标签页">
+          {ids.map((id) => (
+            <TabsTrigger value={id} key={id}>
+              Tab {id}
+            </TabsTrigger>
           ))}
-        </select>
-      </label>
-      <TabsList aria-label="受控模式">
-        {items.map((x) => (
-          <TabsTrigger value={x} key={x}>
-            {x}
-          </TabsTrigger>
+        </TabsList>
+        {ids.map((id) => (
+          <TabsPanel value={id} key={id} className="text-center">
+            标签 {id} 的内容
+          </TabsPanel>
         ))}
-      </TabsList>
-      {items.map((x) => (
-        <TabsPanel key={x} value={x}>
-          {x}内容
-        </TabsPanel>
-      ))}
-    </Tabs>
+      </Tabs>
+    </div>
   );
 }

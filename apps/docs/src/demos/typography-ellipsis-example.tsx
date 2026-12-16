@@ -1,13 +1,13 @@
 import { Paragraph } from 'open-design-ui/typography';
 
 const TYPOGRAPHY_LONG_COPY =
-  '设计系统将可复用的色彩、字阶、圆角、间距变量与无障碍组件沉淀为单一事实源，帮助设计与工程团队在不同产品界面中保持一致的视觉秩序与交互反馈。当段落信息较长且页面空间有限时，可以通过行数截断与右侧操控按钮按需展开阅读，既保持整体版面的呼吸感，又不丢失完整上下文说明，也便于团队随着业务演进持续回顾和更新设计规范。';
+  'A design is a plan or specification for the construction of an object or system or for the implementation of an activity or process, or the result of that plan or specification in the form of a prototype, product or process. The verb to design expresses the process of developing a design. In some cases, the direct construction of an object without an explicit prior plan (such as in craft work, some engineering, coding, and graphic design) may also be considered to be a design activity. A design system collects reusable styles and components so teams can apply these decisions consistently across products and revisit them as their needs change.';
 
 export function TypographyEllipsisExample() {
   return (
     <Paragraph
       ellipsis={{
-        rows: 2,
+        rows: 4,
         expandable: true,
         expandLabel: '展开文本',
         collapseLabel: '收起文本',

@@ -1,52 +1,32 @@
 import { Layout } from 'open-design-ui/layout';
-import { Text } from 'open-design-ui/typography';
-import { Flex } from 'open-design-ui/flex';
-import { RiHome5Line, RiLayoutGridLine, RiSettings3Line } from 'open-design-ui/icons';
 
 export function LayoutBasicDemo() {
   return (
-    <Layout className="min-h-60 w-full overflow-hidden rounded-lg border border-border">
-      <Layout.Header className="justify-between">
-        <Text strong>页头 Header</Text>
-        <Text size="xs" tone="muted">
-          Open Design 工作台
-        </Text>
-      </Layout.Header>
-      <Layout>
-        <Layout.Sider width={156}>
-          <Flex vertical gap="xs">
-            <Text size="xs" tone="muted">
-              侧边栏 Sider
-            </Text>
-            <Flex
-              align="center"
-              gap="xs"
-              className="rounded-sm bg-hover px-2 py-1.5 text-step-12 text-text-0"
-            >
-              <RiHome5Line size={14} />
-              <span>概览</span>
-            </Flex>
-            <Flex align="center" gap="xs" className="rounded-sm px-2 py-1.5 text-step-12 text-text-2">
-              <RiLayoutGridLine size={14} />
-              <span>画布项目</span>
-            </Flex>
-            <Flex align="center" gap="xs" className="rounded-sm px-2 py-1.5 text-step-12 text-text-2">
-              <RiSettings3Line size={14} />
-              <span>工作区设置</span>
-            </Flex>
-          </Flex>
-        </Layout.Sider>
-        <Layout.Content as="div" className="flex flex-col items-center justify-center gap-1">
-          <Text strong>主内容区 Content</Text>
-          <Text size="xs" tone="muted">
-            嵌套在独立展示区时建议设置 as=&quot;div&quot; 避免重复 main 地标
-          </Text>
-        </Layout.Content>
-      </Layout>
-      <Layout.Footer className="justify-between">
-        <span>页脚 Footer</span>
-        <span className="font-mono text-step-11 text-text-muted">Open Design UI</span>
-      </Layout.Footer>
-    </Layout>
+    <div className="grid w-full gap-3">
+      <div className="grid gap-4 sm:grid-cols-2">
+        {['页头与内容', '左侧栏', '右侧栏', '左侧双栏'].map((label, i) => (
+          <figure key={label}>
+            <figcaption>{label}</figcaption>
+            <Layout>
+              <Layout.Header className="grid place-items-center bg-(--od-shell) p-4">
+                Header 页头
+              </Layout.Header>
+              <Layout hasSider>
+                {i === 3 && <Layout.Sider width={48}>侧栏</Layout.Sider>}
+                {(i === 1 || i === 3) && <Layout.Sider width={68}>侧栏</Layout.Sider>}
+                <Layout.Content className="grid min-h-44 place-items-center bg-(--od-raised)">
+                  Content 内容
+                </Layout.Content>
+                {i === 2 && (
+                  <Layout.Sider width={68} position="end">
+                    侧栏
+                  </Layout.Sider>
+                )}
+              </Layout>
+            </Layout>
+          </figure>
+        ))}
+      </div>
+    </div>
   );
 }

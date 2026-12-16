@@ -1,7 +1,7 @@
 import { createRoot, type Root } from 'react-dom/client';
 import { ExampleCode } from './example-code';
 import { componentDocs } from './examples';
-import projectGroup from './demos/project-group.tsx?raw';
+import { catalogExample } from './catalog-sources';
 import shell from './catalog-shell.html?raw';
 import './catalog-code.css';
 import 'open-design-ui/date-picker.css';
@@ -18,9 +18,11 @@ function mountCode(panel: HTMLElement, slug: string, copy: Copy) {
   cards.forEach((block, index) => {
     const sample = block.closest('.sample');
     const title = sample?.querySelector('h2')?.textContent?.trim() ?? '';
-    const isComposition = sample?.id === 'catalog-typography-composition';
-    const position = slug === 'typography' ? index - 1 : index;
-    const example = doc?.examples.find((item) => item.title === title) ?? doc?.examples[position];
+    const example =
+      catalogExample(slug, sample?.id ?? '') ??
+      (doc?.examples.some((item) => item.catalogId)
+        ? undefined
+        : doc?.examples.find((item) => item.title === title) ?? doc?.examples[index]);
     const stage = sample?.querySelector<HTMLElement>('[data-react-preview]');
     if (stage && example) {
       const preview = createRoot(stage);
@@ -28,16 +30,12 @@ function mountCode(panel: HTMLElement, slug: string, copy: Copy) {
       let revision = 0;
       const render = () => preview.render(<Demo key={++revision} />);
       render();
-      sample?.querySelector('[data-reset-preview]')?.addEventListener('click', render, { signal: controller.signal });
+      sample
+        ?.querySelector('[data-reset-preview]')
+        ?.addEventListener('click', render, { signal: controller.signal });
       roots.push(preview);
     }
-    const code = block.closest('#catalog-project-group')
-      ? projectGroup.trim()
-      : isComposition
-      ? doc.code
-      : block.closest('#recent-menu')
-      ? componentDocs['rail-recent-menu'].code
-      : example?.code;
+    const code = block.closest('#recent-menu') ? componentDocs['rail-recent-menu'].code : example?.code;
     if (!code) return;
     const host = document.createElement('div');
     host.className = 'react-example-code';

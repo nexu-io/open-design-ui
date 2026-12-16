@@ -5,6 +5,8 @@ export type ExampleStageLayout = 'center' | 'block' | 'bleed';
 
 export interface ComponentExample {
   id?: string;
+  /** Stable section ID in the migrated catalogue, independent of title and order. */
+  catalogId?: string;
   title: string;
   description?: string;
   code: string;

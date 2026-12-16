@@ -5,6 +5,7 @@ import type { PreviewState } from "./button.js";
 export interface CascaderProps {
   label: string;
   defaultValue?: string;
+  defaultOpen?: boolean;
   value?: string;
   onValueChange?: (value: string) => void;
   suggestions?: (text: string) => readonly string[];
@@ -20,6 +21,7 @@ export interface CascaderProps {
 export function Cascader({
   label,
   defaultValue = "",
+  defaultOpen = false,
   value,
   onValueChange,
   suggestions,
@@ -32,8 +34,8 @@ export function Cascader({
 }: CascaderProps) {
   const [draft, setDraft] = useState(defaultValue);
   const [expanded, setExpanded] = useState(mode !== "compact");
-  const [open, setOpen] = useState(false);
-  const [active, setActive] = useState(-1);
+  const [open, setOpen] = useState(defaultOpen && expanded);
+  const [active, setActive] = useState(open ? 0 : -1);
   const input = useRef<HTMLInputElement>(null);
   const id = useId();
   const text = value ?? draft;

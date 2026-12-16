@@ -1,25 +1,23 @@
 import { Tabs, TabsList, TabsTrigger, TabsPanel } from 'open-design-ui/tabs';
 
 export function CustomTabs() {
-  const items = ['概览', '设计变量', '设置'];
+  const ids = Array.from({ length: 3 }, (_, i) => String(i + 1));
   return (
-    <Tabs defaultValue="概览" variant="text" sticky className="max-h-56 w-full min-w-0 overflow-y-auto">
-      <TabsList aria-label="自定义选项卡头部" className="rounded-xl bg-(--od-raised) p-2 shadow-sm">
-        {items.map((x) => (
-          <TabsTrigger value={x} key={x}>
-            {x}
-          </TabsTrigger>
-        ))}
-      </TabsList>
-      {items.map((x) => (
-        <TabsPanel key={x} value={x}>
-          {Array.from({ length: 12 }, (_, i) => (
-            <p key={i} className="py-2">
-              {x}内容 {i + 1}
-            </p>
+    <div className="grid gap-4 w-full min-w-0">
+      <Tabs variant="text" sticky defaultValue="1" className="w-full min-w-0">
+        <TabsList aria-label="标签页">
+          {ids.map((id) => (
+            <TabsTrigger value={id} key={id}>
+              Tab {id}
+            </TabsTrigger>
           ))}
-        </TabsPanel>
-      ))}
-    </Tabs>
+        </TabsList>
+        {ids.map((id) => (
+          <TabsPanel value={id} key={id} className="text-center">
+            标签 {id} 的内容<p>向下滚动页面，查看页签头部吸顶效果。</p>
+          </TabsPanel>
+        ))}
+      </Tabs>
+    </div>
   );
 }

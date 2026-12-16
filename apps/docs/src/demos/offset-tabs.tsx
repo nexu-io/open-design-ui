@@ -1,32 +1,58 @@
+import {
+  Dropdown,
+  DropdownTrigger,
+  DropdownContent,
+  DropdownRadioGroup,
+  DropdownRadioItem,
+} from 'open-design-ui/dropdown';
+import { RiArrowDownSLine } from 'open-design-ui/icons';
 import { useState } from 'react';
-import { type TabsScrollAlign, Tabs, TabsList, TabsTrigger, TabsPanel } from 'open-design-ui/tabs';
+import { Tabs, TabsList, TabsTrigger, TabsPanel } from 'open-design-ui/tabs';
+
+const alignOptions = [
+  ['auto', '自动'],
+  ['start', '起始'],
+  ['center', '居中'],
+  ['end', '末尾'],
+] as const;
 
 export function OffsetTabs() {
-  const [align, setAlign] = useState<TabsScrollAlign>('auto');
-  const items = Array.from({ length: 16 }, (_, i) => '项目 ' + (i + 1));
+  const [align, setAlign] = useState<'auto' | 'start' | 'center' | 'end'>('auto');
+  const ids = Array.from({ length: 20 }, (_, i) => String(i + 1));
   return (
-    <Tabs defaultValue="项目 8" scrollable className="w-full min-w-0">
-      <label>
-        对齐{' '}
-        <select value={align} onChange={(e) => setAlign(e.target.value as TabsScrollAlign)}>
-          <option value="auto">自动</option>
-          <option value="start">起始</option>
-          <option value="center">居中</option>
-          <option value="end">末尾</option>
-        </select>
-      </label>
-      <TabsList aria-label="滚动偏移位置" scrollAlign={align}>
-        {items.map((x) => (
-          <TabsTrigger value={x} key={x}>
-            {x}
-          </TabsTrigger>
+    <div className="grid gap-4 w-full min-w-0">
+      <div className="flex items-center gap-2">
+        对齐
+        <Dropdown>
+          <DropdownTrigger aria-label="对齐">
+            {alignOptions.find(([value]) => value === align)?.[1]}
+            <RiArrowDownSLine />
+          </DropdownTrigger>
+          <DropdownContent>
+            <DropdownRadioGroup value={align} onValueChange={(v) => setAlign(v as typeof align)}>
+              {alignOptions.map(([value, text]) => (
+                <DropdownRadioItem key={value} value={value}>
+                  {text}
+                </DropdownRadioItem>
+              ))}
+            </DropdownRadioGroup>
+          </DropdownContent>
+        </Dropdown>
+      </div>
+      <Tabs variant="text" scrollable defaultValue="1" className="w-full min-w-0">
+        <TabsList scrollAlign={align} aria-label="标签页">
+          {ids.map((id) => (
+            <TabsTrigger value={id} key={id}>
+              Tab {id}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+        {ids.map((id) => (
+          <TabsPanel value={id} key={id} className="text-center">
+            标签 {id} 的内容
+          </TabsPanel>
         ))}
-      </TabsList>
-      {items.map((x) => (
-        <TabsPanel key={x} value={x}>
-          {x}内容
-        </TabsPanel>
-      ))}
-    </Tabs>
+      </Tabs>
+    </div>
   );
 }

@@ -19,9 +19,6 @@ export function SplitterHorizontalDemo() {
           <Flex vertical gap="xs">
             <Flex justify="between" align="baseline" gap="sm">
               <Text strong>左侧面板</Text>
-              <Text size="xs" tone="muted" className="font-mono tabular-nums">
-                {Math.round(sizes[0])}%
-              </Text>
             </Flex>
             <Paragraph spacing="body" tone="secondary" className="text-step-12">
               目录与工具
@@ -32,9 +29,6 @@ export function SplitterHorizontalDemo() {
           <Flex vertical gap="xs">
             <Flex justify="between" align="baseline" gap="sm">
               <Text strong>右侧面板</Text>
-              <Text size="xs" tone="muted" className="font-mono tabular-nums">
-                {Math.round(sizes[1])}%
-              </Text>
             </Flex>
             <Paragraph spacing="body" tone="secondary" className="text-step-12">
               预览与内容

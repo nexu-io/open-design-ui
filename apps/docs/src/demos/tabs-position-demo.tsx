@@ -1,56 +1,57 @@
-import { useState } from 'react';
 import {
-  type TabsPosition,
-  Tabs,
-  TabsList,
-  TabsTrigger,
-  TabsIndicator,
-  TabsPanel,
-} from 'open-design-ui/tabs';
-import { Button } from 'open-design-ui/button';
+  Dropdown,
+  DropdownTrigger,
+  DropdownContent,
+  DropdownRadioGroup,
+  DropdownRadioItem,
+} from 'open-design-ui/dropdown';
+import { RiArrowDownSLine } from 'open-design-ui/icons';
+import { useState } from 'react';
+import { Tabs, TabsList, TabsTrigger, TabsPanel } from 'open-design-ui/tabs';
 
-const TABS_POSITION_OPTIONS: ReadonlyArray<{ value: TabsPosition; label: string }> = [
-  { value: 'top', label: '顶部 top' },
-  { value: 'bottom', label: '底部 bottom' },
-  { value: 'left', label: '左侧 left' },
-  { value: 'right', label: '右侧 right' },
-];
+const positionOptions = [
+  ['top', '上'],
+  ['bottom', '下'],
+  ['left', '左'],
+  ['right', '右'],
+] as const;
 
 export function TabsPositionDemo() {
-  const [position, setPosition] = useState<TabsPosition>('top');
-
+  const [position, setPosition] = useState<'top' | 'bottom' | 'left' | 'right'>('top');
+  const ids = Array.from({ length: 3 }, (_, i) => String(i + 1));
   return (
-    <div className="flex w-full flex-col gap-5">
-      <div className="flex flex-wrap items-center gap-2">
-        {TABS_POSITION_OPTIONS.map((option) => (
-          <Button
-            key={option.value}
-            type="button"
-            size="xs"
-            variant={position === option.value ? 'primary' : 'secondary'}
-            onClick={() => setPosition(option.value)}
-          >
-            {option.label}
-          </Button>
-        ))}
+    <div className="grid gap-4 w-full min-w-0">
+      <div className="flex items-center gap-2">
+        位置
+        <Dropdown>
+          <DropdownTrigger aria-label="位置">
+            {positionOptions.find(([value]) => value === position)?.[1]}
+            <RiArrowDownSLine />
+          </DropdownTrigger>
+          <DropdownContent>
+            <DropdownRadioGroup value={position} onValueChange={(v) => setPosition(v as typeof position)}>
+              {positionOptions.map(([value, text]) => (
+                <DropdownRadioItem key={value} value={value}>
+                  {text}
+                </DropdownRadioItem>
+              ))}
+            </DropdownRadioGroup>
+          </DropdownContent>
+        </Dropdown>
       </div>
-
-      <Tabs defaultValue="general" variant="line" position={position} className="w-full">
-        <TabsList aria-label="不同方向的标签页">
-          <TabsTrigger value="general">基础设置</TabsTrigger>
-          <TabsTrigger value="appearance">外观主题</TabsTrigger>
-          <TabsTrigger value="shortcuts">快捷键</TabsTrigger>
-          <TabsIndicator />
+      <Tabs variant="text" position={position} defaultValue="1" className="w-full min-w-0">
+        <TabsList aria-label="标签页">
+          {ids.map((id) => (
+            <TabsTrigger value={id} key={id}>
+              Tab {id}
+            </TabsTrigger>
+          ))}
         </TabsList>
-        <TabsPanel value="general" className="rounded-lg border border-(--od-border-subtle) p-4">
-          配置工作区名称、默认语言与项目保存行为。
-        </TabsPanel>
-        <TabsPanel value="appearance" className="rounded-lg border border-(--od-border-subtle) p-4">
-          切换浅色、深色或跟随系统的界面显示方案。
-        </TabsPanel>
-        <TabsPanel value="shortcuts" className="rounded-lg border border-(--od-border-subtle) p-4">
-          自定义画布缩放、组件检索与常用编辑快捷键。
-        </TabsPanel>
+        {ids.map((id) => (
+          <TabsPanel value={id} key={id} className="text-center">
+            标签 {id} 的内容
+          </TabsPanel>
+        ))}
       </Tabs>
     </div>
   );

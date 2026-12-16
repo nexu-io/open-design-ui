@@ -1,31 +1,40 @@
 import { Tabs, TabsList, TabsTrigger, TabsPanel } from 'open-design-ui/tabs';
 
 export function NestedTabs() {
-  const items = ['概览', '设计变量', '设置'];
+  const ids = Array.from({ length: 3 }, (_, i) => String(i + 1));
   return (
-    <Tabs defaultValue="概览" className="w-full min-w-0">
-      <TabsList aria-label="嵌套使用">
-        {items.map((x) => (
-          <TabsTrigger value={x} key={x}>
-            {x}
-          </TabsTrigger>
+    <div className="grid gap-4 w-full min-w-0">
+      <Tabs variant="text" defaultValue="1" className="w-full min-w-0">
+        <TabsList aria-label="标签页">
+          {ids.map((id) => (
+            <TabsTrigger value={id} key={id}>
+              Tab {id}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+        {ids.map((id) => (
+          <TabsPanel value={id} key={id} className="text-center">
+            {id === '1' ? (
+              <Tabs variant="text" defaultValue="1" className="w-full min-w-0">
+                <TabsList aria-label="标签页">
+                  {ids.map((id) => (
+                    <TabsTrigger value={id} key={id}>
+                      Tab {id}
+                    </TabsTrigger>
+                  ))}
+                </TabsList>
+                {ids.map((id) => (
+                  <TabsPanel value={id} key={id} className="text-center">
+                    标签 {id} 的内容
+                  </TabsPanel>
+                ))}
+              </Tabs>
+            ) : (
+              <>标签 {id} 的内容</>
+            )}
+          </TabsPanel>
         ))}
-      </TabsList>
-      <TabsPanel value="概览" keepMounted>
-        <Tabs defaultValue="颜色" variant="rounded">
-          <TabsList aria-label="设计基础">
-            <TabsTrigger value="颜色">颜色</TabsTrigger>
-            <TabsTrigger value="间距">间距</TabsTrigger>
-          </TabsList>
-          <TabsPanel value="颜色">品牌色</TabsPanel>
-          <TabsPanel value="间距">间距规范</TabsPanel>
-        </Tabs>
-      </TabsPanel>
-      {items.slice(1).map((x) => (
-        <TabsPanel key={x} value={x}>
-          {x}内容
-        </TabsPanel>
-      ))}
-    </Tabs>
+      </Tabs>
+    </div>
   );
 }

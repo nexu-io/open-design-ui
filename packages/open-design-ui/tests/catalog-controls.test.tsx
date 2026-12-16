@@ -111,3 +111,13 @@ it("renders collapsible status and task details", () => {
   expect(thinking.open && task.open && step.open).toBe(true);
   expect(task.textContent).toContain("0/1");
 });
+
+it("opens a populated cascader with the first suggestion ready to select", () => {
+  const host = mountHost(<Cascader label="级联选择" defaultOpen defaultValue="示例" />);
+  const input = host.querySelector("input")!;
+  expect(input.getAttribute("aria-expanded")).toBe("true");
+  expect(host.querySelector('[aria-selected="true"]')?.textContent).toBe("示例_0");
+  key(input, "Enter");
+  expect(input.value).toBe("示例_0");
+  expect(input.getAttribute("aria-expanded")).toBe("false");
+});

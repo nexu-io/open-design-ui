@@ -3,8 +3,6 @@ import { Menu } from 'open-design-ui/menu';
 import {
   RiHome5Line,
   RiPlanetLine,
-  RiLayoutGridLine,
-  RiApps2Line,
   RiPaletteLine,
   RiPuzzle2Line,
   RiSettings3Line,
@@ -15,15 +13,15 @@ export function PrimaryRail() {
   const entries = [
     ['首页', RiHome5Line],
     ['社区', RiPlanetLine],
-    ['草稿', RiLayoutGridLine],
-    ['全部项目', RiApps2Line],
-    ['设计系统', RiPaletteLine],
+
+    ['设计体系', RiPaletteLine],
     ['插件', RiPuzzle2Line],
     ['设置', RiSettings3Line],
   ] as const;
   return (
     <Menu
       mode="vertical"
+      brand={<span aria-label="Open Design">O</span>}
       collapsed
       value={active}
       onValueChange={setActive}

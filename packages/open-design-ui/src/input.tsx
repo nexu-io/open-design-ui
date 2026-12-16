@@ -35,7 +35,6 @@ export function Input({
       className={cn(
         expanded &&
           "w-full max-w-xl rounded-(--r5) border border-(--od-border-subtle) bg-(--od-raised) p-3 focus-within:border-(--od-border-strong)",
-        mode !== "page" && expanded && "shadow-lg",
         className
       )}
       onKeyDown={(e) => {
@@ -60,7 +59,7 @@ export function Input({
                 send();
               }
             }}
-            className="block w-full resize-none bg-transparent p-1 text-step-14 text-text-0 outline-none"
+            className="block w-full resize-none [scrollbar-width:thin] [scrollbar-color:var(--N4)_transparent] bg-transparent p-1 text-step-14 font-normal text-text-muted outline-none focus:font-medium focus:text-text-0"
           />
           <div className="flex items-center gap-2">
             {tools}
@@ -93,6 +92,8 @@ export function Input({
       ) : (
         <Button
           ref={opener}
+          variant="outline"
+          className="font-normal! text-text-muted! focus:font-medium! focus:text-text-0!"
           disabled={disabled}
           onClick={(e) => {
             const parent = e.currentTarget.parentElement;

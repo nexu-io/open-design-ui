@@ -1,26 +1,62 @@
-import { Tabs, TabsList, TabsTrigger, TabsIndicator, TabsPanel } from 'open-design-ui/tabs';
+import {
+  Dropdown,
+  DropdownTrigger,
+  DropdownContent,
+  DropdownRadioGroup,
+  DropdownRadioItem,
+} from 'open-design-ui/dropdown';
+import { RiArrowDownSLine } from 'open-design-ui/icons';
+import { useState } from 'react';
+import { Tabs, TabsList, TabsTrigger, TabsPanel } from 'open-design-ui/tabs';
 
-const SCROLLABLE_TABS = Array.from({ length: 12 }, (_, idx) => ({
-  value: `s-${idx + 1}`,
-  label: `标签 ${idx + 1}`,
-}));
+const axisOptions = [
+  ['horizontal', '横向'],
+  ['vertical', '纵向'],
+] as const;
 
 export function TabsScrollableDemo() {
+  const [axis, setAxis] = useState<'horizontal' | 'vertical'>('horizontal');
+  const ids = Array.from({ length: 20 }, (_, i) => String(i + 1));
   return (
-    <Tabs defaultValue="s-1" variant="line" scrollable className="mx-auto w-full max-w-lg">
-      <TabsList aria-label="可滚动标签页">
-        {SCROLLABLE_TABS.map((item) => (
-          <TabsTrigger key={item.value} value={item.value}>
-            {item.label}
-          </TabsTrigger>
+    <div className="grid gap-4 w-full min-w-0">
+      <div className="flex items-center gap-2">
+        方向
+        <Dropdown>
+          <DropdownTrigger aria-label="方向">
+            {axisOptions.find(([value]) => value === axis)?.[1]}
+            <RiArrowDownSLine />
+          </DropdownTrigger>
+          <DropdownContent>
+            <DropdownRadioGroup value={axis} onValueChange={(v) => setAxis(v as typeof axis)}>
+              {axisOptions.map(([value, text]) => (
+                <DropdownRadioItem key={value} value={value}>
+                  {text}
+                </DropdownRadioItem>
+              ))}
+            </DropdownRadioGroup>
+          </DropdownContent>
+        </Dropdown>
+      </div>
+      <Tabs
+        variant="text"
+        position={axis === 'horizontal' ? 'top' : 'left'}
+        scrollable
+        defaultValue="1"
+        className="w-full min-w-0"
+      >
+        <TabsList aria-label="标签页">
+          {ids.map((id) => (
+            <TabsTrigger value={id} key={id}>
+              Tab {id}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+        {ids.map((id) => (
+          <TabsPanel value={id} key={id} className="text-center">
+            标签 {id} 的内容
+          </TabsPanel>
         ))}
-        <TabsIndicator />
-      </TabsList>
-      {SCROLLABLE_TABS.map((item) => (
-        <TabsPanel key={item.value} value={item.value}>
-          {item.label} 内容区 — 点击左右翻页箭头或横向滚动查看全部 12 个页签。
-        </TabsPanel>
-      ))}
-    </Tabs>
+      </Tabs>
+    </div>
   );
 }

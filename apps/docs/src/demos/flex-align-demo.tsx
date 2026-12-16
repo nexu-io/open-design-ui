@@ -1,86 +1,86 @@
+import {
+  Dropdown,
+  DropdownTrigger,
+  DropdownContent,
+  DropdownRadioGroup,
+  DropdownRadioItem,
+} from 'open-design-ui/dropdown';
+import { RiArrowDownSLine } from 'open-design-ui/icons';
 import { useState } from 'react';
-import { type FlexJustify, type FlexAlign, Flex } from 'open-design-ui/flex';
-import { Text } from 'open-design-ui/typography';
-import { Button } from 'open-design-ui/button';
+import { Flex } from 'open-design-ui/flex';
 
-const FLEX_JUSTIFY_OPTIONS: readonly { value: FlexJustify; label: string }[] = [
-  { value: 'start', label: 'start' },
-  { value: 'center', label: 'center' },
-  { value: 'end', label: 'end' },
-  { value: 'between', label: 'between' },
-  { value: 'around', label: 'around' },
-  { value: 'evenly', label: 'evenly' },
-];
-
-const FLEX_ALIGN_OPTIONS: readonly { value: FlexAlign; label: string }[] = [
-  { value: 'start', label: 'start' },
-  { value: 'center', label: 'center' },
-  { value: 'end', label: 'end' },
-  { value: 'baseline', label: 'baseline' },
-  { value: 'stretch', label: 'stretch' },
-];
+const justifyOptions = [
+  ['start', '起点'],
+  ['center', '居中'],
+  ['end', '终点'],
+  ['between', '两端对齐'],
+  ['around', '两侧留白'],
+  ['evenly', '均匀分布'],
+] as const;
+const alignOptions = [
+  ['start', '起点'],
+  ['center', '居中'],
+  ['end', '终点'],
+  ['stretch', '拉伸'],
+] as const;
 
 export function FlexAlignDemo() {
-  const [justify, setJustify] = useState<FlexJustify>('start');
-  const [align, setAlign] = useState<FlexAlign>('center');
-
+  const [justify, setJustify] = useState<'start' | 'center' | 'end' | 'between' | 'around' | 'evenly'>(
+    'start'
+  );
+  const [align, setAlign] = useState<'start' | 'center' | 'end' | 'stretch'>('start');
   return (
-    <Flex vertical gap="md" className="w-full">
-      <Flex vertical gap="xs">
-        <Flex align="center" wrap gap="xs">
-          <Text size="xs" tone="secondary" className="w-14 shrink-0 font-mono">
-            justify
-          </Text>
-          {FLEX_JUSTIFY_OPTIONS.map((option) => (
-            <Button
-              key={option.value}
-              type="button"
-              size="xs"
-              variant={justify === option.value ? 'primary' : 'secondary'}
-              onClick={() => setJustify(option.value)}
-            >
-              {option.label}
-            </Button>
-          ))}
-        </Flex>
-
-        <Flex align="center" wrap gap="xs">
-          <Text size="xs" tone="secondary" className="w-14 shrink-0 font-mono">
-            align
-          </Text>
-          {FLEX_ALIGN_OPTIONS.map((option) => (
-            <Button
-              key={option.value}
-              type="button"
-              size="xs"
-              variant={align === option.value ? 'primary' : 'secondary'}
-              onClick={() => setAlign(option.value)}
-            >
-              {option.label}
-            </Button>
-          ))}
-        </Flex>
+    <div className="grid w-full gap-4">
+      <div className="flex flex-wrap items-center gap-4">
+        <div className="flex items-center gap-2">
+          主轴对齐
+          <Dropdown>
+            <DropdownTrigger aria-label="主轴对齐">
+              {justifyOptions.find(([value]) => value === justify)?.[1]}
+              <RiArrowDownSLine />
+            </DropdownTrigger>
+            <DropdownContent>
+              <DropdownRadioGroup value={justify} onValueChange={(v) => setJustify(v as typeof justify)}>
+                {justifyOptions.map(([value, text]) => (
+                  <DropdownRadioItem key={value} value={value}>
+                    {text}
+                  </DropdownRadioItem>
+                ))}
+              </DropdownRadioGroup>
+            </DropdownContent>
+          </Dropdown>
+        </div>
+        <div className="flex items-center gap-2">
+          交叉轴对齐
+          <Dropdown>
+            <DropdownTrigger aria-label="交叉轴对齐">
+              {alignOptions.find(([value]) => value === align)?.[1]}
+              <RiArrowDownSLine />
+            </DropdownTrigger>
+            <DropdownContent>
+              <DropdownRadioGroup value={align} onValueChange={(v) => setAlign(v as typeof align)}>
+                {alignOptions.map(([value, text]) => (
+                  <DropdownRadioItem key={value} value={value}>
+                    {text}
+                  </DropdownRadioItem>
+                ))}
+              </DropdownRadioGroup>
+            </DropdownContent>
+          </Dropdown>
+        </div>
+      </div>
+      <Flex justify={justify} align={align} className="min-w-0 overflow-auto min-h-40">
+        {' '}
+        {Array.from({ length: 3 }, (_, i) => (
+          <div
+            key={i}
+            className="grid min-w-16 place-items-center rounded-lg bg-(--od-shell) p-4"
+            style={{ flexShrink: 0, width: 80, minHeight: 40 + i * 16 }}
+          >
+            {i + 1}
+          </div>
+        ))}
       </Flex>
-
-      <Flex
-        justify={justify}
-        align={align}
-        gap="sm"
-        className="min-h-36 w-full rounded-lg border border-(--od-border-subtle) bg-(--od-shell) p-3"
-      >
-        <div className="grid min-h-9 min-w-16 place-items-center rounded-md border border-(--od-border-subtle) bg-surface px-3 text-step-12 font-medium text-text-0">
-          卡片 1
-        </div>
-        <div className="grid min-h-16 min-w-16 place-items-center rounded-md border border-(--od-border-subtle) bg-hover px-3 text-step-14 font-medium text-text-0">
-          卡片 2
-        </div>
-        <div className="grid min-h-11 min-w-16 place-items-center rounded-md border border-(--od-border-subtle) bg-surface px-3 text-step-12 font-medium text-text-0">
-          卡片 3
-        </div>
-        <div className="grid min-h-14 min-w-16 place-items-center rounded-md border border-(--od-border-subtle) bg-hover px-3 text-step-13 font-medium text-text-0">
-          卡片 4
-        </div>
-      </Flex>
-    </Flex>
+    </div>
   );
 }

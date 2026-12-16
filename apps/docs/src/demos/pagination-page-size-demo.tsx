@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Pagination } from 'open-design-ui/pagination';
 
 export function PaginationPageSizeDemo() {
-  const [page, setPage] = useState(2);
+  const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const total = 200;
 
@@ -12,6 +12,7 @@ export function PaginationPageSizeDemo() {
         total={total}
         page={page}
         pageSize={pageSize}
+        siblingCount={2}
         showSizeChanger
         pageSizeOptions={[10, 20, 50, 100]}
         formatPageSize={(size) => `${size} 条/页`}
@@ -21,7 +22,7 @@ export function PaginationPageSizeDemo() {
           setPageSize(nextSize);
         }}
       />
-      <p className="m-0 text-step-12 tabular-nums text-text-muted" role="status">
+      <p className="sr-only" role="status">
         第 {page} 页 · 每页 {pageSize} 条 · 共 {Math.ceil(total / pageSize)} 页
       </p>
     </div>

@@ -38,7 +38,7 @@ export function BreadcrumbDropdownDemo() {
         </BreadcrumbList>
       </Breadcrumb>
 
-      <p className="m-0 text-step-12 text-text-muted" role="status">
+      <p className="sr-only" role="status">
         已切换至同级页面：<strong className="font-medium text-text-0">{selected}</strong>
       </p>
     </div>

@@ -296,7 +296,7 @@ export function ColorPicker({
             </div>
             <div className="odui-cp-fields">
               <select aria-label="颜色格式" value={format} onChange={(e) => setFormat(+e.target.value)}>
-                {["HEX", "RGB", "HSL"].map((f, i) => (
+                {["Hex", "RGB", "HSL"].map((f, i) => (
                   <option key={f} value={i}>
                     {f}
                   </option>

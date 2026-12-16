@@ -63,10 +63,10 @@ export const extendedDocs: Record<string, ComponentDocs> = {
     code: BasicFieldCode.trim(),
     migration: '根据输入内容显示可选建议，支持搜索和清空。',
     examples: [
-      { title: '基础面板', Demo: BasicField, code: BasicFieldCode.trim(), stage: 'block' },
-      { title: '级联选择', Demo: KeywordCascader, code: KeywordCascaderCode.trim(), stage: 'block' },
-      { title: '带搜索按钮', Demo: SearchCascader, code: SearchCascaderCode.trim(), stage: 'block' },
-      { title: '可清空', Demo: ClearCascader, code: ClearCascaderCode.trim(), stage: 'block' },
+      { title: '基础面板', catalogId: 'catalog-cascader-example', Demo: BasicField, code: BasicFieldCode.trim(), stage: 'block' },
+      { title: '级联选择', catalogId: 'catalog-cascader-select-example', Demo: KeywordCascader, code: KeywordCascaderCode.trim(), stage: 'block' },
+      { title: '带搜索按钮', catalogId: 'catalog-cascader-search-example', Demo: SearchCascader, code: SearchCascaderCode.trim(), stage: 'block' },
+      { title: '可清空', catalogId: 'catalog-cascader-clear-example', Demo: ClearCascader, code: ClearCascaderCode.trim(), stage: 'block' },
     ],
     props: [
       ['mode', 'input | select | search | compact | clear', 'select', '输入框形式'],
@@ -85,7 +85,7 @@ export const extendedDocs: Record<string, ComponentDocs> = {
     code: FruitCheckboxesCode.trim(),
     migration: '在一组独立选项中选择一项或多项。',
     examples: [
-      { title: '多选框组', Demo: FruitCheckboxes, code: FruitCheckboxesCode.trim(), stage: 'block' },
+      { title: '多选框组', catalogId: 'catalog-checkbox-example', Demo: FruitCheckboxes, code: FruitCheckboxesCode.trim(), stage: 'block' },
     ],
     props: [
       ['checked / defaultChecked', 'boolean', 'false', '受控或初始选中状态'],
@@ -102,8 +102,8 @@ export const extendedDocs: Record<string, ComponentDocs> = {
     code: singleCode.trim(),
     migration: '使用 range 开启日期范围选择。',
     examples: [
-      { title: '选择日期', Demo: SingleDate, code: singleCode.trim(), stage: 'block' },
-      { title: '选择日期范围', Demo: DateRange, code: rangeCode.trim(), stage: 'block' },
+      { title: '选择日期', catalogId: 'catalog-date-picker-example', Demo: SingleDate, code: singleCode.trim(), stage: 'block' },
+      { title: '选择日期范围', catalogId: 'catalog-date-picker-range-example', Demo: DateRange, code: rangeCode.trim(), stage: 'block' },
     ],
     props: [
       ['range', 'boolean', 'false', '选择连续日期范围'],
@@ -120,7 +120,7 @@ export const extendedDocs: Record<string, ComponentDocs> = {
     code: BasicColorPickerCode.trim(),
     migration: '点击色块打开面板，调节颜色和透明度，或从色板中选择。',
     examples: [
-      { title: '基础用法', Demo: BasicColorPicker, code: BasicColorPickerCode.trim(), stage: 'block' },
+      { title: '基础用法', catalogId: 'catalog-color-picker-example', Demo: BasicColorPicker, code: BasicColorPickerCode.trim(), stage: 'block' },
       { title: '受控颜色', Demo: ControlledColor, code: ControlledColorCode.trim(), stage: 'block' },
     ],
     props: [
@@ -139,9 +139,9 @@ export const extendedDocs: Record<string, ComponentDocs> = {
     code: PageInputCode.trim(),
     migration: '在首页或浮动面板中输入设计需求，收起时保留草稿。',
     examples: [
-      { title: '首页完整状态', Demo: PageInput, code: PageInputCode.trim(), stage: 'center' },
-      { title: '悬浮展开状态', Demo: DockInput, code: DockInputCode.trim(), stage: 'center' },
-      { title: '缩小状态', Demo: CompactInput, code: CompactInputCode.trim(), stage: 'center' },
+      { title: '首页完整状态', catalogId: 'catalog-composer-page-example', Demo: PageInput, code: PageInputCode.trim(), stage: 'center' },
+      { title: '悬浮展开状态', catalogId: 'catalog-composer-dock-example', Demo: DockInput, code: DockInputCode.trim(), stage: 'center' },
+      { title: '缩小状态', catalogId: 'catalog-composer-collapsed-example', Demo: CompactInput, code: CompactInputCode.trim(), stage: 'center' },
     ],
     props: [
       ['mode', 'page | dock | compact', 'page', '展示形式'],
@@ -233,26 +233,27 @@ export const extendedDocs: Record<string, ComponentDocs> = {
   },
 };
 export const navigationExamples: ComponentExample[] = [
-  { title: '滑动标签', Demo: SlidingNavigation, code: SlidingNavigationCode.trim(), stage: 'block' },
-  { title: '常驻主导航', Demo: PrimaryRail, code: PrimaryRailCode.trim(), stage: 'block' },
-  { title: '工作区导航', Demo: WorkspaceRail, code: WorkspaceRailCode.trim(), stage: 'block' },
+  { title: '滑动标签', catalogId: 'catalog-tabs-sliding-example', Demo: SlidingNavigation, code: SlidingNavigationCode.trim(), stage: 'block' },
+  { title: '常驻主导航', catalogId: 'catalog-navigation-example', Demo: PrimaryRail, code: PrimaryRailCode.trim(), stage: 'block' },
+  { title: '工作区导航', catalogId: 'catalog-workspace-navigation-rail-example', Demo: WorkspaceRail, code: WorkspaceRailCode.trim(), stage: 'block' },
 ];
 export const tabExamples = {
-  extra: { title: '附加', Demo: ExtraTabs, code: ExtraTabsCode.trim(), stage: 'block' },
+  extra: { title: '附加', catalogId: 'catalog-tabs-extra', Demo: ExtraTabs, code: ExtraTabsCode.trim(), stage: 'block' },
   controlled: {
     title: '受控模式',
+    catalogId: 'catalog-tabs-controlled',
     Demo: ControlledTabs,
     code: ControlledTabsCode.trim(),
     stage: 'block',
   },
-  nested: { title: '嵌套使用', Demo: NestedTabs, code: NestedTabsCode.trim(), stage: 'block' },
-  custom: { title: '自定义选项卡头部', Demo: CustomTabs, code: CustomTabsCode.trim(), stage: 'block' },
-  offset: { title: '滚动偏移位置', Demo: OffsetTabs, code: OffsetTabsCode.trim(), stage: 'block' },
+  nested: { title: '嵌套使用', catalogId: 'catalog-tabs-nested', Demo: NestedTabs, code: NestedTabsCode.trim(), stage: 'block' },
+  custom: { title: '自定义选项卡头部', catalogId: 'catalog-tabs-header', Demo: CustomTabs, code: CustomTabsCode.trim(), stage: 'block' },
+  offset: { title: '滚动偏移位置', catalogId: 'catalog-tabs-scroll-position', Demo: OffsetTabs, code: OffsetTabsCode.trim(), stage: 'block' },
 } satisfies Record<string, ComponentExample>;
 export const columnExamples: ComponentExample[] = [
-  { title: '栅格组成', Demo: GridComposition, code: GridCompositionCode.trim(), stage: 'block' },
+  { title: '栅格组成', catalogId: 'catalog-grid-anatomy', Demo: GridComposition, code: GridCompositionCode.trim(), stage: 'block' },
 ];
 export const siderExamples: ComponentExample[] = [
-  { title: '响应式侧栏', Demo: ResponsiveLayout, code: ResponsiveLayoutCode.trim(), stage: 'block' },
-  { title: '可伸缩侧栏', Demo: ResizableLayout, code: ResizableLayoutCode.trim(), stage: 'block' },
+  { title: '响应式侧栏', catalogId: 'catalog-layout-responsive', Demo: ResponsiveLayout, code: ResponsiveLayoutCode.trim(), stage: 'block' },
+  { title: '可伸缩侧栏', catalogId: 'catalog-layout-resize', Demo: ResizableLayout, code: ResizableLayoutCode.trim(), stage: 'block' },
 ];

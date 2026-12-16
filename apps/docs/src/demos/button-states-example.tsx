@@ -33,7 +33,7 @@ export function ButtonStatesExample() {
           主按钮禁用
         </Button>
       </div>
-      <p role="status" aria-live="polite" className="m-0 text-step-12 text-text-muted">
+      <p role="status" aria-live="polite" className="sr-only">
         {feedback}
       </p>
     </div>

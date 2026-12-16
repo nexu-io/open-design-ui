@@ -1,47 +1,58 @@
+import {
+  Dropdown,
+  DropdownTrigger,
+  DropdownContent,
+  DropdownRadioGroup,
+  DropdownRadioItem,
+} from 'open-design-ui/dropdown';
+import { RiArrowDownSLine } from 'open-design-ui/icons';
 import { useState } from 'react';
 import { Flex } from 'open-design-ui/flex';
-import { Button } from 'open-design-ui/button';
+
+const directionOptions = [
+  ['horizontal', '水平'],
+  ['vertical', '垂直'],
+] as const;
 
 export function FlexBasicDemo() {
-  const [vertical, setVertical] = useState(false);
-
+  const [direction, setDirection] = useState<'horizontal' | 'vertical'>('horizontal');
   return (
-    <Flex vertical gap="md" className="w-full">
-      <Flex align="center" gap="xs">
-        <Button
-          type="button"
-          size="xs"
-          variant={!vertical ? 'primary' : 'secondary'}
-          onClick={() => setVertical(false)}
-        >
-          水平 horizontal
-        </Button>
-        <Button
-          type="button"
-          size="xs"
-          variant={vertical ? 'primary' : 'secondary'}
-          onClick={() => setVertical(true)}
-        >
-          垂直 vertical
-        </Button>
-      </Flex>
-
-      <Flex
-        vertical={vertical}
-        gap="sm"
-        className="w-full rounded-lg border border-(--od-border-subtle) bg-(--od-shell) p-3"
-      >
-        {[1, 2, 3, 4].map((index) => (
+    <div className="grid w-full gap-4">
+      <div className="flex flex-wrap items-center gap-4">
+        <div className="flex items-center gap-2">
+          方向
+          <Dropdown>
+            <DropdownTrigger aria-label="方向">
+              {directionOptions.find(([value]) => value === direction)?.[1]}
+              <RiArrowDownSLine />
+            </DropdownTrigger>
+            <DropdownContent>
+              <DropdownRadioGroup
+                value={direction}
+                onValueChange={(v) => setDirection(v as typeof direction)}
+              >
+                {directionOptions.map(([value, text]) => (
+                  <DropdownRadioItem key={value} value={value}>
+                    {text}
+                  </DropdownRadioItem>
+                ))}
+              </DropdownRadioGroup>
+            </DropdownContent>
+          </Dropdown>
+        </div>
+      </div>
+      <Flex direction={direction} className="min-w-0 overflow-auto ">
+        {' '}
+        {Array.from({ length: 3 }, (_, i) => (
           <div
-            key={index}
-            className={`grid min-h-12 flex-1 place-items-center rounded-md border border-(--od-border-subtle) text-step-13 font-medium text-text-0 ${
-              index % 2 === 1 ? 'bg-surface' : 'bg-hover'
-            }`}
+            key={i}
+            className="grid min-w-16 place-items-center rounded-lg bg-(--od-shell) p-4"
+            style={{ flexShrink: 0, width: 80, minHeight: 48 }}
           >
-            区块 {index}
+            {i + 1}
           </div>
         ))}
       </Flex>
-    </Flex>
+    </div>
   );
 }

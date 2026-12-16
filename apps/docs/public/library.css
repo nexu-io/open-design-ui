@@ -207,3 +207,45 @@ html[data-theme="dark"] .library-mark{filter:invert(1)}
   background: var(--home-hero-submit-bg);
   color: var(--home-hero-submit-fg);
 }
+
+#catalog-panel .home-hero--dock .home-hero__composer-card,
+#catalog-panel .home-hero--dock .home-hero__input-card {
+  box-shadow: none;
+}
+
+#catalog-panel [data-preview-file^="composer-"] .composer-editable {
+  font-weight: 400;
+}
+#catalog-panel [data-preview-file^="composer-"] .composer-editable:focus {
+  font-weight: 500;
+}
+#catalog-panel [data-preview-file^="composer-"][data-theme="dark"] .composer-editable {
+  color: var(--N6);
+}
+#catalog-panel [data-preview-file^="composer-"][data-theme="dark"] .composer-editable:focus {
+  color: var(--N11);
+}
+
+/* Only the prompt scrolls. Keep the track clear in both themes. */
+#catalog-panel [data-preview-file^="composer-"] .home-hero__prompt-surface {
+  scrollbar-color: var(--N4) transparent;
+  scrollbar-width: thin;
+
+  @supports selector(::-webkit-scrollbar) {
+    scrollbar-color: auto;
+    scrollbar-width: auto;
+
+    &::-webkit-scrollbar {
+      width: 8px;
+      background: transparent;
+    }
+    &::-webkit-scrollbar-track {
+      background: transparent;
+      box-shadow: none;
+    }
+    &::-webkit-scrollbar-thumb {
+      border-radius: 999px;
+      background: var(--N4);
+    }
+  }
+}

@@ -1,31 +1,42 @@
-import { Button } from 'open-design-ui/button';
+import { RiArrowRightLine } from 'open-design-ui/icons';
 import { useState } from 'react';
 import { Tabs, TabsList, TabsTrigger, TabsPanel } from 'open-design-ui/tabs';
 
 export function ExtraTabs() {
-  const [active, setActive] = useState('概览');
-  const items = ['概览', '设计变量', '设置'];
+  const ids = Array.from({ length: 3 }, (_, i) => String(i + 1));
+  const [active, setActive] = useState('1');
   return (
-    <Tabs value={active} onValueChange={(v) => setActive(String(v))} className="w-full min-w-0">
-      <TabsList
-        aria-label="附加"
-        extra={
-          <Button size="xs" onClick={() => setActive('设置')}>
-            设置
-          </Button>
-        }
+    <div className="grid gap-4 w-full min-w-0">
+      <Tabs
+        variant="text"
+        value={active || null}
+        onValueChange={(v) => setActive(String(v))}
+        className="w-full min-w-0"
       >
-        {items.map((x) => (
-          <TabsTrigger value={x} key={x}>
-            {x}
-          </TabsTrigger>
+        <TabsList
+          extra={
+            <button
+              type="button"
+              aria-label="切换下一项"
+              onClick={() => setActive(String((Number(active) % 3) + 1))}
+            >
+              <RiArrowRightLine />
+            </button>
+          }
+          aria-label="标签页"
+        >
+          {ids.map((id) => (
+            <TabsTrigger value={id} key={id}>
+              Tab {id}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+        {ids.map((id) => (
+          <TabsPanel value={id} key={id} className="text-center">
+            标签 {id} 的内容
+          </TabsPanel>
         ))}
-      </TabsList>
-      {items.map((x) => (
-        <TabsPanel key={x} value={x}>
-          {x}内容
-        </TabsPanel>
-      ))}
-    </Tabs>
+      </Tabs>
+    </div>
   );
 }

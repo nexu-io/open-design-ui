@@ -56,12 +56,12 @@ export function BreadcrumbEllipsisDemo() {
           </BreadcrumbItem>
           <BreadcrumbSeparator />
           <BreadcrumbItem>
-            <BreadcrumbPage>面包屑</BreadcrumbPage>
+            <BreadcrumbPage>News</BreadcrumbPage>
           </BreadcrumbItem>
         </BreadcrumbList>
       </Breadcrumb>
 
-      <p className="m-0 text-step-12 text-text-muted" role="status">
+      <p className="sr-only" role="status">
         {picked}
       </p>
     </div>
