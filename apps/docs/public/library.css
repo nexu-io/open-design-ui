@@ -185,3 +185,17 @@ html[data-theme="dark"] .library-mark{filter:invert(1)}
 #catalog-panel [data-preview-file^="composer-"] > .od-preview-body {
   background: transparent;
 }
+
+/* Keep the dark composer surfaces local to the input previews. */
+#catalog-panel [data-preview-file^="composer-"][data-theme="dark"] {
+  & .home-hero:not([data-collapsed="true"]) .home-hero__composer-card {
+    background-color: var(--N1);
+  }
+  & .home-hero .home-hero__input-card {
+    background-color: var(--N0);
+  }
+  & .inline-switcher__chip-model-logo {
+    filter: brightness(0) invert(1);
+    opacity: 1;
+  }
+}
