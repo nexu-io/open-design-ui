@@ -51,3 +51,8 @@
 #preview-nav-menu { min-height: 120px; }
 #preview-color-picker { padding-bottom: min(460px, 60vh); align-items: flex-start; }
 #catalog-panel .catalog-live :where(textarea, input) { min-width: 0; }
+
+/* Input handles focus itself. Keep the site's generic blue outline off its editor. */
+.catalog-live [data-odui-component="input"] > textarea:focus-visible {
+  outline: none;
+}
