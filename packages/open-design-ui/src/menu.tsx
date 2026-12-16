@@ -1145,7 +1145,7 @@ export const MenuSub = forwardRef<HTMLLIElement, MenuSubProps>(
               className={cn(
                 "m-0 list-none flex flex-col gap-0.5",
                 parentContext.mode === "horizontal"
-                  ? "absolute left-0 top-full z-30 mt-1 min-w-40 rounded-lg border border-border bg-raised p-1 shadow-menu"
+                  ? "absolute left-0 top-full z-30 mt-1 min-w-40 rounded-lg border border-border bg-raised p-1 shadow-none"
                   : "p-0 mt-0.5",
                 !showList && "hidden",
               )}

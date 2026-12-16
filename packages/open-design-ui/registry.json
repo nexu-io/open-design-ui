@@ -10,6 +10,316 @@
   ],
   "items": [
     {
+      "name": "cascader",
+      "type": "registry:ui",
+      "title": "Cascader",
+      "description": "根据输入内容显示可选建议，支持搜索和清空。",
+      "source": "src/cascader.tsx",
+      "export": "Cascader",
+      "import": "open-design-ui/cascader",
+      "example": "<Cascader label=\"关键词\" />",
+      "dependencies": [
+        "cn"
+      ],
+      "files": [
+        {
+          "path": "src/cascader.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "src/cn.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/button.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "adoption": {
+        "mode": "opt-in",
+        "review": "方向键移动，Enter 选择，Esc 收起。"
+      }
+    },
+    {
+      "name": "checkbox",
+      "type": "registry:ui",
+      "title": "Checkbox",
+      "description": "在一组独立选项中选择一项或多项。",
+      "source": "src/checkbox.tsx",
+      "export": "Checkbox",
+      "import": "open-design-ui/checkbox",
+      "example": "<Checkbox>Apple</Checkbox>",
+      "dependencies": [
+        "cn"
+      ],
+      "files": [
+        {
+          "path": "src/checkbox.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "src/cn.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/button.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "adoption": {
+        "mode": "opt-in",
+        "review": "使用可见标签，按空格切换选中状态。"
+      }
+    },
+    {
+      "name": "color-picker",
+      "type": "registry:ui",
+      "title": "ColorPicker",
+      "description": "点击色块打开面板，调节颜色和透明度，或从色板中选择。",
+      "source": "src/color-picker.tsx",
+      "export": "ColorPicker",
+      "import": "open-design-ui/color-picker",
+      "example": "<ColorPicker />",
+      "dependencies": [
+        "cn",
+        "@base-ui/react"
+      ],
+      "files": [
+        {
+          "path": "src/color-picker.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "src/cn.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/button.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "src/color-picker.css",
+          "type": "registry:lib"
+        }
+      ],
+      "adoption": {
+        "mode": "opt-in",
+        "review": "方向键调整饱和度与明度，Shift 加速，Esc 关闭面板。"
+      }
+    },
+    {
+      "name": "date-picker",
+      "type": "registry:ui",
+      "title": "DatePicker",
+      "description": "选择单个日期或连续日期范围。",
+      "source": "src/date-picker.tsx",
+      "export": "DatePicker",
+      "import": "open-design-ui/date-picker",
+      "example": "<DatePicker />",
+      "dependencies": [],
+      "files": [
+        { "path": "src/date-picker.tsx", "type": "registry:ui" },
+        { "path": "src/date-picker.css", "type": "registry:file" }
+      ],
+      "adoption": { "mode": "opt-in", "review": "支持单日、区间、快捷选择与键盘导航。" }
+    },
+    {
+      "name": "input",
+      "type": "registry:ui",
+      "title": "Input",
+      "description": "在首页或浮动面板中输入设计需求，收起时保留草稿。",
+      "source": "src/input.tsx",
+      "export": "Input",
+      "import": "open-design-ui/input",
+      "example": "<Input />",
+      "dependencies": [
+        "cn"
+      ],
+      "files": [
+        {
+          "path": "src/input.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "src/cn.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/button.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "adoption": {
+        "mode": "opt-in",
+        "review": "Enter 提交，Shift + Enter 换行，Esc 收起浮动输入框。"
+      }
+    },
+    {
+      "name": "canvas-dock",
+      "type": "registry:ui",
+      "title": "CanvasDock",
+      "description": "切换画布工具，再次点击取消选中。",
+      "source": "src/canvas-dock.tsx",
+      "export": "CanvasDock",
+      "import": "open-design-ui/canvas-dock",
+      "example": "<CanvasDock tools={tools} />",
+      "dependencies": [
+        "cn"
+      ],
+      "files": [
+        {
+          "path": "src/canvas-dock.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "src/cn.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/button.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "adoption": {
+        "mode": "opt-in",
+        "review": "左右键切换，Home 和 End 跳转，Esc 清空。"
+      }
+    },
+    {
+      "name": "rail-recent-menu",
+      "type": "registry:ui",
+      "title": "RailRecentMenu",
+      "description": "提供重命名、创建副本、分享、导出和删除入口，删除需要再次确认。",
+      "source": "src/rail-recent-menu.tsx",
+      "export": "RailRecentMenu",
+      "import": "open-design-ui/rail-recent-menu",
+      "example": "<RailRecentMenu onAction={handleAction} />",
+      "dependencies": [
+        "cn",
+        "@base-ui/react"
+      ],
+      "files": [
+        {
+          "path": "src/rail-recent-menu.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "src/cn.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/button.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "src/dropdown.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "adoption": {
+        "mode": "opt-in",
+        "review": "用方向键浏览菜单，Esc 取消。"
+      }
+    },
+    {
+      "name": "tabs-sliding",
+      "type": "registry:ui",
+      "title": "TabsSliding",
+      "description": "选中背景随标签宽度平滑移动。",
+      "source": "src/tabs-sliding.tsx",
+      "export": "TabsSliding",
+      "import": "open-design-ui/tabs-sliding",
+      "example": "<TabsSliding items={items} label=\"导航\" />",
+      "dependencies": [
+        "cn",
+        "@base-ui/react"
+      ],
+      "files": [
+        {
+          "path": "src/tabs-sliding.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "src/cn.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/button.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "src/tabs.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "adoption": {
+        "mode": "opt-in",
+        "review": "使用方向键或 Home、End 切换。"
+      }
+    },
+    {
+      "name": "thinking-status",
+      "type": "registry:ui",
+      "title": "ThinkingStatus",
+      "description": "显示正在更新的内容，可折叠查看。",
+      "source": "src/thinking-status.tsx",
+      "export": "ThinkingStatus",
+      "import": "open-design-ui/thinking-status",
+      "example": "<ThinkingStatus>分析布局</ThinkingStatus>",
+      "dependencies": [
+        "cn"
+      ],
+      "files": [
+        {
+          "path": "src/thinking-status.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "src/cn.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/button.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "adoption": {
+        "mode": "opt-in",
+        "review": "使用 Enter 展开和收起。启用减少动态效果后停止自动滚动。"
+      }
+    },
+    {
+      "name": "task-progress",
+      "type": "registry:ui",
+      "title": "TaskProgress",
+      "description": "查看执行计划、各步骤的状态和文件记录。",
+      "source": "src/task-progress.tsx",
+      "export": "TaskProgress",
+      "import": "open-design-ui/task-progress",
+      "example": "<TaskProgress steps={steps} />",
+      "dependencies": [
+        "cn"
+      ],
+      "files": [
+        {
+          "path": "src/task-progress.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "src/cn.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/button.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "adoption": {
+        "mode": "opt-in",
+        "review": "点击标题或按 Enter 独立切换各步骤。"
+      }
+    },
+    {
       "name": "button",
       "type": "registry:ui",
       "title": "Button",

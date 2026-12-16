@@ -54,7 +54,6 @@ const COMPONENT_ALIASES: Record<string, string> = {
   'icon-buttons': 'icon-button',
   sliders: 'slider',
   'nav-menu': 'menu',
-  'tabs-sliding': 'tabs',
 };
 
 export function resolveComponentSlug(raw: string | null | undefined): string {

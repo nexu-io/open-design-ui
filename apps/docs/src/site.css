@@ -1,5 +1,7 @@
 @import "tailwindcss" source(none);
 @import "../../../packages/open-design-ui/src/theme.css";
+@import "../../../packages/open-design-ui/src/color-picker.css";
+@import "../../../packages/open-design-ui/src/date-picker.css";
 
 @source "../../../packages/open-design-ui/src/*.{ts,tsx}";
 @source "../../../packages/open-design-ui/src/icons/icon-base.tsx";
@@ -2002,3 +2004,7 @@ html[data-theme="dark"] .library-mark {
   .home-foundations-grid { grid-template-columns: 1fr; }
   .home-icon-wall { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+
+/* Keep open examples clear of the source panel. */
+.sample-stage:has([data-odui-component="cascader"] [role="listbox"]) { padding-bottom: 122px; }
+.sample-stage:has(.odui-cp-trigger[data-popup-open]) { padding-bottom: min(460px, 60vh); }

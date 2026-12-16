@@ -285,6 +285,9 @@ describe("Tabs behaviour and accessibility", () => {
     expect(triggers[1].classList.contains("data-[active]:bg-(--od-tab-selected-fill)")).toBe(true);
     expect(triggers[2].classList.contains("text-step-16")).toBe(true);
     expect(triggers[2].classList.contains("data-[active]:bg-bg-0")).toBe(true);
+    const capsule = triggers[2].closest('[role="tablist"]')!;
+    expect(capsule.classList.contains("w-fit")).toBe(true);
+    expect(capsule.classList.contains("max-w-full")).toBe(true);
   });
 
   it("maps position='top'|'bottom'|'left'|'right' to flex direction, orientation, and sticky header", () => {
