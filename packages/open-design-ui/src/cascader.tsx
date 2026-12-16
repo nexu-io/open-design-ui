@@ -321,7 +321,7 @@ export const Cascader = forwardRef<HTMLInputElement, CascaderProps>(function Cas
           role="group"
           aria-label={label}
           data-slot="cascader-menu"
-          className="absolute left-0 top-full z-30 mt-1 flex rounded-(--r3) border border-border bg-raised p-1 shadow-(--od-shadow-popover-v33)"
+          className="absolute left-0 top-full z-30 mt-1 flex rounded-(--r3) border border-border bg-raised p-1 shadow-none"
         >
           {columns.map((col, level) => (
             <ul

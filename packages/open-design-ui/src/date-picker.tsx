@@ -262,8 +262,8 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(function D
             !disabled &&
               "hover:border-transparent hover:bg-hover data-[preview-state=hover]:border-transparent data-[preview-state=hover]:bg-hover",
             open && "border-transparent bg-hover",
-            "focus-within:outline-2 focus-within:outline-ring focus-within:outline-offset-2",
-            "data-[preview-state=focus]:outline-2 data-[preview-state=focus]:outline-ring data-[preview-state=focus]:outline-offset-2",
+            "focus-within:bg-hover focus-within:border-transparent",
+            "data-[preview-state=focus]:bg-hover data-[preview-state=focus]:border-transparent",
             disabled && "opacity-50 cursor-not-allowed"
           )}
         >
@@ -328,13 +328,14 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(function D
         <Popover.Portal>
           <Popover.Positioner side="bottom" align="start" sideOffset={8} collisionPadding={12} className="z-50">
             <Popover.Popup
+              initialFocus={false}
               ref={popupRef}
               id={sheetId}
               aria-label={label}
               data-slot="date-picker-sheet"
               data-odui-component="date-picker-sheet"
               className={cn(
-                "w-[min(calc(100vw-24px),304px)] rounded-xl border border-border bg-raised p-2.5 font-sans text-step-14 text-text-0 tabular-nums shadow-(--od-shadow-popover-v33) outline-hidden",
+                "w-[min(calc(100vw-24px),304px)] rounded-xl border border-border bg-raised p-2.5 font-sans text-step-14 text-text-0 tabular-nums shadow-none outline-hidden",
                 "transition-[opacity,transform] ease-out-quint duration-open data-[ending-style]:duration-close",
                 "data-[starting-style]:opacity-0 data-[starting-style]:scale-[0.97]",
                 "data-[ending-style]:opacity-0 data-[ending-style]:scale-[0.97]"
@@ -408,7 +409,7 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(function D
                           isBetween
                             ? "w-full max-h-[38px] self-stretch rounded-none bg-hover text-text-0"
                             : "w-[min(100%,38px)] rounded-full bg-transparent hover:bg-hover",
-                          isOther && !isPressed && "text-text-muted opacity-65",
+                          isOther && !isPressed && !isBetween && "text-(--od-neutral-n8)",
                           isPressed &&
                             "bg-(--od-action) text-(--od-on-action) font-semibold hover:bg-(--od-action-hover)",
                           isToday &&

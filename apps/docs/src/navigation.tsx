@@ -54,6 +54,7 @@ const COMPONENT_ALIASES: Record<string, string> = {
   'icon-buttons': 'icon-button',
   sliders: 'slider',
   'nav-menu': 'menu',
+  input: 'prompt-composer',
   composer: 'prompt-composer',
   thinking: 'thinking-status',
 };

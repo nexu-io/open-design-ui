@@ -1,3 +1,47 @@
+import { BasicField } from '../demos/basic-field';
+import BasicFieldCode from '../demos/basic-field.tsx?raw';
+import { KeywordCascader } from '../demos/keyword-cascader';
+import KeywordCascaderCode from '../demos/keyword-cascader.tsx?raw';
+import { SearchCascader } from '../demos/search-cascader';
+import SearchCascaderCode from '../demos/search-cascader.tsx?raw';
+import { ClearCascader } from '../demos/clear-cascader';
+import ClearCascaderCode from '../demos/clear-cascader.tsx?raw';
+import { FruitCheckboxes } from '../demos/fruit-checkboxes';
+import FruitCheckboxesCode from '../demos/fruit-checkboxes.tsx?raw';
+import { BasicColorPicker } from '../demos/basic-color-picker';
+import BasicColorPickerCode from '../demos/basic-color-picker.tsx?raw';
+import { PageInput } from '../demos/page-input';
+import PageInputCode from '../demos/page-input.tsx?raw';
+import { DockInput } from '../demos/dock-input';
+import DockInputCode from '../demos/dock-input.tsx?raw';
+import { CompactInput } from '../demos/compact-input';
+import CompactInputCode from '../demos/compact-input.tsx?raw';
+import { SlidingNavigation } from '../demos/sliding-navigation';
+import SlidingNavigationCode from '../demos/sliding-navigation.tsx?raw';
+import { PrimaryRail } from '../demos/primary-rail';
+import PrimaryRailCode from '../demos/primary-rail.tsx?raw';
+import { WorkspaceRail } from '../demos/workspace-rail';
+import WorkspaceRailCode from '../demos/workspace-rail.tsx?raw';
+import { GridComposition } from '../demos/grid-composition';
+import GridCompositionCode from '../demos/grid-composition.tsx?raw';
+import { ResponsiveLayout } from '../demos/responsive-layout';
+import ResponsiveLayoutCode from '../demos/responsive-layout.tsx?raw';
+import { ResizableLayout } from '../demos/resizable-layout';
+import ResizableLayoutCode from '../demos/resizable-layout.tsx?raw';
+import { ExtraTabs } from '../demos/extra-tabs';
+import ExtraTabsCode from '../demos/extra-tabs.tsx?raw';
+import { ControlledTabs } from '../demos/controlled-tabs';
+import ControlledTabsCode from '../demos/controlled-tabs.tsx?raw';
+import { NestedTabs } from '../demos/nested-tabs';
+import NestedTabsCode from '../demos/nested-tabs.tsx?raw';
+import { CustomTabs } from '../demos/custom-tabs';
+import CustomTabsCode from '../demos/custom-tabs.tsx?raw';
+import { OffsetTabs } from '../demos/offset-tabs';
+import OffsetTabsCode from '../demos/offset-tabs.tsx?raw';
+import { SingleDate } from '../demos/date-picker';
+import singleCode from '../demos/date-picker.tsx?raw';
+import { DateRange } from '../demos/date-picker-range';
+import rangeCode from '../demos/date-picker-range.tsx?raw';
 import { CanvasDockDemo } from '../demos/canvas-dock-demo';
 import canvasDockCode from '../demos/canvas-dock-demo.tsx?raw';
 import { CascaderDemo } from '../demos/cascader-demo';
@@ -18,7 +62,7 @@ import { TaskProgressDemo } from '../demos/task-progress-demo';
 import taskProgressCode from '../demos/task-progress-demo.tsx?raw';
 import { ThinkingStatusDemo } from '../demos/thinking-status-demo';
 import thinkingStatusCode from '../demos/thinking-status-demo.tsx?raw';
-import type { ComponentDocs } from './types';
+import type { ComponentDocs, ComponentExample } from './types';
 
 export const extendedDocs = {
   cascader: {
@@ -31,6 +75,10 @@ export const extendedDocs = {
     code: cascaderCode.trim(),
     migration: '使用 Cascader 替代自定义多级下拉或带联想列表的搜索框，通过 options 或 suggestions 绑定数据源。',
     examples: [
+      { title: '基础面板', id: 'catalog-cascader-example', Demo: BasicField, code: BasicFieldCode.trim(), stage: 'block' },
+      { title: '级联选择', id: 'catalog-cascader-select-example', Demo: KeywordCascader, code: KeywordCascaderCode.trim(), stage: 'block' },
+      { title: '带搜索按钮', id: 'catalog-cascader-search-example', Demo: SearchCascader, code: SearchCascaderCode.trim(), stage: 'block' },
+      { title: '可清空', id: 'catalog-cascader-clear-example', Demo: ClearCascader, code: ClearCascaderCode.trim(), stage: 'block' },
       {
         id: 'cascader-tree-and-search',
         title: '多级级联与关键词联想',
@@ -62,6 +110,7 @@ export const extendedDocs = {
     code: checkboxCode.trim(),
     migration: '使用 Checkbox 替换原生 checkbox 封装，半选态直接传入 indeterminate 属性。',
     examples: [
+      { title: '多选框组', id: 'catalog-checkbox-example', Demo: FruitCheckboxes, code: FruitCheckboxesCode.trim(), stage: 'block' },
       {
         id: 'checkbox-group',
         title: '全选、半选与禁用',
@@ -89,6 +138,7 @@ export const extendedDocs = {
     code: colorPickerCode.trim(),
     migration: '使用 ColorPicker 替代自定义颜色弹层，打开时默认展示常用色板，仅在切换至“在此页面”时按需扫描页面色彩。',
     examples: [
+      { title: '基础用法', id: 'catalog-color-picker-example', Demo: BasicColorPicker, code: BasicColorPickerCode.trim(), stage: 'block' },
       {
         id: 'color-picker-basic',
         title: '受控取色器',
@@ -117,6 +167,8 @@ export const extendedDocs = {
     code: datePickerCode.trim(),
     migration: '使用 DatePicker 替换原生 date input 或文档流展开日历，内置 @base-ui/react/popover 碰撞避让定位。',
     examples: [
+      { title: '选择日期', id: 'catalog-date-picker-example', Demo: SingleDate, code: singleCode.trim(), stage: 'center' },
+      { title: '选择日期范围', id: 'catalog-date-picker-range-example', Demo: DateRange, code: rangeCode.trim(), stage: 'center' },
       {
         id: 'date-picker-single-range',
         title: '单日与区间选择',
@@ -147,6 +199,9 @@ export const extendedDocs = {
     code: promptComposerCode.trim(),
     migration: '使用 PromptComposer 承载 AI 提示词提交区，通用单行表单文本请等待后续标准 Input 组件。',
     examples: [
+      { title: '首页完整状态', id: 'catalog-composer-page-example', Demo: PageInput, code: PageInputCode.trim(), stage: 'block' },
+      { title: '悬浮展开状态', id: 'catalog-composer-dock-example', Demo: DockInput, code: DockInputCode.trim(), stage: 'block' },
+      { title: '缩小状态', id: 'catalog-composer-collapsed-example', Demo: CompactInput, code: CompactInputCode.trim(), stage: 'block' },
       {
         id: 'prompt-composer-modes',
         title: '完整模式与紧凑折叠模式',
@@ -303,3 +358,29 @@ export const extendedDocs = {
     guidance: ['步骤状态语义同时通过图标和文本标签传达，不单纯依赖颜色区分。'],
   },
 } as const satisfies Record<string, ComponentDocs>;
+
+export const navigationExamples: ComponentExample[] = [
+  { title: '滑动标签', id: 'catalog-tabs-sliding-example', Demo: SlidingNavigation, code: SlidingNavigationCode.trim(), stage: 'block' },
+  { title: '常驻主导航', id: 'catalog-navigation-example', Demo: PrimaryRail, code: PrimaryRailCode.trim(), stage: 'block' },
+  { title: '工作区导航', id: 'catalog-workspace-navigation-rail-example', Demo: WorkspaceRail, code: WorkspaceRailCode.trim(), stage: 'block' },
+];
+export const tabExamples = {
+  extra: { title: '附加', id: 'catalog-tabs-extra', Demo: ExtraTabs, code: ExtraTabsCode.trim(), stage: 'block' },
+  controlled: {
+    title: '受控模式',
+    id: 'catalog-tabs-controlled',
+    Demo: ControlledTabs,
+    code: ControlledTabsCode.trim(),
+    stage: 'block',
+  },
+  nested: { title: '嵌套使用', id: 'catalog-tabs-nested', Demo: NestedTabs, code: NestedTabsCode.trim(), stage: 'block' },
+  custom: { title: '自定义选项卡头部', id: 'catalog-tabs-header', Demo: CustomTabs, code: CustomTabsCode.trim(), stage: 'block' },
+  offset: { title: '滚动偏移位置', id: 'catalog-tabs-scroll-position', Demo: OffsetTabs, code: OffsetTabsCode.trim(), stage: 'block' },
+} satisfies Record<string, ComponentExample>;
+export const columnExamples: ComponentExample[] = [
+  { title: '栅格组成', id: 'catalog-grid-anatomy', Demo: GridComposition, code: GridCompositionCode.trim(), stage: 'block' },
+];
+export const siderExamples: ComponentExample[] = [
+  { title: '响应式侧栏', id: 'catalog-layout-responsive', Demo: ResponsiveLayout, code: ResponsiveLayoutCode.trim(), stage: 'block' },
+  { title: '可伸缩侧栏', id: 'catalog-layout-resize', Demo: ResizableLayout, code: ResizableLayoutCode.trim(), stage: 'block' },
+];

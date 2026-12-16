@@ -24,3 +24,24 @@ describe('Component catalogue', () => {
     });
   }
 });
+
+const demos = import.meta.glob<Record<string, unknown>>('../src/demos/*.tsx', { eager: true });
+const sources = import.meta.glob<string>('../src/demos/*.tsx', {
+  eager: true,
+  query: '?raw',
+  import: 'default',
+});
+
+it('shows the exact TSX that exports each rendered demo', () => {
+  for (const [slug, doc] of Object.entries(componentDocs)) {
+    for (const { title, Demo, code } of doc.examples) {
+      const files = Object.keys(demos).filter((path) => Object.values(demos[path]).includes(Demo));
+      expect(files, slug + ' / ' + title).toHaveLength(1);
+      expect(code.trim(), slug + ' / ' + title).toBe(sources[files[0]].trim());
+    }
+  }
+});
+
+it('resolves the former input URL to the renamed PromptComposer', () => {
+  expect(resolveComponentSlug('input')).toBe('prompt-composer');
+});

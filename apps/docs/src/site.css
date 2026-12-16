@@ -985,7 +985,8 @@ html[data-theme="dark"] .library-mark {
   color: var(--foreground-secondary);
 }
 .catalog-tab-group,
-.catalog-group-items { display: grid; gap: 2px; }
+.catalog-group-items { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; }
+.catalog-tabs .catalog-nav-link { flex-wrap: wrap; row-gap: 0; }
 .catalog-chevron { transition: transform 150ms; flex: none; }
 .catalog-chevron.collapsed { transform: rotate(-90deg); }
 .catalog-tab-name { font-weight: 500; }
@@ -1118,17 +1119,24 @@ html[data-theme="dark"] .library-mark {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: var(--Spacing-10) var(--Spacing-8);
+  padding: var(--Spacing-11) var(--Spacing-8);
   min-width: 0;
 }
 .sample-stage-block {
   display: block;
-  padding: var(--Spacing-8);
+  padding-inline: var(--Spacing-8);
 }
 .sample-stage-bleed {
   display: block;
   padding: var(--Spacing-7);
 }
+/* Leave space below the field while its floating panel is visible. */
+.sample-stage:has([data-slot="cascader"] [role="listbox"]) { padding-bottom: 160px; }
+.sample-stage:has([data-slot="color-picker"][data-popup-open]) { padding-bottom: min(560px, 100dvh); }
+.sample-stage [data-slot="date-picker"]:has([data-slot="date-picker-field"][data-open]) > output {
+  margin-top: 392px;
+}
+.sample-stage:has([data-slot="date-picker-field"][data-open]) { align-items: flex-start; }
 .sample-code { position: relative; padding: var(--Spacing-6); min-width: 0; }
 .sample-code pre {
   margin: 0;
@@ -1177,6 +1185,7 @@ html[data-theme="dark"] .library-mark {
 }
 
 .catalog-api-details {
+  grid-template-columns: minmax(0, 1fr);
   margin-top: var(--Spacing-10);
   display: grid;
   gap: var(--Spacing-9);
@@ -2001,4 +2010,17 @@ html[data-theme="dark"] .library-mark {
   .radius-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .home-foundations-grid { grid-template-columns: 1fr; }
   .home-icon-wall { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 480px) {
+  .component-site { --library-header-height: 88px; }
+  .library-header-inner { flex-wrap: wrap; row-gap: 0; }
+  .library-sections {
+    order: 1;
+    width: 100%;
+    padding-inline-start: 0;
+    border-inline-start: 0;
+  }
+  .library-sections a[aria-current="page"]::after { bottom: -10px; }
+  .sample-stage { padding-inline: var(--Spacing-6); }
 }

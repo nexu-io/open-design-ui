@@ -1,29 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import { Alert, alertActionClasses, type AlertVariant } from 'open-design-ui/alert';
-import { Blur } from 'open-design-ui/blur';
-import { Button, type ButtonSize, type ButtonVariant } from 'open-design-ui/button';
-import {
-  Dropdown,
-  DropdownContent,
-  DropdownItem,
-  DropdownTrigger,
-} from 'open-design-ui/dropdown';
-import { IconButton } from 'open-design-ui/icon-button';
-import {
-  RiAddLine,
-  RiArrowDownSLine,
-  RiDeleteBinLine,
-  RiEditLine,
-  RiGoogleFill,
-  RiHome5Line,
-  RiLoader4Line,
-  RiMusic2Line,
-  RiSearchLine,
-  RiTiktokFill,
-} from 'open-design-ui/icons';
-import { Slider } from 'open-design-ui/slider';
-import { Space } from 'open-design-ui/space';
-import { Link, Paragraph, Text, Title } from 'open-design-ui/typography';
+import { ButtonTypes } from '../demos/button-types';
+import buttonTypesCode from '../demos/button-types.tsx?raw';
 import { AlertDemo } from '../demos/alert-demo';
 import alertCode from '../demos/alert-demo.tsx?raw';
 import { BlurDemo } from '../demos/blur-demo';
@@ -36,823 +12,47 @@ import { SliderDemo } from '../demos/slider-demo';
 import sliderCode from '../demos/slider-demo.tsx?raw';
 import { TypographyDemo } from '../demos/typography-demo';
 import typographyCode from '../demos/typography-demo.tsx?raw';
-import { withBase } from '../navigation';
 import type { ComponentDocs } from './types';
-
-/* -------------------------------------------------------------------------- */
-/*  Blur 模糊效果                                                              */
-/* -------------------------------------------------------------------------- */
-
-function BlurProgressiveExample() {
-  return (
-    <figure
-      className="relative isolate m-0 h-[380px] overflow-hidden rounded-2xl bg-surface"
-      style={{ clipPath: 'inset(0 round var(--r4))' }}
-    >
-      <img
-        src={withBase('/assets/blur-photo.jpg')}
-        alt="渐进式模糊背景示例"
-        className="block size-full object-cover object-[center_44%]"
-      />
-      <Blur
-        variant="progressive"
-        direction="bottom"
-        intensity="md"
-        gradientScrim
-        className="absolute inset-0 flex flex-col justify-end p-6 sm:p-8"
-      >
-        <span className="block text-[clamp(28px,5vw,48px)] leading-[1.1] font-semibold tracking-[-1px] text-(--od-overlay-ink)">
-          OpenDesign
-        </span>
-        <span className="mt-2 block text-step-14 leading-relaxed text-(--od-overlay-ink)/90">
-          让设计意图清晰可见
-        </span>
-      </Blur>
-    </figure>
-  );
-}
-
-function BlurBackdropExample() {
-  const [strength, setStrength] = useState(8);
-  const [liveStrength, setLiveStrength] = useState(8);
-  const [enabled, setEnabled] = useState(true);
-
-  return (
-    <div>
-      <div className="mb-5 flex flex-wrap items-center gap-5">
-        <div className="flex items-center gap-3 text-step-13 text-text-1">
-          <span>模糊强度</span>
-          <Slider
-            label="模糊强度"
-            min={0}
-            max={20}
-            step={1}
-            value={strength}
-            disabled={!enabled}
-            onPreview={setLiveStrength}
-            onCommit={(next) => {
-              setStrength(next);
-              setLiveStrength(next);
-            }}
-            className={enabled ? 'w-36' : 'w-36 opacity-45'}
-          />
-          <output
-            aria-label="当前模糊强度"
-            className="min-w-9 font-mono text-step-12 text-text-0 tabular-nums"
-          >
-            {liveStrength}px
-          </output>
-        </div>
-
-        <label className="inline-flex cursor-pointer items-center gap-2 text-step-13 text-text-1 select-none">
-          <input
-            type="checkbox"
-            checked={enabled}
-            onChange={(event) => setEnabled(event.target.checked)}
-            className="size-4 cursor-pointer accent-accent"
-          />
-          <span>启用模糊</span>
-        </label>
-      </div>
-
-      <div
-        className="relative isolate grid min-h-[260px] place-items-center overflow-hidden rounded-2xl border border-border p-8"
-        style={{ clipPath: 'inset(0 round var(--r4))' }}
-      >
-        <img
-          src={withBase('/assets/blur-photo.jpg')}
-          alt="背景模糊示例背景图"
-          className="absolute inset-0 size-full object-cover object-[center_44%]"
-        />
-        <Blur
-          variant="backdrop"
-          strength={liveStrength}
-          disabled={!enabled}
-          className="w-full max-w-[320px] p-6"
-        >
-          <strong className="mb-2 block text-step-16 font-medium text-text-0">背景模糊</strong>
-          <p className="m-0 text-step-13 text-text-1">模糊背后的内容，保持卡片文字清晰。</p>
-        </Blur>
-      </div>
-    </div>
-  );
-}
-
-/* -------------------------------------------------------------------------- */
-/*  Button 按钮                                                                */
-/* -------------------------------------------------------------------------- */
-
-const BUTTON_TYPE_ITEMS: readonly { variant: ButtonVariant; label: string }[] = [
-  { variant: 'primary', label: '选中' },
-  { variant: 'secondary', label: '未选中' },
-  { variant: 'outline', label: '描边按钮' },
-  { variant: 'ghost', label: '文字按钮' },
-];
-
-const BUTTON_SIZE_ITEMS: readonly { size: ButtonSize; label: string }[] = [
-  { size: 'sm', label: '小按钮' },
-  { size: 'md', label: '默认按钮' },
-  { size: 'lg', label: '大按钮' },
-];
-
-function ButtonTypesExample() {
-  return (
-    <div className="demo-row">
-      {BUTTON_TYPE_ITEMS.map(({ variant, label }) => (
-        <Button key={variant} type="button" variant={variant}>
-          {label}
-        </Button>
-      ))}
-    </div>
-  );
-}
-
-function ButtonSizesExample() {
-  return (
-    <div className="demo-row">
-      {BUTTON_SIZE_ITEMS.map(({ size, label }) => (
-        <Button key={size} type="button" variant="primary" size={size}>
-          {label}
-        </Button>
-      ))}
-    </div>
-  );
-}
-
-function ButtonIconsExample() {
-  const [loading, setLoading] = useState(false);
-  const [feedback, setFeedback] = useState('点击按钮、下拉菜单或加载按钮体验交互。');
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (timerRef.current !== null) clearTimeout(timerRef.current);
-    };
-  }, []);
-
-  const triggerLoading = () => {
-    if (timerRef.current !== null) clearTimeout(timerRef.current);
-    setLoading(true);
-    setFeedback('正在加载…');
-    timerRef.current = setTimeout(() => {
-      timerRef.current = null;
-      setLoading(false);
-      setFeedback('加载完成（演示）。');
-    }, 900);
-  };
-
-  return (
-    <div className="flex flex-col items-center gap-4">
-      <div className="demo-row">
-        <Button
-          type="button"
-          variant="outline"
-          icon={<RiAddLine size={16} />}
-          onClick={() => setFeedback('已点击「新建项目」。')}
-        >
-          新建项目
-        </Button>
-
-        <Dropdown>
-          <DropdownTrigger
-            render={
-              <Button
-                type="button"
-                variant="outline"
-                className="gap-1 [&>svg]:transition-transform data-[popup-open]:[&>svg]:rotate-180"
-              />
-            }
-          >
-            <span>新建选项</span>
-            <RiArrowDownSLine size={16} />
-          </DropdownTrigger>
-          <DropdownContent placement="bottom-start">
-            <DropdownItem onClick={() => setFeedback('已选择「空白项目」。')}>空白项目</DropdownItem>
-            <DropdownItem onClick={() => setFeedback('已选择「从模板创建」。')}>从模板创建</DropdownItem>
-          </DropdownContent>
-        </Dropdown>
-
-        <Button
-          type="button"
-          variant="outline"
-          loading={loading}
-          icon={<RiLoader4Line size={16} />}
-          onClick={triggerLoading}
-        >
-          {loading ? '加载中…' : '加载按钮'}
-        </Button>
-
-        <Button
-          type="button"
-          variant="ghost"
-          size="lg"
-          aria-label="首页"
-          icon={<RiHome5Line size={18} />}
-          onClick={() => setFeedback('已点击「首页」。')}
-        />
-
-        <Button
-          type="button"
-          variant="outline"
-          aria-label="添加"
-          icon={<RiAddLine size={16} />}
-          onClick={() => setFeedback('已点击「添加」。')}
-        />
-      </div>
-
-      <p role="status" aria-live="polite" className="m-0 text-step-12 text-text-muted">
-        {feedback}
-      </p>
-    </div>
-  );
-}
-
-function ButtonStatesExample() {
-  const [saving, setSaving] = useState(false);
-  const [feedback, setFeedback] = useState('点击按钮体验交互。');
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (timerRef.current !== null) clearTimeout(timerRef.current);
-    };
-  }, []);
-
-  const triggerSave = () => {
-    if (timerRef.current !== null) clearTimeout(timerRef.current);
-    setSaving(true);
-    setFeedback('正在保存更改…');
-    timerRef.current = setTimeout(() => {
-      timerRef.current = null;
-      setSaving(false);
-      setFeedback('更改已保存（演示）。');
-    }, 1200);
-  };
-
-  return (
-    <div className="flex flex-col items-center gap-4">
-      <div className="demo-row">
-        <Button type="button" variant="primary" loading={saving} onClick={triggerSave}>
-          {saving ? '保存中…' : '保存更改'}
-        </Button>
-        <Button type="button" variant="primary" disabled>
-          主按钮禁用
-        </Button>
-      </div>
-      <p role="status" aria-live="polite" className="m-0 text-step-12 text-text-muted">
-        {feedback}
-      </p>
-    </div>
-  );
-}
-
-function ButtonWideExample() {
-  return (
-    <div className="demo-row">
-      <Button type="button" variant="primary" wide icon={<RiGoogleFill />}>
-        使用 Google 登录
-      </Button>
-      <Button type="button" variant="outline" wide icon={<RiTiktokFill />}>
-        使用抖音登录
-      </Button>
-    </div>
-  );
-}
-
-/* -------------------------------------------------------------------------- */
-/*  IconButton 图标按钮                                                        */
-/* -------------------------------------------------------------------------- */
-
-const ICON_BUTTON_SIZES: readonly { size: ButtonSize; px: string }[] = [
-  { size: 'xs', px: '28px' },
-  { size: 'sm', px: '32px' },
-  { size: 'md', px: '36px' },
-  { size: 'lg', px: '40px' },
-];
-
-function IconButtonVariantsExample() {
-  return (
-    <div className="demo-row">
-      <div className="flex flex-col items-center gap-2">
-        <IconButton type="button" variant="primary" aria-label="添加" icon={<RiAddLine />} />
-        <span className="font-mono text-step-11 text-text-muted">primary</span>
-      </div>
-      <div className="flex flex-col items-center gap-2">
-        <IconButton type="button" variant="secondary" aria-label="搜索" icon={<RiSearchLine />} />
-        <span className="font-mono text-step-11 text-text-muted">secondary</span>
-      </div>
-      <div className="flex flex-col items-center gap-2">
-        <IconButton type="button" variant="outline" aria-label="编辑" icon={<RiEditLine />} />
-        <span className="font-mono text-step-11 text-text-muted">outline</span>
-      </div>
-      <div className="flex flex-col items-center gap-2">
-        <IconButton type="button" variant="ghost" aria-label="首页" icon={<RiHome5Line />} />
-        <span className="font-mono text-step-11 text-text-muted">ghost</span>
-      </div>
-      <div className="flex flex-col items-center gap-2">
-        <IconButton type="button" variant="danger" aria-label="删除" icon={<RiDeleteBinLine />} />
-        <span className="font-mono text-step-11 text-text-muted">danger</span>
-      </div>
-    </div>
-  );
-}
-
-function IconButtonSizesExample() {
-  return (
-    <div className="demo-row">
-      {ICON_BUTTON_SIZES.map(({ size, px }) => (
-        <div key={size} className="flex flex-col items-center gap-2">
-          <IconButton
-            type="button"
-            variant="outline"
-            size={size}
-            aria-label={`添加音乐（${size}）`}
-            icon={<RiMusic2Line />}
-          />
-          <span className="font-mono text-step-11 text-text-muted">
-            {size} · {px}
-          </span>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-function IconButtonStatesExample() {
-  return (
-    <div className="demo-row">
-      <div className="flex flex-col items-center gap-2">
-        <IconButton
-          type="button"
-          variant="outline"
-          data-preview-state="hover"
-          aria-label="悬停态"
-          icon={<RiMusic2Line />}
-        />
-        <span className="text-step-11 text-text-muted">悬停</span>
-      </div>
-      <div className="flex flex-col items-center gap-2">
-        <IconButton
-          type="button"
-          variant="outline"
-          data-preview-state="active"
-          aria-label="按下态"
-          icon={<RiMusic2Line />}
-        />
-        <span className="text-step-11 text-text-muted">按下</span>
-      </div>
-      <div className="flex flex-col items-center gap-2">
-        <IconButton
-          type="button"
-          variant="outline"
-          data-preview-state="focus"
-          aria-label="聚焦态"
-          icon={<RiMusic2Line />}
-        />
-        <span className="text-step-11 text-text-muted">聚焦</span>
-      </div>
-      <div className="flex flex-col items-center gap-2">
-        <IconButton
-          type="button"
-          variant="outline"
-          disabled
-          aria-label="禁用态"
-          icon={<RiMusic2Line />}
-        />
-        <span className="text-step-11 text-text-muted">禁用</span>
-      </div>
-    </div>
-  );
-}
-
-/* -------------------------------------------------------------------------- */
-/*  Typography 排版                                                            */
-/* -------------------------------------------------------------------------- */
-
-const TYPOGRAPHY_LONG_COPY =
-  '设计系统将可复用的色彩、字阶、圆角、间距变量与无障碍组件沉淀为单一事实源，帮助设计与工程团队在不同产品界面中保持一致的视觉秩序与交互反馈。当段落信息较长且页面空间有限时，可以通过行数截断与右侧操控按钮按需展开阅读，既保持整体版面的呼吸感，又不丢失完整上下文说明，也便于团队随着业务演进持续回顾和更新设计规范。';
-
-function TypographyTextExample() {
-  return (
-    <Space direction="vertical" size="md">
-      <Space size="md" wrap>
-        <Text>默认文本</Text>
-        <Text tone="secondary">次要文本</Text>
-        <Text tone="success">成功文本</Text>
-        <Text tone="warning">警告文本</Text>
-        <Text tone="danger">危险文本</Text>
-        <Text disabled>禁用文本</Text>
-      </Space>
-
-      <Space size="md" wrap>
-        <Text strong>加粗文本</Text>
-        <Text italic>斜体文本</Text>
-        <Text underline>下划线文本</Text>
-        <Text delete>删除线文本</Text>
-        <Text code>Code snippet</Text>
-        <Text kbd>⌘K</Text>
-      </Space>
-
-      <Space size="md" wrap>
-        <Link href="#typography-inherit" onClick={(event) => event.preventDefault()}>
-          默认继承色链接（悬停显示下划线）
-        </Link>
-        <Link href="#typography-link" tone="link" onClick={(event) => event.preventDefault()}>
-          链接色超链接（tone=&quot;link&quot;）
-        </Link>
-        <Link href="#typography-disabled" disabled>
-          禁用链接
-        </Link>
-      </Space>
-    </Space>
-  );
-}
-
-function TypographyParagraphExample() {
-  return (
-    <div className="flex flex-col gap-5">
-      <section className="flex flex-col gap-1.5">
-        <Title level={4}>默认段落（body · 1.5）</Title>
-        <Paragraph spacing="body">
-          OpenDesign 段落组件默认将阅读宽度收敛在 76ch 以内，并以 1.5 的行高承载正文说明与产品文案，确保桌面端与移动端都拥有稳定的视线换行节奏。
-        </Paragraph>
-      </section>
-
-      <section className="flex flex-col gap-1.5">
-        <Title level={4}>次要说明（tone=&quot;secondary&quot;）</Title>
-        <Paragraph tone="secondary" spacing="body">
-          辅助说明、注释与补充背景可使用 secondary 语义色，在降低视觉权重的同时保留深浅色主题下的清晰可读性。
-        </Paragraph>
-      </section>
-
-      <section className="flex flex-col gap-1.5">
-        <Title level={4}>紧凑行高（tight · 1.25）</Title>
-        <Paragraph spacing="tight">
-          适用于空间紧凑的侧边面板、卡片摘要与多行元信息，在有限垂直高度中保持工整密排。
-        </Paragraph>
-      </section>
-
-      <section className="flex flex-col gap-1.5">
-        <Title level={4}>长文行高（prose · 1.7）</Title>
-        <Paragraph spacing="prose">
-          面向设计规范、发布日志与长篇技术说明，适度拉开行间留白，减少连续阅读时的视觉疲劳。
-        </Paragraph>
-      </section>
-    </div>
-  );
-}
-
-function TypographyEllipsisExample() {
-  return (
-    <Paragraph
-      ellipsis={{
-        rows: 2,
-        expandable: true,
-        expandLabel: '展开文本',
-        collapseLabel: '收起文本',
-      }}
-    >
-      {TYPOGRAPHY_LONG_COPY}
-    </Paragraph>
-  );
-}
-
-/* -------------------------------------------------------------------------- */
-/*  Alert 警告提示                                                             */
-/* -------------------------------------------------------------------------- */
-
-const ALERT_TYPE_ITEMS: readonly { variant: AlertVariant; description: string }[] = [
-  { variant: 'info', description: '项目更新可在活动记录中查看。' },
-  { variant: 'success', description: '文件已成功上传。' },
-  { variant: 'warning', description: '当前修改尚未保存。' },
-  { variant: 'error', description: '文件上传失败，请重试。' },
-];
-
-const ALERT_CLOSABLE_ITEMS: readonly {
-  id: string;
-  label: string;
-  variant: AlertVariant;
-  title?: string;
-  description: string;
-}[] = [
-  {
-    id: 'info',
-    label: '信息提示',
-    variant: 'info',
-    description: '项目更新可在活动记录中查看。',
-  },
-  {
-    id: 'success',
-    label: '成功提示',
-    variant: 'success',
-    description: '文件已成功上传。',
-  },
-  {
-    id: 'warning',
-    label: '未保存警告',
-    variant: 'warning',
-    title: '有未保存的修改',
-    description: '当前修改尚未保存。',
-  },
-  {
-    id: 'error',
-    label: '上传失败',
-    variant: 'error',
-    title: '上传失败',
-    description: '文件上传失败，请重试。',
-  },
-];
-
-function AlertBasicExample() {
-  return <Alert variant="info" description="项目设置会在当前工作区生效。" />;
-}
-
-function AlertTypesExample() {
-  return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-      {ALERT_TYPE_ITEMS.map(({ variant, description }) => (
-        <Alert key={variant} variant={variant} description={description} />
-      ))}
-    </div>
-  );
-}
-
-function AlertActionsExample() {
-  const [closedIds, setClosedIds] = useState<string[]>([]);
-  const [actionNotice, setActionNotice] = useState<string | null>(null);
-
-  const dismiss = (id: string) => {
-    setClosedIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
-  };
-
-  const restore = () => {
-    setClosedIds([]);
-    setActionNotice('已恢复全部提示。');
-  };
-
-  return (
-    <div className="flex flex-col items-start gap-3">
-      {!closedIds.includes('activity') ? (
-        <Alert
-          variant="info"
-          description="有新的项目活动。"
-          action={
-            <button
-              type="button"
-              className={alertActionClasses}
-              onClick={() => setActionNotice('已点击「查看」：打开项目活动记录。')}
-            >
-              查看
-            </button>
-          }
-          closable
-          closeLabel="关闭提示：有新的项目活动。"
-          onClose={() => {
-            dismiss('activity');
-            setActionNotice('已关闭「项目活动」提示。');
-          }}
-        />
-      ) : null}
-
-      {!closedIds.includes('invite') ? (
-        <Alert
-          variant="info"
-          title="项目邀请"
-          description="你收到了一条协作邀请。"
-          action={
-            <button
-              type="button"
-              className={alertActionClasses}
-              onClick={() => setActionNotice('已点击「查看」：打开协作邀请详情。')}
-            >
-              查看
-            </button>
-          }
-          closable
-          closeLabel="关闭提示：项目邀请"
-          onClose={() => {
-            dismiss('invite');
-            setActionNotice('已关闭「项目邀请」提示。');
-          }}
-        />
-      ) : null}
-
-      {closedIds.length > 0 || actionNotice ? (
-        <div className="flex flex-wrap items-center gap-3 pt-1">
-          {closedIds.length > 0 ? (
-            <Button type="button" size="sm" variant="outline" onClick={restore}>
-              恢复已关闭的提示
-            </Button>
-          ) : null}
-          {actionNotice ? (
-            <span role="status" aria-live="polite" className="text-step-12 text-text-2">
-              {actionNotice}
-            </span>
-          ) : null}
-        </div>
-      ) : null}
-    </div>
-  );
-}
-
-function AlertNoIconExample() {
-  return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-      <Alert variant="info" showIcon={false} compact description="项目更新可在活动记录中查看。" />
-      <Alert variant="success" showIcon={false} compact description="文件已成功上传。" />
-      <Alert
-        variant="warning"
-        showIcon={false}
-        title="有未保存的修改"
-        description="当前修改尚未保存。"
-      />
-      <Alert
-        variant="error"
-        showIcon={false}
-        title="上传失败"
-        description="文件上传失败，请重试。"
-      />
-    </div>
-  );
-}
-
-function AlertWithTitleExample() {
-  return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-      <Alert variant="info" title="项目更新" description="项目更新可在活动记录中查看。" />
-      <Alert variant="success" title="上传成功" description="文件已成功上传。" />
-      <Alert variant="warning" title="有未保存的修改" description="当前修改尚未保存。" />
-      <Alert variant="error" title="上传失败" description="文件上传失败，请重试。" />
-    </div>
-  );
-}
-
-function AlertClosableExample() {
-  const [closedIds, setClosedIds] = useState<string[]>([]);
-  const [statusMessage, setStatusMessage] = useState<string | null>(null);
-
-  const visibleItems = ALERT_CLOSABLE_ITEMS.filter((item) => !closedIds.includes(item.id));
-
-  const handleClose = (id: string, label: string) => {
-    setClosedIds((prev) => {
-      const next = prev.includes(id) ? prev : [...prev, id];
-      const remaining = ALERT_CLOSABLE_ITEMS.length - next.length;
-      setStatusMessage(
-        remaining === 0
-          ? `已关闭「${label}」，全部提示均已关闭。`
-          : `已关闭「${label}」（剩余 ${remaining} 条）。`,
-      );
-      return next;
-    });
-  };
-
-  const handleRestore = () => {
-    setClosedIds([]);
-    setStatusMessage('已恢复全部可关闭提示。');
-  };
-
-  return (
-    <div className="flex flex-col items-start gap-3">
-      {visibleItems.length > 0 ? (
-        <div className="grid w-full grid-cols-1 gap-3 sm:grid-cols-2">
-          {visibleItems.map((item) => (
-            <Alert
-              key={item.id}
-              variant={item.variant}
-              title={item.title}
-              description={item.description}
-              closable
-              closeLabel={`关闭提示：${item.title ?? item.description}`}
-              onClose={() => handleClose(item.id, item.label)}
-            />
-          ))}
-        </div>
-      ) : (
-        <p className="m-0 text-step-13 text-text-2">当前示例中的所有提示均已关闭。</p>
-      )}
-
-      {closedIds.length > 0 || statusMessage ? (
-        <div className="flex flex-wrap items-center gap-3 pt-1">
-          {closedIds.length > 0 ? (
-            <Button type="button" size="sm" variant="outline" onClick={handleRestore}>
-              恢复已关闭的提示
-            </Button>
-          ) : null}
-          {statusMessage ? (
-            <span role="status" aria-live="polite" className="text-step-12 text-text-2">
-              {statusMessage}
-            </span>
-          ) : null}
-        </div>
-      ) : null}
-    </div>
-  );
-}
-
-/* -------------------------------------------------------------------------- */
-/*  Slider 滑块                                                                */
-/* -------------------------------------------------------------------------- */
-
-function SliderBasicExample() {
-  const [preview, setPreview] = useState(40);
-  const [committed, setCommitted] = useState(40);
-
-  return (
-    <div className="range-demo">
-      <div className="range-label">
-        <span>不透明度</span>
-        <output aria-label="不透明度实时预览" className="font-mono text-text-0 tabular-nums">
-          {preview}%
-        </output>
-      </div>
-      <Slider
-        label="不透明度"
-        min={0}
-        max={100}
-        step={1}
-        value={committed}
-        onPreview={setPreview}
-        onCommit={(next) => {
-          setCommitted(next);
-          setPreview(next);
-        }}
-      />
-      <div className="mt-3 flex items-center justify-between gap-3 text-step-12 text-text-2">
-        <span className="tabular-nums">实时预览（onPreview）：{preview}%</span>
-        <span className="tabular-nums">已提交（onCommit）：{committed}%</span>
-      </div>
-    </div>
-  );
-}
-
-function SliderStepAndDisabledExample() {
-  const [stepPreview, setStepPreview] = useState(50);
-  const [stepValue, setStepValue] = useState(50);
-  const [scalePreview, setScalePreview] = useState(7.5);
-  const [scaleValue, setScaleValue] = useState(7.5);
-
-  return (
-    <div className="flex w-full max-w-sm flex-col gap-5">
-      <div>
-        <div className="range-label">
-          <span>采样步进（0–100，step=10）</span>
-          <output className="font-mono text-text-0 tabular-nums">{stepPreview}%</output>
-        </div>
-        <Slider
-          label="采样步进"
-          min={0}
-          max={100}
-          step={10}
-          value={stepValue}
-          onPreview={setStepPreview}
-          onCommit={(next) => {
-            setStepValue(next);
-            setStepPreview(next);
-          }}
-        />
-      </div>
-
-      <div>
-        <div className="range-label">
-          <span>引导系数（1–10，step=0.5）</span>
-          <output className="font-mono text-text-0 tabular-nums">{scalePreview.toFixed(1)}</output>
-        </div>
-        <Slider
-          label="引导系数"
-          min={1}
-          max={10}
-          step={0.5}
-          value={scaleValue}
-          onPreview={setScalePreview}
-          onCommit={(next) => {
-            setScaleValue(next);
-            setScalePreview(next);
-          }}
-        />
-      </div>
-
-      <div className="opacity-55">
-        <div className="range-label">
-          <span>禁用状态（只读锁定）</span>
-          <output className="font-mono text-text-2 tabular-nums">60%</output>
-        </div>
-        <Slider
-          label="禁用的不透明度滑块"
-          min={0}
-          max={100}
-          step={1}
-          value={60}
-          disabled
-          onCommit={() => {}}
-        />
-      </div>
-    </div>
-  );
-}
-
-/* -------------------------------------------------------------------------- */
-/*  Docs Registry Export                                                      */
-/* -------------------------------------------------------------------------- */
+import { BlurProgressiveExample } from '../demos/blur-progressive-example';
+import BlurProgressiveExampleCode from '../demos/blur-progressive-example.tsx?raw';
+import { BlurBackdropExample } from '../demos/blur-backdrop-example';
+import BlurBackdropExampleCode from '../demos/blur-backdrop-example.tsx?raw';
+import { ButtonSizesExample } from '../demos/button-sizes-example';
+import ButtonSizesExampleCode from '../demos/button-sizes-example.tsx?raw';
+import { ButtonIconsExample } from '../demos/button-icons-example';
+import ButtonIconsExampleCode from '../demos/button-icons-example.tsx?raw';
+import { ButtonStatesExample } from '../demos/button-states-example';
+import ButtonStatesExampleCode from '../demos/button-states-example.tsx?raw';
+import { ButtonWideExample } from '../demos/button-wide-example';
+import ButtonWideExampleCode from '../demos/button-wide-example.tsx?raw';
+import { IconButtonVariantsExample } from '../demos/icon-button-variants-example';
+import IconButtonVariantsExampleCode from '../demos/icon-button-variants-example.tsx?raw';
+import { IconButtonSizesExample } from '../demos/icon-button-sizes-example';
+import IconButtonSizesExampleCode from '../demos/icon-button-sizes-example.tsx?raw';
+import { IconButtonStatesExample } from '../demos/icon-button-states-example';
+import IconButtonStatesExampleCode from '../demos/icon-button-states-example.tsx?raw';
+import { TypographyTextExample } from '../demos/typography-text-example';
+import TypographyTextExampleCode from '../demos/typography-text-example.tsx?raw';
+import { TypographyParagraphExample } from '../demos/typography-paragraph-example';
+import TypographyParagraphExampleCode from '../demos/typography-paragraph-example.tsx?raw';
+import { TypographyEllipsisExample } from '../demos/typography-ellipsis-example';
+import TypographyEllipsisExampleCode from '../demos/typography-ellipsis-example.tsx?raw';
+import { AlertBasicExample } from '../demos/alert-basic-example';
+import AlertBasicExampleCode from '../demos/alert-basic-example.tsx?raw';
+import { AlertTypesExample } from '../demos/alert-types-example';
+import AlertTypesExampleCode from '../demos/alert-types-example.tsx?raw';
+import { AlertActionsExample } from '../demos/alert-actions-example';
+import AlertActionsExampleCode from '../demos/alert-actions-example.tsx?raw';
+import { AlertNoIconExample } from '../demos/alert-no-icon-example';
+import AlertNoIconExampleCode from '../demos/alert-no-icon-example.tsx?raw';
+import { AlertWithTitleExample } from '../demos/alert-with-title-example';
+import AlertWithTitleExampleCode from '../demos/alert-with-title-example.tsx?raw';
+import { AlertClosableExample } from '../demos/alert-closable-example';
+import AlertClosableExampleCode from '../demos/alert-closable-example.tsx?raw';
+import { SliderBasicExample } from '../demos/slider-basic-example';
+import SliderBasicExampleCode from '../demos/slider-basic-example.tsx?raw';
+import { SliderStepAndDisabledExample } from '../demos/slider-step-and-disabled-example';
+import SliderStepAndDisabledExampleCode from '../demos/slider-step-and-disabled-example.tsx?raw';
 
 export const generalAndFeedbackDocs: Record<
   'button' | 'icon-button' | 'typography' | 'blur' | 'alert' | 'slider',
@@ -874,36 +74,7 @@ export const generalAndFeedbackDocs: Record<
         title: '渐进式模糊',
         stage: 'bleed',
         Demo: BlurProgressiveExample,
-        code: `import { Blur } from 'open-design-ui/blur';
-
-export function ProgressiveBlurCard() {
-  return (
-    <figure
-      className="relative isolate m-0 h-[380px] overflow-hidden rounded-2xl bg-surface"
-      style={{ clipPath: 'inset(0 round var(--r4))' }}
-    >
-      <img
-        src="/assets/blur-photo.jpg"
-        alt="渐进式模糊背景示例"
-        className="block size-full object-cover object-[center_44%]"
-      />
-      <Blur
-        variant="progressive"
-        direction="bottom"
-        intensity="md"
-        gradientScrim
-        className="absolute inset-0 flex flex-col justify-end p-6 sm:p-8"
-      >
-        <span className="block text-[clamp(28px,5vw,48px)] leading-[1.1] font-semibold tracking-[-1px] text-(--od-overlay-ink)">
-          OpenDesign
-        </span>
-        <span className="mt-2 block text-step-14 leading-relaxed text-(--od-overlay-ink)/90">
-          让设计意图清晰可见
-        </span>
-      </Blur>
-    </figure>
-  );
-}`,
+        code: BlurProgressiveExampleCode.trim(),
       },
       {
         id: 'backdrop',
@@ -911,64 +82,7 @@ export function ProgressiveBlurCard() {
         description: '背景随强度变化，前景文字保持清晰。',
         stage: 'block',
         Demo: BlurBackdropExample,
-        code: `import { useState } from 'react';
-import { Blur } from 'open-design-ui/blur';
-import { Slider } from 'open-design-ui/slider';
-
-export function BackdropBlurCard() {
-  const [strength, setStrength] = useState(8);
-  const [enabled, setEnabled] = useState(true);
-
-  return (
-    <div>
-      <div className="mb-5 flex flex-wrap items-center gap-5">
-        <div className="flex items-center gap-3 text-step-13 text-text-1">
-          <span>模糊强度</span>
-          <Slider
-            label="模糊强度"
-            min={0}
-            max={20}
-            step={1}
-            value={strength}
-            disabled={!enabled}
-            onPreview={setStrength}
-            onCommit={setStrength}
-            className="w-36"
-          />
-          <output className="font-mono text-step-12 tabular-nums">{strength}px</output>
-        </div>
-        <label className="inline-flex items-center gap-2 text-step-13 text-text-1">
-          <input
-            type="checkbox"
-            checked={enabled}
-            onChange={(e) => setEnabled(e.target.checked)}
-          />
-          启用模糊
-        </label>
-      </div>
-
-      <div
-        className="relative isolate grid min-h-[260px] place-items-center overflow-hidden rounded-2xl border border-border p-8"
-        style={{ clipPath: 'inset(0 round var(--r4))' }}
-      >
-        <img
-          src="/assets/blur-photo.jpg"
-          alt="背景模糊示例背景图"
-          className="absolute inset-0 size-full object-cover object-[center_44%]"
-        />
-        <Blur
-          variant="backdrop"
-          strength={strength}
-          disabled={!enabled}
-          className="w-full max-w-[320px] p-6"
-        >
-          <strong className="mb-2 block text-step-16 font-medium text-text-0">背景模糊</strong>
-          <p className="m-0 text-step-13 text-text-1">模糊背后的内容，保持卡片文字清晰。</p>
-        </Blur>
-      </div>
-    </div>
-  );
-}`,
+        code: BlurBackdropExampleCode.trim(),
       },
     ],
     props: [
@@ -1006,143 +120,36 @@ export function BackdropBlurCard() {
         id: 'types',
         title: '按钮类型',
         description: '主按钮、次按钮、描边按钮与文字按钮，按操作权重区分视觉层级。',
-        Demo: ButtonTypesExample,
-        code: `import { Button } from 'open-design-ui/button';
-
-export function ButtonTypes() {
-  return (
-    <div className="flex flex-wrap items-center gap-3">
-      <Button type="button" variant="primary">选中</Button>
-      <Button type="button" variant="secondary">未选中</Button>
-      <Button type="button" variant="outline">描边按钮</Button>
-      <Button type="button" variant="ghost">文字按钮</Button>
-    </div>
-  );
-}`,
+        Demo: ButtonTypes,
+        code: buttonTypesCode.trim(),
       },
       {
         id: 'sizes',
         title: '按钮尺寸',
         description: '提供 sm、md、lg 三档响应胶囊高度（另保留 xs 供紧凑工具栏使用）。',
         Demo: ButtonSizesExample,
-        code: `import { Button } from 'open-design-ui/button';
-
-export function ButtonSizes() {
-  return (
-    <div className="flex flex-wrap items-center gap-3">
-      <Button type="button" variant="primary" size="sm">小按钮</Button>
-      <Button type="button" variant="primary" size="md">默认按钮</Button>
-      <Button type="button" variant="primary" size="lg">大按钮</Button>
-    </div>
-  );
-}`,
+        code: ButtonSizesExampleCode.trim(),
       },
       {
         id: 'with-icons',
         title: '图标按钮',
         description: '结合前置图标、下拉选项菜单、点击加载态与纯图标圆形按钮（只传 icon 与 aria-label）。',
         Demo: ButtonIconsExample,
-        code: `import { useState } from 'react';
-import { Button } from 'open-design-ui/button';
-import {
-  Dropdown,
-  DropdownContent,
-  DropdownItem,
-  DropdownTrigger,
-} from 'open-design-ui/dropdown';
-import {
-  RiAddLine,
-  RiArrowDownSLine,
-  RiHome5Line,
-  RiLoader4Line,
-} from 'open-design-ui/icons';
-
-export function ButtonWithIcons() {
-  const [loading, setLoading] = useState(false);
-
-  const handleLoad = () => {
-    setLoading(true);
-    setTimeout(() => setLoading(false), 900);
-  };
-
-  return (
-    <div className="flex flex-wrap items-center gap-3">
-      <Button type="button" variant="outline" icon={<RiAddLine size={16} />}>
-        新建项目
-      </Button>
-      <Dropdown>
-        <DropdownTrigger render={<Button type="button" variant="outline" className="gap-1" />}>
-          <span>新建选项</span>
-          <RiArrowDownSLine size={16} />
-        </DropdownTrigger>
-        <DropdownContent placement="bottom-start">
-          <DropdownItem>空白项目</DropdownItem>
-          <DropdownItem>从模板创建</DropdownItem>
-        </DropdownContent>
-      </Dropdown>
-      <Button
-        type="button"
-        variant="outline"
-        loading={loading}
-        icon={<RiLoader4Line size={16} />}
-        onClick={handleLoad}
-      >
-        {loading ? '加载中…' : '加载按钮'}
-      </Button>
-      <Button type="button" variant="ghost" size="lg" aria-label="首页" icon={<RiHome5Line size={18} />} />
-      <Button type="button" variant="outline" aria-label="添加" icon={<RiAddLine size={16} />} />
-    </div>
-  );
-}`,
+        code: ButtonIconsExampleCode.trim(),
       },
       {
         id: 'states',
         title: '按钮状态',
         description: '交互式保存加载态与禁用态，确保状态反馈和键盘焦点清晰可辨。',
         Demo: ButtonStatesExample,
-        code: `import { useState } from 'react';
-import { Button } from 'open-design-ui/button';
-
-export function ButtonStates() {
-  const [saving, setSaving] = useState(false);
-
-  const handleSave = () => {
-    setSaving(true);
-    setTimeout(() => setSaving(false), 1200);
-  };
-
-  return (
-    <div className="flex flex-wrap items-center gap-3">
-      <Button type="button" variant="primary" loading={saving} onClick={handleSave}>
-        {saving ? '保存中…' : '保存更改'}
-      </Button>
-      <Button type="button" variant="primary" disabled>
-        主按钮禁用
-      </Button>
-    </div>
-  );
-}`,
+        code: ButtonStatesExampleCode.trim(),
       },
       {
         id: 'wide',
         title: '宽版按钮',
         description: '启用 wide 预设呈现 224px × 48px 宽版胶囊按钮，适用于登录入口与核心行动号召。',
         Demo: ButtonWideExample,
-        code: `import { Button } from 'open-design-ui/button';
-import { RiGoogleFill, RiTiktokFill } from 'open-design-ui/icons';
-
-export function WideButtons() {
-  return (
-    <div className="flex flex-wrap items-center gap-3">
-      <Button type="button" variant="primary" wide icon={<RiGoogleFill />}>
-        使用 Google 登录
-      </Button>
-      <Button type="button" variant="outline" wide icon={<RiTiktokFill />}>
-        使用抖音登录
-      </Button>
-    </div>
-  );
-}`,
+        code: ButtonWideExampleCode.trim(),
       },
     ],
     props: [
@@ -1181,64 +188,21 @@ export function WideButtons() {
         title: '按钮类型',
         description: '支持 primary、secondary、outline、ghost 与 danger 五种语义变体。',
         Demo: IconButtonVariantsExample,
-        code: `import { IconButton } from 'open-design-ui/icon-button';
-import {
-  RiAddLine,
-  RiDeleteBinLine,
-  RiEditLine,
-  RiHome5Line,
-  RiSearchLine,
-} from 'open-design-ui/icons';
-
-export function IconButtonVariants() {
-  return (
-    <div className="flex flex-wrap items-center gap-3">
-      <IconButton type="button" variant="primary" aria-label="添加" icon={<RiAddLine />} />
-      <IconButton type="button" variant="secondary" aria-label="搜索" icon={<RiSearchLine />} />
-      <IconButton type="button" variant="outline" aria-label="编辑" icon={<RiEditLine />} />
-      <IconButton type="button" variant="ghost" aria-label="首页" icon={<RiHome5Line />} />
-      <IconButton type="button" variant="danger" aria-label="删除" icon={<RiDeleteBinLine />} />
-    </div>
-  );
-}`,
+        code: IconButtonVariantsExampleCode.trim(),
       },
       {
         id: 'sizes',
         title: '按钮尺寸',
         description: '提供 xs（28px）、sm（32px）、md（36px）与 lg（40px）四档正圆尺寸。',
         Demo: IconButtonSizesExample,
-        code: `import { IconButton } from 'open-design-ui/icon-button';
-import { RiMusic2Line } from 'open-design-ui/icons';
-
-export function IconButtonSizes() {
-  return (
-    <div className="flex flex-wrap items-center gap-4">
-      <IconButton type="button" variant="outline" size="xs" aria-label="添加音乐（超小）" icon={<RiMusic2Line />} />
-      <IconButton type="button" variant="outline" size="sm" aria-label="添加音乐（小）" icon={<RiMusic2Line />} />
-      <IconButton type="button" variant="outline" size="md" aria-label="添加音乐（默认）" icon={<RiMusic2Line />} />
-      <IconButton type="button" variant="outline" size="lg" aria-label="添加音乐（大）" icon={<RiMusic2Line />} />
-    </div>
-  );
-}`,
+        code: IconButtonSizesExampleCode.trim(),
       },
       {
         id: 'states',
         title: '交互状态',
         description: '并排展示悬停、按下、聚焦与禁用四种状态，便于校验圆形边界与焦点环对比度。',
         Demo: IconButtonStatesExample,
-        code: `import { IconButton } from 'open-design-ui/icon-button';
-import { RiMusic2Line } from 'open-design-ui/icons';
-
-export function IconButtonStates() {
-  return (
-    <div className="flex flex-wrap items-center gap-4">
-      <IconButton type="button" variant="outline" data-preview-state="hover" aria-label="悬停态" icon={<RiMusic2Line />} />
-      <IconButton type="button" variant="outline" data-preview-state="active" aria-label="按下态" icon={<RiMusic2Line />} />
-      <IconButton type="button" variant="outline" data-preview-state="focus" aria-label="聚焦态" icon={<RiMusic2Line />} />
-      <IconButton type="button" variant="outline" disabled aria-label="禁用态" icon={<RiMusic2Line />} />
-    </div>
-  );
-}`,
+        code: IconButtonStatesExampleCode.trim(),
       },
     ],
     props: [
@@ -1269,42 +233,14 @@ export function IconButtonStates() {
     migration:
       '使用 Typography.Title、Paragraph、Text 与 Link 替代原生标题、段落、行内代码与链接样式，自动继承 OpenDesign 字阶、行高与深浅色语义前景色。',
     examples: [
+      { id: 'composition', title: '组合排版', Demo: TypographyDemo, code: typographyCode.trim(), stage: 'block' },
       {
         id: 'text',
         title: '文本',
         description: '不同样式的文本以及超链接组件。',
         stage: 'block',
         Demo: TypographyTextExample,
-        code: `import { Space } from 'open-design-ui/space';
-import { Link, Text } from 'open-design-ui/typography';
-
-export function TypographyText() {
-  return (
-    <Space direction="vertical" size="md">
-      <Space size="md" wrap>
-        <Text>默认文本</Text>
-        <Text tone="secondary">次要文本</Text>
-        <Text tone="success">成功文本</Text>
-        <Text tone="warning">警告文本</Text>
-        <Text tone="danger">危险文本</Text>
-        <Text disabled>禁用文本</Text>
-      </Space>
-      <Space size="md" wrap>
-        <Text strong>加粗文本</Text>
-        <Text italic>斜体文本</Text>
-        <Text underline>下划线文本</Text>
-        <Text delete>删除线文本</Text>
-        <Text code>Code snippet</Text>
-        <Text kbd>⌘K</Text>
-      </Space>
-      <Space size="md" wrap>
-        <Link href="#inherit">默认继承色链接（悬停显示下划线）</Link>
-        <Link href="#link" tone="link">链接色超链接（tone="link"）</Link>
-        <Link href="#disabled" disabled>禁用链接</Link>
-      </Space>
-    </Space>
-  );
-}`,
+        code: TypographyTextExampleCode.trim(),
       },
       {
         id: 'paragraph',
@@ -1312,38 +248,7 @@ export function TypographyText() {
         description: '文本段落样式，默认保持 76ch 舒适阅读行宽，并支持常规、紧凑与长文行高节奏。',
         stage: 'block',
         Demo: TypographyParagraphExample,
-        code: `import { Paragraph, Title } from 'open-design-ui/typography';
-
-export function TypographyParagraphs() {
-  return (
-    <div className="flex flex-col gap-5">
-      <section className="flex flex-col gap-1.5">
-        <Title level={4}>默认段落（body · 1.5）</Title>
-        <Paragraph spacing="body">
-          OpenDesign 段落组件默认将阅读宽度收敛在 76ch 以内，并以 1.5 的行高承载正文说明与产品文案。
-        </Paragraph>
-      </section>
-      <section className="flex flex-col gap-1.5">
-        <Title level={4}>次要说明（tone="secondary"）</Title>
-        <Paragraph tone="secondary" spacing="body">
-          辅助说明与注释可使用 secondary 语义色，在降低视觉权重的同时保留清晰可读性。
-        </Paragraph>
-      </section>
-      <section className="flex flex-col gap-1.5">
-        <Title level={4}>紧凑行高（tight · 1.25）</Title>
-        <Paragraph spacing="tight">
-          适用于空间紧凑的侧边面板、卡片摘要与多行元信息。
-        </Paragraph>
-      </section>
-      <section className="flex flex-col gap-1.5">
-        <Title level={4}>长文行高（prose · 1.7）</Title>
-        <Paragraph spacing="prose">
-          面向设计规范与长篇技术说明，适度拉开行间留白以减轻连续阅读疲劳。
-        </Paragraph>
-      </section>
-    </div>
-  );
-}`,
+        code: TypographyParagraphExampleCode.trim(),
       },
       {
         id: 'ellipsis',
@@ -1351,22 +256,7 @@ export function TypographyParagraphs() {
         description: '使用箭头展开或收起长段落。',
         stage: 'block',
         Demo: TypographyEllipsisExample,
-        code: `import { Paragraph } from 'open-design-ui/typography';
-
-export function ExpandableParagraph() {
-  return (
-    <Paragraph
-      ellipsis={{
-        rows: 2,
-        expandable: true,
-        expandLabel: '展开文本',
-        collapseLabel: '收起文本',
-      }}
-    >
-      设计系统将可复用的色彩、字阶、圆角、间距变量与无障碍组件沉淀为单一事实源，帮助设计与工程团队在不同产品界面中保持一致的视觉秩序与交互反馈。当段落信息较长且页面空间有限时，可以通过行数截断与右侧操控按钮按需展开阅读。
-    </Paragraph>
-  );
-}`,
+        code: TypographyEllipsisExampleCode.trim(),
       },
     ],
     props: [
@@ -1406,11 +296,7 @@ export function ExpandableParagraph() {
         description: '在页面内展示需要关注的简短信息。',
         stage: 'block',
         Demo: AlertBasicExample,
-        code: `import { Alert } from 'open-design-ui/alert';
-
-export function BasicAlert() {
-  return <Alert variant="info" description="项目设置会在当前工作区生效。" />;
-}`,
+        code: AlertBasicExampleCode.trim(),
       },
       {
         id: 'types',
@@ -1418,18 +304,7 @@ export function BasicAlert() {
         description: '按消息用途区分信息、成功、警告和错误。',
         stage: 'block',
         Demo: AlertTypesExample,
-        code: `import { Alert } from 'open-design-ui/alert';
-
-export function AlertTypes() {
-  return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-      <Alert variant="info" description="项目更新可在活动记录中查看。" />
-      <Alert variant="success" description="文件已成功上传。" />
-      <Alert variant="warning" description="当前修改尚未保存。" />
-      <Alert variant="error" description="文件上传失败，请重试。" />
-    </div>
-  );
-}`,
+        code: AlertTypesExampleCode.trim(),
       },
       {
         id: 'actions',
@@ -1437,37 +312,7 @@ export function AlertTypes() {
         description: '通过 action 插槽与 alertActionClasses 添加胶囊操作按钮，并支持同时关闭提示。',
         stage: 'block',
         Demo: AlertActionsExample,
-        code: `import { Alert, alertActionClasses } from 'open-design-ui/alert';
-
-export function AlertWithActions() {
-  return (
-    <div className="flex flex-col items-start gap-3">
-      <Alert
-        variant="info"
-        description="有新的项目活动。"
-        action={
-          <button type="button" className={alertActionClasses} onClick={() => {}}>
-            查看
-          </button>
-        }
-        closable
-        closeLabel="关闭提示：有新的项目活动。"
-      />
-      <Alert
-        variant="info"
-        title="项目邀请"
-        description="你收到了一条协作邀请。"
-        action={
-          <button type="button" className={alertActionClasses} onClick={() => {}}>
-            查看
-          </button>
-        }
-        closable
-        closeLabel="关闭提示：项目邀请"
-      />
-    </div>
-  );
-}`,
+        code: AlertActionsExampleCode.trim(),
       },
       {
         id: 'no-icon',
@@ -1475,18 +320,7 @@ export function AlertWithActions() {
         description: '在消息本身已说明状态时，可以省略图标。',
         stage: 'block',
         Demo: AlertNoIconExample,
-        code: `import { Alert } from 'open-design-ui/alert';
-
-export function IconlessAlerts() {
-  return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-      <Alert variant="info" showIcon={false} compact description="项目更新可在活动记录中查看。" />
-      <Alert variant="success" showIcon={false} compact description="文件已成功上传。" />
-      <Alert variant="warning" showIcon={false} title="有未保存的修改" description="当前修改尚未保存。" />
-      <Alert variant="error" showIcon={false} title="上传失败" description="文件上传失败，请重试。" />
-    </div>
-  );
-}`,
+        code: AlertNoIconExampleCode.trim(),
       },
       {
         id: 'with-title',
@@ -1494,18 +328,7 @@ export function IconlessAlerts() {
         description: '使用标题概括状态，在下方补充说明，容器自动切换为 16px 圆角卡片。',
         stage: 'block',
         Demo: AlertWithTitleExample,
-        code: `import { Alert } from 'open-design-ui/alert';
-
-export function TitledAlerts() {
-  return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-      <Alert variant="info" title="项目更新" description="项目更新可在活动记录中查看。" />
-      <Alert variant="success" title="上传成功" description="文件已成功上传。" />
-      <Alert variant="warning" title="有未保存的修改" description="当前修改尚未保存。" />
-      <Alert variant="error" title="上传失败" description="文件上传失败，请重试。" />
-    </div>
-  );
-}`,
+        code: AlertWithTitleExampleCode.trim(),
       },
       {
         id: 'closable',
@@ -1513,31 +336,7 @@ export function TitledAlerts() {
         description: '关闭单条提示后，可在当前示例中查看关闭状态并恢复。',
         stage: 'block',
         Demo: AlertClosableExample,
-        code: `import { useState } from 'react';
-import { Alert } from 'open-design-ui/alert';
-import { Button } from 'open-design-ui/button';
-
-export function ClosableAlerts() {
-  const [closed, setClosed] = useState(false);
-
-  return closed ? (
-    <div className="flex items-center gap-3">
-      <span className="text-step-13 text-text-2">提示已关闭。</span>
-      <Button type="button" size="sm" variant="outline" onClick={() => setClosed(false)}>
-        恢复已关闭的提示
-      </Button>
-    </div>
-  ) : (
-    <Alert
-      variant="warning"
-      title="有未保存的修改"
-      description="当前修改尚未保存。"
-      closable
-      closeLabel="关闭提示：有未保存的修改"
-      onClose={() => setClosed(true)}
-    />
-  );
-}`,
+        code: AlertClosableExampleCode.trim(),
       },
     ],
     props: [
@@ -1578,77 +377,14 @@ export function ClosableAlerts() {
         title: '基础用法',
         description: '拖动滑块实时触发 onPreview，释放或键盘确认后触发 onCommit；拖动中按 Esc 或右键可取消调整。',
         Demo: SliderBasicExample,
-        code: `import { useState } from 'react';
-import { Slider } from 'open-design-ui/slider';
-
-export function OpacitySlider() {
-  const [preview, setPreview] = useState(40);
-  const [committed, setCommitted] = useState(40);
-
-  return (
-    <div className="w-full max-w-80">
-      <div className="mb-2 flex justify-between text-step-13">
-        <span>不透明度</span>
-        <output className="font-mono tabular-nums">{preview}%</output>
-      </div>
-      <Slider
-        label="不透明度"
-        min={0}
-        max={100}
-        step={1}
-        value={committed}
-        onPreview={setPreview}
-        onCommit={(next) => {
-          setCommitted(next);
-          setPreview(next);
-        }}
-      />
-      <p className="mt-2 text-step-12 text-text-2">已提交值：{committed}%</p>
-    </div>
-  );
-}`,
+        code: SliderBasicExampleCode.trim(),
       },
       {
         id: 'step-and-disabled',
         title: '步进与禁用',
         description: '灵活配置 min、max 与 step 实现整数或小数步进，不可编辑时传入 disabled。',
         Demo: SliderStepAndDisabledExample,
-        code: `import { useState } from 'react';
-import { Slider } from 'open-design-ui/slider';
-
-export function StepAndDisabledSliders() {
-  const [stepValue, setStepValue] = useState(50);
-  const [scaleValue, setScaleValue] = useState(7.5);
-
-  return (
-    <div className="flex w-full max-w-sm flex-col gap-5">
-      <Slider
-        label="采样步进"
-        min={0}
-        max={100}
-        step={10}
-        value={stepValue}
-        onCommit={setStepValue}
-      />
-      <Slider
-        label="引导系数"
-        min={1}
-        max={10}
-        step={0.5}
-        value={scaleValue}
-        onCommit={setScaleValue}
-      />
-      <Slider
-        label="禁用的不透明度滑块"
-        min={0}
-        max={100}
-        value={60}
-        disabled
-        onCommit={() => {}}
-      />
-    </div>
-  );
-}`,
+        code: SliderStepAndDisabledExampleCode.trim(),
       },
     ],
     props: [

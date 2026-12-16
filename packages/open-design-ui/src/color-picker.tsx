@@ -134,7 +134,7 @@ function Field({
         if (hex ? /^#?(?:[a-f\d]{6}|[a-f\d]{8})$/i.test(next) : /^\d+$/.test(next)) onEdit(next);
       }}
       className={cn(
-        "min-w-0 w-full h-full border-0 bg-transparent px-0.5 text-center font-sans text-step-13 text-text-0 rounded-(--od-radius-xs) outline-hidden focus-visible:outline-1 focus-visible:outline-ring",
+        "min-w-0 w-full h-full border-0 bg-transparent px-0.5 text-center font-sans text-step-13 text-text-0 rounded-(--od-radius-xs) outline-hidden focus-visible:outline-1 focus-visible:outline-border-strong",
         hex && "text-left pl-2",
         className
       )}
@@ -281,11 +281,11 @@ export const ColorPicker = forwardRef<HTMLButtonElement, ColorPickerProps>(funct
         className={cn(
           "block size-6 min-w-6 min-h-6 shrink-0 rounded-(--od-radius-xs) border-0 p-0 cursor-pointer",
           "shadow-[inset_0_0_0_1px_var(--od-border-strong)] transition-transform ease-out-quint duration-press",
-          "enabled:hover:outline-1 enabled:hover:outline-border-selected enabled:hover:outline-offset-2",
-          "data-[popup-open]:outline-1 data-[popup-open]:outline-border-selected data-[popup-open]:outline-offset-2",
-          "data-[preview-state=hover]:outline-1 data-[preview-state=hover]:outline-border-selected data-[preview-state=hover]:outline-offset-2",
-          "focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2",
-          "data-[preview-state=focus]:outline-2 data-[preview-state=focus]:outline-ring data-[preview-state=focus]:outline-offset-2",
+          "enabled:hover:outline-1 enabled:hover:outline-(--od-neutral-n9) enabled:hover:outline-offset-2",
+          "data-[popup-open]:outline-1 data-[popup-open]:outline-(--od-neutral-n9) data-[popup-open]:outline-offset-2",
+          "data-[preview-state=hover]:outline-1 data-[preview-state=hover]:outline-(--od-neutral-n9) data-[preview-state=hover]:outline-offset-2",
+          "focus-visible:outline-2 focus-visible:outline-(--od-neutral-n9) focus-visible:outline-offset-2",
+          "data-[preview-state=focus]:outline-2 data-[preview-state=focus]:outline-(--od-neutral-n9) data-[preview-state=focus]:outline-offset-2",
           "enabled:active:scale-95 data-[preview-state=active]:scale-95",
           "disabled:opacity-50 disabled:cursor-not-allowed",
           className
@@ -311,8 +311,8 @@ export const ColorPicker = forwardRef<HTMLButtonElement, ColorPickerProps>(funct
             }
             className={cn(
               "box-border w-[min(calc(100vw-24px),264px)] max-h-[min(var(--available-height,calc(100dvh-24px)),calc(100dvh-24px))] overflow-auto overscroll-contain",
-              "m-0 rounded-2xl border-0 bg-raised p-1 pb-4 font-sans text-step-13 leading-snug text-text-0",
-              "shadow-[0_0_0_1px_var(--od-border-subtle),var(--od-shadow-popover-v33)] outline-hidden"
+              "m-0 rounded-2xl bg-raised p-1 pb-4 font-sans text-step-13 leading-snug text-text-0",
+              "border border-border shadow-none outline-hidden"
             )}
           >
             {/* Physical HSV saturation/value plane */}

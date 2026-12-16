@@ -98,7 +98,7 @@ export const PromptComposer = forwardRef<HTMLDivElement, PromptComposerProps>(
                   send();
                 }
               }}
-              className="block w-full resize-none bg-transparent p-1 font-sans text-step-14 font-normal text-text-2 placeholder:text-text-muted outline-hidden [scrollbar-width:thin] [scrollbar-color:var(--N4)_transparent] focus:font-medium focus:text-text-0"
+              className="block w-full resize-none bg-transparent p-1 font-sans text-step-14 font-normal text-text-muted placeholder:text-text-muted outline-hidden [scrollbar-width:thin] [scrollbar-color:var(--N4)_transparent] focus:font-medium focus:text-text-0"
             />
             <div className="mt-2 flex items-center gap-2">
               {tools}

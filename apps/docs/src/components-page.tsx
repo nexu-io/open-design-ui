@@ -24,42 +24,42 @@ export const CATALOG_GROUPS: readonly CatalogGroup[] = [
   {
     title: '通用',
     items: [
-      { id: 'button', name: 'Button', label: '按钮', brandActive: true },
-      { id: 'icons', name: 'Icon', label: '图标', brandActive: true },
-      { id: 'typography', name: 'Typography', label: '排版', brandActive: true },
-      { id: 'blur', name: 'Blur', label: '模糊效果', brandActive: true },
+      { id: 'button', name: 'Button', label: '按钮' },
+      { id: 'icons', name: 'Icon', label: '图标' },
+      { id: 'typography', name: 'Typography', label: '排版' },
+      { id: 'blur', name: 'Blur', label: '模糊效果' },
     ],
   },
   {
     title: '布局',
     items: [
-      { id: 'divider', name: 'Divider', label: '分割线', brandActive: true },
-      { id: 'flex', name: 'Flex', label: '弹性布局', brandActive: true },
-      { id: 'grid', name: 'Grid', label: '栅格', brandActive: true },
-      { id: 'layout', name: 'Layout', label: '布局', brandActive: true },
-      { id: 'masonry', name: 'Masonry', label: '瀑布流', brandActive: true },
-      { id: 'space', name: 'Space', label: '间距', brandActive: true },
-      { id: 'splitter', name: 'Splitter', label: '分隔面板', brandActive: true },
+      { id: 'divider', name: 'Divider', label: '分割线' },
+      { id: 'flex', name: 'Flex', label: '弹性布局' },
+      { id: 'grid', name: 'Grid', label: '栅格' },
+      { id: 'layout', name: 'Layout', label: '布局' },
+      { id: 'masonry', name: 'Masonry', label: '瀑布流' },
+      { id: 'space', name: 'Space', label: '间距' },
+      { id: 'splitter', name: 'Splitter', label: '分隔面板' },
     ],
   },
   {
     title: '导航',
     items: [
-      { id: 'breadcrumb', name: 'Breadcrumb', label: '面包屑', brandActive: true },
-      { id: 'dropdown', name: 'Dropdown', label: '下拉菜单', brandActive: true },
-      { id: 'menu', name: 'Menu', label: '菜单', brandActive: true },
-      { id: 'pagination', name: 'Pagination', label: '分页', brandActive: true },
-      { id: 'tabs', name: 'Tabs', label: '标签页', brandActive: true },
+      { id: 'breadcrumb', name: 'Breadcrumb', label: '面包屑' },
+      { id: 'dropdown', name: 'Dropdown', label: '下拉菜单' },
+      { id: 'menu', name: 'Menu', label: '菜单' },
+      { id: 'pagination', name: 'Pagination', label: '分页' },
+      { id: 'tabs', name: 'Tabs', label: '标签页' },
     ],
   },
   {
     title: '数据录入',
     items: [
-      { id: 'cascader', name: 'Cascader', label: '级联选择', brandActive: true },
-      { id: 'checkbox', name: 'Checkbox', label: '多选框', brandActive: true },
-      { id: 'color-picker', name: 'ColorPicker', label: '颜色选择器', brandActive: true },
-      { id: 'date-picker', name: 'DatePicker', label: '日期选择框', brandActive: true },
-      { id: 'prompt-composer', name: 'PromptComposer', label: '提示词输入框', brandActive: true },
+      { id: 'cascader', name: 'Cascader', label: '级联选择' },
+      { id: 'checkbox', name: 'Checkbox', label: '多选框' },
+      { id: 'color-picker', name: 'ColorPicker', label: '颜色选择器' },
+      { id: 'date-picker', name: 'DatePicker', label: '日期选择框' },
+      { id: 'prompt-composer', name: 'PromptComposer', label: '提示词输入框' },
       { id: 'slider', name: 'Slider', label: '滑块', brandActive: true },
     ],
   },
@@ -78,13 +78,13 @@ export const CATALOG_GROUPS: readonly CatalogGroup[] = [
   {
     title: 'OpenDesign',
     items: [
-      { id: 'dark-mode', name: 'DarkMode', label: '深色模式' },
-      { id: 'bend-slider', name: 'BendSlider', label: '弹性滑块' },
-      { id: 'canvas-dock', name: 'CanvasDock', label: '画布工具栏' },
-      { id: 'rail-recent-menu', name: 'RailRecentMenu', label: '操作菜单' },
-      { id: 'tabs-sliding', name: 'TabsSliding', label: '滑动标签' },
-      { id: 'thinking-status', name: 'ThinkingStatus', label: '思考中' },
-      { id: 'task-progress', name: 'TaskProgress', label: '任务进度' },
+      { id: 'dark-mode', name: 'DarkMode', label: '深色模式', brandActive: true },
+      { id: 'bend-slider', name: 'BendSlider', label: '弹性滑块', brandActive: true },
+      { id: 'canvas-dock', name: 'CanvasDock', label: '画布工具栏', brandActive: true },
+      { id: 'rail-recent-menu', name: 'RailRecentMenu', label: '操作菜单', brandActive: true },
+      { id: 'tabs-sliding', name: 'TabsSliding', label: '滑动标签', brandActive: true },
+      { id: 'thinking-status', name: 'ThinkingStatus', label: '思考中', brandActive: true },
+      { id: 'task-progress', name: 'TaskProgress', label: '任务进度', brandActive: true },
     ],
   },
 ];
@@ -358,7 +358,6 @@ export function ComponentsPage({
             <DocLink
               href="/components"
               className="catalog-nav-link"
-              data-brand-active="true"
               aria-current={activeId === 'overview' ? 'page' : undefined}
             >
               <span className="catalog-tab-label" style={{ fontSize: 'inherit', color: 'inherit' }}>
