@@ -2,7 +2,7 @@ import { Typography } from 'open-design-ui/typography';
 
 export function TypographyDemo() {
   return (
-    <Typography>
+    <Typography className="grid gap-4">
       <Typography.Title level={1}>Design system</Typography.Title>
       <Typography.Paragraph>
         A design is a plan or specification for the construction of an object or system or for the

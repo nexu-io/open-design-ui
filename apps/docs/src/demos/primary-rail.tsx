@@ -13,7 +13,6 @@ export function PrimaryRail() {
   const entries = [
     ['首页', RiHome5Line],
     ['社区', RiPlanetLine],
-
     ['设计体系', RiPaletteLine],
     ['插件', RiPuzzle2Line],
     ['设置', RiSettings3Line],
@@ -26,7 +25,7 @@ export function PrimaryRail() {
       value={active}
       onValueChange={setActive}
       aria-label="常驻主导航"
-      className="w-fit rounded-full border border-(--od-border-subtle) p-1"
+      className="w-fit min-h-96 rounded-2xl bg-(--od-panel) p-2 [&_button]:size-10"
     >
       {entries.map(([name, Glyph]) => (
         <Menu.Item key={name} value={name} title={name} icon={<Glyph />}>

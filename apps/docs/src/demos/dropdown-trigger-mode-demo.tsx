@@ -4,6 +4,7 @@ import { RiEditLine, RiFileCopyLine, RiDownload2Line, RiArrowDownSLine } from 'o
 
 export function DropdownTriggerModeDemo() {
   const [action, setAction] = useState('');
+  const [contextOpen, setContextOpen] = useState(false);
   const menu = (
     <DropdownContent>
       <DropdownItem icon={<RiEditLine />} onClick={() => setAction('编辑名称')}>
@@ -34,11 +35,11 @@ export function DropdownTriggerModeDemo() {
         </DropdownTrigger>
         {menu}
       </Dropdown>
-      <Dropdown>
+      <Dropdown open={contextOpen} onOpenChange={setContextOpen}>
         <DropdownTrigger
           onContextMenu={(e) => {
             e.preventDefault();
-            e.currentTarget.click();
+            setContextOpen(true);
           }}
         >
           右键

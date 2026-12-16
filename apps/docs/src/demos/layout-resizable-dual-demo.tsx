@@ -4,19 +4,21 @@ export function LayoutResizableDualDemo() {
   return (
     <div className="grid w-full gap-3">
       <Layout>
-        <Layout hasSider>
-          <Layout.Sider width={68}>侧栏</Layout.Sider>
+        <Layout hasSider className="gap-2">
+          <Layout.Sider className="grid place-items-center bg-(--N2)" width={56}>
+            侧栏
+          </Layout.Sider>
           <Layout.Sider
-            width={168}
+            width={136}
             collapsible
             resizable
-            minWidth={96}
+            minWidth={72}
             maxWidth={320}
-            className="grid place-items-center bg-(--od-shell)"
+            className="grid place-items-center bg-(--N2)"
           >
             Sider 侧栏
           </Layout.Sider>
-          <Layout.Content className="grid min-h-44 place-items-center bg-(--od-raised)">
+          <Layout.Content className="grid min-h-[240px] rounded-lg place-items-center bg-(--N1)">
             Content 内容
           </Layout.Content>
         </Layout>

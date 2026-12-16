@@ -3,7 +3,7 @@ import { Blur } from 'open-design-ui/blur';
 export function BlurProgressiveExample({ assetBase = '' }: { assetBase?: string } = {}) {
   return (
     <figure
-      className="relative isolate m-0 h-[380px] overflow-hidden rounded-2xl bg-surface"
+      className="relative isolate w-full m-0 h-[380px] overflow-hidden rounded-2xl bg-surface"
       style={{ clipPath: 'inset(0 round var(--r4))' }}
     >
       <img

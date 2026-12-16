@@ -41,6 +41,7 @@ export function MenuHorizontalDemo() {
       <div className="flex items-center justify-center">
         <Menu
           mode="horizontal"
+          className="min-w-0 max-w-full"
           variant="minimal"
           value={active}
           onValueChange={setActive}

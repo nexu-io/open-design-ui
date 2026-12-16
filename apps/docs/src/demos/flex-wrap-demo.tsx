@@ -17,12 +17,12 @@ const wrapOptions = [
 export function FlexWrapDemo() {
   const [wrap, setWrap] = useState<'wrap' | 'nowrap'>('wrap');
   return (
-    <div className="grid w-full gap-4">
+    <div className="grid w-full gap-3">
       <div className="flex flex-wrap items-center gap-4">
         <div className="flex items-center gap-2">
           换行
           <Dropdown>
-            <DropdownTrigger aria-label="换行">
+            <DropdownTrigger className="min-h-8! h-8! rounded-xl! px-3! text-step-13!" aria-label="换行">
               {wrapOptions.find(([value]) => value === wrap)?.[1]}
               <RiArrowDownSLine />
             </DropdownTrigger>
@@ -38,13 +38,14 @@ export function FlexWrapDemo() {
           </Dropdown>
         </div>
       </div>
-      <Flex wrap={wrap} className="min-w-0 overflow-auto ">
-        {' '}
+      <Flex
+        wrap={wrap}
+        className="min-w-0 overflow-auto rounded-lg border border-(--od-border-subtle) bg-(--od-shell) p-2 min-h-24 items-start max-w-[320px] gap-2!"
+      >
         {Array.from({ length: 8 }, (_, i) => (
           <div
             key={i}
-            className="grid min-w-16 place-items-center rounded-lg bg-(--od-shell) p-4"
-            style={{ flexShrink: 0, width: '22%', minHeight: 48 }}
+            className="grid shrink-0 place-items-center bg-(--N2) p-2 text-step-13 min-h-8 min-w-12 rounded-full"
           >
             {i + 1}
           </div>

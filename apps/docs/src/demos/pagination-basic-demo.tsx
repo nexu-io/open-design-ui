@@ -8,8 +8,14 @@ export function PaginationBasicDemo() {
   const totalPages = Math.ceil(total / pageSize);
 
   return (
-    <div className="flex flex-col items-center gap-3">
-      <Pagination total={total} page={page} pageSize={pageSize} onChange={(nextPage) => setPage(nextPage)} />
+    <div className="flex max-w-full flex-col items-center gap-3">
+      <Pagination
+        className="max-w-full justify-center [&_ul]:max-w-full [&_ul]:overflow-x-auto"
+        total={total}
+        page={page}
+        pageSize={pageSize}
+        onChange={(nextPage) => setPage(nextPage)}
+      />
       <p className="sr-only" role="status">
         当前第 <strong className="font-medium text-text-0">{page}</strong> / {totalPages} 页 · 共 {total}{' '}
         条记录

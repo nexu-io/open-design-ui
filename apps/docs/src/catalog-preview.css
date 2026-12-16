@@ -1,0 +1,53 @@
+@import "tailwindcss/theme.css" layer(theme);
+@import "../../../packages/open-design-ui/src/theme.css";
+@import "../../../packages/open-design-ui/src/color-picker.css";
+@import "../../../packages/open-design-ui/src/date-picker.css";
+@source "../../../packages/open-design-ui/src/*.{ts,tsx}";
+@source "../../../packages/open-design-ui/src/icons/icon-base.tsx";
+@source "./demos/*.tsx";
+
+/* Keep the catalogue shell and legacy routes outside the demo utilities. */
+@scope (.catalog-live, [data-base-ui-portal]) {
+  :where(*, *::before, *::after) {
+    box-sizing: border-box;
+    border: 0 solid currentColor;
+    margin: 0;
+    padding: 0;
+  }
+  :where(button, input, textarea, select) {
+    background: transparent;
+    font: inherit;
+    color: inherit;
+  }
+  :where(img, svg) { display: block; }
+  :where(img) { max-width: 100%; height: auto; }
+  @tailwind utilities source(none);
+}
+
+#catalog-panel .sample-stage:has(> .catalog-live) {
+  display: block;
+  height: auto;
+  overflow: visible;
+}
+.catalog-live {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  width: 100%;
+}
+.catalog-live > * { min-width: 0; }
+.catalog-live[data-align="start"] { justify-content: flex-start; padding-inline: 12px; }
+
+/* Reserve room for menus without changing the spacing around closed fields. */
+.catalog-live:has([data-odui-component="cascader"] [role="listbox"]) { padding-bottom: 122px; }
+.catalog-live:has([data-odui-component="cascader"] [role="option"]) [role="option"] { line-height: 28px; }
+#preview-dropdown, #preview-dropdown-trigger-modes, #preview-dropdown-split-button {
+  padding-block: 22px 183px;
+}
+#preview-dropdown-placement { min-height: 386px; }
+#preview-pagination-page-size { padding-bottom: 144px; }
+#preview-breadcrumb, #preview-breadcrumb-dropdown, #preview-breadcrumb-ellipsis { min-height: 200px; }
+#preview-nav-menu { min-height: 120px; }
+#preview-color-picker { padding-bottom: min(460px, 60vh); align-items: flex-start; }
+#catalog-panel .catalog-live :where(textarea, input) { min-width: 0; }

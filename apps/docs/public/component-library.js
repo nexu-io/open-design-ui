@@ -513,6 +513,8 @@ export function mountComponents(dialog, copy, onSelect, mountCode) {
     closePopover();
     clearDropdownPreviews();
     clearDomPreviews();
+    releaseCode = mountCode(root, slugs[item.id] ?? item.id, copy);
+    if (root.querySelector('.catalog-live')) return;
     root.querySelectorAll('[data-preview-file]').forEach(setupDomPreview);
     root.querySelectorAll('.catalog-dropdown-preview').forEach(setupDropdownPreview);
     setupMasonry();
@@ -522,7 +524,6 @@ export function mountComponents(dialog, copy, onSelect, mountCode) {
     if (item.id === 'menu') mountMenu(dialog);
     if (item.id === 'icon') mountIcons(root);
     if (item.id === 'buttons') setupButtonPreview(root.querySelector('#preview-buttons'));
-    releaseCode = mountCode(root, slugs[item.id] ?? item.id, copy);
     const sourceBlocks = new Map();
     for (const block of root.querySelectorAll('[data-catalog-source-code]')) {
       const file = block.dataset.catalogSourceCode;

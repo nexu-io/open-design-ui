@@ -4,35 +4,57 @@ import { componentDocs } from './examples';
 import { catalogExample } from './catalog-sources';
 import shell from './catalog-shell.html?raw';
 import './catalog-code.css';
-import 'open-design-ui/date-picker.css';
+import './catalog-preview.css';
 
 type Copy = (source: string) => Promise<void>;
 
-// Only replace the source panel. The site's own sample DOM, listeners and reset
-// handlers remain in place, including previews that mount asynchronously.
+// Render the component and its raw TSX from the same registered example.
 function mountCode(panel: HTMLElement, slug: string, copy: Copy) {
   const roots: Root[] = [];
   const controller = new AbortController();
   const doc = componentDocs[slug];
+  const linked = doc?.examples.some((item) => item.catalogId);
   const cards = panel.querySelectorAll<HTMLElement>('.sample-card > .sample-code');
   cards.forEach((block, index) => {
     const sample = block.closest('.sample');
     const title = sample?.querySelector('h2')?.textContent?.trim() ?? '';
-    const example =
-      catalogExample(slug, sample?.id ?? '') ??
-      (doc?.examples.some((item) => item.catalogId)
-        ? undefined
-        : doc?.examples.find((item) => item.title === title) ?? doc?.examples[index]);
-    const stage = sample?.querySelector<HTMLElement>('[data-react-preview]');
-    if (stage && example) {
-      const preview = createRoot(stage);
+    const example = linked
+      ? catalogExample(slug, sample?.id ?? '')
+      : doc?.examples.find((item) => item.title === title) ?? doc?.examples[index];
+    const stage = sample?.querySelector<HTMLElement>('.sample-stage');
+    if (linked && sample && stage && example) {
+      const target = document.createElement('div');
+      target.className = 'catalog-live';
+      const original = stage.querySelector<HTMLElement>('[id^="preview-"]');
+      if (original) target.id = original.id;
+      if (['input', 'cascader', 'color-picker', 'checkbox'].includes(slug)) target.dataset.align = 'start';
+      stage.replaceChildren(target);
+      const preview = createRoot(target);
       const Demo = example.Demo;
       let revision = 0;
       const render = () => preview.render(<Demo key={++revision} />);
       render();
-      sample
-        ?.querySelector('[data-reset-preview]')
-        ?.addEventListener('click', render, { signal: controller.signal });
+      const reset =
+        sample.querySelector('[data-reset-preview], [data-tabs-reset]') ??
+        sample.closest('.catalog-button-preview')?.querySelector('[data-reset-preview]');
+      reset?.addEventListener(
+        'click',
+        (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          render();
+        },
+        { signal: controller.signal }
+      );
+      sample.closest('form')?.addEventListener(
+        'reset',
+        (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          render();
+        },
+        { signal: controller.signal }
+      );
       roots.push(preview);
     }
     const code = block.closest('#recent-menu') ? componentDocs['rail-recent-menu'].code : example?.code;

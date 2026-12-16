@@ -6,12 +6,12 @@ export function ExtraTabs() {
   const ids = Array.from({ length: 3 }, (_, i) => String(i + 1));
   const [active, setActive] = useState('1');
   return (
-    <div className="grid gap-4 w-full min-w-0">
+    <div className="grid gap-7 w-full min-w-0">
       <Tabs
         variant="text"
         value={active || null}
         onValueChange={(v) => setActive(String(v))}
-        className="w-full min-w-0"
+        className="w-full min-w-0 gap-y-8"
       >
         <TabsList
           extra={
@@ -32,7 +32,7 @@ export function ExtraTabs() {
           ))}
         </TabsList>
         {ids.map((id) => (
-          <TabsPanel value={id} key={id} className="text-center">
+          <TabsPanel value={id} key={id} className="text-center leading-relaxed">
             标签 {id} 的内容
           </TabsPanel>
         ))}

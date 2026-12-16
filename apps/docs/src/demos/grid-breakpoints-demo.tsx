@@ -31,7 +31,7 @@ export function GridBreakpointsDemo() {
         </Text>
       </Flex>
 
-      <table>
+      <table className="w-full text-left text-step-13 [&_td]:py-3 [&_th]:py-3">
         <thead>
           <tr>
             <th>尺寸类别</th>
@@ -46,7 +46,7 @@ export function GridBreakpointsDemo() {
               <tr
                 key={bp.id}
                 aria-current={bp.id === metrics.breakpoint.id}
-                className="aria-current:bg-(--od-shell)"
+                className="aria-current:bg-(--N2)"
               >
                 <td>{bp.label}</td>
                 <td>
@@ -59,11 +59,15 @@ export function GridBreakpointsDemo() {
           })}
         </tbody>
       </table>
-      <div className="flex justify-between">安全边距 槽 列</div>
+      <div className="flex justify-between">
+        <span>安全边距</span>
+        <span>槽</span>
+        <span>列</span>
+      </div>
 
       <div className="overflow-hidden rounded-lg border border-(--od-border-subtle) bg-(--od-shell) p-3">
         <div
-          className="mx-auto grid h-16 transition-[width] duration-hover ease-standard"
+          className="mx-auto grid h-44 transition-[width] duration-hover ease-standard"
           style={{
             width: `${(viewportWidth / 2560) * 100}%`,
             gridTemplateColumns: `minmax(0,${metrics.margin}fr) minmax(0,${metrics.columnWidth}fr) ${

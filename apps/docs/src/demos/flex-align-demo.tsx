@@ -30,12 +30,12 @@ export function FlexAlignDemo() {
   );
   const [align, setAlign] = useState<'start' | 'center' | 'end' | 'stretch'>('start');
   return (
-    <div className="grid w-full gap-4">
+    <div className="grid w-full gap-3">
       <div className="flex flex-wrap items-center gap-4">
         <div className="flex items-center gap-2">
           主轴对齐
           <Dropdown>
-            <DropdownTrigger aria-label="主轴对齐">
+            <DropdownTrigger className="min-h-8! h-8! rounded-xl! px-3! text-step-13!" aria-label="主轴对齐">
               {justifyOptions.find(([value]) => value === justify)?.[1]}
               <RiArrowDownSLine />
             </DropdownTrigger>
@@ -53,7 +53,10 @@ export function FlexAlignDemo() {
         <div className="flex items-center gap-2">
           交叉轴对齐
           <Dropdown>
-            <DropdownTrigger aria-label="交叉轴对齐">
+            <DropdownTrigger
+              className="min-h-8! h-8! rounded-xl! px-3! text-step-13!"
+              aria-label="交叉轴对齐"
+            >
               {alignOptions.find(([value]) => value === align)?.[1]}
               <RiArrowDownSLine />
             </DropdownTrigger>
@@ -69,13 +72,16 @@ export function FlexAlignDemo() {
           </Dropdown>
         </div>
       </div>
-      <Flex justify={justify} align={align} className="min-w-0 overflow-auto min-h-40">
-        {' '}
+      <Flex
+        justify={justify}
+        align={align}
+        className="min-w-0 overflow-auto rounded-lg border border-(--od-border-subtle) bg-(--od-shell) p-2 min-h-32"
+      >
         {Array.from({ length: 3 }, (_, i) => (
           <div
             key={i}
-            className="grid min-w-16 place-items-center rounded-lg bg-(--od-shell) p-4"
-            style={{ flexShrink: 0, width: 80, minHeight: 40 + i * 16 }}
+            className="grid shrink-0 place-items-center bg-(--N2) p-2 text-step-13 min-h-9 min-w-9 rounded"
+            style={{ minHeight: i === 1 ? 56 : 36 }}
           >
             {i + 1}
           </div>

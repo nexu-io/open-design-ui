@@ -48,13 +48,13 @@ export function DockInput() {
       <Input
         defaultValue={draft}
         placeholder="输入需求"
-        className="max-w-none! rounded-2xl! border-0! bg-(--od-bg)! p-4! [&_textarea]:field-sizing-content [&_textarea]:min-h-14 [&_textarea]:max-h-[180px] [&_button[aria-label=发送]]:bg-white! [&_button[aria-label=发送]]:text-[#121212]!"
+        className="[&>div>span:empty]:hidden max-w-none! rounded-2xl! border-0! bg-(--od-bg)! p-4! [&_textarea]:mb-3 [&_textarea]:field-sizing-content [&_textarea]:min-h-14 [&_textarea]:max-h-[180px] [&_button[aria-label=发送]]:bg-white! [&_button[aria-label=发送]]:text-[#121212]!"
         onSend={() => {
           setStatus('已触发运行演示，未提交到真实服务。');
           setDraft('');
         }}
         tools={
-          <div className="flex flex-auto items-center gap-1.5">
+          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
             <Button
               type="button"
               variant="secondary"
@@ -73,6 +73,7 @@ export function DockInput() {
               <Button
                 type="button"
                 variant="secondary"
+                className="text-(--od-accent)!"
                 aria-label="清除幻灯片"
                 onClick={() => setSlides(false)}
               >
@@ -83,7 +84,7 @@ export function DockInput() {
             )}
             <Button
               type="button"
-              className="ml-auto"
+              className="ml-auto shrink-0"
               variant="secondary"
               title="GPT-6.1-Sol"
               onClick={() => setStatus('GPT-6.1-Sol')}

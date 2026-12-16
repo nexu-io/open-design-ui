@@ -8,7 +8,7 @@ export function BlurBackdropExample({ assetBase = '' }: { assetBase?: string } =
   const [enabled, setEnabled] = useState(true);
 
   return (
-    <div>
+    <div className="w-full">
       <div className="mb-5 flex flex-wrap items-center gap-5">
         <div className="flex items-center gap-3 text-step-13 text-text-1">
           <span>模糊强度</span>

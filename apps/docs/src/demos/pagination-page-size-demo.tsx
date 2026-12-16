@@ -2,13 +2,14 @@ import { useState } from 'react';
 import { Pagination } from 'open-design-ui/pagination';
 
 export function PaginationPageSizeDemo() {
-  const [page, setPage] = useState(1);
+  const [page, setPage] = useState(5);
   const [pageSize, setPageSize] = useState(10);
   const total = 200;
 
   return (
-    <div className="flex flex-col items-center gap-3">
+    <div className="flex max-w-full flex-col items-center gap-3">
       <Pagination
+        className="max-w-full justify-center [&_ul]:max-w-full [&_ul]:overflow-x-auto"
         total={total}
         page={page}
         pageSize={pageSize}

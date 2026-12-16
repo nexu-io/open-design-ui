@@ -2,6 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { Window } from 'happy-dom';
 import { catalogExample } from '../src/catalog-sources';
 
+const modules = import.meta.glob<Record<string, unknown>>('../src/demos/*.tsx', { eager: true });
+const sourceFiles = import.meta.glob<string>('../src/demos/*.tsx', {
+  eager: true, query: '?raw', import: 'default',
+});
+
 const pages = [
   'button',
   'typography',
@@ -51,7 +56,10 @@ describe('Catalogue preview sources through Input', () => {
           expect(ids.has(id), id).toBe(false);
           const example = catalogExample(slug, id)!;
           expect(example?.title, id).toBe(sample.querySelector('h2')?.textContent.trim());
-          expect(example.code, id).toContain('export function ' + example.Demo.name + '(');
+          // Compare the exact file exporting the mounted function, not just its name.
+          const files = Object.keys(modules).filter((file) => modules[file][example.Demo.name] === example.Demo);
+          expect(files, id).toHaveLength(1);
+          expect(example.code, id).toBe(sourceFiles[files[0]].trim());
           expect(sources.has(example.code), id).toBe(false);
           sources.add(example.code);
           ids.add(id);

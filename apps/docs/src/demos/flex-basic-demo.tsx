@@ -17,12 +17,12 @@ const directionOptions = [
 export function FlexBasicDemo() {
   const [direction, setDirection] = useState<'horizontal' | 'vertical'>('horizontal');
   return (
-    <div className="grid w-full gap-4">
+    <div className="grid w-full gap-3">
       <div className="flex flex-wrap items-center gap-4">
         <div className="flex items-center gap-2">
           方向
           <Dropdown>
-            <DropdownTrigger aria-label="方向">
+            <DropdownTrigger className="min-h-8! h-8! rounded-xl! px-3! text-step-13!" aria-label="方向">
               {directionOptions.find(([value]) => value === direction)?.[1]}
               <RiArrowDownSLine />
             </DropdownTrigger>
@@ -41,13 +41,14 @@ export function FlexBasicDemo() {
           </Dropdown>
         </div>
       </div>
-      <Flex direction={direction} className="min-w-0 overflow-auto ">
-        {' '}
+      <Flex
+        direction={direction}
+        className="min-w-0 overflow-auto rounded-lg border border-(--od-border-subtle) bg-(--od-shell) p-2 min-h-24 items-start"
+      >
         {Array.from({ length: 3 }, (_, i) => (
           <div
             key={i}
-            className="grid min-w-16 place-items-center rounded-lg bg-(--od-shell) p-4"
-            style={{ flexShrink: 0, width: 80, minHeight: 48 }}
+            className="grid shrink-0 place-items-center bg-(--N2) p-2 text-step-13 min-h-9 min-w-9 rounded"
           >
             {i + 1}
           </div>

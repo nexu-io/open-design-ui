@@ -1,3 +1,4 @@
+import { Window } from 'happy-dom';
 import assert from 'node:assert/strict';
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -72,7 +73,7 @@ async function main() {
 
     const template = await readFile(path.join(distDir, 'index.html'), 'utf8');
     const serverEntryUrl = pathToFileURL(path.join(ssrTmpDir, 'entry-server.mjs')).href;
-    const { render, PRERENDER_ROUTES } = await import(serverEntryUrl);
+    const { render, renderCatalogExample, PRERENDER_ROUTES } = await import(serverEntryUrl);
 
     assert.ok(Array.isArray(PRERENDER_ROUTES) && PRERENDER_ROUTES.length > 0, 'PRERENDER_ROUTES must be non-empty');
 
@@ -88,7 +89,37 @@ async function main() {
     for (const route of routes.values()) {
       const legacy = ['/guide', '/components/icon-button'].includes(route.path);
       const isCatalog = route.path === '/' || route.path.startsWith('/components');
-      const preview = isCatalog && !legacy ? componentsPage(new URL(route.path, 'https://localhost')) : '';
+      let preview = isCatalog && !legacy ? componentsPage(new URL(route.path, 'https://localhost')) : '';
+      // Do not ship stale HTML examples or placeholders while the client bundle loads.
+      if (preview.includes('class="sample-card"')) {
+        const slug = route.path.split('/').at(-1);
+        const window = new Window({ settings: {
+          disableJavaScriptEvaluation: true, disableJavaScriptFileLoading: true, disableCSSFileLoading: true,
+        } });
+        try {
+          const root = window.document.createElement('div');
+          root.innerHTML = preview;
+          let changed = false;
+          for (const sample of root.querySelectorAll('.sample[id]')) {
+            const example = renderCatalogExample(slug, sample.id);
+            if (!example) continue;
+            const stage = sample.querySelector('.sample-stage');
+            const code = sample.querySelector('.sample-code code');
+            const host = window.document.createElement('div');
+            host.className = 'catalog-live';
+            const original = stage.querySelector('[id^="preview-"]');
+            if (original) host.id = original.id;
+            host.innerHTML = example.preview;
+            stage.replaceChildren(host);
+            code.removeAttribute('data-catalog-source-code');
+            code.textContent = example.code;
+            changed = true;
+          }
+          if (changed) preview = root.innerHTML;
+        } finally {
+          await window.happyDOM.close();
+        }
+      }
       const rendered = legacy ? render(route.path) : {
         ...route,
         html: body.replace('<div id="component-library"></div>', () => '<div id="component-library">' + preview + '</div>'),
