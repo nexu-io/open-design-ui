@@ -1,0 +1,81 @@
+import { useState } from 'react';
+import { Input } from 'open-design-ui/input';
+import { Button } from 'open-design-ui/button';
+import {
+  RiAddLine,
+  RiPaletteLine,
+  RiSlideshowLine,
+  RiCloseLine,
+  RiFolderLine,
+  RiOpenaiLine,
+  RiArrowDownSLine,
+} from 'open-design-ui/icons';
+
+export function DockInput() {
+  const prompt =
+    '像克制的 COO 一样写经营复盘——一份可商业交付的企业战略 Deck，围绕真实主题、证据链与决策目标组织。';
+  const [slides, setSlides] = useState(true);
+  const [status, setStatus] = useState('');
+  return (
+    <>
+      <Input
+        mode="dock"
+        defaultValue={prompt}
+        placeholder="输入需求"
+        onSend={() => {
+          setStatus('已触发运行演示，未提交到真实服务。');
+        }}
+        tools={
+          <div className="contents min-w-0 flex-1 flex-wrap items-center gap-1.5 @sm:flex">
+            <Button
+              type="button"
+              variant="secondary"
+              aria-label="添加"
+              icon={<RiAddLine />}
+              onClick={() => setStatus('添加')}
+            />
+            <Button
+              type="button"
+              variant="secondary"
+              aria-label="设计体系"
+              icon={<RiPaletteLine />}
+              onClick={() => setStatus('设计体系')}
+            />
+            {slides && (
+              <Button
+                type="button"
+                variant="secondary"
+                className="text-(--od-accent)"
+                aria-label="清除幻灯片"
+                onClick={() => setSlides(false)}
+              >
+                <RiSlideshowLine />
+                幻灯片
+                <RiCloseLine />
+              </Button>
+            )}
+            <Button
+              type="button"
+              className="ml-auto shrink-0"
+              variant="secondary"
+              title="GPT-6.1-Sol"
+              onClick={() => setStatus('GPT-6.1-Sol')}
+            >
+              <span className="size-2 rounded-full bg-success" />
+              <RiOpenaiLine className="text-text-0" />
+              <span className="sr-only">GPT-6.1-Sol</span>
+            </Button>
+          </div>
+        }
+        footer={
+          <Button type="button" variant="ghost" onClick={() => setStatus('工作目录')}>
+            <RiFolderLine />
+            工作目录
+            <RiArrowDownSLine />
+          </Button>
+        }
+      />
+      <output className="sr-only">{status}</output>
+    </>
+  );
+}

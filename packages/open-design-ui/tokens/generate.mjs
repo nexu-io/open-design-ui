@@ -128,6 +128,8 @@ ${darkMediaBlock}
 
   const themeCss = `${header}
 @import "./tokens.css";
+@import "./color-picker.css" layer(components);
+@import "./date-picker.css" layer(components);
 
 @theme static {
 ${declarations(tokens.theme, '  ', '')}

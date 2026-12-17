@@ -555,7 +555,7 @@ export const AvatarGroup = forwardRef<HTMLDivElement, AvatarGroupProps>(
                   <div
                     id={overflowMenuId}
                     data-slot="avatar-overflow-menu"
-                    className="absolute left-0 top-full z-20 mt-1.5 w-max min-w-24 rounded-md border border-border bg-raised px-3 py-1.5 text-step-12 font-medium text-text-0 shadow-dropdown"
+                    className="absolute left-0 top-full z-20 mt-1.5 w-max min-w-24 rounded-md border border-border bg-raised px-3 py-1.5 text-step-12 font-medium text-text-0 shadow-none"
                   >
                     {overflowContent !== undefined ? (
                       overflowContent

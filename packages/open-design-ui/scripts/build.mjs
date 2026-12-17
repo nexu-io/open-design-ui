@@ -213,9 +213,10 @@ await viteBuild({
   },
 });
 
-await copyFile(path.join(srcDir, 'tokens.css'), path.join(distDir, 'tokens.css'));
-await copyFile(path.join(srcDir, 'theme.css'), path.join(distDir, 'theme.css'));
-await copyFile(path.join(srcDir, 'fonts.css'), path.join(distDir, 'fonts.css'));
+// theme.css imports both picker sheets for Tailwind hosts.
+for (const css of ['tokens.css', 'theme.css', 'color-picker.css', 'date-picker.css', 'fonts.css']) {
+  await copyFile(path.join(srcDir, css), path.join(distDir, css));
+}
 await cp(path.join(pkgRoot, 'fonts'), path.join(distDir, 'fonts'), { recursive: true });
 
 for (const entry of Object.values(expectedExports)) {

@@ -159,6 +159,8 @@ function getListClasses(
         "flex-1 overflow-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
         isVertical ? "max-h-[200px]" : "w-full",
       ),
+    !isVertical && !scrollable && (variant === "capsule" || variant === "pill") &&
+      "w-fit max-w-full overflow-x-auto [scrollbar-width:none]",
     variant === "line" && cn("gap-1", lineBorder),
     variant === "text" && "gap-1",
     variant === "rounded" && "gap-1",
@@ -1083,7 +1085,7 @@ export const TabsTrigger = forwardRef<HTMLElement, TabsTriggerProps>(
               "gap-0.5 rounded-full px-2 py-1 bg-transparent",
               !hasIndicator && "has-[[data-active]]:bg-(--od-tab-selected-fill)",
             ),
-          draggable && "data-[moving]:z-20 data-[moving]:rounded-md data-[moving]:bg-hover",
+          draggable && "data-[moving]:z-20 data-[moving]:rounded-full data-[moving]:bg-hover",
         )}
       >
         {tabButton}

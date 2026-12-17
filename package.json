@@ -41,6 +41,7 @@
     "cn": "0.2.4",
     "esbuild": "0.28.2",
     "happy-dom": "21.0.4",
+    "postcss": "8.5.35",
     "react": "19.2.9",
     "react-dom": "19.2.9",
     "remixicon": "4.9.1",

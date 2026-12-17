@@ -150,16 +150,17 @@ async function main() {
   // 5. Source import boundaries inside packages/open-design-ui/src
   const srcDir = path.join(pkgRoot, 'src');
   const srcFiles = (await readdir(srcDir, { recursive: true }))
-    .filter(name => /\.(?:ts|tsx)$/.test(name))
+    .filter(name => /\.(?:tsx?|css)$/.test(name) && !['tokens.css', 'theme.css'].includes(name))
     .map(name => name.split(path.sep).join('/'));
   const violations = [];
   for (const rel of srcFiles) {
     const abs = path.join(srcDir, rel);
     const content = await readFile(abs, 'utf8');
-    // Disallow raw hex/rgb/hsl literals in component TS/TSX source
+    // Include authored stylesheets in the same component color check.
     if (/#[\da-f]{3,8}\b|\brgba?\(|\bhsla?\(/i.test(content)) {
       violations.push(`src/${rel}: UI colors must come from semantic tokens, not raw color literals.`);
     }
+    if (rel.endsWith('.css')) continue;
     const isIconModule = rel === 'icons.ts' || rel.startsWith('icons/');
     const isInspectorModule = rel === 'inspector.tsx' || rel.startsWith('inspector/');
     for (const { fileName: specifier } of ts.preProcessFile(content, true, true).importedFiles) {

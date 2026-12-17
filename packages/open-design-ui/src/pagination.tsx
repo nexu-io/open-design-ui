@@ -305,7 +305,7 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(
         data-odui-component="pagination"
       >
         <ul
-          className={cn("m-0 p-0 list-none flex items-center", size === "sm" ? "gap-1" : "gap-2")}
+          className="m-0 p-0 list-none flex items-center gap-1"
           data-slot="pagination-list"
         >
           <li>

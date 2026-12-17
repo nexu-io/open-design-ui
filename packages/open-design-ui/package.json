@@ -40,12 +40,54 @@
     "./dist/styles.css",
     "./dist/tokens.css",
     "./dist/theme.css",
+    "./dist/color-picker.css",
+    "./dist/date-picker.css",
     "./dist/fonts.css"
   ],
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./cascader": {
+      "types": "./dist/cascader.d.ts",
+      "import": "./dist/cascader.js"
+    },
+    "./checkbox": {
+      "types": "./dist/checkbox.d.ts",
+      "import": "./dist/checkbox.js"
+    },
+    "./color-picker": {
+      "types": "./dist/color-picker.d.ts",
+      "import": "./dist/color-picker.js"
+    },
+    "./date-picker": {
+      "types": "./dist/date-picker.d.ts",
+      "import": "./dist/date-picker.js"
+    },
+    "./input": {
+      "types": "./dist/input.d.ts",
+      "import": "./dist/input.js"
+    },
+    "./canvas-dock": {
+      "types": "./dist/canvas-dock.d.ts",
+      "import": "./dist/canvas-dock.js"
+    },
+    "./rail-recent-menu": {
+      "types": "./dist/rail-recent-menu.d.ts",
+      "import": "./dist/rail-recent-menu.js"
+    },
+    "./tabs-sliding": {
+      "types": "./dist/tabs-sliding.d.ts",
+      "import": "./dist/tabs-sliding.js"
+    },
+    "./thinking-status": {
+      "types": "./dist/thinking-status.d.ts",
+      "import": "./dist/thinking-status.js"
+    },
+    "./task-progress": {
+      "types": "./dist/task-progress.d.ts",
+      "import": "./dist/task-progress.js"
     },
     "./button": {
       "types": "./dist/button.d.ts",

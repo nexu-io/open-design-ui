@@ -54,7 +54,14 @@ export const CATALOG_GROUPS: readonly CatalogGroup[] = [
   },
   {
     title: '数据录入',
-    items: [{ id: 'slider', name: 'Slider', label: '滑块', brandActive: true }],
+    items: [
+      { id: 'cascader', name: 'Cascader', label: '级联选择', brandActive: true },
+      { id: 'checkbox', name: 'Checkbox', label: '多选框', brandActive: true },
+      { id: 'color-picker', name: 'ColorPicker', label: '颜色选择器', brandActive: true },
+      { id: 'date-picker', name: 'DatePicker', label: '日期选择框', brandActive: true },
+      { id: 'input', name: 'Input', label: '输入框', brandActive: true },
+      { id: 'slider', name: 'Slider', label: '滑块', brandActive: true },
+    ],
   },
   {
     title: '数据展示',
@@ -72,6 +79,11 @@ export const CATALOG_GROUPS: readonly CatalogGroup[] = [
     title: 'OpenDesign',
     items: [
       { id: 'dark-mode', name: 'DarkMode', label: '深色模式' },
+      { id: 'canvas-dock', name: 'CanvasDock', label: '画布工具栏', brandActive: true },
+      { id: 'rail-recent-menu', name: 'RailRecentMenu', label: '操作菜单', brandActive: true },
+      { id: 'tabs-sliding', name: 'TabsSliding', label: '滑动标签', brandActive: true },
+      { id: 'thinking-status', name: 'ThinkingStatus', label: '思考中', brandActive: true },
+      { id: 'task-progress', name: 'TaskProgress', label: '任务进度', brandActive: true },
       { id: 'bend-slider', name: 'BendSlider', label: '弹性滑块' },
     ],
   },

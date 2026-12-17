@@ -110,7 +110,7 @@ export const BreadcrumbList = forwardRef<HTMLOListElement, BreadcrumbListProps>(
         ref={ref}
         className={cn(
           "m-0 p-0 list-none flex flex-wrap items-center gap-x-2 gap-y-1",
-          "font-sans text-step-14 font-medium text-text-2 break-words",
+          "font-sans text-step-13 font-normal text-text-2 break-words",
           className,
         )}
         data-slot="breadcrumb-list"
@@ -149,8 +149,8 @@ export const BreadcrumbLink = forwardRef<HTMLAnchorElement, BreadcrumbLinkProps>
         className={cn(
           "inline-flex items-center gap-1.5 rounded-sm text-inherit no-underline",
           "transition-colors ease-out-quint duration-press",
-          "hover:text-text-0 hover:underline hover:underline-offset-4",
-          "data-[preview-state=hover]:text-text-0 data-[preview-state=hover]:underline data-[preview-state=hover]:underline-offset-4",
+          "hover:text-text-0",
+          "data-[preview-state=hover]:text-text-0",
           "active:text-text-0 data-[preview-state=active]:text-text-0",
           breadcrumbFocus,
           className,
@@ -331,9 +331,9 @@ export const BreadcrumbDropdown = forwardRef<HTMLDivElement, BreadcrumbDropdownP
           data-slot="breadcrumb-dropdown-trigger"
           data-preview-state={previewState}
           className={cn(
-            "inline-flex items-center gap-1 rounded-sm border-0 bg-transparent p-0 font-sans text-inherit font-medium cursor-pointer",
+            "inline-flex items-center gap-1 rounded-sm border-0 bg-transparent p-0 font-sans text-inherit font-normal cursor-pointer",
             "transition-colors ease-out-quint duration-press",
-            open && "text-text-0",
+            open && "text-text-0 font-medium",
             "hover:text-text-0 data-[preview-state=hover]:text-text-0",
             "active:text-text-0 data-[preview-state=active]:text-text-0",
             breadcrumbFocus,
@@ -356,7 +356,7 @@ export const BreadcrumbDropdown = forwardRef<HTMLDivElement, BreadcrumbDropdownP
             role="menu"
             onKeyDown={handleMenuKeyDown}
             data-slot="breadcrumb-dropdown-menu"
-            className="absolute left-0 top-full z-20 mt-1 min-w-28 m-0 list-none rounded-xl border border-border bg-raised p-1 text-text-0 shadow-dropdown"
+            className="absolute left-0 top-full z-20 mt-1 min-w-28 m-0 list-none rounded-xl border border-border bg-raised p-1 text-text-0 shadow-none"
           >
             {items.map((item) => (
               <li key={item.value} role="none">
@@ -498,8 +498,8 @@ export const BreadcrumbEllipsis = forwardRef<HTMLSpanElement, BreadcrumbEllipsis
           className={cn(
             "inline-flex size-6 items-center justify-center rounded-sm border-0 bg-transparent p-0 text-inherit cursor-pointer",
             "transition-colors ease-out-quint duration-press",
-            open && "text-text-0",
-            "hover:text-text-0 hover:bg-hover data-[preview-state=hover]:text-text-0 data-[preview-state=hover]:bg-hover",
+            open && "text-text-0 font-medium",
+            "hover:text-text-0 data-[preview-state=hover]:text-text-0",
             "active:text-text-0 data-[preview-state=active]:text-text-0",
             breadcrumbFocus,
           )}
@@ -511,7 +511,7 @@ export const BreadcrumbEllipsis = forwardRef<HTMLSpanElement, BreadcrumbEllipsis
           <div
             id={popoverId}
             data-slot="breadcrumb-ellipsis-menu"
-            className="absolute left-0 top-full z-20 mt-1 min-w-28 rounded-md border border-border bg-raised p-1 text-text-0 shadow-dropdown"
+            className="absolute left-0 top-full z-20 mt-1 min-w-28 rounded-md border border-border bg-raised p-1 text-text-0 shadow-none"
           >
             {items && items.length > 0 ? (
               <ul className="m-0 list-none p-0">
