@@ -18,68 +18,42 @@ function fixture() {
   return host;
 }
 
-function selectLibrary(label: string) {
-  const select = document.querySelector<HTMLSelectElement>('[aria-label="色板"]')!;
-  const option = Array.from(select.options).find((item) => item.textContent === label)!;
-  act(() => {
-    select.value = option.value;
-    select.dispatchEvent(new Event("change", { bubbles: true }));
-  });
-}
-
 it.each([false, true])(
-  "defers sampling and bounds traversal (defaultOpen=%s)",
+  "shows only common swatches without sampling the page (defaultOpen=%s)",
   async (defaultOpen) => {
     const page = fixture();
-    for (let i = 0; i < 300; i++) {
-      // Non-matching nodes must count toward the same bound on a sparse page.
-      if (defaultOpen && i % 2) {
-        page.append(document.createElement("div"));
-        continue;
-      }
-      const span = document.createElement("span");
-      span.style.color = "rgb(1, 2, 3)";
-      page.append(span);
-    }
+    const sample = document.createElement("span");
+    sample.style.color = "rgb(1, 2, 3)";
+    page.append(sample);
     const styles = vi.spyOn(globalThis, "getComputedStyle");
-    const sampled = () => styles.mock.calls.filter(([node]) => node.parentElement === page);
-    const host = mountHost(<ColorPicker defaultOpen={defaultOpen} />);
+    const change = vi.fn();
+    const host = mountHost(<ColorPicker onValueChange={change} defaultOpen={defaultOpen} />);
     if (!defaultOpen) await act(async () => host.querySelector("button")!.click());
-    const library = document.querySelector<HTMLSelectElement>('[aria-label="色板"]')!;
-    expect(library.options[library.selectedIndex].textContent).toBe("常用颜色");
-    expect(document.querySelectorAll(".odui-cp-swatches button")).toHaveLength(36);
-    selectLibrary("最近使用");
-    expect(sampled()).toHaveLength(0);
-    selectLibrary("在此页面");
-    const initialCount = sampled().length;
-    expect(initialCount).toBeGreaterThan(0);
-    selectLibrary("常用颜色");
-    selectLibrary("在此页面");
-    expect(sampled()).toHaveLength(initialCount);
-    expect(sampled().length).toBeLessThanOrEqual(defaultOpen ? 100 : 200);
-    expect(document.querySelectorAll('.odui-cp-swatches [aria-label="#010203"]')).toHaveLength(1);
+    const palette = document.querySelector('[role="group"][aria-label="常用颜色"]')!;
+    expect(palette.querySelectorAll("button")).toHaveLength(36);
+    expect(document.querySelector('[aria-label="色板"]')).toBeNull();
+    expect(styles.mock.calls.some(([node]) => node === sample)).toBe(false);
+    const swatch = palette.querySelector<HTMLButtonElement>('[aria-label="#00FF08"]')!;
+    act(() => swatch.click());
+    expect(change).toHaveBeenCalledWith("#00FF08");
+    expect(swatch.getAttribute("aria-pressed")).toBe("true");
   }
 );
 
-it("stops reading styles as soon as 36 distinct page colors have been found", async () => {
-  const page = fixture();
-  for (let i = 1; i <= 60; i++) {
-    const sample = document.createElement("p");
-    sample.style.color = `rgb(${i}, 1, 2)`;
-    sample.style.backgroundColor = `rgb(${i}, 3, 4)`;
-    page.append(sample);
-  }
-  const styles = vi.spyOn(globalThis, "getComputedStyle");
+it("switches formats without closing the picker or changing its value", async () => {
   const change = vi.fn();
-  const host = mountHost(<ColorPicker onValueChange={change} />);
+  const host = mountHost(<ColorPicker defaultValue="#FF0000" onValueChange={change} />);
   await act(async () => host.querySelector("button")!.click());
-  selectLibrary("在此页面");
-  expect(document.querySelectorAll(".odui-cp-swatches button")).toHaveLength(36);
-  expect(
-    styles.mock.calls.filter(([node]) => node.parentElement === page).length
-  ).toBeLessThanOrEqual(18);
-  act(() => document.querySelector<HTMLButtonElement>('[aria-label="#010102"]')!.click());
-  expect(change).toHaveBeenCalledWith("#010102");
+  const trigger = document.querySelector<HTMLButtonElement>('[aria-label="颜色格式，Hex"]')!;
+  await act(async () => trigger.click());
+  const items = document.querySelectorAll<HTMLElement>('[role="menuitemradio"]');
+  expect(Array.from(items, (item) => item.textContent)).toEqual(["Hex", "RGB", "HSL"]);
+  expect(items[0].getAttribute("aria-checked")).toBe("true");
+  await act(async () => items[1].click());
+  expect(trigger.getAttribute("aria-label")).toBe("颜色格式，RGB");
+  expect(document.querySelector<HTMLInputElement>('[aria-label="红"]')?.value).toBe("255");
+  expect(host.querySelector("button")?.getAttribute("aria-expanded")).toBe("true");
+  expect(change).not.toHaveBeenCalled();
 });
 
 it("closes when disabled and stays closed after re-enabling without changing control mode", async () => {
@@ -112,6 +86,9 @@ it.each([{ className: "dark" }, { "data-theme": "dark" }])(
     );
     await act(async () => host.querySelector("button")!.click());
     expect(document.querySelector(".odui-cp-panel")?.closest('[data-theme="dark"]')).toBeTruthy();
+    const format = document.querySelector<HTMLButtonElement>('[aria-label="颜色格式，Hex"]')!;
+    await act(async () => format.click());
+    expect(document.querySelector('[role="menu"]')?.closest('[data-theme="dark"]')).toBeTruthy();
     expect(
       document.querySelector<HTMLElement>(".odui-cp-hue")?.style.getPropertyValue("--spectrum")
     ).toBe("#FF0000, #FFFF00, #00FF00, #00FFFF, #0000FF, #FF00FF, #FF0000");
@@ -122,7 +99,7 @@ it("uses theme colors and pairs every interactive selector with its preview stat
   const css = readFileSync(path.join(import.meta.dirname, "../src/color-picker.css"), "utf8");
   expect(css).not.toMatch(/#[\da-f]{3,8}\b|\b(?:rgba?|hsla?)\(|\[data-theme/i);
   expect(css).toContain("background: var(--od-raised)");
-  expect(css).toContain("outline-color: var(--od-neutral-n9)");
+  expect(css).toContain("outline-color: var(--od-outline-border)");
   for (const state of ["hover", "active", "focus"] as const) {
     const host = mountHost(<ColorPicker data-preview-state={state} />);
     expect(host.querySelector("button")?.dataset.previewState).toBe(state);

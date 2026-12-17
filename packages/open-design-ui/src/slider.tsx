@@ -127,7 +127,7 @@ export function Slider({
           <BaseSlider.Thumb
             aria-label={label}
             className={cn(
-              "size-2.5 rounded-full bg-text-0 ring-2 ring-bg-1",
+              "size-2.5 rounded-full bg-text-0 ring-2 ring-outline-border",
               "cursor-grab active:cursor-grabbing data-[preview-state=active]:cursor-grabbing",
               "hover:scale-110 data-[preview-state=hover]:scale-110",
               "transition-transform ease-standard duration-hover",

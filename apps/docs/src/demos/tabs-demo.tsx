@@ -53,7 +53,7 @@ export function TabsDemo() {
           <select
             value={variant}
             onChange={(event) => setVariant(event.target.value as TabsVariant)}
-            className="rounded-sm border border-border bg-bg-0 px-2 py-1 text-text-0"
+            className="rounded-sm border border-outline-border bg-bg-0 px-2 py-1 text-text-0"
           >
             {VARIANTS.map((v) => (
               <option key={v} value={v}>
@@ -67,7 +67,7 @@ export function TabsDemo() {
           <select
             value={size}
             onChange={(event) => setSize(event.target.value as TabsSize)}
-            className="rounded-sm border border-border bg-bg-0 px-2 py-1 text-text-0"
+            className="rounded-sm border border-outline-border bg-bg-0 px-2 py-1 text-text-0"
           >
             {SIZES.map((s) => (
               <option key={s} value={s}>
@@ -81,7 +81,7 @@ export function TabsDemo() {
           <select
             value={position}
             onChange={(event) => setPosition(event.target.value as TabsPosition)}
-            className="rounded-sm border border-border bg-bg-0 px-2 py-1 text-text-0"
+            className="rounded-sm border border-outline-border bg-bg-0 px-2 py-1 text-text-0"
           >
             {POSITIONS.map((p) => (
               <option key={p} value={p}>

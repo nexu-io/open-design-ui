@@ -117,7 +117,7 @@ export function FlexDemo() {
         align={align}
         wrap={wrap}
         gap={activeStep.step}
-        className="min-h-32 overflow-auto rounded-md border border-(--od-border-subtle) bg-(--od-shell) p-2"
+        className="min-h-32 overflow-auto rounded-md border border-outline-border bg-(--od-shell) p-2"
       >
         <div className="grid min-h-9 min-w-9 shrink-0 place-items-center rounded-sm bg-hover px-3 text-step-13 text-text-0">
           1

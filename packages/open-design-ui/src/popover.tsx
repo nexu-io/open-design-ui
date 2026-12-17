@@ -158,7 +158,7 @@ const popoverMotionClasses = cn(
 );
 
 const popoverCardBase = cn(
-  "relative max-w-[calc(100vw-16px)] p-3 rounded-md bg-raised shadow-popover-v33 text-text-0 font-sans text-step-12 font-medium leading-relaxed outline-hidden",
+  "relative max-w-[calc(100vw-16px)] p-2 rounded-md bg-raised shadow-popover-v33 text-text-0 font-sans text-step-12 font-medium leading-relaxed outline-hidden",
   popoverMotionClasses,
 );
 

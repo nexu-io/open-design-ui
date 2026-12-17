@@ -257,6 +257,7 @@ describe("Alert behaviour and accessibility", () => {
 
     const closeBtn = host.querySelector<HTMLButtonElement>('[data-slot="alert-close"]');
     expect(closeBtn).not.toBeNull();
+    expect(closeBtn?.parentElement?.classList.contains("pe-(--Spacing-2)")).toBe(true);
     expect(closeBtn?.classList.contains("size-7")).toBe(true);
     expect(closeBtn?.classList.contains("hover:bg-current/12")).toBe(true);
     expect(closeBtn?.getAttribute("aria-label")).toBe("Dismiss warning");

@@ -139,18 +139,18 @@ const dropdownTriggerFocus = cn(
 
 const dropdownTriggerBase = cn(
   "font-sans inline-flex items-center justify-center gap-1 min-h-[38px] px-3.5 py-[7px] rounded-full text-step-14 font-medium whitespace-nowrap select-none cursor-pointer",
-  "bg-bg-0 text-text-0 border border-border",
+  "bg-bg-0 text-text-0 border border-outline-border",
   "transition-[background-color,border-color,color,transform] ease-out-quint duration-press",
   "disabled:bg-disabled disabled:text-foreground-disabled disabled:cursor-not-allowed",
   "data-[popup-open]:border-transparent data-[popup-open]:bg-hover data-[popup-open]:text-text-0",
   "enabled:hover:bg-hover enabled:hover:text-text-0 data-[preview-state=hover]:bg-hover data-[preview-state=hover]:text-text-0",
-  "enabled:active:scale-[0.98] data-[preview-state=active]:scale-[0.98]",
+  "enabled:active:text-text-0 data-[preview-state=active]:text-text-0",
   "outline-hidden [&>svg]:size-4 [&>svg]:shrink-0",
   dropdownTriggerFocus,
 );
 
 const dropdownContentBase = cn(
-  "min-w-32 p-1 rounded-lg bg-raised border border-border shadow-none text-text-0 font-sans text-step-14 font-medium outline-hidden",
+  "min-w-32 p-1 rounded-lg bg-raised border border-outline-border shadow-none text-text-0 font-sans text-step-14 font-medium outline-hidden",
   "transition-[opacity,transform] ease-out-quint duration-open data-[ending-style]:duration-close",
   "data-[starting-style]:opacity-0 data-[starting-style]:scale-[0.97]",
   "data-[ending-style]:opacity-0 data-[ending-style]:scale-[0.97]",
@@ -499,7 +499,7 @@ export const DropdownSeparator = forwardRef<HTMLDivElement, DropdownSeparatorPro
   ({ className, ...props }, ref) => (
     <BaseMenu.Separator
       ref={ref}
-      className={mergeClassName("my-1 h-px bg-border", className)}
+      className={mergeClassName("my-1 h-px bg-outline-border", className)}
       data-slot="dropdown-separator"
       {...props}
     />

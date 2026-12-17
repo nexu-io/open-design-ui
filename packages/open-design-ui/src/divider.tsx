@@ -2,7 +2,7 @@
  * Divider — horizontal or vertical semantic hairline wearing Open Design UI's
  * border and spacing tokens.
  *
- * Defaults to Open Design v33's `"subtle"` hairline (`--od-border-subtle`),
+ * Defaults to the `"subtle"` hairline (`--od-outline-border`),
  * 16px (`gap-4`) labeled divider spacing with foreground text (`text-text-0`),
  * and 18px (`--Spacing-7`) vertical rule height. Supports solid and dashed
  * styles via `variant="dashed"` or the `dashed` shorthand.
@@ -23,7 +23,7 @@ export interface DividerProps extends HTMLAttributes<HTMLDivElement> {
   variant?: DividerVariant;
   /** Convenience shorthand for `variant="dashed"`. */
   dashed?: boolean;
-  /** Hairline border token strength. Defaults to `"subtle"` (`--od-border-subtle`). */
+  /** Hairline border token strength. Defaults to `"subtle"` (`--od-outline-border`). */
   hairline?: DividerHairline;
   /** Position of optional label text on a horizontal divider. */
   titlePlacement?: DividerTitlePlacement;
@@ -34,7 +34,7 @@ export interface DividerProps extends HTMLAttributes<HTMLDivElement> {
 /** Border color classes mapped directly to Open Design UI's four hairline roles. */
 export const dividerHairlines: Record<DividerHairline, string> = {
   faint: "border-border-faint",
-  subtle: "border-(--od-border-subtle)",
+  subtle: "border-outline-border",
   default: "border-border",
   strong: "border-border-strong",
 };

@@ -674,8 +674,9 @@ describe("Splitter accessibility, keyboard, pointer drag, and lifecycle", () => 
     expect(rightPanel.hidden).toBe(false);
     expect(leftPanel.hidden).toBe(false);
 
-    // Hover uses dark-mode visible border-strong, dragging/active clears solid bg-current so gradient fades cleanly
-    expect(handle.classList.contains("data-[preview-state=hover]:text-border-strong")).toBe(true);
+    // Hover uses the neutral panel border, dragging/active clears solid bg-current so gradient fades cleanly
+    expect(handle.classList.contains("not-data-[disabled]:not-data-[released]:hover:text-outline-border")).toBe(true);
+    expect(handle.classList.contains("data-[preview-state=hover]:text-outline-border")).toBe(true);
     expect(handle.classList.contains("data-[dragging=true]:before:bg-transparent")).toBe(true);
     expect(handle.classList.contains("data-[dragging=true]:after:bg-transparent")).toBe(true);
   });

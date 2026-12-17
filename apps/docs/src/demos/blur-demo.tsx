@@ -77,7 +77,7 @@ export function BlurDemo() {
       </div>
 
       <div
-        className="relative isolate flex h-64 w-full items-center justify-center overflow-hidden rounded-xl border border-border bg-surface"
+        className="relative isolate flex h-64 w-full items-center justify-center overflow-hidden rounded-xl border border-outline-border bg-surface"
         style={{ clipPath: 'inset(0 round var(--r3))' }}
       >
         {/* Vibrant multi-layer artwork backdrop so optical blur transitions are clearly legible */}

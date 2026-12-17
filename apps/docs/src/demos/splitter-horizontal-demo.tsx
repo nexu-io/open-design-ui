@@ -13,7 +13,7 @@ export function SplitterHorizontalDemo() {
         sizes={sizes}
         defaultSizes={[50, 50]}
         onResize={setSizes}
-        className="h-56 overflow-hidden rounded-lg border border-border bg-bg-0"
+        className="h-56 overflow-hidden rounded-lg border border-outline-border bg-bg-0"
       >
         <Splitter.Panel min={20} max={80} className="bg-(--od-shell) p-5">
           <Flex vertical gap="xs">

@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Button, type PreviewState } from "./button.js";
 import { cn } from "./cn.js";
 
@@ -19,7 +19,7 @@ const promptText = cn(
   "focus:font-medium focus:text-text-0 data-[preview-state=focus]:font-medium data-[preview-state=focus]:text-text-0"
 );
 const actionIcon =
-  "inline-grid size-9 shrink-0 place-items-center rounded-full bg-(--od-action) text-(--od-on-action)";
+  "inline-grid size-9 shrink-0 place-items-center rounded-full bg-text-0 text-bg-0";
 
 function UpArrow() {
   return (
@@ -51,6 +51,51 @@ export function Input({
   const [message, setMessage] = useState(defaultValue);
   const opener = useRef<HTMLButtonElement>(null);
   const field = useRef<HTMLTextAreaElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  const editor = useRef<HTMLDivElement>(null);
+  const compactBounds = useRef<DOMRect | null>(null);
+
+  useLayoutEffect(() => {
+    const node = panel.current;
+    const content = editor.current;
+    const start = compactBounds.current;
+    if (!expanded || mode !== "compact" || !node || !content || !start) return;
+
+    field.current?.focus({ preventScroll: true });
+    if (!start.width || !start.height || !node.animate) return;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+
+    // Keep the editor's final line breaks while the compact shell expands.
+    const end = node.getBoundingClientRect();
+    const width = content.getBoundingClientRect().width + "px";
+    const timing = { duration: 420, easing: "cubic-bezier(0.22, 0.9, 0.32, 1.14)" };
+    const expand = node.animate(
+      [
+        {
+          width: start.width + "px",
+          height: start.height + "px",
+          borderRadius: start.height / 2 + "px",
+          overflow: "clip",
+        },
+        {
+          width: end.width + "px",
+          height: end.height + "px",
+          borderRadius: getComputedStyle(node).borderRadius,
+          overflow: "clip",
+        },
+      ],
+      timing,
+    );
+    const reveal = content.animate(
+      [{ width, opacity: 0.8 }, { width, opacity: 1, offset: 0.65 }, { width, opacity: 1 }],
+      { duration: timing.duration, easing: "ease-out" },
+    );
+    return () => {
+      expand.cancel();
+      reveal.cancel();
+    };
+  }, [expanded, mode]);
+
   function collapse() {
     setExpanded(false);
     requestAnimationFrame(() => opener.current?.focus());
@@ -62,6 +107,7 @@ export function Input({
   }
   return (
     <div
+      ref={panel}
       data-slot="input"
       data-odui-component="input"
       data-preview-state={preview}
@@ -69,7 +115,9 @@ export function Input({
         "w-full min-w-0 font-sans",
         expanded
           ? [
-              "@container rounded-(--r5) bg-(--od-border-subtle) p-1",
+              "@container border-4 border-outline-border bg-outline-border",
+              "ring-outline-border focus-within:ring-1 data-[preview-state=focus]:ring-1",
+              mode === "compact" ? "rounded-(--r5)" : "rounded-(--r6)",
               mode === "page" ? "max-w-[820px]" : "max-w-[600px]",
             ]
           : "max-w-[480px]",
@@ -82,7 +130,7 @@ export function Input({
     >
       {expanded ? (
         <>
-          <div className="rounded-(--r4) bg-(--od-bg) p-4">
+          <div ref={editor} className="rounded-(--r5) bg-(--od-bg) p-4">
             <textarea
               ref={field}
               data-preview-state={preview}
@@ -148,14 +196,14 @@ export function Input({
           data-preview-state={preview}
           className={cn(
             promptText,
-            "flex w-full cursor-pointer items-center gap-3 rounded-full border border-(--od-border-subtle) bg-(--od-bg) p-1 pl-4 disabled:cursor-not-allowed",
-            "enabled:hover:border-border-strong data-[preview-state=hover]:border-border-strong",
+            "flex w-full cursor-pointer items-center gap-3 rounded-full border border-outline-border bg-(--od-bg) p-1 pl-4 disabled:cursor-not-allowed",
             "enabled:active:bg-hover data-[preview-state=active]:bg-hover"
           )}
           disabled={disabled}
-          onClick={() => {
+          onClick={(event) => {
+            if (mode === "compact") compactBounds.current = event.currentTarget.getBoundingClientRect();
+            else requestAnimationFrame(() => field.current?.focus());
             setExpanded(true);
-            requestAnimationFrame(() => field.current?.focus());
           }}
         >
           <span className="flex-1 truncate text-left">{message || placeholder}</span>

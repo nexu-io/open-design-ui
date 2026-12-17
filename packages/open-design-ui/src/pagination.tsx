@@ -120,28 +120,28 @@ function ChevronDownIcon() {
 
 const pageButtonFocus = cn(
   "outline-hidden",
-  "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-  "data-[preview-state=focus]:outline-solid data-[preview-state=focus]:outline-2 data-[preview-state=focus]:outline-offset-2 data-[preview-state=focus]:outline-ring",
+  "focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
+  "data-[preview-state=focus]:outline-solid data-[preview-state=focus]:outline-2 data-[preview-state=focus]:-outline-offset-2 data-[preview-state=focus]:outline-ring",
 );
 
 const pageButtonBase = cn(
   "inline-flex shrink-0 items-center justify-center select-none font-sans font-medium tabular-nums",
-  "m-0 p-0 border-0 appearance-none bg-transparent cursor-pointer",
+  "m-0 p-0 border-0 rounded-full appearance-none bg-transparent cursor-pointer",
   "transition-[background-color,color,transform] ease-out-quint duration-press",
   "disabled:bg-transparent disabled:text-(--od-tab-disabled) disabled:cursor-not-allowed",
   pageButtonFocus,
 );
 
 const pageButtonIdle = cn(
-  "rounded-sm text-(--od-tab-idle)",
+  "text-(--od-tab-idle)",
   "enabled:hover:bg-hover enabled:hover:text-text-0 data-[preview-state=hover]:bg-hover data-[preview-state=hover]:text-text-0",
-  "enabled:active:scale-[0.96] data-[preview-state=active]:scale-[0.96]",
+  "enabled:active:text-text-0 data-[preview-state=active]:text-text-0",
 );
 
 const pageButtonCurrent = cn(
-  "rounded-full bg-(--od-pagination-current-bg) text-text-0 font-medium",
+  "bg-(--od-pagination-current-bg) text-text-0 font-medium",
   "enabled:hover:bg-(--od-pagination-current-bg) data-[preview-state=hover]:bg-(--od-pagination-current-bg)",
-  "enabled:active:scale-[0.96] data-[preview-state=active]:scale-[0.96]",
+  "enabled:active:text-text-0 data-[preview-state=active]:text-text-0",
 );
 
 const itemSizes: Record<PaginationSize, string> = {
@@ -305,7 +305,7 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(
         data-odui-component="pagination"
       >
         <ul
-          className="m-0 p-0 list-none flex items-center gap-1"
+          className="m-0 p-0 list-none flex items-center gap-1 max-w-full overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           data-slot="pagination-list"
         >
           <li>

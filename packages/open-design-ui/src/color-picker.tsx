@@ -3,6 +3,15 @@ import { useEffect, useMemo, useState, useRef, type CSSProperties, type PointerE
 import { cn } from "./cn.js";
 import type { PreviewState } from "./button.js";
 import { usePortalTheme } from "./use-portal-theme.js";
+import {
+  Dropdown,
+  DropdownContent,
+  DropdownRadioGroup,
+  DropdownRadioItem,
+  DropdownTrigger,
+} from "./dropdown.js";
+
+const formats = ["Hex", "RGB", "HSL"] as const;
 const common =
   "FFFFFF EDEDED BDBDBD A3A3A3 848484 5C5C5C 494949 353535 121212 FFD6D6 FFDFB8 FFF5A3 CCFFA3 A9F5EB A8DDFF C6C4FF E0BAFF FFC4E7 FF0000 FF8000 FFDD00 00FF08 00C4A4 0099FF 5350FF A232FF FF209B A51010 A34D00 A88D00 146200 006453 00598F 201899 63189C 9B145C".split(
     " "
@@ -24,22 +33,25 @@ const hueSpectrum = Array.from(
       .map(byte)
       .join("")
 ).join(", ");
-// Trace the 4.5:1 contrast threshold against white in the HSV plane.
+
+function linearChannel(channel: number) {
+  const c = channel / 255;
+  return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+}
+
+// Pure white has relative luminance 1. Brighter colors than this threshold fail 4.5:1.
+const maxLuminance = (1 + 0.05) / 4.5 - 0.05;
 function drawCurve(h: number) {
   const points = [];
   for (let x = 0; x <= 100; x += 2) {
     let low = 0,
       high = 1;
     for (let i = 0; i < 11; i++) {
-      const luminance = channels(h, x / 100, (low + high) / 2).reduce((sum, channel, j) => {
-        const c = channel / 255;
-        return (
-          sum +
-          [0.2126, 0.7152, 0.0722][j] * (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)
-        );
-      }, 0);
-      if (luminance > 1.05 / 4.5 - 0.05) high = (low + high) / 2;
-      else low = (low + high) / 2;
+      const mid = (low + high) / 2;
+      const [r, g, b] = channels(h, x / 100, mid).map(linearChannel);
+      const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      if (luminance > maxLuminance) high = mid;
+      else low = mid;
     }
     points.push([x, ((1 - high) * 100).toFixed(2)]);
   }
@@ -73,29 +85,6 @@ function parse(hex: string) {
 }
 function serialize({ h, s, v, a }: Color) {
   return channels(h, s, v).map(byte).join("") + (a === 100 ? "" : byte((255 * a) / 100));
-}
-function pageColors(doc: Document) {
-  const result = new Set<string>();
-  // Bound traversal itself, even on pages with very few matching elements or distinct colors.
-  const walker = doc.createTreeWalker(doc.body, NodeFilter.SHOW_ELEMENT);
-  for (let visited = 0; visited < 200; visited++) {
-    const node = visited === 0 ? doc.body : (walker.nextNode() as Element | null);
-    if (!node) break;
-    if (
-      !node.matches("body,header,button,a,h2,p,code,label,span") ||
-      node.closest(".odui-cp-panel")
-    ) {
-      continue;
-    }
-    const style = getComputedStyle(node);
-    for (const key of [style.color, style.backgroundColor, style.borderTopColor]) {
-      const rgb = /^rgb\(\s*(\d+),\s*(\d+),\s*(\d+)\s*\)$/.exec(key);
-      if (!rgb) continue;
-      result.add(rgb.slice(1).map(Number).map(byte).join(""));
-      if (result.size === 36) return [...result];
-    }
-  }
-  return [...result];
 }
 function Field({
   label,
@@ -157,26 +146,19 @@ export function ColorPicker({
   const { h, s, v, a } = color;
   const key = serialize(color),
     hex = key.slice(0, 6);
-  const [recent, setRecent] = useState([key]);
-  const [palette, setPalette] = useState<string[] | null>(null);
   const [open, setOpen] = useState(defaultOpen && !disabled);
   const { ref: themeRef, theme } = usePortalTheme<HTMLButtonElement>(open && !disabled);
   useEffect(() => {
     if (disabled) setOpen(false);
   }, [disabled]);
-  const [library, setLibrary] = useState(1);
   const [format, setFormat] = useState(0);
   const native = useRef<HTMLInputElement>(null);
   const curve = useMemo(() => drawCurve(h), [h]);
-  function remember(next: string) {
-    setRecent((list) => [next, ...list.filter((x) => x !== next)].slice(0, 36));
-  }
-  function update(part: Partial<Color>, save = false) {
+  function update(part: Partial<Color>) {
     const next = { ...color, ...part };
     setDraft(next);
     const code = serialize(next);
     onValueChange?.("#" + code);
-    if (save) remember(code);
   }
   function move(e: PointerEvent<HTMLDivElement>) {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -197,7 +179,7 @@ export function ColorPicker({
   ][format];
   function edit(i: number, x: string) {
     if (!format) {
-      update({ ...parse(x), ...(x.replace("#", "").length === 6 ? { a } : {}) }, true);
+      update({ ...parse(x), ...(x.replace("#", "").length === 6 ? { a } : {}) });
       return;
     }
     const parts = fields.map((n, j) =>
@@ -219,19 +201,13 @@ export function ColorPicker({
       return;
     }
     try {
-      update(parse((await new Picker().open()).sRGBHex), true);
+      update(parse((await new Picker().open()).sRGBHex));
     } catch (error) {
       if ((error as Error).name !== "AbortError") native.current?.click();
     }
   }
   return (
-    <Popover.Root
-      open={open && !disabled}
-      onOpenChange={(next) => {
-        setOpen(next && !disabled);
-        if (!next) remember(key);
-      }}
-    >
+    <Popover.Root open={open && !disabled} onOpenChange={(next) => setOpen(next && !disabled)}>
       <Popover.Trigger
         ref={themeRef}
         disabled={disabled}
@@ -318,7 +294,7 @@ export function ColorPicker({
                 type="color"
                 aria-label="系统选色"
                 value={"#" + hex}
-                onChange={(e) => update(parse(e.target.value), true)}
+                onChange={(e) => update(parse(e.target.value))}
               />
               <input
                 type="range"
@@ -339,17 +315,32 @@ export function ColorPicker({
               />
             </div>
             <div className="odui-cp-fields">
-              <select
-                aria-label="颜色格式"
-                value={format}
-                onChange={(e) => setFormat(+e.target.value)}
-              >
-                {["Hex", "RGB", "HSL"].map((f, i) => (
-                  <option key={f} value={i}>
-                    {f}
-                  </option>
-                ))}
-              </select>
+              <Dropdown>
+                <DropdownTrigger
+                  aria-label={`颜色格式，${formats[format]}`}
+                  className="min-h-7 justify-between gap-0 border-0 bg-transparent px-1 py-0 text-step-13 font-normal"
+                >
+                  {formats[format]}
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    aria-hidden="true"
+                  >
+                    <path d="m6 9 6 6 6-6" />
+                  </svg>
+                </DropdownTrigger>
+                <DropdownContent aria-label="颜色格式" data-theme={theme} className="min-w-24">
+                  <DropdownRadioGroup value={format} onValueChange={setFormat}>
+                    {formats.map((name, i) => (
+                      <DropdownRadioItem key={name} value={i}>
+                        {name}
+                      </DropdownRadioItem>
+                    ))}
+                  </DropdownRadioGroup>
+                </DropdownContent>
+              </Dropdown>
               <div className="odui-cp-values">
                 {fields.map((n, i) => (
                   <Field
@@ -376,34 +367,16 @@ export function ColorPicker({
                 %
               </label>
             </div>
-            <div className="odui-cp-library">
-              <select
-                aria-label="色板"
-                value={library}
-                onChange={(e) => {
-                  const next = Number(e.currentTarget.value);
-                  if (next === 0 && palette === null) {
-                    setPalette(pageColors(e.currentTarget.ownerDocument));
-                  }
-                  remember(key);
-                  setLibrary(next);
-                }}
-              >
-                {["在此页面", "常用颜色", "最近使用"].map((f, i) => (
-                  <option key={f} value={i}>
-                    {f}
-                  </option>
-                ))}
-              </select>
+            <div className="odui-cp-library" role="group" aria-label="常用颜色">
               <div className="odui-cp-swatches">
-                {[palette ?? [], common, recent][library].map((x) => (
+                {common.map((x) => (
                   <button
                     type="button"
                     key={x}
                     aria-label={"#" + x}
                     title={"#" + x}
                     aria-pressed={x === key}
-                    onClick={() => update(parse(x), true)}
+                    onClick={() => update(parse(x))}
                     style={{ "--swatch": "#" + x } as CSSProperties}
                   />
                 ))}

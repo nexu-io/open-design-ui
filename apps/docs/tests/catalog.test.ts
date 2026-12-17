@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import registry from 'open-design-ui/registry.json';
-import { brandEntries, catalogEntries, references } from '../src/catalog';
+import { brandEntries, catalogEntries, previewPages, references } from '../src/catalog';
 import { componentDocs } from '../src/examples';
 import { normalizePath } from '../src/navigation';
 import { getRouteMeta } from '../src/routes';
@@ -17,12 +17,21 @@ for (const [file, exports] of Object.entries(modules)) {
 }
 
 describe('component catalogue', () => {
-  it.each(registry.items)('uses the rendered demo source for every $name example', ({ name }) => {
+  it.each(previewPages)('uses the rendered demo source for every $id example', ({ id: name }) => {
     const { Preview, code, examples } = componentDocs[name];
     expect(examples.length).toBeGreaterThan(0);
-    expect(sourceByDemo.get(Preview)).toBe(code);
-    for (const example of examples) {
-      expect(sourceByDemo.get(example.Demo), example.title).toBe(example.code);
+    for (const { Demo, code: snippet, title } of [{ Demo: Preview, code, title: name }, ...examples]) {
+      const source = sourceByDemo.get(Demo);
+      if (name === 'input-number') {
+        // Each card includes the shared control and just its own exported example.
+        const start = source!.indexOf('export function ' + Demo.name + '(');
+        const end = source!.indexOf('export function ', start + 1);
+        expect(start).toBeGreaterThan(0);
+        expect(snippet).toBe(source!.slice(0, source!.indexOf('export function ')) +
+          source!.slice(start, end < 0 ? undefined : end).trim());
+      } else {
+        expect(source, title).toBe(snippet);
+      }
     }
   });
 
@@ -36,8 +45,18 @@ describe('component catalogue', () => {
     }
     const registered = new Set(registry.items.map((item) => item.name));
     for (const { id } of references) expect(registered.has(id)).toBe(false);
-    expect(ids[ids.indexOf('input') + 1]).toBe('form');
-    expect(brandEntries.has('input')).toBe(false);
-    expect(brandEntries.has('form')).toBe(true);
+    const inputs = ['input', 'prompt-input', 'form', 'input-number', 'mentions'];
+    expect(ids.slice(ids.indexOf('input'), ids.indexOf('radio'))).toEqual(inputs);
+    for (const id of inputs) {
+      expect(brandEntries.has(id)).toBe(false);
+      expect(references.some((entry) => entry.id === id)).toBe(false);
+    }
+    expect(brandEntries.has('radio')).toBe(true);
+    expect(previewPages.find((entry) => entry.id === 'prompt-input')?.item?.import).toBe('open-design-ui/input');
+    expect(componentDocs.input.examples).toHaveLength(5);
+    expect(componentDocs['prompt-input'].examples).toHaveLength(3);
+    expect(componentDocs['input-number'].examples).toHaveLength(6);
+    expect(componentDocs.form.examples).toHaveLength(2);
+    expect(componentDocs.mentions.examples).toHaveLength(1);
   });
 });

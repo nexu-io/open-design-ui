@@ -296,13 +296,14 @@ describe("Typography behaviour and semantics", () => {
     expect(code.textContent).toBe("npm install");
     expect(code.classList.contains("rounded-full")).toBe(true);
     expect(code.classList.contains("bg-hover")).toBe(true);
-    expect(code.classList.contains("border-(--od-border-subtle)")).toBe(true);
+    expect(code.classList.contains("border-outline-border")).toBe(true);
     expect(code.classList.contains("px-(--Spacing-4)")).toBe(true);
     expect(code.classList.contains("py-(--Spacing)")).toBe(true);
     expect(code.classList.contains("text-text-2")).toBe(true);
     expect(code.classList.contains("font-mono")).toBe(true);
 
     expect(host.querySelector("kbd")?.textContent).toBe("⌘K");
+    expect(host.querySelector("kbd")?.classList.contains("border-outline-border")).toBe(true);
 
     const disabledText = host.querySelector('[aria-disabled="true"]')!;
     expect(disabledText.textContent).toBe("Unavailable");

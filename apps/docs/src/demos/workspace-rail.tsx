@@ -5,29 +5,66 @@ import {
   RiSearchLine,
   RiArrowLeftSLine,
   RiAddCircleLine,
+  RiAddCircleFill,
   RiFolderOpenLine,
+  RiFolderOpenFill,
   RiGamepadLine,
+  RiGamepadFill,
   RiMovieAiLine,
+  RiMovieAiFill,
   RiFilmAiLine,
+  RiFilmAiFill,
   RiPencilRuler2Line,
+  RiPencilRuler2Fill,
   RiFileLine,
+  RiFileFill,
 } from 'open-design-ui/icons';
 
 const studios = [
-  ['Game Studio', RiGamepadLine],
-  ['Ads Studio', RiMovieAiLine],
-  ['Motion Studio', RiFilmAiLine],
-  ['Design Studio', RiPencilRuler2Line],
+  ['Game Studio', RiGamepadLine, RiGamepadFill],
+  ['Ads Studio', RiMovieAiLine, RiMovieAiFill],
+  ['Motion Studio', RiFilmAiLine, RiFilmAiFill],
+  ['Design Studio', RiPencilRuler2Line, RiPencilRuler2Fill],
 ] as const;
+
+const groupProps = {
+  className: 'mt-0 gap-1 [&>ul]:gap-1',
+  labelClassName: 'px-2 pt-2.5 pb-1 text-step-12 leading-[18px] font-normal text-[color:light-dark(var(--od-muted),var(--od-neutral-n6))]',
+};
 
 export function WorkspaceRail() {
   const [query, setQuery] = useState('');
   const [search, setSearch] = useState(false);
   const [active, setActive] = useState('Game Studio');
   const matches = studios.filter(([name]) => name.toLowerCase().includes(query.trim().toLowerCase()));
+  function item(name: string, Outline: typeof RiGamepadLine, Filled: typeof RiGamepadLine) {
+    const selected = active === name;
+    return (
+      <Menu.Item
+        key={name}
+        value={name}
+        className={`group/row flex h-auto gap-2 rounded-[12px] px-2 py-2 text-step-13 leading-normal
+          text-(--rail-text) not-data-[disabled]:hover:bg-(--rail-text)/6 not-data-[disabled]:hover:text-(--rail-strong)
+          data-[active]:bg-(--rail-selected)! data-[active]:text-(--rail-strong)!
+          [&_[data-slot=menu-item-icon]]:size-[18px] [&_svg]:size-[18px]!
+          ${name === 'New task' ? 'font-medium' : ''}`}
+        icon={selected ? <Filled /> : (
+          <>
+            <Outline className="group-hover/row:hidden" />
+            <Filled className="hidden group-hover/row:block" />
+          </>
+        )}
+      >
+        {name}
+      </Menu.Item>
+    );
+  }
+
   return (
-    <div className="h-[26rem] w-full max-w-64 overflow-auto rounded-xl bg-(--od-shell) p-3">
-      <div className="mb-3 flex items-center gap-2">
+    <div className="h-[26rem] w-full max-w-[248px] overflow-auto px-2 bg-[light-dark(var(--od-panel),var(--od-shell))]
+      [--rail-text:light-dark(var(--od-text),#e6e8e4)] [--rail-strong:light-dark(#202020,#f7f8f5)]
+      [--rail-selected:light-dark(var(--N3),var(--N1))]">
+      <div className="mb-1 flex h-11 items-center gap-2">
         <Button
           type="button"
           size="xs"
@@ -40,7 +77,7 @@ export function WorkspaceRail() {
             setQuery('');
           }}
         />
-        <strong className="flex-1">Super Agent</strong>
+        <strong className="flex-1 text-step-13 font-semibold text-(--rail-strong)">Super Agent</strong>
         <Button
           type="button"
           size="xs"
@@ -64,29 +101,19 @@ export function WorkspaceRail() {
           className="mb-2 w-full rounded-lg bg-(--od-bg) p-2 text-step-13"
         />
       )}
-      <Menu aria-label="工作区导航" mode="vertical" value={active} onValueChange={setActive}>
-        <Menu.Item value="New task" icon={<RiAddCircleLine />}>
-          New task
-        </Menu.Item>
-        <Menu.Item value="Library" icon={<RiFolderOpenLine />}>
-          Library
-        </Menu.Item>
-        <MenuGroup label="Studios">
-          {matches.map(([name, Glyph]) => (
-            <Menu.Item key={name} value={name} icon={<Glyph />}>
-              {name}
-            </Menu.Item>
-          ))}
+      <Menu aria-label="工作区导航" mode="vertical" value={active} onValueChange={setActive} listClassName="gap-1">
+        {item('New task', RiAddCircleLine, RiAddCircleFill)}
+        {item('Library', RiFolderOpenLine, RiFolderOpenFill)}
+        <MenuGroup label="Studios" {...groupProps}>
+          {matches.map(([name, Outline, Filled]) => item(name, Outline, Filled))}
           {!matches.length && (
             <Menu.Item disabled value="empty">
               未找到工作室
             </Menu.Item>
           )}
         </MenuGroup>
-        <MenuGroup label="Tasks">
-          <Menu.Item value="Untitled prototype" icon={<RiFileLine />}>
-            Untitled prototype
-          </Menu.Item>
+        <MenuGroup label="Tasks" {...groupProps}>
+          {item('Untitled prototype', RiFileLine, RiFileFill)}
         </MenuGroup>
       </Menu>
     </div>

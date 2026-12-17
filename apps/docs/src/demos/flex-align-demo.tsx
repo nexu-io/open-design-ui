@@ -75,7 +75,7 @@ export function FlexAlignDemo() {
       <Flex
         justify={justify}
         align={align}
-        className="min-w-0 overflow-auto rounded-lg border border-(--od-border-subtle) bg-(--od-shell) p-2 min-h-32"
+        className="min-w-0 overflow-auto rounded-lg border border-outline-border bg-(--od-shell) p-2 min-h-32"
       >
         {Array.from({ length: 3 }, (_, i) => (
           <div

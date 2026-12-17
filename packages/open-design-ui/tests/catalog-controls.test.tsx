@@ -18,6 +18,24 @@ function key(target: Element, key: string) {
   });
 }
 
+it("shares the neutral field border while keeping the checked state distinct", () => {
+  const host = mountHost(
+    <>
+      <Cascader label="输入" data-preview-state="hover" />
+      <Checkbox data-preview-state="hover">Apple</Checkbox>
+      <Input />
+    </>
+  );
+  const checkbox = host.querySelector('[data-slot="checkbox"] > span')!;
+  expect(checkbox.classList.contains("border-outline-border")).toBe(true);
+  expect(checkbox.classList.contains("peer-checked:border-(--od-brand)")).toBe(true);
+  for (const slot of ["cascader", "input"]) {
+    const field = host.querySelector(`[data-slot="${slot}"]`)!;
+    expect(field.classList.contains("border-outline-border"), slot).toBe(true);
+    expect(field.classList.contains("ring-outline-border"), slot).toBe(true);
+  }
+});
+
 it("checks a labelled native option and respects disabled", () => {
   const host = mountHost(
     <>

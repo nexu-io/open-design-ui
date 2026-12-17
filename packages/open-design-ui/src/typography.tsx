@@ -182,7 +182,7 @@ const ellipsisToggleClasses = cn(
   "absolute end-0 bottom-[-1.5px] inline-flex size-6 items-center justify-center rounded-sm border-0 bg-transparent p-0 text-info appearance-none cursor-pointer outline-hidden",
   "transition-[background-color,transform] ease-out-quint duration-press",
   "hover:bg-hover data-[preview-state=hover]:bg-hover",
-  "active:translate-y-px data-[preview-state=active]:translate-y-px",
+  "active:bg-hover data-[preview-state=active]:bg-hover",
   "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
   "data-[preview-state=focus]:outline-solid data-[preview-state=focus]:outline-2 data-[preview-state=focus]:outline-offset-2 data-[preview-state=focus]:outline-ring",
 );
@@ -420,7 +420,7 @@ export const Text = forwardRef<HTMLSpanElement, TextProps>(
         <code
           data-slot="typography-code"
           className={cn(
-            "inline-block rounded-full border border-(--od-border-subtle) bg-hover px-(--Spacing-4) py-(--Spacing) font-mono text-step-12 leading-none",
+            "inline-block rounded-full border border-outline-border bg-hover px-(--Spacing-4) py-(--Spacing) font-mono text-step-12 leading-none",
             tone === "default" && !disabled ? "text-text-2" : undefined,
           )}
         >
@@ -432,7 +432,7 @@ export const Text = forwardRef<HTMLSpanElement, TextProps>(
       content = (
         <kbd
           data-slot="typography-kbd"
-          className="inline-block rounded-sm border border-border bg-surface px-(--Spacing-3) py-(--Spacing) font-mono text-step-12 leading-none shadow-(--od-shadow-xs)"
+          className="inline-block rounded-sm border border-outline-border bg-surface px-(--Spacing-3) py-(--Spacing) font-mono text-step-12 leading-none shadow-(--od-shadow-xs)"
         >
           {content}
         </kbd>

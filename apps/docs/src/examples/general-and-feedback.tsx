@@ -106,7 +106,7 @@ export const generalAndFeedbackDocs: Record<
     icon: 'cursor-line',
     label: '按钮',
     tag: '基础组件',
-    summary: '主按钮、次按钮、描边按钮与文字按钮，包含三种尺寸、图标、下拉菜单、加载及禁用状态，并展示主导航的首页按钮。点击「加载按钮」或「保存更改」体验加载状态。',
+    summary: '主按钮、次按钮、描边按钮与文字按钮，包含四种尺寸、图标、下拉菜单、加载及禁用状态，并展示主导航的首页按钮。点击「加载按钮」或「保存更改」体验加载状态。',
     Preview: ButtonDemo,
     code: buttonCode.trim(),
     migration:
@@ -121,6 +121,7 @@ export const generalAndFeedbackDocs: Record<
       {
         id: 'sizes',
         title: '按钮尺寸',
+        description: '示例将迷你、小、默认和大按钮的高度分别设为 24px、28px、32px 和 36px。',
         Demo: ButtonSizesExample,
         code: ButtonSizesExampleCode.trim(),
       },
@@ -151,6 +152,7 @@ export const generalAndFeedbackDocs: Record<
       ['icon', 'ReactNode', '—', '前置图标插槽；仅传 icon 不传 children 时自动渲染为纯图标圆形按钮（须同时提供 aria-label）。'],
       ['loading', 'boolean', 'false', '显示旋转加载指示器，设置 aria-busy="true" 并禁用点击。'],
       ['disabled', 'boolean', 'false', '禁用原生按钮激活并应用禁用态语义变量。'],
+      ['aria-pressed', 'boolean', '—', '用于可切换选中状态的按钮。文字默认字重为 400，悬停、按下或选中时为 500。'],
       ['data-preview-state', '"hover" | "active" | "focus"', '—', '仅用于视觉审查，强制展示悬停、按下或聚焦状态。'],
     ],
     guidance: [

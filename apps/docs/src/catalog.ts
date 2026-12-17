@@ -1,3 +1,5 @@
+import registry from 'open-design-ui/registry.json';
+
 // Documentation links stay out of the package registry and its public exports.
 // Reference categories follow https://ant.design/components/menu-cn/.
 export interface CatalogEntry {
@@ -5,6 +7,7 @@ export interface CatalogEntry {
   name: string;
   label: string;
   reference?: boolean;
+  exampleOnly?: boolean;
   deprecated?: boolean;
 }
 
@@ -52,10 +55,11 @@ export const CATALOG_GROUPS: readonly CatalogGroup[] = [
       { id: 'checkbox', name: 'Checkbox', label: '多选框' },
       { id: 'color-picker', name: 'ColorPicker', label: '颜色选择器' },
       { id: 'date-picker', name: 'DatePicker', label: '日期选择框' },
-      { id: 'input', name: 'Input', label: '输入框' },
-      { id: 'form', name: 'Form', label: '表单', reference: true },
-      { id: 'input-number', name: 'InputNumber', label: '数字输入框', reference: true },
-      { id: 'mentions', name: 'Mentions', label: '提及', reference: true },
+      { id: 'input', name: 'Input', label: '输入框', exampleOnly: true },
+      { id: 'prompt-input', name: 'Prompt Input', label: '提示词输入框' },
+      { id: 'form', name: 'Form', label: '表单', exampleOnly: true },
+      { id: 'input-number', name: 'InputNumber', label: '数字输入框', exampleOnly: true },
+      { id: 'mentions', name: 'Mentions', label: '提及', exampleOnly: true },
       { id: 'radio', name: 'Radio', label: '单选框', reference: true },
       { id: 'rate', name: 'Rate', label: '评分', reference: true },
       { id: 'select', name: 'Select', label: '选择器', reference: true },
@@ -135,5 +139,19 @@ export const CATALOG_GROUPS: readonly CatalogGroup[] = [
 
 export const catalogEntries = CATALOG_GROUPS.flatMap((group) => group.items);
 export const references = catalogEntries.filter((entry) => entry.reference);
-const formIndex = catalogEntries.findIndex((entry) => entry.id === 'form');
-export const brandEntries = new Set(catalogEntries.slice(formIndex).map((entry) => entry.id));
+const mentionsIndex = catalogEntries.findIndex((entry) => entry.id === 'mentions');
+export const brandEntries = new Set(catalogEntries.slice(mentionsIndex + 1).map((entry) => entry.id));
+
+// The published Input is the prompt editor. Plain text fields are standalone recipes.
+export const previewPages = [
+  ...registry.items.map((item) => ({
+    id: item.name === 'input' ? 'prompt-input' : item.name,
+    title: item.name === 'input' ? 'Prompt Input' : item.title,
+    item,
+  })),
+  ...catalogEntries.filter((entry) => entry.exampleOnly).map((entry) => ({
+    id: entry.id,
+    title: entry.name,
+    item: undefined,
+  })),
+];

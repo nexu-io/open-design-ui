@@ -111,6 +111,40 @@ describe("Button and IconButton classes", () => {
     expect(classes).not.toContain("text-step-14");
   });
 
+  it("uses regular labels with medium emphasis on hover, press and selection", () => {
+    const host = mountHost(
+      <>
+        {STYLED_VARIANTS.map((variant) => (
+          <Button key={variant} variant={variant}>Export</Button>
+        ))}
+        <Button wide icon={<svg />} aria-pressed>Continue</Button>
+      </>,
+    );
+    for (const button of host.querySelectorAll("button")) {
+      expect([...button.classList]).toEqual(expect.arrayContaining([
+        "font-normal", "enabled:hover:font-medium", "enabled:active:font-medium",
+        "aria-pressed:font-medium", "aria-selected:font-medium",
+      ]));
+      expect(button.classList.contains("font-medium")).toBe(false);
+    }
+  });
+
+  it("leaves icon-only, unstyled and caller-defined typography intact", () => {
+    const host = mountHost(
+      <>
+        <Button icon={<svg />} aria-label="Add" />
+        <Button variant="plain">Plain</Button>
+        <Button className="font-semibold">Custom</Button>
+      </>,
+    );
+    const [icon, plain, custom] = host.querySelectorAll("button");
+    for (const button of [icon, plain]) {
+      expect(button.classList.contains("enabled:hover:font-medium")).toBe(false);
+    }
+    expect(custom.classList.contains("font-semibold")).toBe(true);
+    expect(custom.classList.contains("font-normal")).toBe(false);
+  });
+
   it("keeps every interactive state paired with data-preview-state", () => {
     const realPrefix = {
       hover: ["enabled:hover:", "hover:"],
@@ -176,7 +210,7 @@ describe("Button and IconButton v33 alignment and behaviour", () => {
       expect(el.classList.contains("disabled:border-transparent")).toBe(true);
       expect(el.classList.contains("disabled:opacity-40")).toBe(false);
       expect(el.classList.contains("focus-visible:outline-ring")).toBe(true);
-      expect(el.classList.contains("enabled:active:translate-y-px")).toBe(true);
+      expect(el.className).not.toMatch(/(?:active:|preview-state=active\]:)(?:translate-|scale-)/);
     }
 
     expect(primary.classList.contains("hf-od-primary")).toBe(true);

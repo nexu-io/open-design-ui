@@ -26,26 +26,28 @@ export function CompactInput() {
           setStatus('已触发运行演示，未提交到真实服务。');
         }}
         tools={
-          <div className="contents min-w-0 flex-1 flex-wrap items-center gap-1.5 @sm:flex">
+          <div className="contents min-w-0 flex-1 flex-wrap items-center gap-0.5 @sm:flex">
             <Button
               type="button"
-              variant="secondary"
+              variant="ghost"
+              size="lg"
               aria-label="添加"
-              icon={<RiAddLine />}
+              icon={<RiAddLine size={18} />}
               onClick={() => setStatus('添加')}
             />
             <Button
               type="button"
-              variant="secondary"
+              variant="ghost"
+              size="lg"
               aria-label="设计体系"
-              icon={<RiPaletteLine />}
+              icon={<RiPaletteLine size={18} />}
               onClick={() => setStatus('设计体系')}
             />
             {slides && (
               <Button
                 type="button"
-                variant="secondary"
-                className="text-(--od-accent)"
+                variant="ghost"
+                className="border-0 px-[15px] text-(--od-accent)"
                 aria-label="清除幻灯片"
                 onClick={() => setSlides(false)}
               >
@@ -56,8 +58,8 @@ export function CompactInput() {
             )}
             <Button
               type="button"
-              className="ml-auto shrink-0"
-              variant="secondary"
+              className="ml-auto shrink-0 border-0 px-[15px]"
+              variant="ghost"
               title="GPT-6.1-Sol"
               onClick={() => setStatus('GPT-6.1-Sol')}
             >

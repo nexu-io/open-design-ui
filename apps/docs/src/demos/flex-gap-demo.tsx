@@ -21,7 +21,7 @@ export function FlexGapDemo() {
       </div>
       <Flex
         gap={steps[index]}
-        className="min-w-0 overflow-auto rounded-lg border border-(--od-border-subtle) bg-(--od-shell) p-2 min-h-24 items-start"
+        className="min-w-0 overflow-auto rounded-lg border border-outline-border bg-(--od-shell) p-2 min-h-24 items-start"
       >
         {Array.from({ length: 3 }, (_, i) => (
           <div

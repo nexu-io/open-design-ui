@@ -141,21 +141,21 @@ function getListClasses(
     return cn(
       "relative m-0 p-0 list-none flex flex-col min-w-0 font-sans",
       collapsed ? "items-center gap-1" : "items-stretch gap-0.5",
-      variant === "line" && !collapsed && "border-l border-border",
+      variant === "line" && !collapsed && "border-l border-outline-border",
     );
   }
 
   if (variant === "minimal") {
     return cn(
       "relative m-0 p-0 list-none flex flex-row items-stretch min-w-0 font-sans gap-6 sm:gap-8",
-      hasSubmenu ? "flex-wrap" : "overflow-x-auto",
+      hasSubmenu ? "flex-wrap" : "overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
     );
   }
 
   return cn(
     "relative m-0 p-0 list-none inline-flex flex-row items-center min-w-0 font-sans",
-    variant === "pill" && "gap-1 rounded-full bg-hover p-1",
-    variant === "line" && "gap-1 border-b border-border",
+    variant === "pill" && "gap-1 rounded-full bg-hover p-0.5",
+    variant === "line" && "gap-1 border-b border-outline-border",
     variant === "subtle" && "gap-1",
   );
 }
@@ -184,7 +184,7 @@ function getItemClasses(
         "rounded-sm bg-transparent text-text-2 font-normal",
         "not-data-[disabled]:hover:bg-(--od-nav-hover) not-data-[disabled]:hover:text-text-0",
         "data-[preview-state=hover]:bg-(--od-nav-hover) data-[preview-state=hover]:text-text-0",
-        "not-data-[disabled]:active:scale-[0.98] data-[preview-state=active]:scale-[0.98]",
+        "not-data-[disabled]:active:text-text-0 data-[preview-state=active]:text-text-0",
         "data-[active]:bg-hover data-[active]:text-text-0 data-[active]:font-medium",
       );
     }
@@ -209,7 +209,7 @@ function getItemClasses(
         "rounded-full bg-transparent text-text-2 font-normal",
         "not-data-[disabled]:hover:bg-hover not-data-[disabled]:hover:text-text-0",
         "data-[preview-state=hover]:bg-hover data-[preview-state=hover]:text-text-0",
-        "not-data-[disabled]:active:scale-[0.98] data-[preview-state=active]:scale-[0.98]",
+        "not-data-[disabled]:active:text-text-0 data-[preview-state=active]:text-text-0",
         "data-[active]:bg-hover data-[active]:text-text-0 data-[active]:font-medium",
       );
     }
@@ -220,7 +220,7 @@ function getItemClasses(
       layoutClass,
       "rounded-full bg-transparent text-text-2 font-normal",
       "not-data-[disabled]:hover:text-text-0 data-[preview-state=hover]:text-text-0",
-      "not-data-[disabled]:active:scale-[0.98] data-[preview-state=active]:scale-[0.98]",
+      "not-data-[disabled]:active:text-text-0 data-[preview-state=active]:text-text-0",
       "data-[active]:text-text-0 data-[active]:font-medium",
       !hasLiveIndicator && "data-[active]:bg-bg-0 data-[active]:shadow-(--od-shadow-xs)",
     );
@@ -239,7 +239,7 @@ function getItemClasses(
           : "rounded-r-md border-l-2 border-transparent -ml-px data-[active]:border-text-0",
         "not-data-[disabled]:hover:bg-hover not-data-[disabled]:hover:text-text-0",
         "data-[preview-state=hover]:bg-hover data-[preview-state=hover]:text-text-0",
-        "not-data-[disabled]:active:scale-[0.98] data-[preview-state=active]:scale-[0.98]",
+        "not-data-[disabled]:active:text-text-0 data-[preview-state=active]:text-text-0",
         "data-[active]:bg-hover data-[active]:text-text-0 data-[active]:font-medium",
       );
     }
@@ -251,7 +251,7 @@ function getItemClasses(
       "rounded-t-md bg-transparent text-text-2 font-normal border-b-2 border-transparent -mb-px",
       !hasLiveIndicator && "data-[active]:border-text-0",
       "not-data-[disabled]:hover:text-text-0 data-[preview-state=hover]:text-text-0",
-      "not-data-[disabled]:active:scale-[0.98] data-[preview-state=active]:scale-[0.98]",
+      "not-data-[disabled]:active:text-text-0 data-[preview-state=active]:text-text-0",
       "data-[active]:text-text-0 data-[active]:font-medium",
     );
   }
@@ -264,7 +264,7 @@ function getItemClasses(
     "rounded-md bg-transparent text-text-2 font-normal",
     "not-data-[disabled]:hover:bg-hover not-data-[disabled]:hover:text-text-0",
     "data-[preview-state=hover]:bg-hover data-[preview-state=hover]:text-text-0",
-    "not-data-[disabled]:active:scale-[0.98] data-[preview-state=active]:scale-[0.98]",
+    "not-data-[disabled]:active:text-text-0 data-[preview-state=active]:text-text-0",
     "data-[active]:bg-hover data-[active]:text-text-0 data-[active]:font-medium",
   );
 }
@@ -302,7 +302,7 @@ function getSubTriggerClasses(
     variant === "minimal"
       ? "not-data-[disabled]:hover:bg-(--od-nav-hover) not-data-[disabled]:hover:text-text-0 data-[preview-state=hover]:bg-(--od-nav-hover) data-[preview-state=hover]:text-text-0"
       : "not-data-[disabled]:hover:bg-hover not-data-[disabled]:hover:text-text-0 data-[preview-state=hover]:bg-hover data-[preview-state=hover]:text-text-0",
-    "not-data-[disabled]:active:scale-[0.98] data-[preview-state=active]:scale-[0.98]",
+      "not-data-[disabled]:active:text-text-0 data-[preview-state=active]:text-text-0",
     "data-[open=true]:text-text-0 data-[open=true]:font-medium",
   );
 }
@@ -1145,7 +1145,7 @@ export const MenuSub = forwardRef<HTMLLIElement, MenuSubProps>(
               className={cn(
                 "m-0 list-none flex flex-col gap-0.5",
                 parentContext.mode === "horizontal"
-                  ? "absolute left-0 top-full z-30 mt-1 min-w-40 rounded-lg border border-border bg-raised p-1 shadow-none"
+                  ? "absolute left-0 top-full z-30 mt-1 min-w-40 rounded-lg border border-outline-border bg-raised p-1 shadow-none"
                   : "p-0 mt-0.5",
                 !showList && "hidden",
               )}
@@ -1173,7 +1173,7 @@ export const MenuDivider = forwardRef<HTMLLIElement, MenuDividerProps>(
         aria-orientation={mode === "horizontal" ? "vertical" : "horizontal"}
         data-slot="menu-divider"
         className={cn(
-          "shrink-0 bg-border",
+          "shrink-0 bg-outline-border",
           mode === "horizontal" ? "mx-1 h-4 w-px self-center" : "my-1.5 h-px w-full",
           className,
         )}

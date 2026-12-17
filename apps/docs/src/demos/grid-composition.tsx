@@ -15,7 +15,7 @@ export function GridComposition() {
         <strong>安全边距</strong>安全边距是内容与容器边缘之间的留白。图中左右各留 32 px，可根据屏幕宽度按 8 px
         的倍数调整。
       </p>
-      <div className="grid min-w-0 grid-cols-1 gap-7 overflow-x-auto rounded-lg border border-(--od-border-subtle) px-[6%] pt-12 pb-8">
+      <div className="grid min-w-0 grid-cols-1 gap-7 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden rounded-lg border border-outline-border px-[6%] pt-12 pb-8">
         <div className="flex flex-wrap justify-between gap-2 text-xs">
           <span>安全边距 32 px</span>
           <span>沟槽 16 px</span>

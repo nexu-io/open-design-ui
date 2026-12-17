@@ -154,6 +154,7 @@ describe("Popover classes and tokens", () => {
     expect(trigger.classList.contains("min-h-9")).toBe(true);
     expect(trigger.classList.contains("focus-visible:outline-ring")).toBe(true);
     expect(close.classList.contains("focus-visible:outline-ring")).toBe(true);
+    expect(popup.classList.contains("p-2")).toBe(true);
     expect(popup.classList.contains("shadow-popover-v33")).toBe(true);
     expect(popup.classList.contains("border")).toBe(false);
     expect(arrow.classList.contains("bg-raised")).toBe(true);

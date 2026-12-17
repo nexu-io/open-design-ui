@@ -65,9 +65,8 @@ export function Cascader({
       data-odui-component="cascader"
       data-preview-state={preview}
       className={cn(
-        "relative flex h-[38px] max-w-full items-center rounded-(--r4) border border-(--od-border-subtle) bg-(--od-bg) text-step-14 text-text-0 motion-safe:transition-[width]",
-        "hover:border-(--od-border-strong) data-[preview-state=hover]:border-(--od-border-strong)",
-        "focus-within:border-(--od-border-strong) data-[preview-state=focus]:border-(--od-border-strong)",
+        "relative flex h-[38px] max-w-full items-center rounded-(--r4) border border-outline-border bg-(--od-bg) text-step-14 text-text-0 motion-safe:transition-[width]",
+        "ring-outline-border focus-within:ring-1 data-[preview-state=focus]:ring-1",
         expanded ? "w-60 pr-0.5 pl-2" : "w-[38px] justify-center",
         disabled && "opacity-50",
         className
@@ -129,7 +128,7 @@ export function Cascader({
           type="button"
           disabled={disabled}
           aria-label={action}
-          className="grid size-8 cursor-pointer place-items-center rounded-(--r3) bg-transparent hover:bg-hover active:scale-95 data-[preview-state=active]:scale-95"
+          className="grid size-8 cursor-pointer place-items-center rounded-(--r3) bg-transparent hover:bg-hover"
           data-preview-state={preview}
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => {
@@ -168,7 +167,7 @@ export function Cascader({
           role="listbox"
           aria-label="输入建议"
           id={id}
-          className="absolute inset-x-0 top-full z-30 mt-1 rounded-(--r3) border border-transparent bg-(--od-raised) p-1 shadow-none"
+          className="absolute inset-x-0 top-full z-30 mt-1 flex flex-col gap-px rounded-(--r4) border border-transparent bg-(--od-raised) p-1 shadow-none"
         >
           {options.map((option, i) => (
             <div
@@ -176,7 +175,7 @@ export function Cascader({
               key={i}
               id={id + i}
               aria-selected={i === active}
-              className="cursor-pointer truncate rounded-(--r2) px-2 py-1 hover:bg-hover aria-selected:bg-hover"
+              className="cursor-pointer truncate rounded-(--r3) px-2 py-1 hover:bg-hover aria-selected:bg-hover"
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => choose(option)}
             >

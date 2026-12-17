@@ -12,7 +12,7 @@ export function GridSpanWrapDemo() {
         <input type="range" min={1} max={24} value={span} onChange={(e) => setSpan(e.target.valueAsNumber)} />
         {span} 列 · {pixels(span)} px
       </label>
-      <div className="grid min-w-0 grid-cols-1 gap-7 overflow-x-auto rounded-lg border border-(--od-border-subtle) px-[6%] pt-12 pb-8">
+      <div className="grid min-w-0 grid-cols-1 gap-7 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden rounded-lg border border-outline-border px-[6%] pt-12 pb-8">
         <div className="flex flex-wrap justify-between gap-2 text-xs">
           <span>安全边距 32 px</span>
           <span>沟槽 16 px</span>

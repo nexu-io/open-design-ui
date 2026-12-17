@@ -1,11 +1,10 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ComponentType } from 'react';
-import registry from 'open-design-ui/registry.json';
 import { CodeBlock, highlightTsx } from './code-block';
 import { useCopyFeedback } from './copy-button';
 import { componentDocs, type ComponentExample } from './examples';
 import { DocIcon } from './icons';
 import { DocLink, withBase } from './navigation';
-import { brandEntries, catalogEntries, CATALOG_GROUPS, references, type CatalogEntry } from './catalog';
+import { brandEntries, catalogEntries, CATALOG_GROUPS, previewPages, references, type CatalogEntry } from './catalog';
 
 const IconsPage = lazy(() => import('./icons-page'));
 
@@ -111,12 +110,13 @@ function ComponentDetail({ name }: { name: string }) {
   const reference = references.find((entry) => entry.id === name);
   if (reference) return <ReferencePage entry={reference} />;
 
-  const item = registry.items.find((entry) => entry.name === name);
-  const docs = item ? componentDocs[item.name] : undefined;
+  const page = previewPages.find((entry) => entry.id === name);
+  const docs = componentDocs[name];
 
-  if (!item || !docs) return null;
+  if (!page || !docs) return null;
+  const { item } = page;
 
-  const importLine = `import { ${item.export} } from "${item.import}";`;
+  const importLine = item ? `import { ${item.export} } from "${item.import}";` : undefined;
 
   return (
     <section id="catalog-preview" className="docs-section">
@@ -124,8 +124,8 @@ function ComponentDetail({ name }: { name: string }) {
         <div>
           <h2>{docs.label}</h2>
           <div className="component-heading-sub">
-            <code>{item.title}</code>
-            <code>{item.import}</code>
+            <code>{page.title}</code>
+            {item && <code>{item.import}</code>}
           </div>
         </div>
         <span className="component-tag">{docs.tag ?? '基础组件'}</span>
@@ -151,40 +151,51 @@ function ComponentDetail({ name }: { name: string }) {
       </div>
 
       <div className="catalog-api-details">
-        <section>
-          <div className="section-heading">
-            <h2>引入方式</h2>
+        {importLine ? (
+          <section>
+            <div className="section-heading">
+              <h2>引入方式</h2>
+            </div>
+            <CodeBlock text={importLine} />
+          </section>
+        ) : name !== 'input' ? (
+          <div className="flex flex-wrap gap-2">
+            <a className="od-btn outline small" href={`https://ant.design/components/${name}-cn/`} target="_blank" rel="noopener noreferrer">
+              查看 {page.title} 文档 ↗
+            </a>
+            <DocLink className="od-btn ghost small" href="/components">返回组件总览</DocLink>
           </div>
-          <CodeBlock text={importLine} />
-        </section>
+        ) : null}
 
-        <section>
-          <div className="section-heading">
-            <h2>API 参考</h2>
-          </div>
-          <div className="table-scroll">
-            <table className="property-table">
-              <thead>
-                <tr>
-                  <th>属性</th>
-                  <th>类型</th>
-                  <th>默认值</th>
-                  <th>说明</th>
-                </tr>
-              </thead>
-              <tbody>
-                {docs.props.map(([propName, type, defaultValue, description]) => (
-                  <tr key={propName}>
-                    <td><code>{propName}</code></td>
-                    <td><code>{type}</code></td>
-                    <td>{defaultValue}</td>
-                    <td>{description}</td>
+        {item && docs.props.length > 0 && (
+          <section>
+            <div className="section-heading">
+              <h2>API 参考</h2>
+            </div>
+            <div className="table-scroll">
+              <table className="property-table">
+                <thead>
+                  <tr>
+                    <th>属性</th>
+                    <th>类型</th>
+                    <th>默认值</th>
+                    <th>说明</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
+                </thead>
+                <tbody>
+                  {docs.props.map(([propName, type, defaultValue, description]) => (
+                    <tr key={propName}>
+                      <td><code>{propName}</code></td>
+                      <td><code>{type}</code></td>
+                      <td>{defaultValue}</td>
+                      <td>{description}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        )}
 
         {docs.guidance.length ? (
           <section>

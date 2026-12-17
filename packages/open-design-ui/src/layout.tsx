@@ -109,10 +109,10 @@ const KEYBOARD_RESIZE_STEP = 16;
 const KEYBOARD_RESIZE_LARGE_STEP = 32;
 
 const siderTriggerClasses = cn(
-  "m-0 inline-flex size-ctl-lg items-center justify-center rounded-full border border-border bg-bg-0 p-0 font-sans text-text-1 appearance-none cursor-pointer outline-hidden",
+  "m-0 inline-flex size-ctl-lg items-center justify-center rounded-full border border-outline-border bg-bg-0 p-0 font-sans text-text-1 appearance-none cursor-pointer outline-hidden",
   "transition-[background-color,color,transform] ease-out-quint duration-press",
   "hover:bg-hover hover:text-text-0 data-[preview-state=hover]:bg-hover data-[preview-state=hover]:text-text-0",
-  "active:scale-[0.96] data-[preview-state=active]:scale-[0.96]",
+  "active:text-text-0 data-[preview-state=active]:text-text-0",
   "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
   "data-[preview-state=focus]:outline-solid data-[preview-state=focus]:outline-2 data-[preview-state=focus]:outline-offset-2 data-[preview-state=focus]:outline-ring",
 );
@@ -121,7 +121,12 @@ const siderResizerClasses = cn(
   "absolute inset-y-0 z-10 flex w-3 cursor-col-resize touch-none select-none bg-transparent text-transparent outline-hidden",
   "before:content-[''] before:pointer-events-none before:absolute before:inset-y-0 before:left-1 before:w-px before:bg-linear-to-b before:from-transparent before:via-current before:to-transparent before:opacity-80",
   "after:content-[''] after:pointer-events-none after:absolute after:inset-y-0 after:right-1 after:w-px after:bg-linear-to-b after:from-transparent after:via-current after:to-transparent after:opacity-80",
-  "not-data-[released]:hover:text-text-2 data-[preview-state=hover]:text-text-2",
+  "not-data-[released]:hover:text-outline-border data-[preview-state=hover]:text-outline-border",
+  // A solid hover line keeps the outline color intact. Keep the fade for focus and dragging.
+  "not-data-[released]:hover:not-active:not-data-[dragging]:not-focus-visible:before:bg-current not-data-[released]:hover:not-active:not-data-[dragging]:not-focus-visible:before:opacity-100",
+  "not-data-[released]:hover:not-active:not-data-[dragging]:not-focus-visible:after:bg-current not-data-[released]:hover:not-active:not-data-[dragging]:not-focus-visible:after:opacity-100",
+  "data-[preview-state=hover]:not-active:not-data-[dragging]:not-focus-visible:before:bg-current data-[preview-state=hover]:not-active:not-data-[dragging]:not-focus-visible:before:opacity-100",
+  "data-[preview-state=hover]:not-active:not-data-[dragging]:not-focus-visible:after:bg-current data-[preview-state=hover]:not-active:not-data-[dragging]:not-focus-visible:after:opacity-100",
   "active:text-text-2 data-[preview-state=active]:text-text-2",
   "data-[dragging=true]:text-text-2",
   "not-data-[pointer-focus]:focus-visible:outline-solid not-data-[pointer-focus]:focus-visible:outline-1 not-data-[pointer-focus]:focus-visible:-outline-offset-1 not-data-[pointer-focus]:focus-visible:outline-ring not-data-[pointer-focus]:focus-visible:text-text-0",
@@ -181,7 +186,7 @@ export const LayoutHeader = forwardRef<HTMLElement, LayoutHeaderProps>(
         <header
           ref={ref}
           className={cn(
-            "flex min-h-(--od-space-48) shrink-0 items-center border-b border-border bg-surface px-(--od-space-16) text-step-14 leading-(--od-leading-body) text-text-0",
+            "flex min-h-(--od-space-48) shrink-0 items-center border-b border-outline-border bg-surface px-(--od-space-16) text-step-14 leading-(--od-leading-body) text-text-0",
             className,
           )}
           data-slot="layout-header"
@@ -527,7 +532,7 @@ export const LayoutSider = forwardRef<HTMLElement, LayoutSiderProps>(
           className={cn(
             "relative flex shrink-0 flex-col bg-surface text-step-14 leading-(--od-leading-body) text-text-1",
             !isZeroCollapsed &&
-              (position === "end" ? "border-s border-border" : "border-e border-border"),
+              (position === "end" ? "border-s border-outline-border" : "border-e border-outline-border"),
             isZeroCollapsed && "overflow-hidden pointer-events-none",
             !isDragging ? "transition-[width] ease-standard duration-expand" : undefined,
             className,
@@ -550,7 +555,7 @@ export const LayoutSider = forwardRef<HTMLElement, LayoutSiderProps>(
           {collapsible && trigger !== null && !isZeroCollapsed ? (
             <div
               data-slot="layout-sider-footer"
-              className="flex shrink-0 items-center justify-center border-t border-(--od-border-subtle) p-(--od-space-8)"
+              className="flex shrink-0 items-center justify-center border-t border-outline-border p-(--od-space-8)"
             >
               <button
                 ref={triggerElRef}
@@ -648,7 +653,7 @@ export const LayoutFooter = forwardRef<HTMLElement, LayoutFooterProps>(
         <footer
           ref={ref}
           className={cn(
-            "flex shrink-0 items-center border-t border-border bg-surface px-(--od-space-16) py-(--od-space-12) text-step-12 leading-(--od-leading-body) text-text-2",
+            "flex shrink-0 items-center border-t border-outline-border bg-surface px-(--od-space-16) py-(--od-space-12) text-step-12 leading-(--od-leading-body) text-text-2",
             className,
           )}
           data-slot="layout-footer"

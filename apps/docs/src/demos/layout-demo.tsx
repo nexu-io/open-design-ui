@@ -40,7 +40,7 @@ export function LayoutDemo() {
           </div>
         </div>
 
-        <Layout className="min-h-48 overflow-hidden rounded-md border border-border">
+        <Layout className="min-h-48 overflow-hidden rounded-md border border-outline-border">
           <Layout.Sider
             resizable
             width={primaryWidth}
@@ -55,7 +55,7 @@ export function LayoutDemo() {
                   type="button"
                   aria-label="Expand secondary sidebar"
                   onClick={() => setSecondaryCollapsed(false)}
-                  className="grid size-8 place-items-center rounded-full border border-border bg-bg-0 text-text-0 hover:bg-hover cursor-pointer"
+                  className="grid size-8 place-items-center rounded-full border border-outline-border bg-bg-0 text-text-0 hover:bg-hover cursor-pointer"
                 >
                   »
                 </button>
@@ -114,7 +114,7 @@ export function LayoutDemo() {
         </div>
 
         <div style={{ width: `${responsiveWidthPct}%` }} className="min-w-44">
-          <Layout className="min-h-32 overflow-hidden rounded-md border border-border">
+          <Layout className="min-h-32 overflow-hidden rounded-md border border-outline-border">
             <Layout.Header className="min-h-10 px-3 text-step-12 font-medium">
               Header
             </Layout.Header>

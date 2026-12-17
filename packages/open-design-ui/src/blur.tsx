@@ -181,7 +181,7 @@ export const Blur = forwardRef<HTMLDivElement, BlurProps>(
           className={cn(
             "relative rounded-[inherit] font-sans",
             !showChildren && "pointer-events-none",
-            resolvedBordered && "border border-border",
+            resolvedBordered && "border border-outline-border",
             className,
           )}
           style={style}
@@ -256,7 +256,7 @@ export const Blur = forwardRef<HTMLDivElement, BlurProps>(
         data-disabled={disabled ? "true" : undefined}
         className={cn(
           "relative font-sans rounded-lg bg-bg-0/65 text-text-0",
-          resolvedBordered && "border border-border",
+          resolvedBordered && "border border-outline-border",
           disabled
             ? "backdrop-blur-none"
             : strength === undefined

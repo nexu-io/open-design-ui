@@ -97,7 +97,7 @@ export const layoutAndOpenDesignDocs: Record<
       ['orientation', '"horizontal" | "vertical"', '"horizontal"', '分割线方向，并自动同步 aria-orientation。'],
       ['dashed', 'boolean', 'false', '切换为虚线样式（等价于 variant="dashed"）。'],
       ['children', 'ReactNode', '—', '水平分割线中间展示的可选文字标签。'],
-      ['hairline', '"faint" | "subtle" | "default" | "strong"', '"subtle"', '扩展兼容属性：调节语义线色强度，默认 --od-border-subtle。'],
+      ['hairline', '"faint" | "subtle" | "default" | "strong"', '"subtle"', '扩展兼容属性：调节语义线色强度，默认使用 --od-outline-border。'],
       ['titlePlacement', '"start" | "center" | "end"', '"center"', '扩展兼容属性：控制水平分割线内嵌文字的对齐位置。'],
     ],
     guidance: [

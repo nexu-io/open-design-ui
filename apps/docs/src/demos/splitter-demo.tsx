@@ -37,7 +37,7 @@ export function SplitterDemo() {
         sizes={sizes}
         defaultSizes={[50, 50]}
         onResize={setSizes}
-        className="h-60 overflow-hidden rounded-md border border-border bg-bg-0"
+        className="h-60 overflow-hidden rounded-md border border-outline-border bg-bg-0"
       >
         <Splitter.Panel min={20} max={80} className="bg-(--od-shell) p-5">
           <div className="flex flex-col gap-1">

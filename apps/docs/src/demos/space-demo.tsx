@@ -28,7 +28,7 @@ export function SpaceDemo() {
           <select
             value={direction}
             onChange={(event) => setDirection(event.target.value as SpaceDirection)}
-            className="rounded-sm border border-border bg-bg-0 px-2 py-1 text-sm text-text-0"
+            className="rounded-sm border border-outline-border bg-bg-0 px-2 py-1 text-sm text-text-0"
           >
             <option value="horizontal">Horizontal</option>
             <option value="vertical">Vertical</option>
@@ -50,7 +50,7 @@ export function SpaceDemo() {
         </label>
       </div>
 
-      <div className="rounded-md border border-border bg-surface p-4">
+      <div className="rounded-md border border-outline-border bg-surface p-4">
         <Space direction={direction} step={step} wrap>
           <Button type="button" variant="primary">Confirm</Button>
           <Button type="button" variant="secondary">Cancel</Button>

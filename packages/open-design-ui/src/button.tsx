@@ -46,6 +46,12 @@ const buttonFocus = cn(
   "data-[preview-state=focus]:outline-solid data-[preview-state=focus]:outline-2 data-[preview-state=focus]:outline-offset-2 data-[preview-state=focus]:outline-ring",
 );
 
+const buttonLabel = cn(
+  "font-normal aria-pressed:font-medium aria-selected:font-medium",
+  "enabled:hover:font-medium data-[preview-state=hover]:font-medium",
+  "enabled:active:font-medium data-[preview-state=active]:font-medium",
+);
+
 /**
  * Shared by Button and IconButton. `disabled:` keeps pointer events alive so a
  * wrapping Tooltip can still explain why the control is disabled.
@@ -68,17 +74,14 @@ export const buttonVariants: Record<ButtonVariant, string> = {
   primary: cn(
     "hf-od-primary bg-accent text-on-accent font-medium border border-transparent",
     "enabled:hover:bg-accent-hover data-[preview-state=hover]:bg-accent-hover",
-    "enabled:active:translate-y-px data-[preview-state=active]:translate-y-px",
   ),
   secondary: cn(
     "bg-hover text-text-0 font-medium border border-transparent",
     "enabled:hover:bg-(--od-chrome-active) data-[preview-state=hover]:bg-(--od-chrome-active)",
-    "enabled:active:translate-y-px data-[preview-state=active]:translate-y-px",
   ),
   outline: cn(
     "bg-transparent text-text-0 font-medium border border-outline-border",
     "enabled:hover:bg-hover enabled:hover:border-outline-border data-[preview-state=hover]:bg-hover data-[preview-state=hover]:border-outline-border",
-    "enabled:active:translate-y-px data-[preview-state=active]:translate-y-px",
   ),
   /**
    * Legacy compatibility variant retained for existing consumers (`opentv`, `opengame`).
@@ -87,12 +90,10 @@ export const buttonVariants: Record<ButtonVariant, string> = {
   danger: cn(
     "bg-danger text-on-danger font-medium border border-transparent",
     "enabled:hover:brightness-95 data-[preview-state=hover]:brightness-95",
-    "enabled:active:translate-y-px data-[preview-state=active]:translate-y-px",
   ),
   ghost: cn(
     "bg-transparent text-text-0 font-medium border border-transparent",
     "enabled:hover:bg-hover data-[preview-state=hover]:bg-hover",
-    "enabled:active:translate-y-px data-[preview-state=active]:translate-y-px",
   ),
 };
 
@@ -182,7 +183,11 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       loading && variant === "outline"
         ? "disabled:bg-bg-0 disabled:text-text-2 disabled:border-outline-border"
         : undefined;
-    const classes = buttonClasses(variant, sizeClasses, cn(outlineLoadingClasses, className));
+    const classes = buttonClasses(
+      variant,
+      sizeClasses,
+      cn(hasChildren && variant !== "plain" && buttonLabel, outlineLoadingClasses, className),
+    );
     return (
       <button
         ref={ref}
