@@ -48,7 +48,7 @@ export function PrimaryRail() {
             value={name}
             title={name}
             icon={<Glyph />}
-            className="flex size-10 rounded-[12px] [&_svg]:size-[18px]! data-[active]:bg-text-0/10"
+            className="flex size-10 rounded-[12px] [&_[data-slot=menu-item-icon]>svg]:size-[18px] data-[active]:bg-text-0/10"
           >
             {name}
           </Menu.Item>

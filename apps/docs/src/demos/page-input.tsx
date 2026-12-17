@@ -18,7 +18,7 @@ export function PageInput() {
     <>
       <Input
         mode="page"
-        className="[&_textarea]:font-normal!"
+        className="[&_textarea:focus]:font-normal"
         placeholder="输入需求"
         onSend={() => {
           setStatus('已触发运行演示，未提交到真实服务。');

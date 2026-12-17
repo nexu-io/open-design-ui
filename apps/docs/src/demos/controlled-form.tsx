@@ -421,7 +421,7 @@ export function ControlledForm() {
       )}
       {row(
         'Date',
-        <div className="w-full max-w-[252px] [&_output]:hidden [&_.odui-date-field_button]:h-[calc(var(--field-height)-2px)]! [&_.odui-date-field_button]:min-h-0! [&_.odui-date-field_button]:py-0!">
+        <div className="w-full max-w-[252px] [&_output]:hidden [&_.odui-date-field_button]:h-[calc(var(--field-height)-2px)] [&_.odui-date-field_button]:min-h-0 [&_.odui-date-field_button]:py-0">
           <DatePicker key={revision} onValueChange={(date) => change('Date', date ?? '')} />
         </div>
       )}

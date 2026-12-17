@@ -44,9 +44,12 @@ export function WorkspaceRail() {
         key={name}
         value={name}
         className={`group/row flex h-auto gap-2 rounded-[12px] px-2 py-2 text-step-13 leading-normal
-          text-(--rail-text) not-data-[disabled]:hover:bg-(--rail-text)/6 not-data-[disabled]:hover:text-(--rail-strong)
-          data-[active]:bg-(--rail-selected)! data-[active]:text-(--rail-strong)!
-          [&_[data-slot=menu-item-icon]]:size-[18px] [&_svg]:size-[18px]!
+          text-(--rail-text) not-data-[disabled]:hover:text-(--rail-strong)
+          data-[active]:bg-(--rail-selected) data-[active]:text-(--rail-strong)
+          [&_[data-slot=menu-item-icon]]:size-[18px] [&_[data-slot=menu-item-icon]>svg]:size-[18px]
+          ${selected
+            ? 'not-data-[disabled]:hover:bg-(--rail-selected) not-data-[disabled]:active:text-(--rail-strong)'
+            : 'not-data-[disabled]:hover:bg-(--rail-text)/6'}
           ${name === 'New task' ? 'font-medium' : ''}`}
         icon={selected ? <Filled /> : (
           <>

@@ -25,7 +25,7 @@ export function ProjectGroup() {
       <div className="group flex items-center rounded-xl hover:bg-hover">
         <Button
           variant="ghost"
-          className="flex-1 justify-start bg-transparent!"
+          className="flex-1 justify-start enabled:hover:bg-transparent"
           aria-expanded={expanded}
           onClick={() => setExpanded(!expanded)}
         >
@@ -34,7 +34,7 @@ export function ProjectGroup() {
         </Button>
         <Dropdown onOpenChange={() => setConfirm(false)}>
           <DropdownTrigger
-            className="bg-transparent! border-transparent! opacity-0 group-hover:opacity-100 focus:opacity-100 aria-expanded:opacity-100"
+            className="bg-transparent border-transparent enabled:hover:bg-transparent data-[popup-open]:bg-transparent opacity-0 group-hover:opacity-100 focus:opacity-100 aria-expanded:opacity-100"
             aria-label="更多操作"
           >
             <RiMore2Fill />
