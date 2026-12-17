@@ -40,6 +40,8 @@
     "./dist/styles.css",
     "./dist/tokens.css",
     "./dist/theme.css",
+    "./dist/color-picker.css",
+    "./dist/date-picker.css",
     "./dist/fonts.css"
   ],
   "exports": {

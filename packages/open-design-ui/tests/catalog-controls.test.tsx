@@ -72,7 +72,10 @@ it("keeps a draft across collapse and sends only once", () => {
 it("moves dock selection and clears on Escape", () => {
   const change = vi.fn();
   const host = mountHost(
-    <CanvasDock tools={["a", "b"].map((id) => ({ id, label: id, icon: id }))} onValueChange={change} />
+    <CanvasDock
+      tools={["a", "b"].map((id) => ({ id, label: id, icon: id }))}
+      onValueChange={change}
+    />
   );
   const [a, b] = host.querySelectorAll("button");
   key(a, "ArrowRight");
@@ -120,4 +123,65 @@ it("opens a populated cascader with the first suggestion ready to select", () =>
   key(input, "Enter");
   expect(input.value).toBe("示例_0");
   expect(input.getAttribute("aria-expanded")).toBe("false");
+});
+
+it.each(["page", "dock", "compact"] as const)("never submits the host form in %s mode", (mode) => {
+  const submit = vi.fn();
+  const send = vi.fn();
+  const host = mountHost(
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        submit();
+      }}
+    >
+      <Input
+        mode={mode}
+        defaultValue="  设计  "
+        onSend={send}
+        data-preview-state="focus"
+        footer={<span>工作目录</span>}
+      />
+    </form>
+  );
+  function click(button: HTMLButtonElement) {
+    expect(button.type).toBe("button");
+    expect(button.dataset.previewState).toBe("focus");
+    act(() => button.click());
+  }
+  if (mode === "compact") click(host.querySelector("button")!);
+  if (mode !== "page") {
+    click(host.querySelector("button")!);
+    expect(host.querySelector("textarea")).toBeNull();
+    expect(host.textContent).not.toContain("工作目录");
+    click(host.querySelector("button")!);
+  }
+  expect(host.textContent).toContain("工作目录");
+  const textarea = host.querySelector("textarea")!;
+  expect(textarea.dataset.previewState).toBe("focus");
+  expect(textarea.value).toBe("  设计  ");
+  for (const options of [{ isComposing: true }, { shiftKey: true }]) {
+    act(() => {
+      textarea.dispatchEvent(
+        new KeyboardEvent("keydown", { key: "Enter", bubbles: true, ...options })
+      );
+    });
+  }
+  expect(send).not.toHaveBeenCalled();
+  const button = host.querySelector<HTMLButtonElement>('[aria-label="发送"]')!;
+  click(button);
+  expect(send).toHaveBeenCalledExactlyOnceWith("设计");
+  expect(button.disabled).toBe(true);
+  expect(submit).not.toHaveBeenCalled();
+});
+
+it("locks the input and its internal actions when disabled", () => {
+  const host = mountHost(
+    <>
+      <Input mode="compact" disabled />
+      <Input mode="dock" disabled defaultValue="Draft" onSend={vi.fn()} />
+    </>
+  );
+  expect(host.querySelectorAll("button:disabled")).toHaveLength(3);
+  expect(host.querySelector("textarea")?.disabled).toBe(true);
 });

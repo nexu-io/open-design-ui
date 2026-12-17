@@ -87,7 +87,10 @@ export const extendedDocs: Record<string, ComponentDocs> = {
     ],
     props: [
       ['range', 'boolean', 'false', '选择连续日期范围'],
+      ['value / defaultValue', 'DatePickerValue | DateRangeValue', 'null', '受控值或初始值。单日用 YYYY-MM-DD，范围用 [开始日期, 结束日期]，未选的日期用 null'],
       ['defaultOpen', 'boolean', 'false', '默认展开日历'],
+      ['disabled', 'boolean', 'false', '禁用日期选择'],
+      ['className', 'string', '—', '外层容器样式'],
       ['onValueChange', '(start: string | null, end: string | null) => void', '—', '返回本地日期 YYYY-MM-DD，未选时为 null'],
     ],
     guidance: ['使用方向键移动日期，Enter 确认，Esc 收起。'],
@@ -107,9 +110,10 @@ export const extendedDocs: Record<string, ComponentDocs> = {
       ['value / defaultValue', 'string', '#999999', '六位或八位 HEX 色值'],
       ['onValueChange', '(hex: string) => void', '—', '返回带 # 的色值'],
       ['label', 'string', '修改颜色', '触发按钮名称'],
+      ['defaultOpen', 'boolean', 'false', '默认展开色板'],
       ['disabled', 'boolean', 'false', '禁用取色'],
     ],
-    guidance: ['方向键调整饱和度与明度，Shift 加速，Esc 关闭面板。'],
+    guidance: ['默认展示常用颜色，切换到「在此页面」后采集页面颜色。', '方向键调整饱和度与明度，Shift 加速，Esc 关闭面板。'],
   },
   input: {
     icon: 'font-size',
@@ -127,6 +131,7 @@ export const extendedDocs: Record<string, ComponentDocs> = {
       ['mode', 'page | dock | compact', 'page', '展示形式'],
       ['onSend', '(message: string) => void', '—', '提交非空文本'],
       ['tools', 'ReactNode', '—', '附加工具'],
+      ['footer', 'ReactNode', '—', '展开时在输入区域下方显示的内容'],
     ],
     guidance: ['Enter 提交，Shift + Enter 换行，Esc 收起浮动输入框。'],
   },
@@ -141,10 +146,10 @@ export const extendedDocs: Record<string, ComponentDocs> = {
       { title: '工具切换 · 原始样式', Demo: CanvasTools, code: CanvasToolsCode.trim(), stage: 'center' },
     ],
     props: [
-      ['tools', '{id, label, icon, divider?}[]', '必填', '可选工具'],
+      ['tools', '{id, label, icon, divider?, disabled?}[]', '必填', '可选工具'],
       ['onValueChange', '(id: string | null) => void', '—', '选中或取消'],
     ],
-    guidance: ['左右键切换，Home 和 End 跳转，Esc 清空。'],
+    guidance: ['左右键切换，Home 和 End 跳转到首尾可用工具，跳过禁用项。Esc 清空。'],
   },
   'rail-recent-menu': {
     icon: 'menu-line',

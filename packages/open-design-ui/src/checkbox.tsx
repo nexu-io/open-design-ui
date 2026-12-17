@@ -11,7 +11,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
     <label
       data-slot="checkbox"
       data-odui-component="checkbox"
-      data-preview-state={state}
+      data-preview-state={disabled ? undefined : state}
       className={cn(
         "relative inline-flex items-center gap-2 text-step-14 text-text-0",
         disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer",
@@ -23,16 +23,16 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
         ref={ref}
         type="checkbox"
         disabled={disabled}
-        data-preview-state={state}
+        data-preview-state={disabled ? undefined : state}
         className="peer absolute inset-0 m-0 size-full cursor-[inherit] opacity-0"
       />
       <span
         aria-hidden
         className={cn(
-          "grid size-4 shrink-0 place-items-center rounded-(--r1) border border-(--od-border-subtle) text-transparent",
-          "peer-checked:border-(--B5) peer-checked:bg-(--B5) peer-checked:text-black",
-          "peer-enabled:peer-hover:border-(--od-border-strong) peer-data-[preview-state=hover]:border-(--od-border-strong)",
-          "peer-active:scale-95 peer-data-[preview-state=active]:scale-95",
+          "grid size-4 shrink-0 place-items-center rounded-(--r1) border border-(--od-border-strong) text-transparent",
+          "peer-checked:border-(--od-brand) peer-checked:bg-(--od-brand) peer-checked:text-(--od-on-brand)",
+          "peer-enabled:peer-hover:border-(--od-border-selected) peer-data-[preview-state=hover]:border-(--od-border-selected)",
+          "peer-enabled:peer-active:scale-95 peer-data-[preview-state=active]:scale-95",
           "peer-focus-visible:outline-2 peer-focus-visible:outline-ring peer-data-[preview-state=focus]:outline-2 peer-data-[preview-state=focus]:outline-ring"
         )}
       >

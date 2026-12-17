@@ -1,9 +1,12 @@
 .odui-cp-trigger,
 .odui-cp-panel {
-  --checker: repeating-conic-gradient(#dedede 0 25%, #fff 0 50%) 0 0/12px 12px;
+  --checker: repeating-conic-gradient(
+      var(--color-transparency-dark) 0 25%,
+      var(--color-transparency-light) 0 50%
+    )
+    0 0/12px 12px;
 }
-button.odui-cp-trigger,
-button.odui-cp-trigger:hover:not(:disabled) {
+button.odui-cp-trigger {
   display: block;
   justify-self: start;
   width: 24px;
@@ -16,10 +19,10 @@ button.odui-cp-trigger:hover:not(:disabled) {
   border: 0;
   border-radius: 4px;
   cursor: pointer;
-  background: linear-gradient(var(--sample, #999), var(--sample, #999)), var(--checker);
-  box-shadow: inset 0 0 0 1px #a3a3a3;
+  background: linear-gradient(var(--sample), var(--sample)), var(--checker);
+  box-shadow: inset 0 0 0 1px var(--od-border-selected);
 }
-button.odui-cp-trigger:is(
+button.odui-cp-trigger:enabled:is(
     [data-popup-open],
     :hover,
     :focus-visible,
@@ -29,10 +32,16 @@ button.odui-cp-trigger:is(
   outline: 1px solid var(--od-strong);
   outline-offset: 2px;
 }
-button.odui-cp-trigger:is(:hover, [data-preview-state="hover"], [data-popup-open]) {
-  outline-color: #494949;
+button.odui-cp-trigger:enabled:is(:hover, [data-preview-state="hover"], [data-popup-open]) {
+  outline-color: var(--od-neutral-n9);
+}
+button.odui-cp-trigger:enabled:is(:active, [data-preview-state="active"]) {
+  transform: scale(0.95);
 }
 .odui-cp-panel {
+  --knob-shadow: 0 0 0 1px var(--od-blur-scrim-mid), var(--od-shadow-sm),
+    inset 0 0 0 1px var(--od-blur-scrim-mid);
+  --track-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-black) 7%, transparent);
   border: 0;
   box-sizing: border-box;
   max-height: min(var(--available-height), calc(100dvh - 24px));
@@ -43,11 +52,8 @@ button.odui-cp-trigger:is(:hover, [data-preview-state="hover"], [data-popup-open
   border-radius: 16px;
   color: var(--od-strong);
   background: var(--od-raised);
-  box-shadow: 0 0 0 1px var(--od-border-subtle), 0 5px 20px #0002;
+  box-shadow: 0 0 0 1px var(--od-border-subtle), var(--od-shadow-popover-v33);
   font: 13px/1.4 system-ui, sans-serif;
-}
-[data-theme="dark"] .odui-cp-panel {
-  background-color: var(--N2, #494949);
 }
 @media (max-height: 560px) {
   .odui-cp-panel {
@@ -67,8 +73,9 @@ button.odui-cp-trigger:is(:hover, [data-preview-state="hover"], [data-popup-open
   cursor: crosshair;
   touch-action: none;
   border-radius: var(--r3);
-  background: linear-gradient(transparent, #000), linear-gradient(to right, #fff, var(--hue));
-  box-shadow: inset 0 0 0 1px #0001;
+  background: linear-gradient(transparent, var(--color-black)),
+    linear-gradient(to right, var(--color-white), var(--hue));
+  box-shadow: var(--track-shadow);
 }
 .odui-cp-pad svg,
 .odui-cp-dots {
@@ -81,7 +88,12 @@ button.odui-cp-trigger:is(:hover, [data-preview-state="hover"], [data-popup-open
   overflow: hidden;
 }
 .odui-cp-dots {
-  background: radial-gradient(circle, #fff5 1px, transparent 1.2px) 2px 2px/6px 6px;
+  background: radial-gradient(
+      circle,
+      color-mix(in srgb, var(--color-white) 33%, transparent) 1px,
+      transparent 1.2px
+    )
+    2px 2px/6px 6px;
 }
 .odui-cp-cursor {
   position: absolute;
@@ -104,6 +116,7 @@ button.odui-cp-trigger:is(:hover, [data-preview-state="hover"], [data-popup-open
   height: 28px;
   border: 0;
   background: transparent;
+  color: inherit;
   padding: 0;
 }
 .odui-cp-drop svg {
@@ -121,10 +134,10 @@ button.odui-cp-trigger:is(:hover, [data-preview-state="hover"], [data-popup-open
   border: 0;
   border-radius: 99px;
   cursor: pointer;
-  box-shadow: inset 0 0 0 1px #0001;
+  box-shadow: var(--track-shadow);
 }
 .odui-cp-tools .odui-cp-hue {
-  background: linear-gradient(to right, red, #ff0, #0f0, cyan, blue, magenta, red);
+  background: linear-gradient(to right, var(--spectrum));
   --knob: var(--hue);
 }
 .odui-cp-tools .odui-cp-alpha {
@@ -137,9 +150,9 @@ button.odui-cp-trigger:is(:hover, [data-preview-state="hover"], [data-popup-open
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  border: 4px solid #fff;
+  border: 4px solid var(--color-white);
   background-color: var(--knob, var(--chosen));
-  box-shadow: 0 0 0 1px #0002, 0 2px 5px #0003, inset 0 0 0 1px #0002;
+  box-shadow: var(--knob-shadow);
 }
 .odui-cp-tools input::-webkit-slider-thumb {
   appearance: none;
@@ -147,9 +160,9 @@ button.odui-cp-trigger:is(:hover, [data-preview-state="hover"], [data-popup-open
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  border: 4px solid #fff;
+  border: 4px solid var(--color-white);
   background-color: var(--knob, var(--chosen));
-  box-shadow: 0 0 0 1px #0002, 0 2px 5px #0003, inset 0 0 0 1px #0002;
+  box-shadow: var(--knob-shadow);
 }
 .odui-cp-tools input::-moz-range-thumb {
   appearance: none;
@@ -157,9 +170,9 @@ button.odui-cp-trigger:is(:hover, [data-preview-state="hover"], [data-popup-open
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  border: 4px solid #fff;
+  border: 4px solid var(--color-white);
   background-color: var(--knob, var(--chosen));
-  box-shadow: 0 0 0 1px #0002, 0 2px 5px #0003, inset 0 0 0 1px #0002;
+  box-shadow: var(--knob-shadow);
 }
 .odui-cp-fields {
   margin-inline: var(--Spacing-2);
@@ -226,8 +239,7 @@ button.odui-cp-trigger:is(:hover, [data-preview-state="hover"], [data-popup-open
   overflow: auto;
   padding: 2px;
 }
-.odui-cp-swatches button,
-.odui-cp-swatches button:hover:not(:disabled) {
+.odui-cp-swatches button {
   position: relative;
   aspect-ratio: 1;
   min-width: 0;
@@ -242,9 +254,16 @@ button.odui-cp-trigger:is(:hover, [data-preview-state="hover"], [data-popup-open
   inset: 0;
   border-radius: inherit;
   background: var(--swatch);
-  box-shadow: inset 0 0 0 1px #a3a3a3;
+  box-shadow: inset 0 0 0 1px var(--od-border-selected);
 }
-.odui-cp-swatches button:is(:hover, :focus-visible, [aria-pressed="true"]) {
+.odui-cp-swatches
+  button:is(
+    :hover,
+    [data-preview-state="hover"],
+    :focus-visible,
+    [data-preview-state="focus"],
+    [aria-pressed="true"]
+  ) {
   outline: 1px solid var(--od-strong);
   outline-offset: 1px;
 }
@@ -268,6 +287,17 @@ button.odui-cp-trigger:is(:hover, [data-preview-state="hover"], [data-popup-open
 .odui-cp-panel button {
   cursor: pointer;
 }
-.odui-cp-trigger:is(:active, [data-preview-state="active"]) {
+.odui-cp-panel
+  :is(.odui-cp-pad, .odui-cp-drop, select, input):is(:focus-visible, [data-preview-state="focus"]) {
+  outline: 1px solid var(--od-strong);
+  outline-offset: 1px;
+}
+.odui-cp-panel :is(.odui-cp-drop, select):is(:hover, [data-preview-state="hover"]) {
+  background-color: var(--od-hover);
+}
+.odui-cp-panel :is(.odui-cp-drop, select):is(:active, [data-preview-state="active"]) {
+  background-color: var(--od-chrome-active);
+}
+.odui-cp-swatches button:is(:active, [data-preview-state="active"]) {
   transform: scale(0.95);
 }

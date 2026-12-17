@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, readdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
+import tailwindcss from '@tailwindcss/vite';
+import { parse } from 'postcss';
 import { build as viteBuild } from 'vite';
 
 const run = promisify(execFile);
@@ -20,6 +22,38 @@ function parsePackResult(stdout) {
   );
   if (!entry) throw new Error(`Unexpected npm pack --json output: ${stdout.slice(0, 300)}`);
   return entry;
+}
+
+function assertPickerLayers(css, entry) {
+  const root = parse(css);
+  // The first declaration fixes cascade order, even when layer blocks appear later.
+  const layers = new Set();
+  for (const node of root.nodes) {
+    if (node.type === 'atrule' && node.name === 'layer') {
+      for (const name of node.params.split(',')) layers.add(name.trim());
+    }
+  }
+  const expectedOrder = ['base', 'components', 'utilities'];
+  assert.deepEqual(
+    [...layers].filter((name) => expectedOrder.includes(name)),
+    expectedOrder,
+    `${entry}: expected base, components and utilities in cascade order`,
+  );
+
+  // Check the actual rules, including duplicates outside a layer and nested media queries.
+  const selectors = new Set(['.odui-cp-trigger', '.odui-cp-panel', '.odui-date-field', '.odui-date-sheet']);
+  let hasUtility = false;
+  root.walkRules((rule) => {
+    let parent = rule.parent;
+    while (parent && parent.name !== 'layer') parent = parent.parent;
+    if (rule.selector === '.w-full' && parent?.params === 'utilities') hasUtility = true;
+    for (const [selector] of rule.selector.matchAll(/\.odui-(?:cp-(?:trigger|panel)|date-(?:field|sheet))\b/g)) {
+      assert.equal(parent?.params, 'components', `${entry}: ${selector} must be in @layer components`);
+      selectors.delete(selector);
+    }
+  });
+  assert.equal(selectors.size, 0, `${entry}: missing picker styles: ${[...selectors].join(', ')}`);
+  assert.ok(hasUtility, `${entry}: expected .w-full in @layer utilities`);
 }
 
 const tempDir = await mkdtemp(path.join(tmpdir(), 'odui-smoke-'));
@@ -54,6 +88,8 @@ try {
     'dist/styles.css',
     'dist/tokens.css',
     'dist/theme.css',
+    'dist/color-picker.css',
+    'dist/date-picker.css',
     'dist/fonts.css',
     'dist/fonts/AlbertSans-VariableFont_wght.woff2',
     'dist/fonts/JetBrainsMono-Medium.ttf',
@@ -106,18 +142,6 @@ try {
   assert.ok(distCss.includes('--od-panel'), 'dist/styles.css must expose canonical --od-* tokens');
   assert.ok(distCss.includes('--motion-panel'), 'dist/styles.css must retain transitional --motion-* aliases');
   assert.ok(distCss.includes('[data-odui-component]'), 'dist/styles.css must include scoped component reset');
-  const layerOrder = [];
-  for (const match of distCss.matchAll(/@layer\s+([^{;]+)[{;]/g)) {
-    for (const name of match[1].split(',').map((s) => s.trim()).filter(Boolean)) {
-      if (!layerOrder.includes(name)) layerOrder.push(name);
-    }
-  }
-  const baseLayerIndex = layerOrder.indexOf('base');
-  const utilitiesLayerIndex = layerOrder.indexOf('utilities');
-  assert.ok(
-    baseLayerIndex !== -1 && utilitiesLayerIndex !== -1 && baseLayerIndex < utilitiesLayerIndex,
-    `dist/styles.css must declare @layer base before @layer utilities, got: ${layerOrder.join(', ')}`,
-  );
 
   // Install the packed tarball into a clean consumer project and verify tsc + Vite bundle + SSR/render
   const consumerDir = path.join(tempDir, 'consumer');
@@ -153,6 +177,9 @@ try {
     path.join(consumerDir, 'src/App.tsx'),
     `import { lazy, Suspense, useState, type ComponentProps } from 'react';
 import { Button, type ButtonProps } from 'open-design-ui/button';
+import { ColorPicker } from 'open-design-ui/color-picker';
+import { DatePicker } from 'open-design-ui/date-picker';
+import { Input } from 'open-design-ui/input';
 import { IconButton } from 'open-design-ui/icon-button';
 import { Slider } from 'open-design-ui/slider';
 import { Alert } from 'open-design-ui/alert';
@@ -212,6 +239,9 @@ export function App(
       <Button type="button" variant="primary" size={props.size} onClick={() => setValue(50)}>
         Reset ({registry.items.length})
       </Button>
+      <ColorPicker defaultValue="#123456" className="w-full" />
+      <DatePicker defaultValue="2026-12-17" className="w-full" />
+      <Input defaultValue="Design" onSend={() => setValue(0)} />
       <IconButton type="button" aria-label="Mute" icon={<RiVolumeMuteLine size={props.iconSize} />} />
       <RiSunLineDirect size="sm" />
       <Slider label="Opacity" min={0} max={100} value={value} onCommit={setValue} />
@@ -253,6 +283,27 @@ export function App(
     // Fallback if npm offline cache does not have `cn` yet: copy tarball directly
     await run('npm', ['install', '--no-audit', '--no-fund', '--ignore-scripts'], { cwd: consumerDir });
   });
+
+  // Test both supported CSS paths from the installed tarball. The Tailwind host never imports styles.css.
+  const modules = path.join(consumerDir, 'node_modules');
+  const standalone = await readFile(path.join(modules, 'open-design-ui/dist/styles.css'), 'utf8');
+  assertPickerLayers(standalone, 'open-design-ui/styles.css');
+  await symlink(path.join(repoRoot, 'node_modules/tailwindcss'), path.join(modules, 'tailwindcss'), 'junction');
+  const hostCss = path.join(consumerDir, 'src/host.css');
+  await writeFile(hostCss, `@import "tailwindcss" source(none);
+@import "open-design-ui/theme.css";
+@source "../node_modules/open-design-ui/dist/**/*.js";
+`);
+  const hostBuild = await viteBuild({
+    root: consumerDir,
+    configFile: false,
+    logLevel: 'silent',
+    plugins: [tailwindcss()],
+    build: { write: false, rollupOptions: { input: hostCss } },
+  });
+  const asset = hostBuild.output.find((file) => file.type === 'asset' && file.fileName.endsWith('.css'));
+  assert.ok(asset, 'The Tailwind v4 host did not emit CSS');
+  assertPickerLayers(asset.source, 'Tailwind v4 + open-design-ui/theme.css');
 
   // Typecheck consumer against the packed .d.ts files (with workspace React 19 + @base-ui/react types)
   const tsc = path.join(repoRoot, 'node_modules/typescript/bin/tsc');
@@ -375,6 +426,9 @@ export const used = [RiSearchLine, RiSunLine, RiMoonLine];
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { Button } from 'open-design-ui/button';
+import { ColorPicker } from 'open-design-ui/color-picker';
+import { DatePicker } from 'open-design-ui/date-picker';
+import { Input } from 'open-design-ui/input';
 import { IconButton } from 'open-design-ui/icon-button';
 import { Slider } from 'open-design-ui/slider';
 import { Alert } from 'open-design-ui/alert';
@@ -405,6 +459,9 @@ const html = renderToStaticMarkup(
     React.Fragment,
     null,
     React.createElement(Button, { type: 'button', variant: 'primary' }, 'Save'),
+    React.createElement(ColorPicker, { defaultValue: '#123456' }),
+    React.createElement(DatePicker, { defaultValue: '2026-12-17' }),
+    React.createElement(Input, { defaultValue: 'Design' }),
     React.createElement(IconButton, { type: 'button', 'aria-label': 'Mute', icon: React.createElement(RiVolumeMuteLine) }),
     React.createElement(Slider, { label: 'Opacity', min: 0, max: 100, value: 40, onCommit: () => {} }),
     React.createElement(Alert, { variant: 'info', description: 'Ready' }),
@@ -445,6 +502,9 @@ const html = renderToStaticMarkup(
 );
 assert.ok(!html.includes('odui-inspector'));
 assert.ok(html.includes('data-odui-component="button"'));
+assert.ok(html.includes('data-odui-component="color-picker"'));
+assert.ok(html.includes('data-odui-component="date-picker"'));
+assert.ok(html.includes('data-odui-component="input"'));
 assert.ok(html.includes('data-odui-component="icon-button"'));
 assert.ok(html.includes('data-odui-component="slider"'));
 assert.ok(html.includes('data-odui-component="alert"'));
@@ -487,7 +547,7 @@ assert.ok(html.includes('Save'));
 
   const cssKB = (Buffer.byteLength(distCss) / 1024).toFixed(1);
   console.log(
-    `Smoke check passed: ${filename} (${filePaths.length} files, dist/styles.css ${cssKB} kB, single-icon bundle ${iconBundleBytes} B, consumer tsc + bundle + SSR render OK).`,
+    `Smoke check passed: ${filename} (${filePaths.length} files, dist/styles.css ${cssKB} kB, single-icon bundle ${iconBundleBytes} B, standalone + Tailwind v4 picker styles, consumer tsc + bundle + SSR render OK).`,
   );
 } finally {
   await rm(tempDir, { recursive: true, force: true });

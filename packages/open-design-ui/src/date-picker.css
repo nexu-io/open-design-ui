@@ -1,17 +1,24 @@
+.odui-date,
+.odui-date-sheet {
+  color: var(--od-strong);
+  font: 400 14px/1.5 var(--od-font-sans);
+  font-variant-numeric: tabular-nums;
+}
 .odui-date {
-  --date-ink: var(--od-strong, var(--foreground));
-  --date-muted: var(--od-muted, var(--foreground-secondary));
-  --date-hover: var(--od-hover, var(--component));
-  --date-border: var(--od-border, var(--border));
-  --date-page: var(--od-bg, var(--page));
   width: min(100%, 304px);
   margin: auto;
   container-type: inline-size;
-  color: var(--date-ink);
-  font: 400 14px/1.5 var(--od-font-sans, var(--font-sans, system-ui));
-  font-variant-numeric: tabular-nums;
 }
-.odui-date button {
+.odui-date-positioner {
+  container-type: inline-size;
+  width: min(clamp(264px, var(--anchor-width), 304px), var(--available-width));
+  z-index: 50;
+}
+.odui-date-sheet,
+.odui-date-sheet * {
+  box-sizing: border-box;
+}
+:where(.odui-date, .odui-date-sheet) button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -25,12 +32,22 @@
   min-width: 0;
   height: 34px;
 }
-.odui-date button:hover {
-  background: var(--date-hover);
+:where(.odui-date, .odui-date-sheet) button:enabled:is(:hover, [data-preview-state="hover"]) {
+  background: var(--od-hover);
 }
-.odui-date button:focus-visible {
-  outline: 2px solid currentColor;
+:where(.odui-date, .odui-date-sheet) button:enabled:is(:active, [data-preview-state="active"]) {
+  background: var(--od-chrome-active);
+}
+:where(.odui-date, .odui-date-sheet)
+  button:enabled:is(:focus-visible, [data-preview-state="focus"]) {
+  outline: 2px solid var(--od-focus);
   outline-offset: -2px;
+}
+.odui-date[data-disabled] {
+  opacity: 0.5;
+}
+.odui-date button:disabled {
+  cursor: not-allowed;
 }
 .odui-date-field,
 .odui-date-row {
@@ -40,17 +57,25 @@
   gap: 4px;
 }
 .odui-date-field {
-  border: 1px solid var(--date-border);
+  border: 1px solid var(--od-border);
   border-radius: 9999px;
   padding: 0;
-  background: var(--date-page);
+  background: var(--od-bg);
 }
-.odui-date-field:hover,
-.odui-date-field:has([aria-expanded="true"]) {
+.odui-date:not([data-disabled])
+  .odui-date-field:is(:hover, [data-preview-state="hover"], :has([aria-expanded="true"])) {
   border-color: transparent;
-  background: var(--date-hover);
+  background: var(--od-hover);
 }
-.odui-date-field button:first-child {
+.odui-date:not([data-disabled]) .odui-date-field:is(:active, [data-preview-state="active"]) {
+  border-color: transparent;
+  background: var(--od-chrome-active);
+}
+.odui-date:not([data-disabled])
+  .odui-date-field:is(:has(:focus-visible), [data-preview-state="focus"]) {
+  border-color: var(--od-focus);
+}
+.odui-date-field [data-slot="date-picker-trigger"] {
   flex: 1;
   justify-content: flex-start;
   gap: 8px;
@@ -59,13 +84,10 @@
   padding: 6px 14px;
   text-align: left;
 }
-.odui-date-field button:first-child:hover {
-  background: transparent;
-}
-.odui-date-field button:first-child:not(:only-child) {
+.odui-date-field:has([data-slot="date-picker-clear"]) [data-slot="date-picker-trigger"] {
   padding-inline-end: 0;
 }
-.odui-date-field button + button {
+.odui-date-field [data-slot="date-picker-clear"] {
   flex: none;
   width: 30px;
   height: 30px;
@@ -77,20 +99,19 @@
 .odui-date-field [data-empty="true"],
 .odui-date output,
 .odui-date-grid span {
-  color: var(--date-muted);
+  color: var(--od-muted);
 }
 .odui-date-grid button[data-other="true"] {
-  color: var(--od-neutral-n8, #5c5c5c);
+  color: var(--od-neutral-n8);
 }
 .odui-date-sheet {
-  background: var(--od-raised, var(--modal));
-  border: 1px solid var(--date-border);
+  background: var(--od-raised);
+  border: 1px solid var(--od-border);
   border-radius: 12px;
   padding: 10px;
-  margin: 8px 0 0;
-}
-.odui-date-sheet[hidden] {
-  display: none;
+  max-height: var(--available-height);
+  overflow: auto;
+  overscroll-behavior: contain;
 }
 .odui-date-row:first-child button {
   width: 34px;
@@ -119,7 +140,7 @@
   min-width: 0;
 }
 .odui-date-cell[data-range-edge] {
-  background: linear-gradient(var(--date-hover), var(--date-hover)) no-repeat;
+  background: linear-gradient(var(--od-hover), var(--od-hover)) no-repeat;
   background-size: 50% 100%;
 }
 .odui-date-cell[data-range-edge="start"] {
@@ -136,13 +157,13 @@
   aspect-ratio: 1;
   height: auto;
   padding: 0;
-  border-radius: 38px;
+  border-radius: 50%;
 }
 .odui-date-grid button[data-between="true"] {
   width: 100%;
   max-height: 38px;
   align-self: stretch;
-  background: var(--date-hover);
+  background: var(--od-hover);
   border-radius: 0;
 }
 .odui-date-grid button[aria-current="date"]::after {
@@ -155,8 +176,8 @@
   background: currentColor;
 }
 .odui-date-grid button[aria-pressed="true"] {
-  background: var(--date-ink);
-  color: var(--date-page);
+  background: var(--od-action);
+  color: var(--od-on-action);
   font-weight: 600;
 }
 .odui-date-row:last-child button {
@@ -170,7 +191,7 @@
   text-align: center;
 }
 @container (max-width:300px) {
-  .odui-date-field button:first-child {
+  .odui-date-field [data-slot="date-picker-trigger"] {
     font-size: 12px;
     padding-inline: 10px;
   }

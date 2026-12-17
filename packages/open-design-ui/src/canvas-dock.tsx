@@ -1,29 +1,42 @@
-import { useRef, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
+import type { PreviewState } from "./button.js";
 import { cn } from "./cn.js";
 
 export interface CanvasDockProps {
-  tools: readonly { id: string; label: string; icon: ReactNode; divider?: boolean }[];
+  tools: readonly {
+    id: string;
+    label: string;
+    icon: ReactNode;
+    divider?: boolean;
+    disabled?: boolean;
+  }[];
   defaultValue?: string | null;
   onValueChange?: (id: string | null) => void;
   className?: string;
+  "data-preview-state"?: PreviewState;
 }
-export function CanvasDock({ tools, defaultValue = null, onValueChange, className }: CanvasDockProps) {
+
+export function CanvasDock({
+  tools,
+  defaultValue = null,
+  onValueChange,
+  className,
+  "data-preview-state": previewState,
+}: CanvasDockProps) {
   const [selected, setSelected] = useState(defaultValue);
-  const [index, setIndex] = useState(
-    Math.max(
-      0,
-      tools.findIndex((t) => t.id === defaultValue)
-    )
-  );
-  const root = useRef<HTMLDivElement>(null);
+  const [focused, setFocused] = useState(defaultValue);
+  // Resolve by ID so reordering, disabling or removing a tool never strands the tab stop.
+  const enabled = tools.filter((tool) => !tool.disabled);
+  const tabStop = enabled.find((tool) => tool.id === focused) ?? enabled[0];
+  const active = tools.findIndex((tool) => !tool.disabled && tool.id === selected);
+
   function select(id: string | null) {
     setSelected(id);
     onValueChange?.(id);
   }
-  const active = tools.findIndex((t) => t.id === selected);
+
   return (
     <div
-      ref={root}
       role="toolbar"
       aria-label="画布工具栏"
       data-slot="canvas-dock"
@@ -33,23 +46,28 @@ export function CanvasDock({ tools, defaultValue = null, onValueChange, classNam
         className
       )}
       onKeyDown={(e) => {
+        if (!tabStop) return;
         if (e.key === "Escape") {
           select(null);
           return;
         }
-        const count = tools.length;
+        const index = enabled.indexOf(tabStop);
+        const count = enabled.length;
         const next: Record<string, number> = {
           Home: 0,
           End: count - 1,
           ArrowLeft: (index + count - 1) % count,
           ArrowRight: (index + 1) % count,
         };
-        if (e.key in next) {
-          e.preventDefault();
-          const i = next[e.key];
-          root.current?.querySelectorAll("button")[i].focus();
-          select(tools[i].id);
-        }
+        const tool = enabled[next[e.key]];
+        if (!tool) return;
+        e.preventDefault();
+        const button =
+          e.currentTarget.querySelectorAll<HTMLButtonElement>(":scope > button")[
+            tools.indexOf(tool)
+          ];
+        button?.focus();
+        select(tool.id);
       }}
     >
       <span
@@ -60,18 +78,24 @@ export function CanvasDock({ tools, defaultValue = null, onValueChange, classNam
           visibility: active < 0 ? "hidden" : "visible",
         }}
       />
-      {tools.map(({ id, label, icon, divider }, i) => (
+      {tools.map(({ id, label, icon, divider, disabled }, i) => (
         <button
           key={id}
           type="button"
           title={label}
           aria-label={label}
-          aria-pressed={selected === id}
-          tabIndex={i === Math.min(index, tools.length - 1) ? 0 : -1}
-          onFocus={() => setIndex(i)}
+          aria-pressed={active === i}
+          disabled={disabled}
+          data-preview-state={disabled ? undefined : previewState}
+          tabIndex={id === tabStop?.id ? 0 : -1}
+          onFocus={() => setFocused(id)}
           onClick={() => select(id === selected ? null : id)}
           className={cn(
-            "relative grid size-9 shrink-0 cursor-pointer place-items-center rounded-full bg-transparent text-inherit hover:bg-current/10 data-[preview-state=hover]:bg-current/10 active:scale-95 data-[preview-state=active]:scale-95 focus-visible:outline-2 data-[preview-state=focus]:outline-2 [&>svg]:size-[18px]",
+            "relative grid size-9 shrink-0 cursor-pointer place-items-center rounded-full bg-transparent text-inherit [&>svg]:size-[18px]",
+            "disabled:cursor-not-allowed disabled:opacity-50",
+            "enabled:hover:bg-current/10 data-[preview-state=hover]:bg-current/10",
+            "enabled:active:scale-95 data-[preview-state=active]:scale-95",
+            "focus-visible:outline-2 data-[preview-state=focus]:outline-2",
             divider && "before:absolute before:left-0 before:h-4 before:border-l before:opacity-25"
           )}
         >

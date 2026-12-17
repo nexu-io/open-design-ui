@@ -100,7 +100,8 @@
         {
           "path": "src/color-picker.css",
           "type": "registry:lib"
-        }
+        },
+        { "path": "src/use-portal-theme.ts", "type": "registry:lib" }
       ],
       "adoption": {
         "mode": "opt-in",
@@ -116,9 +117,12 @@
       "export": "DatePicker",
       "import": "open-design-ui/date-picker",
       "example": "<DatePicker />",
-      "dependencies": [],
+      "dependencies": ["cn", "@base-ui/react"],
       "files": [
         { "path": "src/date-picker.tsx", "type": "registry:ui" },
+        { "path": "src/cn.ts", "type": "registry:lib" },
+        { "path": "src/button.tsx", "type": "registry:ui" },
+        { "path": "src/use-portal-theme.ts", "type": "registry:lib" },
         { "path": "src/date-picker.css", "type": "registry:file" }
       ],
       "adoption": { "mode": "opt-in", "review": "支持单日、区间、快捷选择与键盘导航。" }

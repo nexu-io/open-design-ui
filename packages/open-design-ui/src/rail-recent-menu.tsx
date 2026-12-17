@@ -1,4 +1,5 @@
 import { useState } from "react";
+import type { PreviewState } from "./button.js";
 import {
   Dropdown,
   DropdownContent,
@@ -7,11 +8,18 @@ import {
   DropdownSeparator,
 } from "./dropdown.js";
 import { cn } from "./cn.js";
+
 export interface RailRecentMenuProps {
   onAction: (action: "rename" | "duplicate" | "share" | "export" | "delete") => void;
   className?: string;
+  "data-preview-state"?: PreviewState;
 }
-export function RailRecentMenu({ onAction, className }: RailRecentMenuProps) {
+
+export function RailRecentMenu({
+  onAction,
+  className,
+  "data-preview-state": previewState,
+}: RailRecentMenuProps) {
   const [confirm, setConfirm] = useState(false);
   return (
     <div
@@ -20,7 +28,9 @@ export function RailRecentMenu({ onAction, className }: RailRecentMenuProps) {
       className={cn("inline-flex", className)}
     >
       <Dropdown onOpenChange={() => setConfirm(false)}>
-        <DropdownTrigger aria-label="项目操作">•••</DropdownTrigger>
+        <DropdownTrigger aria-label="项目操作" data-preview-state={previewState}>
+          •••
+        </DropdownTrigger>
         <DropdownContent>
           {confirm ? (
             <>
