@@ -6,9 +6,9 @@ export type ExampleStageLayout = 'center' | 'block' | 'bleed';
 export interface ComponentExample {
   id?: string;
   title: string;
-  description?: string;
+  description?: string | readonly string[];
   code: string;
-  Demo: () => ReactNode;
+  Demo: (props: { assetBase?: string }) => ReactNode;
   /** 'center' = centered flex stage; 'block' = full-width padded stage; 'bleed' = tight-padded full-width stage for photographic media. */
   stage?: ExampleStageLayout;
 }

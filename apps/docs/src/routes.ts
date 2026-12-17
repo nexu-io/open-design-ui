@@ -1,3 +1,4 @@
+import { references } from './catalog';
 import registry from 'open-design-ui/registry.json';
 import { radiusEntries, spacingEntries, textEntries } from './token-data';
 
@@ -47,6 +48,11 @@ const STATIC_ROUTES: RouteMeta[] = [
     path: `/components/${item.name}`,
     title: `${item.title} · Open Design UI`,
     description: `${item.title} 组件预览与 API。`,
+  })),
+  ...references.map((entry) => ({
+    path: `/components/${entry.id}`,
+    title: `${entry.name} ${entry.label} · Open Design UI`,
+    description: `查看 Ant Design 的${entry.label}用法、示例和 API。`,
   })),
   {
     path: '/components/icons',

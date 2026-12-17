@@ -190,7 +190,7 @@ describe("Alert behaviour and accessibility", () => {
     );
 
     expect(pillAlert.classList.contains("rounded-full")).toBe(true);
-    expect(pillAlert.classList.contains("p-(--Spacing-6)")).toBe(true);
+    expect(pillAlert.classList.contains("p-(--Spacing-4)")).toBe(true);
     expect(
       pillAlert.querySelector('[data-slot="alert-description"]')?.classList.contains("text-step-13"),
     ).toBe(true);
@@ -198,6 +198,7 @@ describe("Alert behaviour and accessibility", () => {
       true,
     );
 
+    expect(compactAlert.classList.contains("p-(--Spacing-4)")).toBe(true);
     expect(compactAlert.getAttribute("data-compact")).toBe("true");
     expect(
       compactAlert
@@ -209,7 +210,7 @@ describe("Alert behaviour and accessibility", () => {
     );
 
     expect(titledAlert.classList.contains("rounded-xl")).toBe(true);
-    expect(titledAlert.classList.contains("p-(--Spacing-6)")).toBe(true);
+    expect(titledAlert.classList.contains("p-(--Spacing-4)")).toBe(true);
     const titleEl = titledAlert.querySelector('[data-slot="alert-title"]')!;
     expect(titleEl.textContent).toBe("Saved");
     expect(titleEl.classList.contains("text-step-14")).toBe(true);
@@ -289,7 +290,10 @@ describe("Alert behaviour and accessibility", () => {
     expect(root.classList.contains("w-full")).toBe(true);
     expect(root.classList.contains("w-fit")).toBe(false);
     expect(host.querySelector('[data-slot="alert-description"]')?.textContent).toBe("Item archived.");
-    expect(host.querySelector('[data-slot="alert-action"] button')?.textContent).toBe("Undo");
+    const action = host.querySelector('[data-slot="alert-action"] button')!;
+    expect(action.textContent).toBe("Undo");
+    expect(action.classList.contains("font-normal")).toBe(true);
+    expect(action.classList.contains("px-(--Spacing-4)")).toBe(true);
     expect(host.querySelector('[data-slot="alert-close"]')?.getAttribute("aria-label")).toBe(
       "Close alert",
     );

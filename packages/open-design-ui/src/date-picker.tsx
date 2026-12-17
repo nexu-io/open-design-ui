@@ -94,7 +94,10 @@ export function DatePicker({
   const [start, end] = selection(value === undefined ? draft : value, range);
   const [cursor, setCursor] = useState(() => start ?? today);
   const first = month(cursor);
-  const base = shift(first, -((first.getDay() + 6) % 7));
+  const leadingDays = (first.getDay() + 6) % 7;
+  const base = shift(first, -leadingDays);
+  const daysInMonth = shift(month(first, 1), -1).getDate();
+  const cellCount = Math.ceil((leadingDays + daysInMonth) / 7) * 7;
   const label = range ? "选择日期范围" : "选择日期";
   const display = start
     ? format(start) + (range ? " 至 " + (end ? format(end) : "结束日期") : "")
@@ -168,6 +171,7 @@ export function DatePicker({
       ref={themeRef}
       data-slot="date-picker"
       data-odui-component="date-picker"
+      data-weeks={open ? cellCount / 7 : undefined}
       data-preview-state={previewState}
       data-disabled={disabled ? "" : undefined}
       className={cn("odui-date", className)}
@@ -247,7 +251,7 @@ export function DatePicker({
                 {Array.from("一二三四五六日", (x) => (
                   <span key={x}>{x}</span>
                 ))}
-                {Array.from({ length: 42 }, (_, i) => {
+                {Array.from({ length: cellCount }, (_, i) => {
                   const d = shift(base, i);
                   const hasRange = start && end && start < end;
                   const edge =

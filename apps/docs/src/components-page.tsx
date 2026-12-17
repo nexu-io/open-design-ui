@@ -4,92 +4,33 @@ import { CodeBlock, highlightTsx } from './code-block';
 import { useCopyFeedback } from './copy-button';
 import { componentDocs, type ComponentExample } from './examples';
 import { DocIcon } from './icons';
-import { DocLink } from './navigation';
+import { DocLink, withBase } from './navigation';
+import { brandEntries, catalogEntries, CATALOG_GROUPS, references, type CatalogEntry } from './catalog';
 
 const IconsPage = lazy(() => import('./icons-page'));
 
-interface CatalogEntry {
-  id: string;
-  name: string;
-  label: string;
-  brandActive?: boolean;
+const assetBase = withBase('/').slice(0, -1);
+
+function ReferencePage({ entry }: { entry: CatalogEntry }) {
+  return (
+    <section className="docs-section">
+      <div className="component-heading">
+        <div>
+          <h2>{entry.label}</h2>
+          <code>{entry.name}</code>
+        </div>
+        <span className="component-tag">{entry.deprecated ? '已废弃 · ' : ''}文档</span>
+      </div>
+      <p className="section-desc">查看 Ant Design 的{entry.label}用法、示例和 API。本站暂未提供此组件的交互预览和源码。</p>
+      <div className="flex flex-wrap gap-2">
+        <a className="od-btn outline small" href={`https://ant.design/components/${entry.id}-cn/`} target="_blank" rel="noopener noreferrer">
+          查看 {entry.name} 文档 ↗
+        </a>
+        <DocLink className="od-btn ghost small" href="/components">返回组件总览</DocLink>
+      </div>
+    </section>
+  );
 }
-
-interface CatalogGroup {
-  title: string;
-  items: readonly CatalogEntry[];
-}
-
-export const CATALOG_GROUPS: readonly CatalogGroup[] = [
-  {
-    title: '通用',
-    items: [
-      { id: 'button', name: 'Button', label: '按钮', brandActive: true },
-      { id: 'icons', name: 'Icon', label: '图标', brandActive: true },
-      { id: 'typography', name: 'Typography', label: '排版', brandActive: true },
-      { id: 'blur', name: 'Blur', label: '模糊效果', brandActive: true },
-    ],
-  },
-  {
-    title: '布局',
-    items: [
-      { id: 'divider', name: 'Divider', label: '分割线', brandActive: true },
-      { id: 'flex', name: 'Flex', label: '弹性布局', brandActive: true },
-      { id: 'grid', name: 'Grid', label: '栅格', brandActive: true },
-      { id: 'layout', name: 'Layout', label: '布局', brandActive: true },
-      { id: 'masonry', name: 'Masonry', label: '瀑布流', brandActive: true },
-      { id: 'space', name: 'Space', label: '间距', brandActive: true },
-      { id: 'splitter', name: 'Splitter', label: '分隔面板', brandActive: true },
-    ],
-  },
-  {
-    title: '导航',
-    items: [
-      { id: 'breadcrumb', name: 'Breadcrumb', label: '面包屑', brandActive: true },
-      { id: 'dropdown', name: 'Dropdown', label: '下拉菜单', brandActive: true },
-      { id: 'menu', name: 'Menu', label: '菜单', brandActive: true },
-      { id: 'pagination', name: 'Pagination', label: '分页', brandActive: true },
-      { id: 'tabs', name: 'Tabs', label: '标签页', brandActive: true },
-    ],
-  },
-  {
-    title: '数据录入',
-    items: [
-      { id: 'cascader', name: 'Cascader', label: '级联选择', brandActive: true },
-      { id: 'checkbox', name: 'Checkbox', label: '多选框', brandActive: true },
-      { id: 'color-picker', name: 'ColorPicker', label: '颜色选择器', brandActive: true },
-      { id: 'date-picker', name: 'DatePicker', label: '日期选择框', brandActive: true },
-      { id: 'input', name: 'Input', label: '输入框', brandActive: true },
-      { id: 'slider', name: 'Slider', label: '滑块', brandActive: true },
-    ],
-  },
-  {
-    title: '数据展示',
-    items: [
-      { id: 'avatar', name: 'Avatar', label: '头像', brandActive: true },
-      { id: 'badge', name: 'Badge', label: '徽标数', brandActive: true },
-      { id: 'popover', name: 'Popover', label: '气泡卡片', brandActive: true },
-    ],
-  },
-  {
-    title: '反馈',
-    items: [{ id: 'alert', name: 'Alert', label: '警告提示', brandActive: true }],
-  },
-  {
-    title: 'OpenDesign',
-    items: [
-      { id: 'dark-mode', name: 'DarkMode', label: '深色模式' },
-      { id: 'canvas-dock', name: 'CanvasDock', label: '画布工具栏', brandActive: true },
-      { id: 'rail-recent-menu', name: 'RailRecentMenu', label: '操作菜单', brandActive: true },
-      { id: 'tabs-sliding', name: 'TabsSliding', label: '滑动标签', brandActive: true },
-      { id: 'thinking-status', name: 'ThinkingStatus', label: '思考中', brandActive: true },
-      { id: 'task-progress', name: 'TaskProgress', label: '任务进度', brandActive: true },
-      { id: 'bend-slider', name: 'BendSlider', label: '弹性滑块' },
-    ],
-  },
-];
-
-const TOTAL_CATALOG_COUNT = CATALOG_GROUPS.reduce((sum, group) => sum + group.items.length, 0);
 
 function ExampleCard({
   example,
@@ -119,7 +60,7 @@ function ExampleCard({
         : 'sample-stage';
 
   return (
-    <article className="sample">
+    <article className="sample" data-example={example.id}>
       <div className="sample-heading">
         <h2>{title}</h2>
         <button
@@ -130,10 +71,14 @@ function ExampleCard({
           重置
         </button>
       </div>
-      {description ? <p className="sample-description">{description}</p> : null}
+      {typeof description === 'string' ? (
+        <p className="sample-description">{description}</p>
+      ) : description ? (
+        <ul className="doc-list">{description.map((line) => <li key={line}>{line}</li>)}</ul>
+      ) : null}
       <div className="sample-card">
         <div className={stageClassName} key={resetKey}>
-          <Demo />
+          <Demo assetBase={assetBase} />
         </div>
         {code ? (
           <div className="sample-code">
@@ -163,6 +108,9 @@ function ExampleCard({
 }
 
 function ComponentDetail({ name }: { name: string }) {
+  const reference = references.find((entry) => entry.id === name);
+  if (reference) return <ReferencePage entry={reference} />;
+
   const item = registry.items.find((entry) => entry.name === name);
   const docs = item ? componentDocs[item.name] : undefined;
 
@@ -196,7 +144,7 @@ function ComponentDetail({ name }: { name: string }) {
         </section>
       ) : null}
 
-      <div className="catalog-previews example-cards">
+      <div className="catalog-previews example-cards" data-component={name}>
         {docs.examples.map((example) => (
           <ExampleCard key={example.id ?? example.title} example={example} />
         ))}
@@ -260,7 +208,7 @@ function ComponentOverview() {
     <section className="docs-section">
       <div className="component-heading">
         <h2>组件总览</h2>
-        <span className="catalog-count">共 {TOTAL_CATALOG_COUNT} 项 · 全部可交互预览</span>
+        <span className="catalog-count">共 {catalogEntries.length} 项 · {catalogEntries.length - references.length} 项可预览 · {references.length} 项文档</span>
       </div>
 
       {CATALOG_GROUPS.map((group) => (
@@ -275,6 +223,7 @@ function ComponentOverview() {
                   <h4>
                     {entry.name} <span>{entry.label}</span>
                   </h4>
+                  {entry.reference && <span className="component-tag">文档</span>}
                 </DocLink>
               </li>
             ))}
@@ -358,7 +307,6 @@ export function ComponentsPage({
             <DocLink
               href="/components"
               className="catalog-nav-link"
-              data-brand-active="true"
               aria-current={activeId === 'overview' ? 'page' : undefined}
             >
               <span className="catalog-tab-label" style={{ fontSize: 'inherit', color: 'inherit' }}>
@@ -391,7 +339,7 @@ export function ComponentsPage({
                           key={entry.id}
                           href={`/components/${entry.id}`}
                           className="catalog-nav-link"
-                          data-brand-active={entry.brandActive ? 'true' : undefined}
+                          data-brand-active={brandEntries.has(entry.id) ? 'true' : undefined}
                           aria-current={activeId === entry.id ? 'page' : undefined}
                         >
                           <span className="catalog-tab-name">{entry.name}</span>{' '}

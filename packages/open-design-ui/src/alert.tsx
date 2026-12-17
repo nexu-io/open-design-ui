@@ -2,9 +2,8 @@
  * Alert — an inline feedback banner for informational, success, warning,
  * error, and neutral messages.
  *
- * Follows Open Design v33's pill/card geometry: single-line alerts without a
- * title use a pill radius (`rounded-full`) with 12px padding, while alerts with
- * a title switch to a 16px rounded card radius (`rounded-xl`). Every color
+ * Alerts use 8px padding with a pill radius for short messages and a
+ * 16px rounded card radius for messages with a title. Every color
  * resolves through semantic `--od-alert-*` tokens across light and dark themes.
  */
 
@@ -51,7 +50,7 @@ export const alertVariants: Record<AlertVariant, string> = {
 
 /** Pill outline action button recipe matching Open Design v33 `.alert-action`. */
 export const alertActionClasses = cn(
-  "inline-flex min-h-7 shrink-0 items-center justify-center rounded-full border border-current bg-transparent px-(--Spacing-5) font-sans text-step-13 font-medium whitespace-nowrap text-current appearance-none cursor-pointer outline-hidden",
+  "inline-flex min-h-7 shrink-0 items-center justify-center rounded-full border border-current bg-transparent px-(--Spacing-4) font-sans text-step-13 font-normal whitespace-nowrap text-current appearance-none cursor-pointer outline-hidden",
   "transition-[background-color,transform] ease-out-quint duration-press",
   "hover:bg-current/12 data-[preview-state=hover]:bg-current/12",
   "active:translate-y-px data-[preview-state=active]:translate-y-px",
@@ -78,9 +77,10 @@ function AlertStatusGlyph({ variant }: { variant: AlertVariant }) {
           ? "M12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12C22 17.5228 17.5228 22 12 22ZM12 10.5858L9.17157 7.75736L7.75736 9.17157L10.5858 12L7.75736 14.8284L9.17157 16.2426L12 13.4142L14.8284 16.2426L16.2426 14.8284L13.4142 12L16.2426 9.17157L14.8284 7.75736L12 10.5858Z"
           : "M12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12C22 17.5228 17.5228 22 12 22ZM11 11V17H13V11H11ZM11 7V9H13V7H11Z";
 
+  // Align the visible circle with the padding edge (2 viewBox units at 18px).
   return (
     <svg
-      className="size-[18px]"
+      className="relative -start-[1.5px] size-[18px]"
       viewBox="0 0 24 24"
       fill="currentColor"
       aria-hidden="true"
@@ -158,7 +158,7 @@ export const Alert = forwardRef<HTMLDivElement, AlertProps>(
         data-compact={compact ? "true" : undefined}
         data-preview-state={previewState}
         className={cn(
-          "font-sans flex items-start min-w-0 w-fit max-w-full p-(--Spacing-6) leading-normal",
+          "font-sans flex items-start min-w-0 w-fit max-w-full p-(--Spacing-4) leading-normal",
           hasTitle ? "rounded-xl" : "rounded-full",
           alertVariants[variant],
           className,

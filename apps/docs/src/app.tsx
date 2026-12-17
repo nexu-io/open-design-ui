@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentType } from 'react';
 import registry from 'open-design-ui/registry.json';
 import { version as packageVersion } from '../../../packages/open-design-ui/package.json';
+import { catalogEntries, references } from './catalog';
 import { ComponentsPage } from './components-page';
 import { componentDocs } from './examples';
 import { CopyFeedback } from './copy-button';
@@ -107,7 +108,7 @@ const NAV_PAGES: NavPage[] = [
     href: '/components',
     icon: 'apps-2-line',
     group: 'library',
-    summary: `${registry.items.filter((item) => item.name !== 'icon-button').length + 1} 个模块`,
+    summary: `${catalogEntries.length} 个模块`,
     keywords: '组件 组件库 Button Slider BendSlider Icon Tabs Dropdown Popover Alert Badge Avatar Breadcrumb Pagination Menu Splitter Layout Grid Flex Space Masonry Blur DarkMode Typography Divider 按钮 图标按钮 滑块 弹性滑块',
   },
   {
@@ -287,6 +288,13 @@ function SearchDialog({
         summary: '3,229 个矢量图标组件',
         icon: 'shapes-line' as IconName,
       },
+      ...references.map((entry) => ({
+        id: entry.id,
+        title: `${entry.name} ${entry.label}`,
+        desc: 'Ant Design 文档',
+        summary: entry.label,
+        icon: 'apps-2-line' as IconName,
+      })),
     ];
     for (const comp of componentEntries) {
       if (q && `${comp.title} ${comp.id} ${comp.desc} ${comp.summary}`.toLowerCase().includes(q)) {
