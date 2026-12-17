@@ -86,6 +86,25 @@ function assertPreviewParity(el: Element, label: string) {
 }
 
 describe("Dropdown classes and tokens", () => {
+  it("offers a compact trigger without changing the default or overriding caller styles", () => {
+    const host = mountHost(
+      <>
+        <Dropdown><DropdownTrigger>Default</DropdownTrigger></Dropdown>
+        <Dropdown><DropdownTrigger size="sm">Compact</DropdownTrigger></Dropdown>
+        <Dropdown><DropdownTrigger size="sm" className="px-1">Custom</DropdownTrigger></Dropdown>
+      </>,
+    );
+    const [regular, compact, custom] = host.querySelectorAll('[data-slot="dropdown-trigger"]');
+    expect(regular.classList).toContain("min-h-[38px]");
+    expect(regular.classList).toContain("rounded-full");
+    expect(compact.hasAttribute("size")).toBe(false);
+    expect([...compact.classList]).toEqual(expect.arrayContaining(["h-8", "min-h-8", "rounded-xl", "px-3", "text-step-13"]));
+    expect(compact.classList).not.toContain("min-h-[38px]");
+    expect(unresolved([...compact.classList])).toEqual([]);
+    expect(custom.classList).toContain("px-1");
+    expect(custom.classList).not.toContain("px-3");
+  });
+
   it("emits only classes defined by the library stylesheet including split button and radio items", () => {
     mountHost(
       <>

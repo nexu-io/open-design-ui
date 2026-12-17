@@ -313,6 +313,7 @@ export const dataAndNavigationDocs: Record<
     ],
     props: [
       ['triggerMode', '"click" | "hover"', '"click"', '菜单展开方式：点击触发或悬停触发。'],
+      ['DropdownTrigger.size', '"sm" | "md"', '"md"', '内置触发按钮默认最小高度为 38px。紧凑模式为 32px，自定义 render 元素自行控制尺寸。'],
       ['open / defaultOpen', 'boolean', 'false', '受控或非受控展开状态。'],
       ['onOpenChange', '(open: boolean, details) => void', '—', '菜单打开或关闭时触发的回调。'],
       ['placement', 'DropdownPlacement', '"bottom-start"', '12 方向快捷定位，设置在 DropdownContent 上。'],

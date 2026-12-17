@@ -22,7 +22,7 @@ export function FlexBasicDemo() {
         <div className="flex items-center gap-2">
           方向
           <Dropdown>
-            <DropdownTrigger className="min-h-8! h-8! rounded-xl! px-3! text-step-13!" aria-label="方向">
+            <DropdownTrigger size="sm" aria-label="方向">
               {directionOptions.find(([value]) => value === direction)?.[1]}
               <RiArrowDownSLine />
             </DropdownTrigger>

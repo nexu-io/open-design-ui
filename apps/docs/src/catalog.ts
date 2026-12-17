@@ -135,5 +135,3 @@ export const CATALOG_GROUPS: readonly CatalogGroup[] = [
 
 export const catalogEntries = CATALOG_GROUPS.flatMap((group) => group.items);
 export const references = catalogEntries.filter((entry) => entry.reference);
-const formIndex = catalogEntries.findIndex((entry) => entry.id === 'form');
-export const brandEntries = new Set(catalogEntries.slice(formIndex).map((entry) => entry.id));

@@ -5,7 +5,7 @@ import { useCopyFeedback } from './copy-button';
 import { componentDocs, type ComponentExample } from './examples';
 import { DocIcon } from './icons';
 import { DocLink, withBase } from './navigation';
-import { brandEntries, catalogEntries, CATALOG_GROUPS, references, type CatalogEntry } from './catalog';
+import { catalogEntries, CATALOG_GROUPS, references, type CatalogEntry } from './catalog';
 
 const IconsPage = lazy(() => import('./icons-page'));
 
@@ -339,7 +339,6 @@ export function ComponentsPage({
                           key={entry.id}
                           href={`/components/${entry.id}`}
                           className="catalog-nav-link"
-                          data-brand-active={brandEntries.has(entry.id) ? 'true' : undefined}
                           aria-current={activeId === entry.id ? 'page' : undefined}
                         >
                           <span className="catalog-tab-name">{entry.name}</span>{' '}

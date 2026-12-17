@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import registry from 'open-design-ui/registry.json';
-import { brandEntries, catalogEntries, references } from '../src/catalog';
+import { catalogEntries, references } from '../src/catalog';
 import { componentDocs } from '../src/examples';
 import { normalizePath } from '../src/navigation';
 import { getRouteMeta } from '../src/routes';
@@ -37,7 +37,5 @@ describe('component catalogue', () => {
     const registered = new Set(registry.items.map((item) => item.name));
     for (const { id } of references) expect(registered.has(id)).toBe(false);
     expect(ids[ids.indexOf('input') + 1]).toBe('form');
-    expect(brandEntries.has('input')).toBe(false);
-    expect(brandEntries.has('form')).toBe(true);
   });
 });

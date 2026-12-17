@@ -24,7 +24,7 @@ export function OffsetTabs() {
       <div className="flex items-center gap-2">
         对齐
         <Dropdown>
-          <DropdownTrigger className="min-h-8! h-8! rounded-xl! px-3! text-step-13!" aria-label="对齐">
+          <DropdownTrigger size="sm" aria-label="对齐">
             {alignOptions.find(([value]) => value === align)?.[1]}
             <RiArrowDownSLine />
           </DropdownTrigger>

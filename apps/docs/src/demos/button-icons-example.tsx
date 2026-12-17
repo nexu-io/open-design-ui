@@ -31,7 +31,7 @@ export function ButtonIconsExample() {
         <Button
           type="button"
           variant="outline"
-          className="h-9! gap-1! px-(--Spacing-7)!"
+          className="h-9 gap-1 px-(--Spacing-7)"
           icon={<RiAddLine size={16} />}
           onClick={() => setFeedback('已点击「新建项目」。')}
         >
@@ -44,7 +44,7 @@ export function ButtonIconsExample() {
               <Button
                 type="button"
                 variant="outline"
-                className="h-[38px]! gap-1! px-(--Spacing-7)! [&>svg]:transition-transform data-[popup-open]:[&>svg]:rotate-180"
+                className="h-[38px] md:h-[38px] gap-1 px-(--Spacing-7) [&>svg]:transition-transform data-[popup-open]:[&>svg]:rotate-180"
               />
             }
           >
@@ -60,7 +60,7 @@ export function ButtonIconsExample() {
         <Button
           type="button"
           variant="outline"
-          className="h-9! gap-1! px-(--Spacing-7)!"
+          className="h-9 gap-1 px-(--Spacing-7)"
           loading={loading}
           icon={<RiLoader4Line size={16} />}
           onClick={triggerLoading}
