@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState, type AnchorHTMLAttributes, type ReactNode } from 'react';
+import { references } from './catalog';
 import registry from 'open-design-ui/registry.json';
 
 const rawBase = import.meta.env.BASE_URL || '/';
@@ -46,7 +47,11 @@ export function navigate(path: string) {
   window.dispatchEvent(new PopStateEvent('popstate'));
 }
 
-const VALID_COMPONENT_SLUGS = new Set([...registry.items.map((item) => item.name), 'icons']);
+const VALID_COMPONENT_SLUGS = new Set([
+  ...registry.items.map((item) => item.name),
+  ...references.map((item) => item.id),
+  'icons',
+]);
 
 const COMPONENT_ALIASES: Record<string, string> = {
   icon: 'icons',

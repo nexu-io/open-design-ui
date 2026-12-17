@@ -23,6 +23,23 @@ function sheet() {
   return document.querySelector<HTMLElement>('[data-slot="date-picker-sheet"]')!;
 }
 
+it("renders only weeks that contain a day of the displayed month", async () => {
+  mountHost(<DatePicker defaultValue="2026-12-07" defaultOpen />);
+  const days = () => sheet().querySelectorAll("[data-day]");
+  expect(days()).toHaveLength(35);
+  expect(days()[34].getAttribute("aria-label")).toBe("2027-01-03");
+
+  await click("上个月");
+  expect(days()).toHaveLength(42);
+  expect(days()[35].getAttribute("aria-label")).toBe("2026-11-30");
+});
+
+it("shows four full weeks for a 28-day February starting on Monday", () => {
+  mountHost(<DatePicker range defaultValue={["2027-02-01", null]} defaultOpen />);
+  expect(sheet().querySelectorAll("[data-day]")).toHaveLength(28);
+  expect(sheet().querySelector('[data-other="true"]')).toBeNull();
+});
+
 it("ports the calendar outside a clipping wrapper and preserves its scoped theme", async () => {
   const change = vi.fn();
   const host = mountHost(

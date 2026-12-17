@@ -21,6 +21,8 @@ import { CompactInput } from '../demos/compact-input';
 import CompactInputCode from '../demos/compact-input.tsx?raw';
 import { CanvasTools } from '../demos/canvas-tools';
 import CanvasToolsCode from '../demos/canvas-tools.tsx?raw';
+import { RecentProjects } from '../demos/recent-projects';
+import RecentProjectsCode from '../demos/recent-projects.tsx?raw';
 import { ProjectActions } from '../demos/project-actions';
 import ProjectActionsCode from '../demos/project-actions.tsx?raw';
 import { SlidingNavigation } from '../demos/sliding-navigation';
@@ -38,15 +40,33 @@ export const extendedDocs: Record<string, ComponentDocs> = {
   cascader: {
     icon: 'arrow-down-s-line',
     label: '级联选择',
-    summary: '根据输入内容显示可选建议，支持搜索和清空。',
+    summary: '可直接输入文字，也可在带下拉箭头的输入框中选择建议。',
     Preview: BasicField,
     code: BasicFieldCode.trim(),
     migration: '根据输入内容显示可选建议，支持搜索和清空。',
     examples: [
       { title: '基础面板', Demo: BasicField, code: BasicFieldCode.trim(), stage: 'block' },
-      { title: '级联选择', Demo: KeywordCascader, code: KeywordCascaderCode.trim(), stage: 'block' },
-      { title: '带搜索按钮', Demo: SearchCascader, code: SearchCascaderCode.trim(), stage: 'block' },
-      { title: '可清空', Demo: ClearCascader, code: ClearCascaderCode.trim(), stage: 'block' },
+      {
+        title: '级联选择',
+        description: '点击选项，或用上下方向键切换、按回车确认。',
+        Demo: KeywordCascader,
+        code: KeywordCascaderCode.trim(),
+        stage: 'block',
+      },
+      {
+        title: '带搜索按钮',
+        description: '左侧搜索框始终显示。点击右侧放大镜展开搜索框，按 Esc 收起。',
+        Demo: SearchCascader,
+        code: SearchCascaderCode.trim(),
+        stage: 'block',
+      },
+      {
+        title: '可清空',
+        description: '点击右侧清除按钮，清空输入并收起建议。',
+        Demo: ClearCascader,
+        code: ClearCascaderCode.trim(),
+        stage: 'block',
+      },
     ],
     props: [
       ['mode', 'input | select | search | compact | clear', 'select', '输入框形式'],
@@ -60,7 +80,7 @@ export const extendedDocs: Record<string, ComponentDocs> = {
   checkbox: {
     icon: 'stack-line',
     label: '多选框',
-    summary: '在一组独立选项中选择一项或多项。',
+    summary: '可同时选择多种水果。点击方框或名称即可选中或取消选择。',
     Preview: FruitCheckboxes,
     code: FruitCheckboxesCode.trim(),
     migration: '在一组独立选项中选择一项或多项。',
@@ -77,13 +97,20 @@ export const extendedDocs: Record<string, ComponentDocs> = {
   'date-picker': {
     icon: 'arrow-down-s-line',
     label: '日期选择框',
-    summary: '选择单个日期或一段时间。',
+    summary: '从日历中选择单个日期或一段时间。支持切换年份、月份和快捷选择。',
+    usage: ['选择预约日期，或指定报表的起止日期。', '用方向键移动焦点，按回车确认，按 Esc 收起日历。'],
     Preview: SingleDate,
     code: singleCode.trim(),
     migration: '使用 range 开启日期范围选择。',
     examples: [
       { title: '选择日期', Demo: SingleDate, code: singleCode.trim(), stage: 'block' },
-      { title: '选择日期范围', Demo: DateRange, code: rangeCode.trim(), stage: 'block' },
+      {
+        title: '选择日期范围',
+        description: '依次选择两个日期，也可以直接选取近 7 天、近 30 天或本月。',
+        Demo: DateRange,
+        code: rangeCode.trim(),
+        stage: 'block',
+      },
     ],
     props: [
       ['range', 'boolean', 'false', '选择连续日期范围'],
@@ -98,7 +125,7 @@ export const extendedDocs: Record<string, ComponentDocs> = {
   'color-picker': {
     icon: 'eye-line',
     label: '颜色选择器',
-    summary: '点击色块打开面板，调节颜色和透明度，或从色板中选择。',
+    summary: '点击色块可展开或收起颜色选择器，拖动选色区调整饱和度与明度，或输入色值。点阵区域内的颜色与白色的对比度低于 4.5:1（按完全不透明计算）。',
     Preview: BasicColorPicker,
     code: BasicColorPickerCode.trim(),
     migration: '点击色块打开面板，调节颜色和透明度，或从色板中选择。',
@@ -118,7 +145,7 @@ export const extendedDocs: Record<string, ComponentDocs> = {
   input: {
     icon: 'font-size',
     label: '输入框',
-    summary: '在首页或浮动面板中输入设计需求，收起时保留草稿。',
+    summary: '支持完整输入、悬浮展开与缩小三种状态。可编辑内容，缩小状态点击展开，按 Esc 收起。',
     Preview: PageInput,
     code: PageInputCode.trim(),
     migration: '在首页或浮动面板中输入设计需求，收起时保留草稿。',
@@ -138,7 +165,7 @@ export const extendedDocs: Record<string, ComponentDocs> = {
   'canvas-dock': {
     icon: 'apps-2-line',
     label: '画布工具栏',
-    summary: '切换画布工具，再次点击取消选中。',
+    summary: '点击按钮切换画布工具，再次点击取消选中，按 Esc 清空选择。',
     Preview: CanvasTools,
     code: CanvasToolsCode.trim(),
     migration: '切换画布工具，再次点击取消选中。',
@@ -160,6 +187,7 @@ export const extendedDocs: Record<string, ComponentDocs> = {
     migration: '提供重命名、创建副本、分享、导出和删除入口，删除需要再次确认。',
     examples: [
       { title: '原始菜单样式', Demo: ProjectActions, code: ProjectActionsCode.trim(), stage: 'center' },
+      { title: '最近项目操作', Demo: RecentProjects, code: RecentProjectsCode.trim(), stage: 'block' },
     ],
     props: [['onAction', '(action: string) => void', '必填', '将操作交给宿主处理']],
     guidance: ['用方向键浏览菜单，Esc 取消。'],
@@ -167,12 +195,12 @@ export const extendedDocs: Record<string, ComponentDocs> = {
   'tabs-sliding': {
     icon: 'stack-line',
     label: '滑动标签',
-    summary: '选中背景随标签宽度平滑移动。',
+    summary: '选中背景在标签之间平滑移动，并随文字宽度调整。支持方向键、Home / End，以及减少动态效果设置。',
     Preview: SlidingNavigation,
     code: SlidingNavigationCode.trim(),
     migration: '选中背景随标签宽度平滑移动。',
     examples: [
-      { title: '滑动标签 · 交互预览', Demo: SlidingNavigation, code: SlidingNavigationCode.trim(), stage: 'block' },
+      { title: '滑动标签 · 交互预览', Demo: SlidingNavigation, code: SlidingNavigationCode.trim(), stage: 'center' },
     ],
     props: [
       ['items', '{value, label, content}[]', '必填', '标签与面板'],
@@ -184,7 +212,7 @@ export const extendedDocs: Record<string, ComponentDocs> = {
   'thinking-status': {
     icon: 'robot-line',
     label: '思考中',
-    summary: '显示正在更新的内容，可折叠查看。',
+    summary: '动态圆点与文字闪烁呈现思考状态，内容在固定高度窗口内自动滚动。点击标题展开或收起，支持重置演示。',
     Preview: ThinkingExample,
     code: ThinkingExampleCode.trim(),
     migration: '显示正在更新的内容，可折叠查看。',
@@ -205,7 +233,7 @@ export const extendedDocs: Record<string, ComponentDocs> = {
   'task-progress': {
     icon: 'stack-line',
     label: '任务进度',
-    summary: '查看执行计划、各步骤的状态和文件记录。',
+    summary: '展示执行计划、任务状态与操作明细。点击标题和各步骤展开或收起，保留进行中动效、文件记录和图片生成占位效果。',
     Preview: TaskExample,
     code: TaskExampleCode.trim(),
     migration: '查看执行计划、各步骤的状态和文件记录。',
