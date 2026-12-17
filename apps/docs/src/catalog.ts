@@ -139,8 +139,6 @@ export const CATALOG_GROUPS: readonly CatalogGroup[] = [
 
 export const catalogEntries = CATALOG_GROUPS.flatMap((group) => group.items);
 export const references = catalogEntries.filter((entry) => entry.reference);
-const mentionsIndex = catalogEntries.findIndex((entry) => entry.id === 'mentions');
-export const brandEntries = new Set(catalogEntries.slice(mentionsIndex + 1).map((entry) => entry.id));
 
 // The published Input is the prompt editor. Plain text fields are standalone recipes.
 export const previewPages = [

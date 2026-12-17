@@ -44,6 +44,7 @@ button.odui-cp-trigger:enabled:is(:hover, [data-preview-state="hover"], [data-po
   max-height: min(var(--available-height), calc(100dvh - 24px));
   overflow: auto;
   width: min(100vw - 24px, 264px);
+  max-width: var(--available-width);
   margin: 0;
   padding: 4px 4px 16px;
   border-radius: 16px;

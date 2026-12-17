@@ -11,17 +11,17 @@ export function ButtonTypes() {
           key={index}
           type="button"
           variant={selected === index ? 'primary' : 'secondary'}
-          className={selected === index ? undefined : 'px-(--Spacing-7)!'}
+          className={selected === index ? undefined : 'px-(--Spacing-7)'}
           aria-pressed={selected === index}
           onClick={() => setSelected(index)}
         >
           {selected === index ? '选中' : '未选中'}
         </Button>
       ))}
-      <Button type="button" className="px-(--Spacing-7)!" variant="outline">
+      <Button type="button" className="px-(--Spacing-7)" variant="outline">
         描边按钮
       </Button>
-      <Button type="button" className="px-(--Spacing-7)!" variant="ghost">
+      <Button type="button" className="px-(--Spacing-7)" variant="ghost">
         文字按钮
       </Button>
     </div>

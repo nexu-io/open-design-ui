@@ -24,7 +24,7 @@ export function TabsPositionDemo() {
       <div className="flex items-center gap-2">
         位置
         <Dropdown>
-          <DropdownTrigger className="min-h-8! h-8! rounded-xl! px-3! text-step-13!" aria-label="位置">
+          <DropdownTrigger size="sm" aria-label="位置">
             {positionOptions.find(([value]) => value === position)?.[1]}
             <RiArrowDownSLine />
           </DropdownTrigger>

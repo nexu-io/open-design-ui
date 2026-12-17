@@ -23,7 +23,7 @@ export function ControlledTabs() {
       <div className="flex items-center gap-2">
         当前页签
         <Dropdown>
-          <DropdownTrigger className="min-h-8! h-8! rounded-xl! px-3! text-step-13!" aria-label="当前页签">
+          <DropdownTrigger size="sm" aria-label="当前页签">
             {activeOptions.find(([value]) => value === active)?.[1]}
             <RiArrowDownSLine />
           </DropdownTrigger>

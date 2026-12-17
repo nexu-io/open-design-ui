@@ -42,14 +42,14 @@ export function BadgeInteractiveDemo() {
           <Badge
             count={count}
             variant="danger"
-            className="min-w-5! h-5! -translate-y-1/2"
+            className="min-w-5 h-5 -translate-y-1/2"
             label={count + ' 条未读消息'}
           />
         </span>
         <Badge
           dot
           count={showDot ? undefined : 0}
-          badgeClassName="translate-x-0! -translate-y-[15%]!"
+          badgeClassName="translate-x-0 -translate-y-[15%]"
           label="有新的系统通知"
         >
           <span className="rounded-full bg-(--od-shell) p-2 leading-6">通知</span>
@@ -57,7 +57,7 @@ export function BadgeInteractiveDemo() {
         <Badge
           count={count}
           variant="danger"
-          badgeClassName="min-w-6! translate-x-[20%]! -translate-y-[45%]!"
+          badgeClassName="min-w-6 translate-x-[20%] -translate-y-[45%]"
           label={'书本，' + count + ' 条未读'}
         >
           <span className="grid size-10 place-items-center rounded-full border border-border bg-(--od-shell)">

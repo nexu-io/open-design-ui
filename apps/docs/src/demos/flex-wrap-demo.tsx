@@ -22,7 +22,7 @@ export function FlexWrapDemo() {
         <div className="flex items-center gap-2">
           换行
           <Dropdown>
-            <DropdownTrigger className="min-h-8! h-8! rounded-xl! px-3! text-step-13!" aria-label="换行">
+            <DropdownTrigger size="sm" aria-label="换行">
               {wrapOptions.find(([value]) => value === wrap)?.[1]}
               <RiArrowDownSLine />
             </DropdownTrigger>
@@ -40,7 +40,8 @@ export function FlexWrapDemo() {
       </div>
       <Flex
         wrap={wrap}
-        className="min-w-0 overflow-auto rounded-lg border border-outline-border bg-(--od-shell) p-2 min-h-24 items-start max-w-[320px] gap-2!"
+        gap="sm"
+        className="min-w-0 overflow-auto rounded-lg border border-outline-border bg-(--od-shell) p-2 min-h-24 items-start max-w-[320px]"
       >
         {Array.from({ length: 8 }, (_, i) => (
           <div

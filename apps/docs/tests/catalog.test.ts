@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import registry from 'open-design-ui/registry.json';
-import { brandEntries, catalogEntries, previewPages, references } from '../src/catalog';
+import { catalogEntries, previewPages, references } from '../src/catalog';
 import { componentDocs } from '../src/examples';
 import { normalizePath } from '../src/navigation';
 import { getRouteMeta } from '../src/routes';
@@ -48,10 +48,8 @@ describe('component catalogue', () => {
     const inputs = ['input', 'prompt-input', 'form', 'input-number', 'mentions'];
     expect(ids.slice(ids.indexOf('input'), ids.indexOf('radio'))).toEqual(inputs);
     for (const id of inputs) {
-      expect(brandEntries.has(id)).toBe(false);
       expect(references.some((entry) => entry.id === id)).toBe(false);
     }
-    expect(brandEntries.has('radio')).toBe(true);
     expect(previewPages.find((entry) => entry.id === 'prompt-input')?.item?.import).toBe('open-design-ui/input');
     expect(componentDocs.input.examples).toHaveLength(5);
     expect(componentDocs['prompt-input'].examples).toHaveLength(3);

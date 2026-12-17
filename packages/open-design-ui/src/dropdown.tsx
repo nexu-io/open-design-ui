@@ -42,6 +42,8 @@ export interface DropdownProps<Payload = unknown> extends BaseMenu.Root.Props<Pa
 }
 
 export interface DropdownTriggerProps extends Omit<BaseMenu.Trigger.Props, "ref"> {
+  /** Size of the built-in trigger. Custom render elements supply their own styles. */
+  size?: "sm" | "md";
   "data-preview-state"?: PreviewState;
 }
 
@@ -245,7 +247,7 @@ export function Dropdown<Payload = unknown>({
 Dropdown.displayName = "Dropdown";
 
 export const DropdownTrigger = forwardRef<HTMLButtonElement, DropdownTriggerProps>(
-  ({ className, render, openOnHover, closeDelay, disabled, ...props }, ref) => {
+  ({ className, render, size = "md", openOnHover, closeDelay, disabled, ...props }, ref) => {
     const { triggerMode } = useContext(DropdownRootContext);
     const inSplit = useContext(DropdownSplitContext);
     const resolvedOpenOnHover = openOnHover ?? (triggerMode === "hover" ? true : undefined);
@@ -263,7 +265,11 @@ export const DropdownTrigger = forwardRef<HTMLButtonElement, DropdownTriggerProp
           render
             ? className
             : mergeClassName(
-                cn(dropdownTriggerBase, inSplit && "rounded-l-none border-l-0"),
+                cn(
+                  dropdownTriggerBase,
+                  size === "sm" && "h-8 min-h-8 rounded-xl px-3 text-step-13",
+                  inSplit && "rounded-l-none border-l-0",
+                ),
                 className,
               )
         }

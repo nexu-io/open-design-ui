@@ -986,12 +986,11 @@ html[data-theme="dark"] .library-mark {
 .catalog-tabs .catalog-nav-link:hover,
 .catalog-tabs .catalog-group-toggle:hover { background: var(--component); color: var(--foreground); }
 .catalog-tabs .catalog-nav-link[aria-current="page"] { background: var(--inverted); color: var(--on-inverted); font-weight: 500; }
-[data-theme="dark"] .catalog-tabs .catalog-nav-link:not([data-brand-active])[aria-current="page"] {
+[data-theme="dark"] .catalog-tabs .catalog-nav-link[aria-current="page"] {
   background: var(--N0);
   color: var(--N11);
   border-color: var(--od-outline-border);
 }
-.catalog-tabs .catalog-nav-link[data-brand-active="true"][aria-current="page"] { background: var(--brand-solid); color: var(--B10); font-weight: 500; }
 .catalog-tabs .catalog-nav-link[aria-current="page"] .catalog-tab-label { color: inherit; opacity: 1; }
 .catalog-group-toggle {
   justify-content: space-between;
@@ -1184,7 +1183,7 @@ html[data-theme="dark"] .library-mark {
 .sample-code summary:focus-visible, .sample-copy:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .sample-code details:not([open]) .close-code,
 .sample-code details[open] .open-code { display: none; }
-.sample-code details:not([open]) summary svg { transform: rotate(180deg); }
+.sample-code details[open] summary svg { transform: rotate(180deg); }
 .sample-copy {
   position: absolute;
   z-index: 2;
@@ -2044,7 +2043,6 @@ html[data-theme="dark"] .library-mark {
 [data-example="pagination-page-size"] .sample-stage { padding-bottom: 184px; }
 .sample-stage:has([data-odui-component="cascader"] [role="listbox"]) { padding-bottom: 162px; }
 /* Picker panels are portalled outside the card. Keep their controls and the copy button reachable. */
-.odui-cp-panel { max-width: var(--available-width); }
 .sample-stage:has(.odui-cp-trigger[data-popup-open]) { padding-bottom: min(460px, 60dvh); }
 .sample-stage .odui-date:has([data-popup-open]) output {
   margin-top: min(calc(142px + var(--preview-weeks, 6) * (var(--date-day-size) + var(--date-day-gap))), 100dvh);

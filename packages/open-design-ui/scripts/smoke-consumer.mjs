@@ -43,16 +43,23 @@ function assertPickerLayers(css, entry) {
   // Check the actual rules, including duplicates outside a layer and nested media queries.
   const selectors = new Set(['.odui-cp-trigger', '.odui-cp-panel', '.odui-date-field', '.odui-date-sheet']);
   let hasUtility = false;
+  let hasPanelWidthLimit = false;
   root.walkRules((rule) => {
     let parent = rule.parent;
     while (parent && parent.name !== 'layer') parent = parent.parent;
     if (rule.selector === '.w-full' && parent?.params === 'utilities') hasUtility = true;
+    if (rule.selectors.includes('.odui-cp-panel')) {
+      rule.walkDecls('max-width', (decl) => {
+        if (decl.value === 'var(--available-width)') hasPanelWidthLimit = true;
+      });
+    }
     for (const [selector] of rule.selector.matchAll(/\.odui-(?:cp-(?:trigger|panel)|date-(?:field|sheet))\b/g)) {
       assert.equal(parent?.params, 'components', `${entry}: ${selector} must be in @layer components`);
       selectors.delete(selector);
     }
   });
   assert.equal(selectors.size, 0, `${entry}: missing picker styles: ${[...selectors].join(', ')}`);
+  assert.ok(hasPanelWidthLimit, `${entry}: ColorPicker panel must fit the available width`);
   assert.ok(hasUtility, `${entry}: expected .w-full in @layer utilities`);
 }
 

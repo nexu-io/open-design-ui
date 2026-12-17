@@ -35,7 +35,7 @@ export function FlexAlignDemo() {
         <div className="flex items-center gap-2">
           主轴对齐
           <Dropdown>
-            <DropdownTrigger className="min-h-8! h-8! rounded-xl! px-3! text-step-13!" aria-label="主轴对齐">
+            <DropdownTrigger size="sm" aria-label="主轴对齐">
               {justifyOptions.find(([value]) => value === justify)?.[1]}
               <RiArrowDownSLine />
             </DropdownTrigger>
@@ -54,7 +54,7 @@ export function FlexAlignDemo() {
           交叉轴对齐
           <Dropdown>
             <DropdownTrigger
-              className="min-h-8! h-8! rounded-xl! px-3! text-step-13!"
+              size="sm"
               aria-label="交叉轴对齐"
             >
               {alignOptions.find(([value]) => value === align)?.[1]}
