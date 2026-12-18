@@ -1,5 +1,15 @@
 # open-design-ui-lint
 
+## 3.0.0
+
+### Patch Changes
+
+- Updated dependencies [00a71d9]
+- Updated dependencies [4cf8e18]
+- Updated dependencies [3b7dffe]
+- Updated dependencies [0178211]
+  - open-design-ui@0.3.0
+
 ## 2.0.0
 
 ### Minor Changes
