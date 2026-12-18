@@ -112,8 +112,9 @@ Token 默认在 `:root` 自动生效（同时兼容 `[data-od-ui]`、`[data-odui
 
 | 组件 | 导入路径 | 底座实现 | 采用状态 | 能力说明 |
 | --- | --- | --- | --- | --- |
-| **Button** | `open-design-ui/button` | 原生 `<button>` | `enforced` | `primary` · `secondary` · `ghost` · `danger` · `plain`；`sm`/`md`/`lg`（`24`/`28`/`32 px`）；支持前置 `icon`、`loading` 与 `aria-disabled` |
-| **IconButton** | `open-design-ui/icon-button` | 原生 `<button>` | `opt-in` | 复用 Button 样式契约的方形纯图标按钮，强制要求 `aria-label` |
+| **Button** | `open-design-ui/button` | 原生 `<button>` | `enforced` | 带字按钮的 `xs`/`sm`/`md`/`lg` 高度依次为 24/28/32/36px，支持 `icon`、`wide`、`loading` 与 `aria-disabled`。 |
+| **IconButton** | `open-design-ui/icon-button` | 原生 `<button>` | `opt-in` | 兼容原有圆形图标按钮。新代码请使用带 `icon` 和 `aria-label` 的 `Button`。 |
+| **PromptInput** | `open-design-ui/prompt-input` | 原生 `<textarea>` | `opt-in` | 支持首页、悬浮和紧凑三种提示词编辑模式。兼容从 `open-design-ui/input` 引入的旧名 `Input`。 |
 | **Slider** | `open-design-ui/slider` | `@base-ui/react/slider` | `enforced` | 区分 `onPreview` 与 `onCommit`，支持 `onTrack`、24 px 无障碍点击热区、键盘步进以及 `Esc` / 右键取消拖拽 |
 
 所有共享组件都会输出 `data-slot="<name>"` 与 `data-odui-component="<name>"`，便于样式挂载和运行时 UI Inspector 检测。

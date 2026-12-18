@@ -128,8 +128,12 @@ export function Cascader({
           type="button"
           disabled={disabled}
           aria-label={action}
-          className="grid size-8 cursor-pointer place-items-center rounded-(--r3) bg-transparent hover:bg-hover"
-          data-preview-state={preview}
+          className={cn(
+            "grid size-8 cursor-pointer place-items-center rounded-(--r3) bg-transparent disabled:cursor-not-allowed",
+            "enabled:hover:bg-hover data-[preview-state=hover]:bg-hover",
+            "enabled:active:scale-95 data-[preview-state=active]:scale-95"
+          )}
+          data-preview-state={disabled ? undefined : preview}
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => {
             if (!expanded) setExpanded(true);
@@ -175,7 +179,7 @@ export function Cascader({
               key={i}
               id={id + i}
               aria-selected={i === active}
-              className="cursor-pointer truncate rounded-(--r3) px-2 py-1 hover:bg-hover aria-selected:bg-hover"
+              className="cursor-pointer truncate rounded-(--r3) px-2 py-1 hover:bg-hover data-[preview-state=hover]:bg-hover aria-selected:bg-hover"
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => choose(option)}
             >

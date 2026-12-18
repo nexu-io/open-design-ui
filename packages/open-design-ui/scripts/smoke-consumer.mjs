@@ -103,6 +103,10 @@ try {
     'dist/fonts/DMSerifText-Regular.ttf',
     'dist/button.js',
     'dist/button.d.ts',
+    'dist/prompt-input.js',
+    'dist/prompt-input.d.ts',
+    'dist/input.js',
+    'dist/input.d.ts',
     'dist/icon-button.js',
     'dist/slider.js',
     'dist/alert.js',
@@ -186,7 +190,8 @@ try {
 import { Button, type ButtonProps } from 'open-design-ui/button';
 import { ColorPicker } from 'open-design-ui/color-picker';
 import { DatePicker } from 'open-design-ui/date-picker';
-import { Input } from 'open-design-ui/input';
+import { PromptInput, type PromptInputProps } from 'open-design-ui/prompt-input';
+import { Input, type InputProps } from 'open-design-ui/input';
 import { IconButton } from 'open-design-ui/icon-button';
 import { Slider } from 'open-design-ui/slider';
 import { Alert } from 'open-design-ui/alert';
@@ -248,7 +253,8 @@ export function App(
       </Button>
       <ColorPicker defaultValue="#123456" className="w-full" />
       <DatePicker defaultValue="2026-12-17" className="w-full" />
-      <Input defaultValue="Design" onSend={() => setValue(0)} />
+      <PromptInput defaultValue="Design" onSend={() => setValue(0)} />
+      <Input {...({ mode: 'compact' } satisfies InputProps & PromptInputProps)} />
       <IconButton type="button" aria-label="Mute" icon={<RiVolumeMuteLine size={props.iconSize} />} />
       <RiSunLineDirect size="sm" />
       <Slider label="Opacity" min={0} max={100} value={value} onCommit={setValue} />
@@ -436,6 +442,8 @@ import { Button } from 'open-design-ui/button';
 import { ColorPicker } from 'open-design-ui/color-picker';
 import { DatePicker } from 'open-design-ui/date-picker';
 import { Input } from 'open-design-ui/input';
+import { PromptInput } from 'open-design-ui/prompt-input';
+import { PromptInput as RootPromptInput, Input as RootInput } from 'open-design-ui';
 import { IconButton } from 'open-design-ui/icon-button';
 import { Slider } from 'open-design-ui/slider';
 import { Alert } from 'open-design-ui/alert';
@@ -461,6 +469,9 @@ import { BendSlider } from 'open-design-ui/bend-slider';
 import ComponentInspector from 'open-design-ui/inspector';
 import { RiVolumeMuteLine } from 'open-design-ui/icons';
 
+assert.equal(PromptInput, RootPromptInput);
+assert.equal(Input, RootInput);
+assert.equal(Input, PromptInput);
 const html = renderToStaticMarkup(
   React.createElement(
     React.Fragment,
@@ -468,7 +479,7 @@ const html = renderToStaticMarkup(
     React.createElement(Button, { type: 'button', variant: 'primary' }, 'Save'),
     React.createElement(ColorPicker, { defaultValue: '#123456' }),
     React.createElement(DatePicker, { defaultValue: '2026-12-17' }),
-    React.createElement(Input, { defaultValue: 'Design' }),
+    React.createElement(PromptInput, { mode: 'compact', defaultValue: 'Design' }),
     React.createElement(IconButton, { type: 'button', 'aria-label': 'Mute', icon: React.createElement(RiVolumeMuteLine) }),
     React.createElement(Slider, { label: 'Opacity', min: 0, max: 100, value: 40, onCommit: () => {} }),
     React.createElement(Alert, { variant: 'info', description: 'Ready' }),
@@ -511,7 +522,7 @@ assert.ok(!html.includes('odui-inspector'));
 assert.ok(html.includes('data-odui-component="button"'));
 assert.ok(html.includes('data-odui-component="color-picker"'));
 assert.ok(html.includes('data-odui-component="date-picker"'));
-assert.ok(html.includes('data-odui-component="input"'));
+assert.ok(html.includes('data-odui-component="prompt-input"'));
 assert.ok(html.includes('data-odui-component="icon-button"'));
 assert.ok(html.includes('data-odui-component="slider"'));
 assert.ok(html.includes('data-odui-component="alert"'));

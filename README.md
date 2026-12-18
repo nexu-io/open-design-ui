@@ -112,8 +112,9 @@ Prefer **subpath imports** (`open-design-ui/<component>`) for optimal tree-shaki
 
 | Component | Subpath Import | Primitive | Adoption | Highlights |
 | --- | --- | --- | --- | --- |
-| **Button** | `open-design-ui/button` | Native `<button>` | `enforced` | `primary` · `secondary` · `ghost` · `danger` · `plain`; `sm`/`md`/`lg` (`24`/`28`/`32 px`); leading `icon`, `loading` spinner, `aria-disabled` |
-| **IconButton** | `open-design-ui/icon-button` | Native `<button>` | `opt-in` | Square `24`/`28`/`32 px` icon-only action sharing Button's variants; requires `aria-label` |
+| **Button** | `open-design-ui/button` | Native `<button>` | `enforced` | Text buttons use `xs`/`sm`/`md`/`lg` heights of 24/28/32/36px. Supports `icon`, `wide`, `loading` and `aria-disabled`. |
+| **IconButton** | `open-design-ui/icon-button` | Native `<button>` | `opt-in` | Legacy circular action. Prefer `Button` with `icon` and `aria-label`. |
+| **PromptInput** | `open-design-ui/prompt-input` | Native `<textarea>` | `opt-in` | Page, dock and compact prompt editor. `Input` from `open-design-ui/input` remains a compatibility alias. |
 | **Slider** | `open-design-ui/slider` | `@base-ui/react/slider` | `enforced` | Bounded numeric range with `onPreview` vs `onCommit`, `onTrack`, 24 px WCAG hit target, Escape & right-click drag abort |
 
 All controls emit both `data-slot="<name>"` and `data-odui-component="<name>"` for styling hooks and runtime UI inspection.

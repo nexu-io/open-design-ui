@@ -291,6 +291,7 @@ button.odui-cp-trigger:enabled:is(:hover, [data-preview-state="hover"], [data-po
 .odui-cp-panel .odui-cp-drop:is(:active, [data-preview-state="active"]) {
   background-color: var(--od-chrome-active);
 }
+button.odui-cp-trigger:enabled:is(:active, [data-preview-state="active"]),
 .odui-cp-swatches button:is(:active, [data-preview-state="active"]) {
   transform: scale(0.95);
 }

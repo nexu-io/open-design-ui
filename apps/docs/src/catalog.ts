@@ -56,7 +56,7 @@ export const CATALOG_GROUPS: readonly CatalogGroup[] = [
       { id: 'color-picker', name: 'ColorPicker', label: '颜色选择器' },
       { id: 'date-picker', name: 'DatePicker', label: '日期选择框' },
       { id: 'input', name: 'Input', label: '输入框', exampleOnly: true },
-      { id: 'prompt-input', name: 'Prompt Input', label: '提示词输入框' },
+      { id: 'prompt-input', name: 'PromptInput', label: '提示词输入框' },
       { id: 'form', name: 'Form', label: '表单', exampleOnly: true },
       { id: 'input-number', name: 'InputNumber', label: '数字输入框', exampleOnly: true },
       { id: 'mentions', name: 'Mentions', label: '提及', exampleOnly: true },
@@ -140,11 +140,10 @@ export const CATALOG_GROUPS: readonly CatalogGroup[] = [
 export const catalogEntries = CATALOG_GROUPS.flatMap((group) => group.items);
 export const references = catalogEntries.filter((entry) => entry.reference);
 
-// The published Input is the prompt editor. Plain text fields are standalone recipes.
 export const previewPages = [
   ...registry.items.map((item) => ({
-    id: item.name === 'input' ? 'prompt-input' : item.name,
-    title: item.name === 'input' ? 'Prompt Input' : item.title,
+    id: item.name,
+    title: item.title,
     item,
   })),
   ...catalogEntries.filter((entry) => entry.exampleOnly).map((entry) => ({

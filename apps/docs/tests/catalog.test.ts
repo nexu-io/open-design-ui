@@ -50,7 +50,19 @@ describe('component catalogue', () => {
     for (const id of inputs) {
       expect(references.some((entry) => entry.id === id)).toBe(false);
     }
-    expect(previewPages.find((entry) => entry.id === 'prompt-input')?.item?.import).toBe('open-design-ui/input');
+    expect(previewPages.find((entry) => entry.id === 'prompt-input')?.item).toMatchObject({
+      name: 'prompt-input',
+      import: 'open-design-ui/prompt-input',
+      export: 'PromptInput',
+    });
+    for (const example of componentDocs['prompt-input'].examples) {
+      expect(example.code).toContain("import { PromptInput } from 'open-design-ui/prompt-input'");
+    }
+    for (const { id } of catalogEntries.filter((entry) => entry.exampleOnly)) {
+      expect(registered.has(id)).toBe(false);
+      expect(previewPages.filter((entry) => entry.id === id)).toHaveLength(1);
+      expect(componentDocs[id].tag).toBe('组合示例');
+    }
     expect(componentDocs.input.examples).toHaveLength(5);
     expect(componentDocs['prompt-input'].examples).toHaveLength(3);
     expect(componentDocs['input-number'].examples).toHaveLength(6);

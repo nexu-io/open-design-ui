@@ -132,6 +132,15 @@ function ComponentDetail({ name }: { name: string }) {
       </div>
 
       {docs.summary ? <p className="section-desc">{docs.summary}</p> : null}
+      {!item && (
+        <p className="section-desc">
+          {name === 'input' ? (
+            <>组件库导出的 <code>Input</code> 是 <DocLink href="/components/prompt-input">PromptInput 提示词输入框</DocLink> 的兼容名称。</>
+          ) : (
+            <>组件库未单独导出 {page.title}。请复制示例源码，并按导入语句安装依赖。</>
+          )}
+        </p>
+      )}
 
       {docs.usage?.length ? (
         <section id="catalog-usage" className="catalog-usage" aria-labelledby="catalog-usage-heading">

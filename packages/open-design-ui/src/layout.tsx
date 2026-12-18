@@ -110,9 +110,9 @@ const KEYBOARD_RESIZE_LARGE_STEP = 32;
 
 const siderTriggerClasses = cn(
   "m-0 inline-flex size-ctl-lg items-center justify-center rounded-full border border-outline-border bg-bg-0 p-0 font-sans text-text-1 appearance-none cursor-pointer outline-hidden",
-  "transition-[background-color,color,transform] ease-out-quint duration-press",
+  "transition-[background-color,color,transform,scale] ease-out-quint duration-press",
   "hover:bg-hover hover:text-text-0 data-[preview-state=hover]:bg-hover data-[preview-state=hover]:text-text-0",
-  "active:text-text-0 data-[preview-state=active]:text-text-0",
+  "active:scale-[0.96] data-[preview-state=active]:scale-[0.96]",
   "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
   "data-[preview-state=focus]:outline-solid data-[preview-state=focus]:outline-2 data-[preview-state=focus]:outline-offset-2 data-[preview-state=focus]:outline-ring",
 );

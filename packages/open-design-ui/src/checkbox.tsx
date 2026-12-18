@@ -31,6 +31,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
         className={cn(
           "grid size-4 shrink-0 place-items-center rounded-(--r1) border border-outline-border text-transparent",
           "peer-checked:border-(--od-brand) peer-checked:bg-(--od-brand) peer-checked:text-(--od-on-brand)",
+          "peer-enabled:peer-active:scale-95 peer-data-[preview-state=active]:scale-95",
           "peer-focus-visible:outline-2 peer-focus-visible:outline-ring peer-data-[preview-state=focus]:outline-2 peer-data-[preview-state=focus]:outline-ring"
         )}
       >

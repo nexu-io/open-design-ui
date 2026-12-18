@@ -56,7 +56,8 @@ Tokens activate automatically on `:root` (compatible with `[data-od-ui]`, `[data
 
 | Import | Purpose |
 | --- | --- |
-| `open-design-ui/button` | Full-pill native `<button>` (`primary`, `secondary`, `outline`, `ghost`, `danger`, `plain`), sizes `xs`/`sm`/`md`/`lg` + `wide`, `icon`, and `loading` |
+| `open-design-ui/button` | Text buttons use 24/28/32/36px heights for `xs`/`sm`/`md`/`lg` with separate `wide` and icon-only sizing. Supports `primary`, `secondary`, `outline`, `ghost`, `danger`, `plain` and `loading`. |
+| `open-design-ui/prompt-input` | `PromptInput` and `PromptInputProps` for the page, dock and compact prompt editor. The old `open-design-ui/input` entry still exports `Input` and `InputProps`. The ordinary input, form, numeric input and mentions demos are copyable recipes in the catalogue. |
 | `open-design-ui/icon-button` | Circular icon-only button (`xs`/`sm`/`md`/`lg`: `28`/`32`/`36`/`40 px`); requires `aria-label` |
 | `open-design-ui/slider` | Base UI range slider with `onPreview`, `onCommit`, Escape / right-click drag abort, and keyboard navigation |
 | `open-design-ui/bend-slider` | Tactile 61-tick elastic SVG curve slider with spring lift, `DM Serif Text` readout, pointer capture, and keyboard navigation |

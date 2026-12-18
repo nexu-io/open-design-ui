@@ -48,7 +48,7 @@ export function ButtonIconsExample() {
               />
             }
           >
-            <span>新建选项</span>
+            新建选项
             <RiArrowDownSLine size={16} />
           </DropdownTrigger>
           <DropdownContent placement="bottom-start">

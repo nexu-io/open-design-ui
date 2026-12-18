@@ -98,6 +98,10 @@
           "type": "registry:ui"
         },
         {
+          "path": "src/dropdown.tsx",
+          "type": "registry:ui"
+        },
+        {
           "path": "src/color-picker.css",
           "type": "registry:lib"
         },
@@ -128,20 +132,20 @@
       "adoption": { "mode": "opt-in", "review": "支持单日、区间、快捷选择与键盘导航。" }
     },
     {
-      "name": "input",
+      "name": "prompt-input",
       "type": "registry:ui",
-      "title": "Input",
+      "title": "PromptInput",
       "description": "在首页或浮动面板中输入设计需求，收起时保留草稿。",
-      "source": "src/input.tsx",
-      "export": "Input",
-      "import": "open-design-ui/input",
-      "example": "<Input />",
+      "source": "src/prompt-input.tsx",
+      "export": "PromptInput",
+      "import": "open-design-ui/prompt-input",
+      "example": "<PromptInput />",
       "dependencies": [
         "cn"
       ],
       "files": [
         {
-          "path": "src/input.tsx",
+          "path": "src/prompt-input.tsx",
           "type": "registry:ui"
         },
         {

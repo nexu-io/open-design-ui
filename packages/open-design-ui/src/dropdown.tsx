@@ -142,11 +142,13 @@ const dropdownTriggerFocus = cn(
 const dropdownTriggerBase = cn(
   "font-sans inline-flex items-center justify-center gap-1 min-h-[38px] px-3.5 py-[7px] rounded-full text-step-14 font-medium whitespace-nowrap select-none cursor-pointer",
   "bg-bg-0 text-text-0 border border-outline-border",
-  "transition-[background-color,border-color,color,transform] ease-out-quint duration-press",
+  "transition-[background-color,border-color,color,transform,scale] ease-out-quint duration-press",
   "disabled:bg-disabled disabled:text-foreground-disabled disabled:cursor-not-allowed",
   "data-[popup-open]:border-transparent data-[popup-open]:bg-hover data-[popup-open]:text-text-0",
   "enabled:hover:bg-hover enabled:hover:text-text-0 data-[preview-state=hover]:bg-hover data-[preview-state=hover]:text-text-0",
-  "enabled:active:text-text-0 data-[preview-state=active]:text-text-0",
+  // Base UI moves focus to the popup on pointer down. Press immediately and ease back on blur.
+  "enabled:active:scale-[0.98] data-[preview-state=active]:scale-[0.98]",
+  "enabled:active:duration-0 data-[preview-state=active]:duration-0",
   "outline-hidden [&>svg]:size-4 [&>svg]:shrink-0",
   dropdownTriggerFocus,
 );

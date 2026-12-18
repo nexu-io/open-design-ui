@@ -121,7 +121,7 @@ export const generalAndFeedbackDocs: Record<
       {
         id: 'sizes',
         title: '按钮尺寸',
-        description: '示例将迷你、小、默认和大按钮的高度分别设为 24px、28px、32px 和 36px。',
+        description: '通过 size 选择迷你、小、默认和大按钮，高度分别为 24px、28px、32px 和 36px。',
         Demo: ButtonSizesExample,
         code: ButtonSizesExampleCode.trim(),
       },
@@ -146,7 +146,7 @@ export const generalAndFeedbackDocs: Record<
     ],
     props: [
       ['variant', '"primary" | "secondary" | "outline" | "ghost" | "plain" | "danger"', '"secondary"', '主按钮、次按钮、描边与文字按钮为核心类型；plain 保留无样式焦点环，danger 仅为历史兼容保留。'],
-      ['size', '"sm" | "md" | "lg" | "xs"', '"md"', '响应胶囊高度：sm（36/32px）、md（40/36px）、lg（44/40px），另保留 xs（28px）供紧凑工具栏使用；仅传 icon 无文案时自动切换为正圆尺寸。'],
+      ['size', '"xs" | "sm" | "md" | "lg"', '"md"', '带字按钮在所有屏宽下依次高 24、28、32、36px。纯图标按钮保留响应式圆形尺寸。'],
       ['wide', 'boolean', 'false', '启用 224px × 48px 宽版 CTA 按钮布局，前置图标自动放大至 18px。'],
       ['type', '"button" | "submit" | "reset"', '浏览器默认', '常规按钮请显式指定 type="button"，表单提交使用 type="submit"。'],
       ['icon', 'ReactNode', '—', '前置图标插槽；仅传 icon 不传 children 时自动渲染为纯图标圆形按钮（须同时提供 aria-label）。'],

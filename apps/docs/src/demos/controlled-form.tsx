@@ -18,7 +18,7 @@ import { RiAddLine, RiArrowDownSLine, RiCheckLine, RiCloseLine, RiStarFill } fro
 import { Slider } from 'open-design-ui/slider';
 
 const sizes = { mini: 24, small: 28, default: 32, large: 38 };
-const initial = {
+const initialValues = (assetBase: string) => ({
   'Form size': 'default' as keyof typeof sizes,
   Username: '',
   Age: '',
@@ -32,10 +32,10 @@ const initial = {
   Switch: false,
   Radio: '',
   Slide: 42,
-  Upload: ['/assets/blur-photo.jpg'] as (File | string)[],
+  Upload: [assetBase + '/assets/blur-photo.jpg'] as (File | string)[],
   'Employee manual': false,
-};
-type Values = typeof initial;
+});
+type Values = ReturnType<typeof initialValues>;
 type Key = keyof Values;
 const provinces = ['Beijing', 'Guangdong', 'Jiangsu', 'Sichuan', 'Zhejiang'];
 const departments = {
@@ -78,11 +78,11 @@ function Thumbnail({ source, remove }: { source: File | string; remove: () => vo
   );
 }
 
-export function ControlledForm() {
+export function ControlledForm({ assetBase = '' }: { assetBase?: string } = {}) {
   const id = useId();
   const choiceField = useRef<HTMLDivElement>(null);
   const ageInput = useRef<HTMLInputElement>(null);
-  const [values, setValues] = useState(initial);
+  const [values, setValues] = useState(() => initialValues(assetBase));
   const [touched, setTouched] = useState<Key[]>([]);
   const [result, setResult] = useState('');
   const [submitted, setSubmitted] = useState(false);
@@ -231,7 +231,7 @@ export function ControlledForm() {
       }}
       onReset={(e) => {
         e.preventDefault();
-        setValues(initial);
+        setValues(initialValues(assetBase));
         setTouched([]);
         setSubmitted(false);
         setResult('');

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Input } from 'open-design-ui/input';
+import { PromptInput } from 'open-design-ui/prompt-input';
 import { Button } from 'open-design-ui/button';
 import {
   RiAddLine,
@@ -16,7 +16,7 @@ export function PageInput() {
   const [status, setStatus] = useState('');
   return (
     <>
-      <Input
+      <PromptInput
         mode="page"
         className="[&_textarea:focus]:font-normal"
         placeholder="输入需求"

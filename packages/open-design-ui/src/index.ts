@@ -312,6 +312,7 @@ export { Cascader, type CascaderProps } from "./cascader.js";
 export { Checkbox, type CheckboxProps } from "./checkbox.js";
 export { DatePicker, type DatePickerProps, type DatePickerValue, type DateRangeValue } from "./date-picker.js";
 export { ColorPicker, type ColorPickerProps } from "./color-picker.js";
+export { PromptInput, type PromptInputProps } from "./prompt-input.js";
 export { Input, type InputProps } from "./input.js";
 export { CanvasDock, type CanvasDockProps } from "./canvas-dock.js";
 export { RailRecentMenu, type RailRecentMenuProps } from "./rail-recent-menu.js";

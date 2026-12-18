@@ -94,7 +94,7 @@ const menuFocus = cn(
 const menuControlBase = cn(
   "relative z-10 inline-flex shrink-0 items-center select-none whitespace-nowrap no-underline",
   "font-sans m-0 border-0 appearance-none cursor-pointer",
-  "transition-[background-color,border-color,color,transform] ease-out-quint duration-press",
+  "transition-[background-color,border-color,color,transform,scale] ease-out-quint duration-press",
   "data-[disabled]:opacity-40 data-[disabled]:cursor-not-allowed",
   menuFocus,
 );
@@ -184,7 +184,7 @@ function getItemClasses(
         "rounded-sm bg-transparent text-text-2 font-normal",
         "not-data-[disabled]:hover:bg-(--od-nav-hover) not-data-[disabled]:hover:text-text-0",
         "data-[preview-state=hover]:bg-(--od-nav-hover) data-[preview-state=hover]:text-text-0",
-        "not-data-[disabled]:active:text-text-0 data-[preview-state=active]:text-text-0",
+        "not-data-[disabled]:active:scale-[0.98] data-[preview-state=active]:scale-[0.98]",
         "data-[active]:bg-hover data-[active]:text-text-0 data-[active]:font-medium",
       );
     }
@@ -209,7 +209,7 @@ function getItemClasses(
         "rounded-full bg-transparent text-text-2 font-normal",
         "not-data-[disabled]:hover:bg-hover not-data-[disabled]:hover:text-text-0",
         "data-[preview-state=hover]:bg-hover data-[preview-state=hover]:text-text-0",
-        "not-data-[disabled]:active:text-text-0 data-[preview-state=active]:text-text-0",
+        "not-data-[disabled]:active:scale-[0.98] data-[preview-state=active]:scale-[0.98]",
         "data-[active]:bg-hover data-[active]:text-text-0 data-[active]:font-medium",
       );
     }
@@ -220,7 +220,7 @@ function getItemClasses(
       layoutClass,
       "rounded-full bg-transparent text-text-2 font-normal",
       "not-data-[disabled]:hover:text-text-0 data-[preview-state=hover]:text-text-0",
-      "not-data-[disabled]:active:text-text-0 data-[preview-state=active]:text-text-0",
+      "not-data-[disabled]:active:scale-[0.98] data-[preview-state=active]:scale-[0.98]",
       "data-[active]:text-text-0 data-[active]:font-medium",
       !hasLiveIndicator && "data-[active]:bg-bg-0 data-[active]:shadow-(--od-shadow-xs)",
     );
@@ -239,7 +239,7 @@ function getItemClasses(
           : "rounded-r-md border-l-2 border-transparent -ml-px data-[active]:border-text-0",
         "not-data-[disabled]:hover:bg-hover not-data-[disabled]:hover:text-text-0",
         "data-[preview-state=hover]:bg-hover data-[preview-state=hover]:text-text-0",
-        "not-data-[disabled]:active:text-text-0 data-[preview-state=active]:text-text-0",
+        "not-data-[disabled]:active:scale-[0.98] data-[preview-state=active]:scale-[0.98]",
         "data-[active]:bg-hover data-[active]:text-text-0 data-[active]:font-medium",
       );
     }
@@ -251,7 +251,7 @@ function getItemClasses(
       "rounded-t-md bg-transparent text-text-2 font-normal border-b-2 border-transparent -mb-px",
       !hasLiveIndicator && "data-[active]:border-text-0",
       "not-data-[disabled]:hover:text-text-0 data-[preview-state=hover]:text-text-0",
-      "not-data-[disabled]:active:text-text-0 data-[preview-state=active]:text-text-0",
+      "not-data-[disabled]:active:scale-[0.98] data-[preview-state=active]:scale-[0.98]",
       "data-[active]:text-text-0 data-[active]:font-medium",
     );
   }
@@ -264,7 +264,7 @@ function getItemClasses(
     "rounded-md bg-transparent text-text-2 font-normal",
     "not-data-[disabled]:hover:bg-hover not-data-[disabled]:hover:text-text-0",
     "data-[preview-state=hover]:bg-hover data-[preview-state=hover]:text-text-0",
-    "not-data-[disabled]:active:text-text-0 data-[preview-state=active]:text-text-0",
+    "not-data-[disabled]:active:scale-[0.98] data-[preview-state=active]:scale-[0.98]",
     "data-[active]:bg-hover data-[active]:text-text-0 data-[active]:font-medium",
   );
 }
@@ -302,7 +302,7 @@ function getSubTriggerClasses(
     variant === "minimal"
       ? "not-data-[disabled]:hover:bg-(--od-nav-hover) not-data-[disabled]:hover:text-text-0 data-[preview-state=hover]:bg-(--od-nav-hover) data-[preview-state=hover]:text-text-0"
       : "not-data-[disabled]:hover:bg-hover not-data-[disabled]:hover:text-text-0 data-[preview-state=hover]:bg-hover data-[preview-state=hover]:text-text-0",
-      "not-data-[disabled]:active:text-text-0 data-[preview-state=active]:text-text-0",
+    "not-data-[disabled]:active:scale-[0.98] data-[preview-state=active]:scale-[0.98]",
     "data-[open=true]:text-text-0 data-[open=true]:font-medium",
   );
 }

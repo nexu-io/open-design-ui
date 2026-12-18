@@ -11,7 +11,7 @@ export function ButtonTypes() {
           key={index}
           type="button"
           variant={selected === index ? 'primary' : 'secondary'}
-          className={selected === index ? undefined : 'px-(--Spacing-7)'}
+          className={selected === index ? 'px-4' : 'px-(--Spacing-7)'}
           aria-pressed={selected === index}
           onClick={() => setSelected(index)}
         >

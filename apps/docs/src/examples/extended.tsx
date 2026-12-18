@@ -212,8 +212,8 @@ export const extendedDocs: Record<string, ComponentDocs> = {
   input: {
     icon: 'font-size',
     label: '输入框',
-    tag: '原始样式',
-    summary: '查看输入框的状态、尺寸、前后缀和字数统计。',
+    tag: '组合示例',
+    summary: '使用原生输入框实现不同状态、尺寸、前后缀和字数统计。可直接复制示例源码。',
     Preview: BasicInput,
     code: BasicInputCode.trim(),
     migration: '使用原生输入框组合不同的输入样式。',
@@ -235,7 +235,7 @@ export const extendedDocs: Record<string, ComponentDocs> = {
   'prompt-input': {
     icon: 'font-size',
     label: '提示词输入框',
-    tag: '原始样式',
+    tag: '基础组件',
     summary: '支持首页完整、悬浮展开和缩小三种状态。点击缩小的输入框可展开，按 Esc 收起。',
     Preview: PageInput,
     code: PageInputCode.trim(),

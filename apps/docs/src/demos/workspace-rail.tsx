@@ -44,12 +44,12 @@ export function WorkspaceRail() {
         key={name}
         value={name}
         className={`group/row flex h-auto gap-2 rounded-[12px] px-2 py-2 text-step-13 leading-normal
-          text-(--rail-text) not-data-[disabled]:hover:text-(--rail-strong)
-          data-[active]:bg-(--rail-selected) data-[active]:text-(--rail-strong)
+          text-text-1 not-data-[disabled]:hover:text-text-0
+          data-[active]:bg-(--rail-selected) data-[active]:text-text-0
           [&_[data-slot=menu-item-icon]]:size-[18px] [&_[data-slot=menu-item-icon]>svg]:size-[18px]
           ${selected
-            ? 'not-data-[disabled]:hover:bg-(--rail-selected) not-data-[disabled]:active:text-(--rail-strong)'
-            : 'not-data-[disabled]:hover:bg-(--rail-text)/6'}
+            ? 'not-data-[disabled]:hover:bg-(--rail-selected) not-data-[disabled]:active:text-text-0'
+            : 'not-data-[disabled]:hover:bg-text-1/6'}
           ${name === 'New task' ? 'font-medium' : ''}`}
         icon={selected ? <Filled /> : (
           <>
@@ -65,8 +65,7 @@ export function WorkspaceRail() {
 
   return (
     <div className="h-[26rem] w-full max-w-[248px] overflow-auto px-2 bg-[light-dark(var(--od-panel),var(--od-shell))]
-      [--rail-text:light-dark(var(--od-text),#e6e8e4)] [--rail-strong:light-dark(#202020,#f7f8f5)]
-      [--rail-selected:light-dark(var(--N3),var(--N1))]">
+      [--rail-selected:light-dark(var(--od-hover),var(--od-nav-hover))]">
       <div className="mb-1 flex h-11 items-center gap-2">
         <Button
           type="button"
@@ -80,7 +79,7 @@ export function WorkspaceRail() {
             setQuery('');
           }}
         />
-        <strong className="flex-1 text-step-13 font-semibold text-(--rail-strong)">Super Agent</strong>
+        <strong className="flex-1 text-step-13 font-semibold text-text-0">Super Agent</strong>
         <Button
           type="button"
           size="xs"

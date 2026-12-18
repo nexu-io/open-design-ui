@@ -1,16 +1,17 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Autocomplete } from '@base-ui/react/autocomplete';
 import { Avatar } from 'open-design-ui/avatar';
 
+const useClientLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 const names = ['Bytedance', 'OpenDesign', 'DesignTeam', 'Alex', 'Mia'];
 
 const members = ['Alex', 'Mia', 'Leo', 'Nina'];
 
-function MemberAvatar({ name }: { name: string }) {
+function MemberAvatar({ name, src }: { name: string; src: string }) {
   return (
     <Avatar
       size="xs"
-      src={name === 'Alex' ? '/assets/avatar-default.png' : undefined}
+      src={name === 'Alex' ? src : undefined}
       fallback={name[0] || '?'}
       alt=""
       aria-hidden="true"
@@ -18,7 +19,8 @@ function MemberAvatar({ name }: { name: string }) {
   );
 }
 
-function MentionField({ withAvatar = false }: { withAvatar?: boolean }) {
+function MentionField({ avatarSrc }: { avatarSrc?: string }) {
+  const withAvatar = avatarSrc !== undefined;
   const input = useRef<HTMLInputElement>(null);
   const pendingCaret = useRef<number | null>(null);
   const [text, setText] = useState(withAvatar ? '@Alex' : '@Bytedance');
@@ -36,7 +38,7 @@ function MentionField({ withAvatar = false }: { withAvatar?: boolean }) {
       ? []
       : (withAvatar ? members : names).filter((name) => name.toLowerCase().includes(query.toLowerCase()));
 
-  useLayoutEffect(() => {
+  useClientLayoutEffect(() => {
     const position = pendingCaret.current;
     if (position === null) return;
     input.current?.setSelectionRange(position, position);
@@ -78,7 +80,7 @@ function MentionField({ withAvatar = false }: { withAvatar?: boolean }) {
       >
         {withAvatar && (
           <span className="pointer-events-none absolute left-[7px] top-1/2 -translate-y-1/2">
-            <MemberAvatar name={member ?? ''} />
+            <MemberAvatar name={member ?? ''} src={avatarSrc} />
           </span>
         )}
         <Autocomplete.Input
@@ -107,7 +109,7 @@ function MentionField({ withAvatar = false }: { withAvatar?: boolean }) {
                   value={name}
                   className="flex min-h-8 cursor-pointer items-center gap-1 rounded-(--r3) px-2 outline-none data-highlighted:bg-hover"
                 >
-                  {withAvatar && <MemberAvatar name={name} />}@{name}
+                  {withAvatar && <MemberAvatar name={name} src={avatarSrc} />}@{name}
                 </Autocomplete.Item>
               )}
             </Autocomplete.List>
@@ -118,11 +120,11 @@ function MentionField({ withAvatar = false }: { withAvatar?: boolean }) {
   );
 }
 
-export function BasicMentions() {
+export function BasicMentions({ assetBase = '' }: { assetBase?: string } = {}) {
   return (
     <div className="grid w-full grid-cols-1 items-center justify-items-center gap-4 sm:grid-cols-2">
       <MentionField />
-      <MentionField withAvatar />
+      <MentionField avatarSrc={assetBase + '/assets/avatar-default.png'} />
     </div>
   );
 }
