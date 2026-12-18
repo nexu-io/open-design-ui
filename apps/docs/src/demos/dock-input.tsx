@@ -31,6 +31,7 @@ export function DockInput() {
               type="button"
               variant="ghost"
               size="lg"
+              className="size-9 md:size-9"
               aria-label="添加"
               icon={<RiAddLine size={18} />}
               onClick={() => setStatus('添加')}
@@ -39,6 +40,7 @@ export function DockInput() {
               type="button"
               variant="ghost"
               size="lg"
+              className="size-9 md:size-9"
               aria-label="设计体系"
               icon={<RiPaletteLine size={18} />}
               onClick={() => setStatus('设计体系')}
