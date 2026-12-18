@@ -79,7 +79,7 @@ function InspectorLiveDemo({
           <Button type="button" variant="secondary">
             共享 Button
           </Button>
-          <button type="button" className="od-btn outline small">
+          <button type="button" className="od-btn od-btn-outline small">
             原生 button
           </button>
         </div>

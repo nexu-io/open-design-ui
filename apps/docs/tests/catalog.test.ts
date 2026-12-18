@@ -102,4 +102,36 @@ describe('component catalogue', () => {
     expect(overviewHtml).toContain('Coming Soon');
     expect(overviewHtml.toLowerCase()).not.toContain('ant.design');
   });
+
+  it('aligns top navigation active state, sidebar scope, and avoids Tailwind outline class collisions', () => {
+    const extractHeaderNav = (html: string) =>
+      html.match(/<nav class="library-sections"[\s\S]*?<\/nav>/)?.[0] ?? '';
+    const extractLeftRail = (html: string) =>
+      html.match(/<div class="catalog-rail"[\s\S]*?<\/nav><\/div>/)?.[0] ?? '';
+
+    const homeHtml = renderToStaticMarkup(createElement(App, { initialPath: '/' }));
+    const homeNav = extractHeaderNav(homeHtml);
+    expect(homeNav).not.toContain('aria-current="page"');
+    expect(homeHtml).not.toContain('od-btn outline');
+
+    const colorsHtml = renderToStaticMarkup(createElement(App, { initialPath: '/colors' }));
+    const colorsNav = extractHeaderNav(colorsHtml);
+    expect(colorsNav).toMatch(/aria-current="page"[^>]*href="\/colors"|href="\/colors"[^>]*aria-current="page"/);
+    const colorsRail = extractLeftRail(colorsHtml);
+    expect(colorsRail).toContain('颜色');
+    expect(colorsRail).toContain('导出变量');
+    expect(colorsRail).not.toContain('>概览<');
+    expect(colorsRail).not.toContain('>使用指南<');
+    expect(colorsHtml).not.toContain('od-btn outline');
+
+    const guideHtml = renderToStaticMarkup(createElement(App, { initialPath: '/guide' }));
+    const guideNav = extractHeaderNav(guideHtml);
+    expect(guideNav).toMatch(/aria-current="page"[^>]*href="\/guide"|href="\/guide"[^>]*aria-current="page"/);
+    const guideRail = extractLeftRail(guideHtml);
+    expect(guideRail).toContain('安装与样式');
+    expect(guideRail).toContain('本地开发');
+    expect(guideRail).not.toContain('导出变量');
+    expect(guideRail).not.toContain('>颜色<');
+    expect(guideHtml).not.toContain('od-btn outline');
+  });
 });

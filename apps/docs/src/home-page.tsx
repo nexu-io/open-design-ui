@@ -135,7 +135,7 @@ export function HomePage({
             浏览组件库
             <RiArrowRightLine size={15} />
           </DocLink>
-          <DocLink href="/colors" className="od-btn outline home-cta-btn">
+          <DocLink href="/colors" className="od-btn od-btn-outline home-cta-btn">
             设计变量
           </DocLink>
           <button type="button" className="od-btn ghost home-cta-btn" onClick={onOpenExport}>
