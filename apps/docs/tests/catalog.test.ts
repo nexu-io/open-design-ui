@@ -134,4 +134,18 @@ describe('component catalogue', () => {
     expect(guideRail).not.toContain('>颜色<');
     expect(guideHtml).not.toContain('od-btn outline');
   });
+
+  it('links to the GitHub repository in the site header and homepage hero', () => {
+    const repoUrl = 'https://github.com/nexu-io/open-design-ui';
+    for (const path of ['/', '/components', '/colors', '/guide']) {
+      const html = renderToStaticMarkup(createElement(App, { initialPath: path }));
+      const header = html.match(/<header class="library-header"[\s\S]*?<\/header>/)?.[0] ?? '';
+      expect(header, path).toContain(`href="${repoUrl}"`);
+      expect(header, path).toContain('aria-label="GitHub 仓库"');
+      expect(header, path).toContain('rel="noopener noreferrer"');
+    }
+
+    const homeHtml = renderToStaticMarkup(createElement(App, { initialPath: '/' }));
+    expect(homeHtml).toContain('class="home-repo-pill"');
+  });
 });

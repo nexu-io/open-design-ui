@@ -7,8 +7,10 @@ import {
   RiCodeSSlashLine,
   RiDownload2Line,
   RiEqualizerLine,
+  RiExternalLinkLine,
   RiFileCopyLine,
   RiFlashlightLine,
+  RiGithubFill,
   RiLayoutGridLine,
   RiMagicLine,
   RiMoonLine,
@@ -37,6 +39,7 @@ import {
 } from './token-data';
 
 const INSTALL_CMD = 'npm install open-design-ui';
+const GITHUB_REPO_URL = 'https://github.com/nexu-io/open-design-ui';
 
 const QUICK_START_SNIPPET = `import 'open-design-ui/styles.css';
 import { Button } from 'open-design-ui/button';
@@ -123,6 +126,16 @@ export function HomePage({
             <span>open-design-ui</span>
             <code>v{packageVersion}</code>
           </span>
+          <a
+            href={GITHUB_REPO_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="home-repo-pill"
+          >
+            <RiGithubFill size={14} />
+            <span>GitHub</span>
+            <RiExternalLinkLine size={12} className="home-repo-ext" />
+          </a>
         </div>
 
         <h1 className="home-title">
