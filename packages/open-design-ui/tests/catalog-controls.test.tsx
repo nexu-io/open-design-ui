@@ -95,6 +95,15 @@ it("synchronizes the color panel, hue plane and alpha", async () => {
   key(dialog.querySelector('[role="group"]')!, "ArrowDown");
   expect(change).toHaveBeenLastCalledWith("#FC000080");
 });
+it("expands the compact prompt from a pill to the standard panel radius", () => {
+  const host = mountHost(<PromptInput mode="compact" />);
+  const opener = host.querySelector("button")!;
+  expect(opener.classList).toContain("rounded-full");
+  act(() => opener.click());
+  const panel = host.querySelector('[data-slot="prompt-input"]')!;
+  expect(panel.classList).toContain("rounded-(--r6)");
+  expect(host.querySelector("textarea")!.parentElement!.classList).toContain("rounded-(--r5)");
+});
 it("keeps a draft across collapse and sends only once", () => {
   const send = vi.fn();
   const host = mountHost(<PromptInput mode="dock" defaultValue="设计" onSend={send} />);
@@ -156,7 +165,13 @@ it("opens a populated cascader with the first suggestion ready to select", () =>
   const host = mountHost(<Cascader label="级联选择" defaultOpen defaultValue="示例" />);
   const input = host.querySelector("input")!;
   expect(input.getAttribute("aria-expanded")).toBe("true");
-  expect(host.querySelector('[aria-selected="true"]')?.textContent).toBe("示例_0");
+  const list = host.querySelector('[role="listbox"]')!;
+  expect(list.classList).toContain("border-outline-border");
+  expect(list.classList).toContain("gap-px");
+  for (const option of list.querySelectorAll('[role="option"]')) {
+    expect(option.classList).toContain("py-2");
+  }
+  expect(list.querySelector('[aria-selected="true"]')?.textContent).toBe("示例_0");
   key(input, "Enter");
   expect(input.value).toBe("示例_0");
   expect(input.getAttribute("aria-expanded")).toBe("false");

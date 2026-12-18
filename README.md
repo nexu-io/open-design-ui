@@ -139,7 +139,7 @@ Prefer **subpath imports** (`open-design-ui/<component>`) for optimal tree-shaki
 | **Feedback** | [Alert](https://ui.open-design.ai/components/alert) |
 | **OpenDesign** | [DarkMode](https://ui.open-design.ai/components/dark-mode) · [CanvasDock](https://ui.open-design.ai/components/canvas-dock) · [RailRecentMenu](https://ui.open-design.ai/components/rail-recent-menu) · [ThinkingStatus](https://ui.open-design.ai/components/thinking-status) · [TabsSliding](https://ui.open-design.ai/components/tabs-sliding) · [TaskProgress](https://ui.open-design.ai/components/task-progress) · [BendSlider](https://ui.open-design.ai/components/bend-slider) |
 
-Text buttons use 24, 28, 32 and 36px heights for `xs`, `sm`, `md` and `lg`. Set `Form` to `mini`, `small`, `default` or `large` for 24, 28, 32 or 38px fields. `Input`, `InputNumber` and `Mentions` inherit that size unless explicitly overridden.
+Text buttons use 24, 28, 32 and 38px heights for `xs`, `sm`, `md` and `lg`. Set `Form` to `mini`, `small`, `default` or `large` for 24, 28, 32 or 38px fields. `Input`, `InputNumber` and `Mentions` inherit that size unless explicitly overridden.
 
 Import `Input` from `open-design-ui/input` for single-line text. If you used `Input` for prompts in a development build, switch to `PromptInput` and `PromptInputProps` from `open-design-ui/prompt-input`.
 

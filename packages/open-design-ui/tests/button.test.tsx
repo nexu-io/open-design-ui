@@ -251,7 +251,7 @@ describe("Button and IconButton v33 alignment and behaviour", () => {
     expect(danger.classList.contains("bg-danger")).toBe(true);
   });
 
-  it("uses 24/28/32/36px text sizes while retaining wide CTA and circular IconButton sizes", () => {
+  it("uses 24/28/32/38px text button heights while retaining wide CTA and circular IconButton sizes", () => {
     expect(iconSizes).toBe(iconSizeStyles);
 
     const host = mountHost(
@@ -276,7 +276,7 @@ describe("Button and IconButton v33 alignment and behaviour", () => {
       [xs, "h-ctl-sm", "px-2"],
       [sm, "h-ctl", "px-2"],
       [md, "h-ctl-lg", "px-3"],
-      [lg, "h-9", "px-4"],
+      [lg, "h-[38px]", "px-4"],
     ] as const) {
       expect(button.classList).toContain(height);
       expect(button.classList).toContain(padding);

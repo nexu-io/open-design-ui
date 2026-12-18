@@ -105,6 +105,7 @@
   --od-ease-standard: cubic-bezier(0.33, 0, 0.67, 1);
   --od-glass-backdrop: blur(28px) saturate(1.8);
   --od-scrim-backdrop: blur(50px);
+  --od-input-warning-border: #FF8D02;
   --od-text-step-7: 7px;
   --od-text-step-8: 8px;
   --od-text-step-9: 9px;
@@ -222,6 +223,7 @@
   --motion-ease-standard: var(--od-ease-standard);
   --motion-glass-backdrop: var(--od-glass-backdrop);
   --motion-scrim-backdrop: var(--od-scrim-backdrop);
+  --motion-input-warning-border: var(--od-input-warning-border);
   --motion-text-step-7: var(--od-text-step-7);
   --motion-text-step-8: var(--od-text-step-8);
   --motion-text-step-9: var(--od-text-step-9);

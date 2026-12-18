@@ -171,7 +171,7 @@ export function Cascader({
           role="listbox"
           aria-label="输入建议"
           id={id}
-          className="absolute inset-x-0 top-full z-30 mt-1 flex flex-col gap-px rounded-(--r4) border border-transparent bg-(--od-raised) p-1 shadow-none"
+          className="absolute inset-x-0 top-full z-30 mt-1 flex flex-col gap-px rounded-(--r4) border border-outline-border bg-(--od-raised) p-1 shadow-none"
         >
           {options.map((option, i) => (
             <div
@@ -179,7 +179,7 @@ export function Cascader({
               key={i}
               id={id + i}
               aria-selected={i === active}
-              className="cursor-pointer truncate rounded-(--r3) px-2 py-1 hover:bg-hover data-[preview-state=hover]:bg-hover aria-selected:bg-hover"
+              className="cursor-pointer truncate rounded-(--r3) px-2 py-2 hover:bg-hover data-[preview-state=hover]:bg-hover aria-selected:bg-hover"
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => choose(option)}
             >

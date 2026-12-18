@@ -361,7 +361,7 @@ export const dataAndNavigationDocs: Record<
       {
         id: 'menu-workspace-rail',
         title: '工作区导航',
-        description: '点击放大镜筛选工作室，点击左上角箭头返回 Game Studio。',
+        description: '点击放大镜筛选工作室，点击左上角箭头返回 Game Studio。长任务名默认显示省略号，悬停或用键盘聚焦时，文字会向左滑动，直到露出末尾。',
         Demo: WorkspaceRail,
         code: WorkspaceRailCode.trim(),
       },

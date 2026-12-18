@@ -64,7 +64,48 @@ it("shares the four field heights and resolves preview focus and theme colors at
     expect(field.classList).toContain("focus-within:ring-1");
     expect(field.classList).toContain("data-[preview-state=focus]:ring-1");
     expect(field.dataset.previewState).toBe("focus");
+    const editor = field.querySelector("input")!;
+    expect(editor.classList).toContain("h-[inherit]");
+    expect(editor.dataset.previewState).toBe("focus");
   });
+});
+
+it("ellipsizes long values outside editing without shortening the submitted text", async () => {
+  const value = "一段超出输入框宽度的文字".repeat(10);
+  const onBlur = vi.fn();
+  const host = mountHost(
+    <form>
+      <Input name="title" showCount suffix="标题" onBlur={onBlur} />
+    </form>,
+  );
+  const field = host.querySelector("input")!;
+  act(() => field.focus());
+  typeText(field, value);
+  field.setSelectionRange(value.length, value.length);
+  act(() => field.blur());
+  field.scrollLeft = 120; // Firefox can scroll to the caret after the blur event.
+  await new Promise(requestAnimationFrame);
+  expect(onBlur).toHaveBeenCalledTimes(1);
+  expect(field.scrollLeft).toBe(0);
+  expect(field.selectionStart).toBe(value.length);
+  expect(field.classList).toContain("text-ellipsis");
+  expect(field.classList).toContain("focus:text-clip");
+  expect(field.classList).toContain("data-[preview-state=focus]:text-clip");
+  expect(field.value).toBe(value);
+  expect(new FormData(field.form!).get("title")).toBe(value);
+  expect(host.querySelector('[data-slot="input-count"]')?.textContent).toBe(String(value.length));
+});
+
+it("preserves the editing position when refocused before the next frame", async () => {
+  const field = mountHost(<Input defaultValue={"a".repeat(100)} />).querySelector("input")!;
+  act(() => {
+    field.focus();
+    field.blur();
+    field.focus();
+  });
+  field.scrollLeft = 120;
+  await new Promise(requestAnimationFrame);
+  expect(field.scrollLeft).toBe(120);
 });
 
 it("distinguishes warning, invalid and disabled states", () => {
@@ -77,7 +118,8 @@ it("distinguishes warning, invalid and disabled states", () => {
     </>,
   );
   const [warning, error, invalid, disabled] = host.querySelectorAll<HTMLElement>('[data-slot="input"]');
-  expect(warning.classList).toContain("border-(color:--od-warning)");
+  expect(warning.classList).toContain("border-(color:--od-input-warning-border)");
+  expect(warning.classList).toContain("ring-(color:--od-input-warning-border)");
   expect(warning.querySelector("input")?.getAttribute("aria-invalid")).not.toBe("true");
   for (const field of [error, invalid]) {
     expect(field.dataset.status).toBe("error");
@@ -122,10 +164,12 @@ it("marks soft overflow and removes the error when the value falls within the li
   typeText(field, "more");
   expect(count.textContent).toBe("4/3");
   expect(field.getAttribute("aria-invalid")).toBe("true");
+  expect(field.parentElement?.classList).toContain("border-(color:--od-error)");
   typeText(field, "ok");
   expect(count.textContent).toBe("2/3");
   expect(field.getAttribute("aria-invalid")).not.toBe("true");
   expect(field.parentElement?.dataset.status).toBe("warning");
+  expect(field.parentElement?.classList).toContain("border-(color:--od-input-warning-border)");
 });
 
 it("keeps a controlled input and counter in sync with the owner's value", () => {

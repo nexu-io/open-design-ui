@@ -117,9 +117,8 @@ export function PromptInput({
         "w-full min-w-0 font-sans",
         expanded
           ? [
-              "@container border-4 border-outline-border bg-outline-border",
+              "@container rounded-(--r6) border-4 border-outline-border bg-outline-border",
               "ring-outline-border focus-within:ring-1 data-[preview-state=focus]:ring-1",
-              mode === "compact" ? "rounded-(--r5)" : "rounded-(--r6)",
               mode === "page" ? "max-w-[820px]" : "max-w-[600px]",
             ]
           : "max-w-[480px]",
