@@ -111,6 +111,62 @@ describe("Button and IconButton classes", () => {
     expect(classes).not.toContain("text-step-14");
   });
 
+  it("uses regular labels with medium emphasis on hover, press and selection", () => {
+    const host = mountHost(
+      <>
+        {STYLED_VARIANTS.map((variant) => (
+          <Button key={variant} variant={variant}>Export</Button>
+        ))}
+        <Button wide icon={<svg />} aria-pressed>Continue</Button>
+      </>,
+    );
+    for (const button of host.querySelectorAll("button")) {
+      expect([...button.classList]).toEqual(expect.arrayContaining([
+        "font-normal", "enabled:hover:font-medium", "enabled:active:font-medium",
+        "aria-pressed:font-medium", "aria-selected:font-medium",
+      ]));
+      expect(button.classList.contains("font-medium")).toBe(false);
+    }
+  });
+
+  it("leaves icon-only, unstyled and caller-defined typography intact", () => {
+    const host = mountHost(
+      <>
+        <Button icon={<svg />} aria-label="Add" />
+        <Button variant="plain">Plain</Button>
+        <Button className="font-semibold">Custom</Button>
+      </>,
+    );
+    const [icon, plain, custom] = host.querySelectorAll("button");
+    for (const button of [icon, plain]) {
+      expect(button.classList.contains("enabled:hover:font-medium")).toBe(false);
+    }
+    expect(custom.classList.contains("font-semibold")).toBe(true);
+    expect(custom.classList.contains("font-normal")).toBe(false);
+  });
+
+  it("sizes text for both weights without repeating the label or custom content", () => {
+    const host = mountHost(
+      <>
+        <Button icon={<svg />}>导出 Export {12}</Button>
+        <Button aria-pressed><svg />选择 {12} 项<kbd>⌘K</kbd></Button>
+        <Button variant="plain">Plain</Button>
+      </>,
+    );
+    const [text, mixed, plain] = host.querySelectorAll("button");
+    const label = text.querySelector<HTMLElement>("[data-label]")!;
+    expect(label.dataset.label).toBe("导出 Export 12");
+    expect(text.textContent).toBe(label.dataset.label);
+    expect(label.classList).toContain("before:font-normal");
+    expect(label.classList).toContain("after:font-medium");
+    expect(label.classList).toContain("before:invisible");
+    expect(label.classList).toContain("after:invisible");
+    expect(mixed.querySelectorAll("[data-label]")).toHaveLength(1);
+    expect(mixed.querySelector("[data-label]")?.textContent).toBe("选择 12 项");
+    expect(mixed.querySelectorAll(":scope > svg, :scope > kbd")).toHaveLength(2);
+    expect(plain.querySelector("[data-label]")).toBeNull();
+  });
+
   it("keeps every interactive state paired with data-preview-state", () => {
     const realPrefix = {
       hover: ["enabled:hover:", "hover:"],
@@ -176,7 +232,8 @@ describe("Button and IconButton v33 alignment and behaviour", () => {
       expect(el.classList.contains("disabled:border-transparent")).toBe(true);
       expect(el.classList.contains("disabled:opacity-40")).toBe(false);
       expect(el.classList.contains("focus-visible:outline-ring")).toBe(true);
-      expect(el.classList.contains("enabled:active:translate-y-px")).toBe(true);
+      expect(el.classList).toContain("enabled:active:translate-y-px");
+      expect(el.classList).toContain("data-[preview-state=active]:translate-y-px");
     }
 
     expect(primary.classList.contains("hf-od-primary")).toBe(true);
@@ -194,7 +251,7 @@ describe("Button and IconButton v33 alignment and behaviour", () => {
     expect(danger.classList.contains("bg-danger")).toBe(true);
   });
 
-  it("supports xs/sm/md/lg responsive sizes, wide CTA mode, and circular IconButton sizes", () => {
+  it("uses 24/28/32/36px text sizes while retaining wide CTA and circular IconButton sizes", () => {
     expect(iconSizes).toBe(iconSizeStyles);
 
     const host = mountHost(
@@ -215,13 +272,16 @@ describe("Button and IconButton v33 alignment and behaviour", () => {
     const [xs, sm, md, lg, wide, iconXs, iconSm, iconMd, iconLg] =
       host.querySelectorAll("button");
 
-    expect(xs.classList.contains("h-ctl")).toBe(true);
-    expect(sm.classList.contains("h-9")).toBe(true);
-    expect(sm.classList.contains("md:h-8")).toBe(true);
-    expect(md.classList.contains("h-10")).toBe(true);
-    expect(md.classList.contains("md:h-9")).toBe(true);
-    expect(lg.classList.contains("h-11")).toBe(true);
-    expect(lg.classList.contains("md:h-10")).toBe(true);
+    for (const [button, height, padding] of [
+      [xs, "h-ctl-sm", "px-2"],
+      [sm, "h-ctl", "px-2"],
+      [md, "h-ctl-lg", "px-3"],
+      [lg, "h-9", "px-4"],
+    ] as const) {
+      expect(button.classList).toContain(height);
+      expect(button.classList).toContain(padding);
+      expect(button.className).not.toMatch(/\bmd:h-/);
+    }
 
     expect(wide.getAttribute("data-wide")).toBe("true");
     expect(wide.classList.contains("w-56")).toBe(true);
@@ -398,7 +458,7 @@ describe("Button and IconButton v33 alignment and behaviour", () => {
     expect(loadingOnly.classList.contains("p-0")).toBe(true);
 
     expect(withText.getAttribute("data-icon-only")).toBeNull();
-    expect(withText.classList.contains("px-4")).toBe(true);
+    expect(withText.classList.contains("px-3")).toBe(true);
   });
 
   it("keeps label and shortcut as direct flex children", () => {

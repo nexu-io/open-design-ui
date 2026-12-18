@@ -94,7 +94,7 @@ const menuFocus = cn(
 const menuControlBase = cn(
   "relative z-10 inline-flex shrink-0 items-center select-none whitespace-nowrap no-underline",
   "font-sans m-0 border-0 appearance-none cursor-pointer",
-  "transition-[background-color,border-color,color,transform] ease-out-quint duration-press",
+  "transition-[background-color,border-color,color,transform,scale] ease-out-quint duration-press",
   "data-[disabled]:opacity-40 data-[disabled]:cursor-not-allowed",
   menuFocus,
 );
@@ -141,21 +141,21 @@ function getListClasses(
     return cn(
       "relative m-0 p-0 list-none flex flex-col min-w-0 font-sans",
       collapsed ? "items-center gap-1" : "items-stretch gap-0.5",
-      variant === "line" && !collapsed && "border-l border-border",
+      variant === "line" && !collapsed && "border-l border-outline-border",
     );
   }
 
   if (variant === "minimal") {
     return cn(
       "relative m-0 p-0 list-none flex flex-row items-stretch min-w-0 font-sans gap-6 sm:gap-8",
-      hasSubmenu ? "flex-wrap" : "overflow-x-auto",
+      hasSubmenu ? "flex-wrap" : "overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
     );
   }
 
   return cn(
     "relative m-0 p-0 list-none inline-flex flex-row items-center min-w-0 font-sans",
-    variant === "pill" && "gap-1 rounded-full bg-hover p-1",
-    variant === "line" && "gap-1 border-b border-border",
+    variant === "pill" && "gap-1 rounded-full bg-hover p-0.5",
+    variant === "line" && "gap-1 border-b border-outline-border",
     variant === "subtle" && "gap-1",
   );
 }
@@ -1145,7 +1145,7 @@ export const MenuSub = forwardRef<HTMLLIElement, MenuSubProps>(
               className={cn(
                 "m-0 list-none flex flex-col gap-0.5",
                 parentContext.mode === "horizontal"
-                  ? "absolute left-0 top-full z-30 mt-1 min-w-40 rounded-lg border border-border bg-raised p-1 shadow-none"
+                  ? "absolute left-0 top-full z-30 mt-1 min-w-40 rounded-lg border border-outline-border bg-raised p-1 shadow-none"
                   : "p-0 mt-0.5",
                 !showList && "hidden",
               )}
@@ -1173,7 +1173,7 @@ export const MenuDivider = forwardRef<HTMLLIElement, MenuDividerProps>(
         aria-orientation={mode === "horizontal" ? "vertical" : "horizontal"}
         data-slot="menu-divider"
         className={cn(
-          "shrink-0 bg-border",
+          "shrink-0 bg-outline-border",
           mode === "horizontal" ? "mx-1 h-4 w-px self-center" : "my-1.5 h-px w-full",
           className,
         )}

@@ -42,7 +42,7 @@ export function CanvasDock({
       data-slot="canvas-dock"
       data-odui-component="canvas-dock"
       className={cn(
-        "relative flex max-w-full items-center overflow-x-auto rounded-full bg-(--od-tooltip-bg) p-1 text-(--od-tooltip-fg) shadow-lg",
+        "relative flex max-w-full items-center overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden rounded-full bg-(--od-tooltip-bg) p-1 text-(--od-tooltip-fg) shadow-lg",
         className
       )}
       onKeyDown={(e) => {

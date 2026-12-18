@@ -159,6 +159,7 @@ export const Alert = forwardRef<HTMLDivElement, AlertProps>(
         data-preview-state={previewState}
         className={cn(
           "font-sans flex items-start min-w-0 w-fit max-w-full p-(--Spacing-4) leading-normal",
+          closable && "pe-(--Spacing-2)",
           hasTitle ? "rounded-xl" : "rounded-full",
           alertVariants[variant],
           className,

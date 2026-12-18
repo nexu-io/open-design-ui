@@ -46,7 +46,7 @@ export function BlurBackdropExample({ assetBase = '' }: { assetBase?: string } =
       </div>
 
       <div
-        className="relative isolate grid min-h-[260px] place-items-center overflow-hidden rounded-2xl border border-border p-8"
+        className="relative isolate grid min-h-[260px] place-items-center overflow-hidden rounded-2xl border border-outline-border p-8"
         style={{ clipPath: 'inset(0 round var(--r4))' }}
       >
         <img

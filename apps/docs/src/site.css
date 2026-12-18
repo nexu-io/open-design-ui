@@ -141,6 +141,13 @@
   --library-header-height: 64px;
   min-height: 100dvh;
 }
+.library-header,
+#catalog-panel {
+  --border: var(--od-outline-border);
+  --border-subtle: var(--od-outline-border);
+  --border-hover: var(--od-outline-border);
+}
+
 .library-header {
   position: sticky;
   inset-block-start: 0;
@@ -982,7 +989,7 @@ html[data-theme="dark"] .library-mark {
 [data-theme="dark"] .catalog-tabs .catalog-nav-link[aria-current="page"] {
   background: var(--N0);
   color: var(--N11);
-  border-color: var(--border);
+  border-color: var(--od-outline-border);
 }
 .catalog-tabs .catalog-nav-link[aria-current="page"] .catalog-tab-label { color: inherit; opacity: 1; }
 .catalog-group-toggle {
@@ -1195,7 +1202,7 @@ html[data-theme="dark"] .library-mark {
 [data-component="button"] { --preview-gutter: 0px; }
 :is([data-component="menu"], [data-component="breadcrumb"], [data-component="dropdown"],
     [data-component="pagination"], [data-component="date-picker"]) { --preview-gutter: var(--Spacing-6); }
-:is([data-component="input"], [data-component="cascader"], [data-component="color-picker"],
+:is([data-component="input"], [data-component="prompt-input"], [data-component="cascader"], [data-component="color-picker"],
     [data-component="checkbox"]) .sample-stage {
   --preview-gutter: var(--od-space-24);
   justify-content: flex-start;
@@ -2095,9 +2102,9 @@ html[data-theme="dark"] .library-mark {
 [data-example="pagination-page-size"] .sample-stage { padding-bottom: 184px; }
 .sample-stage:has([data-odui-component="cascader"] [role="listbox"]) { padding-bottom: 162px; }
 /* Picker panels are portalled outside the card. Keep their controls and the copy button reachable. */
-.sample-stage:has(.odui-cp-trigger[data-popup-open]) { padding-bottom: min(570px, 100dvh); }
+.sample-stage:has(.odui-cp-trigger[data-popup-open]) { padding-bottom: min(460px, 60dvh); }
 .sample-stage .odui-date:has([data-popup-open]) output {
-  margin-top: min(calc(150px + var(--preview-weeks, 6) * 40px), 100dvh);
+  margin-top: min(calc(142px + var(--preview-weeks, 6) * (var(--date-day-size) + var(--date-day-gap))), 100dvh);
 }
 .sample-stage .odui-date[data-weeks="4"] { --preview-weeks: 4; }
 .sample-stage .odui-date[data-weeks="5"] { --preview-weeks: 5; }

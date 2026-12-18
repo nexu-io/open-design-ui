@@ -45,6 +45,28 @@ export function Controls() {
 }
 ```
 
+## Field sizes and validation
+
+`Input`, `InputNumber` and `Mentions` inherit the `Form` size. Set `size` to `mini`, `small`, `default` or `large` for heights of 24, 28, 32 or 38px. A field can override its inherited size.
+
+```tsx
+import 'open-design-ui/styles.css';
+import { Button } from 'open-design-ui/button';
+import { Form, FormItem } from 'open-design-ui/form';
+import { Input } from 'open-design-ui/input';
+
+export function Profile({ save }: { save: (name: string) => void }) {
+  return (
+    <Form<{ name: string }> size="small" onFormSubmit={({ name }) => save(name)}>
+      <FormItem name="name" label="Display name" required>
+        <Input showCount maxLength={30} />
+      </FormItem>
+      <Button type="submit">Save</Button>
+    </Form>
+  );
+}
+```
+
 ## Theming
 
 Tokens activate automatically on `:root` (compatible with `[data-od-ui]`, `[data-odui]`, and `[data-motion-ui]`):
@@ -59,11 +81,16 @@ Browse interactive examples and prop tables at [https://ui.open-design.ai/compon
 
 | Import | Purpose |
 | --- | --- |
-| `open-design-ui/button` | Full-pill native `<button>` (`primary`, `secondary`, `outline`, `ghost`, `danger`, `plain`), sizes `xs`/`sm`/`md`/`lg` + `wide`, `icon`, and `loading` |
-| `open-design-ui/icon-button` | Deprecated compatibility wrapper for circular icon-only buttons; prefer `<Button icon={...} aria-label="..." />` |
+| `open-design-ui/button` | Text buttons use 24/28/32/36px heights for `xs`/`sm`/`md`/`lg` with separate `wide` and icon-only sizing. Supports `primary`, `secondary`, `outline`, `ghost`, `danger`, `plain` and `loading`. |
+| `open-design-ui/input` | `Input` for single-line text, status, affixes, grouped controls, character counts and native input refs. |
+| `open-design-ui/prompt-input` | `PromptInput` for page, dock and compact prompt editing. If a development build used `Input` for prompts, migrate it and its type to `PromptInput` and `PromptInputProps` here. |
+| `open-design-ui/input-number` | `InputNumber` for numeric stepping, precision, optional thousands separators and units. |
+| `open-design-ui/form` | `Form` and `FormItem` for labels, validation, responsive layouts, field sizes and typed submission. |
+| `open-design-ui/mentions` | `Mentions` for inline @ suggestions and single-member selection with custom avatars. |
+| `open-design-ui/icon-button` | Deprecated compatibility wrapper for circular icon-only buttons. Prefer `<Button icon={...} aria-label="..." />`. |
 | `open-design-ui/slider` | Base UI range slider with `onPreview`, `onCommit`, Escape / right-click drag abort, and keyboard navigation |
 | `open-design-ui/bend-slider` | Tactile 61-tick elastic SVG curve slider with spring lift, `DM Serif Text` readout, pointer capture, and keyboard navigation |
-| `open-design-ui/<component>` | 29 additional components across General (`blur`, `typography`), Layout (`divider`, `flex`, `grid`, `layout`, `masonry`, `space`, `splitter`), Navigation (`breadcrumb`, `dropdown`, `menu`, `pagination`, `tabs`), Data Entry (`cascader`, `checkbox`, `color-picker`, `date-picker`, `input`), Data Display (`avatar`, `badge`, `popover`), Feedback (`alert`), and OpenDesign (`dark-mode`, `canvas-dock`, `rail-recent-menu`, `thinking-status`, `tabs-sliding`, `task-progress`) |
+| `open-design-ui/<component>` | 28 additional components across General (`blur`, `typography`), Layout (`divider`, `flex`, `grid`, `layout`, `masonry`, `space`, `splitter`), Navigation (`breadcrumb`, `dropdown`, `menu`, `pagination`, `tabs`), Data Entry (`cascader`, `checkbox`, `color-picker`, `date-picker`), Data Display (`avatar`, `badge`, `popover`), Feedback (`alert`), and OpenDesign (`dark-mode`, `canvas-dock`, `rail-recent-menu`, `thinking-status`, `tabs-sliding`, `task-progress`) |
 | `open-design-ui/cn` | `tailwind-merge` helper aware of `text-step-*` and `ctl`/`ctl-sm`/`ctl-lg` scales |
 | `open-design-ui/inspector` | Optional lazy-loadable runtime UI inspector (`?debug=ui`) outlining mounted `open-design-ui` controls (solid) and unmigrated native controls (dashed) |
 | `open-design-ui/icons` | 3,229 tree-shakable React icons (`Ri*` from Remix Icon 4.9.1 + custom `Od*`), default `16px`, `currentColor`, auto ARIA |
@@ -74,7 +101,7 @@ Browse interactive examples and prop tables at [https://ui.open-design.ai/compon
 | `open-design-ui/tokens.json` | Machine-readable token catalog (design primitives, light/dark `--od-*` roles, `@theme` scales) |
 | `open-design-ui/theme.css` | Tailwind CSS v4 `@theme` layer, layered picker styles, and reduced-motion-safe `@utility duration-*` |
 | `open-design-ui/fonts.css` | Optional bundled `Albert Sans`, `JetBrains Mono` (500), and `DM Serif Text` (400) (SIL OFL) |
-| `open-design-ui/registry.json` | Machine-readable manifest of all 33 registered components |
+| `open-design-ui/registry.json` | Machine-readable manifest of all 37 registered components |
 
 ## Runtime UI Inspector
 

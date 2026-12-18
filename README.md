@@ -15,7 +15,7 @@
 <p align="center">
   <a href="https://ui.open-design.ai"><img src="https://img.shields.io/badge/Docs-ui.open--design.ai-007106?style=flat-square&logo=cloudflarepages&logoColor=white" alt="Live Documentation: ui.open-design.ai"></a>
   <a href="https://www.npmjs.com/package/open-design-ui"><img src="https://img.shields.io/npm/v/open-design-ui?style=flat-square&color=121212&logo=npm&logoColor=white" alt="npm version"></a>
-  <a href="packages/open-design-ui/registry.json"><img src="https://img.shields.io/badge/Components-33-242424?style=flat-square" alt="33 Components"></a>
+  <a href="packages/open-design-ui/registry.json"><img src="https://img.shields.io/badge/Components-37-242424?style=flat-square" alt="37 Components"></a>
   <a href="https://ui.open-design.ai/icons"><img src="https://img.shields.io/badge/Icons-3%2C229-242424?style=flat-square" alt="3,229 Icons"></a>
   <a href="packages/open-design-ui/package.json"><img src="https://img.shields.io/badge/React-18%20%7C%2019-242424?style=flat-square&logo=react&logoColor=61dafb" alt="React 18 and 19"></a>
   <a href="packages/open-design-ui/tokens/tokens.json"><img src="https://img.shields.io/badge/Tokens-Tailwind%20v4-242424?style=flat-square&logo=tailwindcss&logoColor=38bdf8" alt="Tailwind CSS v4 tokens"></a>
@@ -46,7 +46,7 @@ Visit **[ui.open-design.ai](https://ui.open-design.ai)** to browse every compone
 
 | Section | Live URL | Highlights |
 | --- | --- | --- |
-| **Component Catalogue** | [ui.open-design.ai/components](https://ui.open-design.ai/components) | 33 React components & 99 interactive TSX examples with single-source code preview |
+| **Component Catalogue** | [ui.open-design.ai/components](https://ui.open-design.ai/components) | 37 React components and 112 interactive TSX examples with source previews |
 | **Design Foundations** | [ui.open-design.ai/colors](https://ui.open-design.ai/colors) | [Colors](https://ui.open-design.ai/colors) · [Radius](https://ui.open-design.ai/radius) · [Text](https://ui.open-design.ai/text) · [Spacing](https://ui.open-design.ai/spacing) with one-click CSS / JSON export |
 | **Icon Library** | [ui.open-design.ai/icons](https://ui.open-design.ai/icons) | 3,229 searchable React SVG icons (`Ri*` from Remix Icon 4.9.1 + custom `Od*` slot) |
 | **Usage Guide** | [ui.open-design.ai/guide](https://ui.open-design.ai/guide) | Installation, theming, icon usage, and interactive `?debug=ui` Runtime UI Inspector |
@@ -134,10 +134,14 @@ Prefer **subpath imports** (`open-design-ui/<component>`) for optimal tree-shaki
 | **General** | [Button](https://ui.open-design.ai/components/button) · [Icon](https://ui.open-design.ai/components/icons) (`3,229` icons) · [Typography](https://ui.open-design.ai/components/typography) · [Blur](https://ui.open-design.ai/components/blur) |
 | **Layout** | [Divider](https://ui.open-design.ai/components/divider) · [Flex](https://ui.open-design.ai/components/flex) · [Grid](https://ui.open-design.ai/components/grid) · [Layout](https://ui.open-design.ai/components/layout) · [Masonry](https://ui.open-design.ai/components/masonry) · [Space](https://ui.open-design.ai/components/space) · [Splitter](https://ui.open-design.ai/components/splitter) |
 | **Navigation** | [Breadcrumb](https://ui.open-design.ai/components/breadcrumb) · [Dropdown](https://ui.open-design.ai/components/dropdown) · [Menu](https://ui.open-design.ai/components/menu) · [Pagination](https://ui.open-design.ai/components/pagination) · [Tabs](https://ui.open-design.ai/components/tabs) |
-| **Data Entry** | [Cascader](https://ui.open-design.ai/components/cascader) · [Checkbox](https://ui.open-design.ai/components/checkbox) · [ColorPicker](https://ui.open-design.ai/components/color-picker) · [DatePicker](https://ui.open-design.ai/components/date-picker) · [Input](https://ui.open-design.ai/components/input) · [Slider](https://ui.open-design.ai/components/slider) |
+| **Data Entry** | [Cascader](https://ui.open-design.ai/components/cascader) · [Checkbox](https://ui.open-design.ai/components/checkbox) · [ColorPicker](https://ui.open-design.ai/components/color-picker) · [DatePicker](https://ui.open-design.ai/components/date-picker) · [Input](https://ui.open-design.ai/components/input) · [Form](https://ui.open-design.ai/components/form) · [InputNumber](https://ui.open-design.ai/components/input-number) · [Mentions](https://ui.open-design.ai/components/mentions) · [PromptInput](https://ui.open-design.ai/components/prompt-input) · [Slider](https://ui.open-design.ai/components/slider) |
 | **Data Display** | [Avatar](https://ui.open-design.ai/components/avatar) · [Badge](https://ui.open-design.ai/components/badge) · [Popover](https://ui.open-design.ai/components/popover) |
 | **Feedback** | [Alert](https://ui.open-design.ai/components/alert) |
 | **OpenDesign** | [DarkMode](https://ui.open-design.ai/components/dark-mode) · [CanvasDock](https://ui.open-design.ai/components/canvas-dock) · [RailRecentMenu](https://ui.open-design.ai/components/rail-recent-menu) · [ThinkingStatus](https://ui.open-design.ai/components/thinking-status) · [TabsSliding](https://ui.open-design.ai/components/tabs-sliding) · [TaskProgress](https://ui.open-design.ai/components/task-progress) · [BendSlider](https://ui.open-design.ai/components/bend-slider) |
+
+Text buttons use 24, 28, 32 and 36px heights for `xs`, `sm`, `md` and `lg`. Set `Form` to `mini`, `small`, `default` or `large` for 24, 28, 32 or 38px fields. `Input`, `InputNumber` and `Mentions` inherit that size unless explicitly overridden.
+
+Import `Input` from `open-design-ui/input` for single-line text. If you used `Input` for prompts in a development build, switch to `PromptInput` and `PromptInputProps` from `open-design-ui/prompt-input`.
 
 > `open-design-ui/icon-button` remains exported as a deprecated compatibility wrapper—prefer `<Button icon={...} aria-label="..." />` for new icon-only actions. Planned roadmap components appear as **Coming Soon** in the [live catalogue](https://ui.open-design.ai/components).
 
@@ -158,7 +162,7 @@ Pick the entrypoint that matches your host stack:
 | `open-design-ui/inspector` | On-demand `?debug=ui` migration auditing | Lazy-loadable runtime overlay outlining mounted `open-design-ui` controls (solid) and native controls (dashed), with self-contained themed styles |
 | `open-design-ui/icons` | Unified React icons | 3,229 tree-shakable `Ri*` icons (Remix Icon 4.9.1) + custom `Od*` slot (`open-design-ui/icons/<name>` for single-icon imports) |
 | `open-design-ui/icons/manifest.json` | AI agents & icon pickers | Lightweight icon metadata index (`export`, `name`, `category`, `style`, `source`) |
-| `open-design-ui/registry.json` | AI agents & runtime inspectors | Machine-readable manifest of all 33 registered components |
+| `open-design-ui/registry.json` | AI agents & runtime inspectors | Machine-readable manifest of all 37 registered components |
 
 Use `--od-shell` for navigation and `--od-bg` for the page. Inline cards and prompt composers use `--od-card` (Tailwind `bg-card`). Menus and popovers use `--od-raised`. In dark mode, page, card, and raised surfaces resolve to `#121212`, `#242424`, and `#353535` respectively.
 
@@ -233,7 +237,7 @@ open-design-ui/
 │   │   ├── tokens/                 # Single-source tokens.json + CSS generator
 │   │   ├── icons/                  # Remix Icon 4.9.1 + custom Od* icon generator
 │   │   ├── fonts/                  # Albert Sans, JetBrains Mono & DM Serif Text (SIL OFL)
-│   │   ├── src/                    # 33 React components, icons, inspector, cn & layered CSS
+│   │   ├── src/                    # 37 React components, icons, inspector, cn & layered CSS
 │   │   ├── scripts/                # build.mjs, check.mjs, smoke-consumer.mjs
 │   │   ├── tests/                  # Vitest behavior, preview-state parity & CSS tests
 │   │   └── registry.json           # Machine-readable component manifest

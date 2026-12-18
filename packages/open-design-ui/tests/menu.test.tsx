@@ -483,6 +483,7 @@ describe("Menu behaviour and accessibility", () => {
     expect(groupLabel.classList.contains("sr-only")).toBe(true);
     expect(host.querySelector('[data-slot="menu-item-badge"]')).toBeNull();
     expect(divider.getAttribute("aria-orientation")).toBe("horizontal");
+    expect(divider.classList.contains("bg-outline-border")).toBe(true);
   });
 
   it("supports typed anchor/button onClick handlers, collapsed MenuSub aria-expanded parity, horizontal submenu overlay, and data-slot overrides", () => {

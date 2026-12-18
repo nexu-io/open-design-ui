@@ -131,7 +131,8 @@ function ComponentDetail({ name }: { name: string }) {
 
   if (!item || !docs) return null;
 
-  const importLine = `import { ${item.export} } from "${item.import}";`;
+  const exports = name === 'form' ? 'Form, FormItem' : item.export;
+  const importLine = `import { ${exports} } from "${item.import}";`;
 
   return (
     <section id="catalog-preview" className="docs-section">

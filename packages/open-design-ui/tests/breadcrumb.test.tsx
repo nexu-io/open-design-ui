@@ -346,6 +346,7 @@ describe("Breadcrumb behaviour and accessibility", () => {
     act(() => trigger.click());
     const menu = host.querySelector('[data-slot="breadcrumb-ellipsis-menu"]')!;
     expect(menu).not.toBeNull();
+    expect(menu.classList.contains("border-outline-border")).toBe(true);
     expect([...menu.querySelectorAll("li")].map((li) => li.textContent)).toEqual([
       "Explore",
       "Topics",

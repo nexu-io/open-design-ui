@@ -54,8 +54,6 @@ import { TabsPositionDemo } from '../demos/tabs-position-demo';
 import TabsPositionDemoCode from '../demos/tabs-position-demo.tsx?raw';
 import { TabsVariantsDemo } from '../demos/tabs-variants-demo';
 import TabsVariantsDemoCode from '../demos/tabs-variants-demo.tsx?raw';
-import { ExtraTabs } from '../demos/extra-tabs';
-import ExtraTabsCode from '../demos/extra-tabs.tsx?raw';
 import { TabsEditableDemo } from '../demos/tabs-editable-demo';
 import TabsEditableDemoCode from '../demos/tabs-editable-demo.tsx?raw';
 import { ControlledTabs } from '../demos/controlled-tabs';
@@ -476,14 +474,6 @@ export const dataAndNavigationDocs: Record<
         description: '切换文本、圆角和胶囊三种页签外观。',
         Demo: TabsVariantsDemo,
         code: TabsVariantsDemoCode.trim(),
-        stage: 'block',
-      },
-      {
-        id: 'tabs-extra',
-        title: '附加',
-        description: '在页签栏末尾放置相关操作。',
-        Demo: ExtraTabs,
-        code: ExtraTabsCode.trim(),
         stage: 'block',
       },
       {

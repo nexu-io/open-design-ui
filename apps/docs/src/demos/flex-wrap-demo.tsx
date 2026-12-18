@@ -41,7 +41,7 @@ export function FlexWrapDemo() {
       <Flex
         wrap={wrap}
         gap="sm"
-        className="min-w-0 overflow-auto rounded-lg border border-(--od-border-subtle) bg-(--od-shell) p-2 min-h-24 items-start max-w-[320px]"
+        className="min-w-0 overflow-auto rounded-lg border border-outline-border bg-(--od-shell) p-2 min-h-24 items-start max-w-[320px]"
       >
         {Array.from({ length: 8 }, (_, i) => (
           <div

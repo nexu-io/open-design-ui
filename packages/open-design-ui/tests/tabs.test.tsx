@@ -184,7 +184,7 @@ describe("Tabs classes", () => {
     );
     const hTrigger = horizontalHost.querySelector('[role="tab"]')!;
     const hIndicator = horizontalHost.querySelector('[data-slot="tabs-indicator"]')!;
-    expect(hTrigger.classList.contains("data-[active]:border-border")).toBe(true);
+    expect(hTrigger.classList.contains("data-[active]:border-outline-border")).toBe(true);
     expect(hTrigger.classList.contains("data-[active]:border-b-bg-0")).toBe(true);
     expect(hIndicator.classList.contains("z-20")).toBe(true);
     cleanupMounted();
@@ -200,7 +200,7 @@ describe("Tabs classes", () => {
     );
     const vTrigger = verticalHost.querySelector('[role="tab"]')!;
     const vIndicator = verticalHost.querySelector('[data-slot="tabs-indicator"]')!;
-    expect(vTrigger.classList.contains("data-[active]:border-border")).toBe(true);
+    expect(vTrigger.classList.contains("data-[active]:border-outline-border")).toBe(true);
     expect(vTrigger.classList.contains("data-[active]:border-r-bg-0")).toBe(true);
     expect(vIndicator.classList.contains("z-20")).toBe(true);
   });

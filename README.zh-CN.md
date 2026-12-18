@@ -15,7 +15,7 @@
 <p align="center">
   <a href="https://ui.open-design.ai"><img src="https://img.shields.io/badge/Docs-ui.open--design.ai-007106?style=flat-square&logo=cloudflarepages&logoColor=white" alt="在线文档站：ui.open-design.ai"></a>
   <a href="https://www.npmjs.com/package/open-design-ui"><img src="https://img.shields.io/npm/v/open-design-ui?style=flat-square&color=121212&logo=npm&logoColor=white" alt="npm 版本"></a>
-  <a href="packages/open-design-ui/registry.json"><img src="https://img.shields.io/badge/Components-33-242424?style=flat-square" alt="33 个组件"></a>
+  <a href="packages/open-design-ui/registry.json"><img src="https://img.shields.io/badge/Components-37-242424?style=flat-square" alt="37 个组件"></a>
   <a href="https://ui.open-design.ai/icons"><img src="https://img.shields.io/badge/Icons-3%2C229-242424?style=flat-square" alt="3,229 个图标"></a>
   <a href="packages/open-design-ui/package.json"><img src="https://img.shields.io/badge/React-18%20%7C%2019-242424?style=flat-square&logo=react&logoColor=61dafb" alt="React 18 和 19"></a>
   <a href="packages/open-design-ui/tokens/tokens.json"><img src="https://img.shields.io/badge/Tokens-Tailwind%20v4-242424?style=flat-square&logo=tailwindcss&logoColor=38bdf8" alt="Tailwind CSS v4 Token"></a>
@@ -46,7 +46,7 @@
 
 | 模块 | 在线地址 | 内容说明 |
 | --- | --- | --- |
-| **组件库** | [ui.open-design.ai/components](https://ui.open-design.ai/components) | 33 个 React 组件、99 个实时交互示例，源码与运行效果单一信源同步 |
+| **组件库** | [ui.open-design.ai/components](https://ui.open-design.ai/components) | 37 个 React 组件、112 个交互示例，可查看和复制示例源码 |
 | **设计基础** | [ui.open-design.ai/colors](https://ui.open-design.ai/colors) | [颜色](https://ui.open-design.ai/colors) · [圆角](https://ui.open-design.ai/radius) · [文本](https://ui.open-design.ai/text) · [间距](https://ui.open-design.ai/spacing)，支持一键导出 CSS / JSON |
 | **图标库** | [ui.open-design.ai/icons](https://ui.open-design.ai/icons) | 3,229 个可搜索的 React SVG 图标（Remix Icon 4.9.1 `Ri*` + 定制 `Od*`） |
 | **使用指南** | [ui.open-design.ai/guide](https://ui.open-design.ai/guide) | 安装接入、主题切换、图标用法与 `?debug=ui` 运行时 UI 检查器体验 |
@@ -134,12 +134,16 @@ Token 默认在 `:root` 自动生效（同时兼容 `[data-od-ui]`、`[data-odui
 | **通用** | [Button 按钮](https://ui.open-design.ai/components/button) · [Icon 图标](https://ui.open-design.ai/components/icons)（`3,229` 个） · [Typography 排版](https://ui.open-design.ai/components/typography) · [Blur 模糊效果](https://ui.open-design.ai/components/blur) |
 | **布局** | [Divider 分割线](https://ui.open-design.ai/components/divider) · [Flex 弹性布局](https://ui.open-design.ai/components/flex) · [Grid 栅格](https://ui.open-design.ai/components/grid) · [Layout 布局](https://ui.open-design.ai/components/layout) · [Masonry 瀑布流](https://ui.open-design.ai/components/masonry) · [Space 间距](https://ui.open-design.ai/components/space) · [Splitter 分隔面板](https://ui.open-design.ai/components/splitter) |
 | **导航** | [Breadcrumb 面包屑](https://ui.open-design.ai/components/breadcrumb) · [Dropdown 下拉菜单](https://ui.open-design.ai/components/dropdown) · [Menu 菜单](https://ui.open-design.ai/components/menu) · [Pagination 分页](https://ui.open-design.ai/components/pagination) · [Tabs 标签页](https://ui.open-design.ai/components/tabs) |
-| **数据录入** | [Cascader 级联选择](https://ui.open-design.ai/components/cascader) · [Checkbox 多选框](https://ui.open-design.ai/components/checkbox) · [ColorPicker 颜色选择器](https://ui.open-design.ai/components/color-picker) · [DatePicker 日期选择框](https://ui.open-design.ai/components/date-picker) · [Input 输入框](https://ui.open-design.ai/components/input) · [Slider 滑动输入条](https://ui.open-design.ai/components/slider) |
+| **数据录入** | [Cascader 级联选择](https://ui.open-design.ai/components/cascader) · [Checkbox 多选框](https://ui.open-design.ai/components/checkbox) · [ColorPicker 颜色选择器](https://ui.open-design.ai/components/color-picker) · [DatePicker 日期选择框](https://ui.open-design.ai/components/date-picker) · [Input 输入框](https://ui.open-design.ai/components/input) · [Form 表单](https://ui.open-design.ai/components/form) · [InputNumber 数字输入框](https://ui.open-design.ai/components/input-number) · [Mentions 提及](https://ui.open-design.ai/components/mentions) · [PromptInput 提示词输入框](https://ui.open-design.ai/components/prompt-input) · [Slider 滑动输入条](https://ui.open-design.ai/components/slider) |
 | **数据展示** | [Avatar 头像](https://ui.open-design.ai/components/avatar) · [Badge 徽标数](https://ui.open-design.ai/components/badge) · [Popover 气泡卡片](https://ui.open-design.ai/components/popover) |
 | **反馈** | [Alert 警告提示](https://ui.open-design.ai/components/alert) |
 | **OpenDesign** | [DarkMode 深色模式](https://ui.open-design.ai/components/dark-mode) · [CanvasDock 画布工具栏](https://ui.open-design.ai/components/canvas-dock) · [RailRecentMenu 操作菜单](https://ui.open-design.ai/components/rail-recent-menu) · [ThinkingStatus 思考中](https://ui.open-design.ai/components/thinking-status) · [TabsSliding 滑动标签](https://ui.open-design.ai/components/tabs-sliding) · [TaskProgress 任务进度](https://ui.open-design.ai/components/task-progress) · [BendSlider 弹性滑块](https://ui.open-design.ai/components/bend-slider) |
 
-> `open-design-ui/icon-button` 仍保留作为向后兼容封装（已废弃），新增纯图标按钮请优先使用 `<Button icon={...} aria-label="..." />`。其余规划中组件已在[在线文档站](https://ui.open-design.ai/components)标注为 **Coming Soon**。
+带字按钮的 `xs`、`sm`、`md`、`lg` 高度依次为 24、28、32、36px。`Form` 的 `mini`、`small`、`default`、`large` 对应 24、28、32、38px 的输入框高度，`Input`、`InputNumber` 和 `Mentions` 默认继承表单尺寸。
+
+单行输入框使用 `open-design-ui/input` 导出的 `Input`。如果曾在开发版中使用 `Input` 编辑提示词，请改从 `open-design-ui/prompt-input` 引入 `PromptInput` 和 `PromptInputProps`。
+
+> `open-design-ui/icon-button` 仍保留作为向后兼容封装（已废弃），新增纯图标按钮请优先使用带 `icon` 和 `aria-label` 的 `Button`。其余规划中组件已在[在线文档站](https://ui.open-design.ai/components)标注为 **Coming Soon**。
 
 ---
 
@@ -158,7 +162,7 @@ Token 默认在 `:root` 自动生效（同时兼容 `[data-od-ui]`、`[data-odui
 | `open-design-ui/inspector` | 按需开启的 `?debug=ui` 迁移巡检 | 可懒加载的运行时控件检查器，实线高亮已接入控件、虚线高亮原生控件，样式自包含 |
 | `open-design-ui/icons` | 业务与 Agent 统一图标入口 | 3,229 个可树摇的 `Ri*` 图标（Remix Icon 4.9.1）与定制 `Od*` 扩展口（支持 `open-design-ui/icons/<name>` 单图标直引） |
 | `open-design-ui/icons/manifest.json` | AI Agent 与图标检索 | 轻量图标索引（`export`、`name`、`category`、`style`、`source`） |
-| `open-design-ui/registry.json` | AI Agent 与运行时 UI 检查器 | 全部 33 个已注册组件的机器可读清单 |
+| `open-design-ui/registry.json` | AI Agent 与运行时 UI 检查器 | 全部 37 个已注册组件的机器可读清单 |
 
 导航使用 `--od-shell`，页面使用 `--od-bg`，内嵌卡片和提示词输入框使用 `--od-card`（Tailwind 类名为 `bg-card`），菜单与浮层使用 `--od-raised`。深色模式下，页面、卡片、浮层依次为 `#121212`、`#242424`、`#353535`。
 
@@ -233,7 +237,7 @@ open-design-ui/
 │   │   ├── tokens/                 # 单一信源 tokens.json 与 CSS 生成器
 │   │   ├── icons/                  # Remix Icon 4.9.1 + 定制 Od* 图标生成器
 │   │   ├── fonts/                  # Albert Sans、JetBrains Mono 与 DM Serif Text（SIL OFL）
-│   │   ├── src/                    # 33 个 React 组件、图标、检查器、cn 与分层 CSS
+│   │   ├── src/                    # 37 个 React 组件、图标、检查器、cn 与分层 CSS
 │   │   ├── scripts/                # build.mjs、check.mjs、smoke-consumer.mjs
 │   │   ├── tests/                  # Vitest 行为、状态矩阵与样式编译测试
 │   │   └── registry.json           # 机器可读组件清单

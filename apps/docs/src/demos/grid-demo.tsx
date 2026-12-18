@@ -21,7 +21,7 @@ export function GridDemo() {
   return (
     <div className="flex w-full max-w-2xl flex-col gap-5">
       {/* 1920px-baseline 24-column anatomy & wrap demo */}
-      <div className="flex flex-col gap-3 rounded-md border border-(--od-border-subtle) p-4">
+      <div className="flex flex-col gap-3 rounded-md border border-outline-border p-4">
         <div className="flex flex-wrap items-center justify-between gap-2 text-step-12">
           <span className="font-medium text-text-0">
             24-Column Grid ({V33_GRID_SPEC.width}px · {V33_GRID_SPEC.columnWidth}px col ·{' '}
@@ -77,7 +77,7 @@ export function GridDemo() {
       </div>
 
       {/* v33 Responsive Breakpoint Simulator */}
-      <div className="flex flex-col gap-3 rounded-md border border-(--od-border-subtle) p-4">
+      <div className="flex flex-col gap-3 rounded-md border border-outline-border p-4">
         <div className="flex flex-wrap items-center gap-3 text-step-12">
           <label htmlFor="grid-demo-width" className="font-medium text-text-0">
             Simulated Viewport
@@ -111,7 +111,7 @@ export function GridDemo() {
                 className={`rounded-sm border px-2 py-1 font-mono text-step-11 transition-colors cursor-pointer ${
                   active
                     ? 'border-(--od-grid-annotation) bg-hover font-medium text-text-0'
-                    : 'border-(--od-border-subtle) bg-bg-0 text-text-2 hover:bg-hover'
+                    : 'border-outline-border bg-bg-0 text-text-2 hover:bg-hover'
                 }`}
               >
                 {bp.label} ≥{bp.minWidth}

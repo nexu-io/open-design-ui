@@ -3,7 +3,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { Checkbox } from "../src/checkbox.js";
 import { Cascader } from "../src/cascader.js";
 import { ColorPicker } from "../src/color-picker.js";
-import { Input } from "../src/input.js";
+import { PromptInput } from "../src/prompt-input.js";
 import { CanvasDock } from "../src/canvas-dock.js";
 import { RailRecentMenu } from "../src/rail-recent-menu.js";
 import { TabsSliding } from "../src/tabs-sliding.js";
@@ -17,6 +17,24 @@ function key(target: Element, key: string) {
     target.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));
   });
 }
+
+it("shares the neutral field border while keeping the checked state distinct", () => {
+  const host = mountHost(
+    <>
+      <Cascader label="输入" data-preview-state="hover" />
+      <Checkbox data-preview-state="hover">Apple</Checkbox>
+      <PromptInput />
+    </>
+  );
+  const checkbox = host.querySelector('[data-slot="checkbox"] > span')!;
+  expect(checkbox.classList.contains("border-outline-border")).toBe(true);
+  expect(checkbox.classList.contains("peer-checked:border-(--od-brand)")).toBe(true);
+  for (const slot of ["cascader", "prompt-input"]) {
+    const field = host.querySelector(`[data-slot="${slot}"]`)!;
+    expect(field.classList.contains("border-outline-border"), slot).toBe(true);
+    expect(field.classList.contains("ring-outline-border"), slot).toBe(true);
+  }
+});
 
 it("checks a labelled native option and respects disabled", () => {
   const host = mountHost(
@@ -34,6 +52,25 @@ it("checks a labelled native option and respects disabled", () => {
   expect(b.checked).toBe(false);
   expect(a.dataset.previewState).toBe("focus");
   expect(a.labels?.[0].textContent).toBe("Apple");
+});
+
+it("pairs cascader action previews with enabled hover and press feedback", () => {
+  const host = mountHost(
+    <>
+      <Cascader label="输入" data-preview-state="hover" />
+      <Cascader label="搜索" mode="compact" data-preview-state="active" />
+      <Cascader label="禁用" disabled data-preview-state="active" />
+    </>
+  );
+  const [toggle, compact, disabled] = host.querySelectorAll("button");
+  expect(toggle.dataset.previewState).toBe("hover");
+  expect(toggle.classList).toContain("enabled:hover:bg-hover");
+  expect(toggle.classList).toContain("data-[preview-state=hover]:bg-hover");
+  expect(compact.dataset.previewState).toBe("active");
+  expect(compact.classList).toContain("enabled:active:scale-95");
+  expect(compact.classList).toContain("data-[preview-state=active]:scale-95");
+  expect(disabled.disabled).toBe(true);
+  expect(disabled.dataset.previewState).toBeUndefined();
 });
 
 it("selects a suggestion by keyboard then clears the field", () => {
@@ -60,7 +97,7 @@ it("synchronizes the color panel, hue plane and alpha", async () => {
 });
 it("keeps a draft across collapse and sends only once", () => {
   const send = vi.fn();
-  const host = mountHost(<Input mode="dock" defaultValue="设计" onSend={send} />);
+  const host = mountHost(<PromptInput mode="dock" defaultValue="设计" onSend={send} />);
   key(host.querySelector("textarea")!, "Escape");
   act(() => host.querySelector("button")!.click());
   const field = host.querySelector("textarea")!;
@@ -135,7 +172,7 @@ it.each(["page", "dock", "compact"] as const)("never submits the host form in %s
         submit();
       }}
     >
-      <Input
+      <PromptInput
         mode={mode}
         defaultValue="  设计  "
         onSend={send}
@@ -178,8 +215,8 @@ it.each(["page", "dock", "compact"] as const)("never submits the host form in %s
 it("locks the input and its internal actions when disabled", () => {
   const host = mountHost(
     <>
-      <Input mode="compact" disabled />
-      <Input mode="dock" disabled defaultValue="Draft" onSend={vi.fn()} />
+      <PromptInput mode="compact" disabled />
+      <PromptInput mode="dock" disabled defaultValue="Draft" onSend={vi.fn()} />
     </>
   );
   expect(host.querySelectorAll("button:disabled")).toHaveLength(3);

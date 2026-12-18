@@ -65,7 +65,7 @@ export function GridBreakpointsDemo() {
         <span>列</span>
       </div>
 
-      <div className="overflow-hidden rounded-lg border border-(--od-border-subtle) bg-(--od-shell) p-3">
+      <div className="overflow-hidden rounded-lg border border-outline-border bg-(--od-shell) p-3">
         <div
           className="mx-auto grid h-44 transition-[width] duration-hover ease-standard"
           style={{
@@ -85,7 +85,7 @@ export function GridBreakpointsDemo() {
         </div>
       </div>
 
-      <dl className="m-0 grid grid-cols-2 gap-3 rounded-md border border-(--od-border-subtle) bg-surface px-3 py-2.5 text-step-12 sm:grid-cols-5">
+      <dl className="m-0 grid grid-cols-2 gap-3 rounded-md border border-outline-border bg-surface px-3 py-2.5 text-step-12 sm:grid-cols-5">
         <div className="flex flex-col gap-0.5">
           <dt className="text-step-11 text-text-muted">列数</dt>
           <dd className="m-0 font-mono font-medium text-text-0 tabular-nums">{metrics.columns} 列</dd>

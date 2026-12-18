@@ -1,169 +1,132 @@
-import { useRef, useState, type ReactNode } from "react";
-import { Button, type PreviewState } from "./button.js";
+import { Input as BaseInput } from "@base-ui/react/input";
+import {
+  forwardRef,
+  useId,
+  useImperativeHandle,
+  useRef,
+  useState,
+  type ComponentPropsWithoutRef,
+  type ReactNode,
+} from "react";
+import type { PreviewState } from "./button.js";
 import { cn } from "./cn.js";
+import {
+  fieldStyles,
+  useFieldRequired,
+  useFormReset,
+  useInputSize,
+  type InputSize,
+  type InputStatus,
+} from "./input-shared.js";
 
-export interface InputProps {
-  mode?: "page" | "dock" | "compact";
-  placeholder?: string;
-  defaultValue?: string;
-  onSend?: (message: string) => void;
-  tools?: ReactNode;
-  footer?: ReactNode;
-  className?: string;
-  disabled?: boolean;
+export { fieldHeights as inputHeights, type InputSize, type InputStatus } from "./input-shared.js";
+
+export interface InputProps extends Omit<ComponentPropsWithoutRef<"input">, "size" | "prefix" | "children"> {
+  /** Inherits the enclosing Form size, defaulting to 32px. */
+  size?: InputSize;
+  status?: InputStatus;
+  prefix?: ReactNode;
+  suffix?: ReactNode;
+  /** Outer sections separated from the editing area by a vertical rule. */
+  addonBefore?: ReactNode;
+  addonAfter?: ReactNode;
+  showCount?: boolean;
+  /** Allow additional text and mark the field invalid instead of truncating at maxLength. */
+  allowOverflow?: boolean;
+  onValueChange?: (value: string) => void;
+  /** className styles the wrapper. This class applies to the native input. */
+  inputClassName?: string;
   "data-preview-state"?: PreviewState;
 }
 
-const promptText = cn(
-  "text-step-14 font-normal text-text-muted",
-  "focus:font-medium focus:text-text-0 data-[preview-state=focus]:font-medium data-[preview-state=focus]:text-text-0"
-);
-const actionIcon =
-  "inline-grid size-9 shrink-0 place-items-center rounded-full bg-(--od-action) text-(--od-on-action)";
+export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
+  {
+    size, status = "default", prefix, suffix, addonBefore, addonAfter, showCount, maxLength,
+    allowOverflow, value, defaultValue, onValueChange, className, inputClassName, disabled,
+    required, form, style, "data-preview-state": preview, "aria-describedby": describedBy,
+    "aria-invalid": invalid, ...props
+  },
+  ref,
+) {
+  const resolvedSize = useInputSize(size);
+  const isRequired = useFieldRequired(required);
+  const input = useRef<HTMLInputElement>(null);
+  useImperativeHandle(ref, () => input.current!, []);
+  const countId = useId();
+  const controlled = value !== undefined;
+  const [length, setLength] = useState(() => String(defaultValue ?? "").length);
+  const count = controlled ? String(value).length : length;
+  const overLimit = maxLength !== undefined && count > maxLength;
+  const state = overLimit || invalid === true || invalid === "true" ? "error" : status;
+  const decorated = prefix != null || suffix != null || addonBefore != null || addonAfter != null;
 
-function UpArrow() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
-      <path
-        d="M10 17V3M3 10l7-7 7 7"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
+  // Native reset restores defaultValue without dispatching an input event.
+  useFormReset(input, form, controlled ? undefined : (field) => setLength(field.value.length));
 
-export function Input({
-  mode = "page",
-  placeholder = "描述你的设计想法",
-  defaultValue = "",
-  onSend,
-  tools,
-  footer,
-  className,
-  disabled,
-  "data-preview-state": preview,
-}: InputProps) {
-  const [expanded, setExpanded] = useState(mode !== "compact");
-  const [message, setMessage] = useState(defaultValue);
-  const opener = useRef<HTMLButtonElement>(null);
-  const field = useRef<HTMLTextAreaElement>(null);
-  function collapse() {
-    setExpanded(false);
-    requestAnimationFrame(() => opener.current?.focus());
-  }
-  function send() {
-    if (!message.trim() || disabled || !onSend) return;
-    onSend(message.trim());
-    setMessage("");
-  }
   return (
-    <div
+    <span
       data-slot="input"
       data-odui-component="input"
-      data-preview-state={preview}
+      data-size={resolvedSize}
+      data-status={state}
+      data-preview-state={disabled ? undefined : preview}
+      style={style}
       className={cn(
-        "w-full min-w-0 font-sans",
-        expanded
-          ? [
-              "@container rounded-(--r5) bg-(--od-border-subtle) p-1",
-              mode === "page" ? "max-w-[820px]" : "max-w-[600px]",
-            ]
-          : "max-w-[480px]",
-        className
+        fieldStyles(resolvedSize, state, disabled),
+        "inline-flex w-full items-center overflow-hidden align-middle",
+        decorated && !disabled && "has-[:placeholder-shown]:text-(color:--od-placeholder)",
+        className,
       )}
-      onKeyDown={(e) => {
-        if (expanded && mode !== "page" && e.key === "Escape" && !e.nativeEvent.isComposing)
-          collapse();
-      }}
     >
-      {expanded ? (
-        <>
-          <div className="rounded-(--r4) bg-(--od-bg) p-4">
-            <textarea
-              ref={field}
-              data-preview-state={preview}
-              aria-label={placeholder}
-              placeholder={placeholder}
-              rows={2}
-              value={message}
-              disabled={disabled}
-              onChange={(e) => setMessage(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
-                  e.preventDefault();
-                  send();
-                }
-              }}
-              className={cn(
-                promptText,
-                "mb-3 block w-full min-h-14 max-h-[180px] field-sizing-content resize-none bg-transparent p-1 font-sans outline-none",
-                "[scrollbar-width:thin] [scrollbar-color:var(--od-muted)_transparent]"
-              )}
-            />
-            <div className="flex flex-wrap items-center gap-2">
-              {tools}
-              <div className="ml-auto flex items-center gap-2">
-                {mode !== "page" && (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    data-preview-state={preview}
-                    disabled={disabled}
-                    onClick={collapse}
-                  >
-                    收起
-                  </Button>
-                )}
-                <Button
-                  type="button"
-                  variant="plain"
-                  data-preview-state={preview}
-                  disabled={disabled || !onSend || !message.trim()}
-                  onClick={send}
-                  aria-label="发送"
-                  className={cn(
-                    actionIcon,
-                    "cursor-pointer p-0 disabled:cursor-not-allowed disabled:opacity-50",
-                    "enabled:hover:bg-(--od-action-hover) data-[preview-state=hover]:bg-(--od-action-hover)",
-                    "enabled:active:translate-y-px data-[preview-state=active]:translate-y-px"
-                  )}
-                >
-                  <UpArrow />
-                </Button>
-              </div>
-            </div>
-          </div>
-          {footer}
-        </>
-      ) : (
-        <Button
-          ref={opener}
-          type="button"
-          variant="plain"
-          data-preview-state={preview}
-          className={cn(
-            promptText,
-            "flex w-full cursor-pointer items-center gap-3 rounded-full border border-(--od-border-subtle) bg-(--od-bg) p-1 pl-4 disabled:cursor-not-allowed",
-            "enabled:hover:border-border-strong data-[preview-state=hover]:border-border-strong",
-            "enabled:active:bg-hover data-[preview-state=active]:bg-hover"
-          )}
-          disabled={disabled}
-          onClick={() => {
-            setExpanded(true);
-            requestAnimationFrame(() => field.current?.focus());
-          }}
-        >
-          <span className="flex-1 truncate text-left">{message || placeholder}</span>
-          <span className={actionIcon}>
-            <UpArrow />
-          </span>
-        </Button>
+      {addonBefore != null && (
+        <span data-slot="input-addon-before" className="inline-flex h-full shrink-0 items-center after:h-4 after:w-px after:bg-(--od-outline-border)">
+          {addonBefore}
+        </span>
       )}
-    </div>
+      {prefix != null && (
+        <span data-slot="input-prefix" className="inline-flex shrink-0 items-center pl-3">{prefix}</span>
+      )}
+      <BaseInput
+        {...props}
+        ref={input}
+        form={form}
+        required={isRequired}
+        disabled={disabled}
+        value={value}
+        defaultValue={defaultValue}
+        maxLength={allowOverflow ? undefined : maxLength}
+        aria-invalid={state === "error" ? true : invalid}
+        aria-describedby={showCount ? [describedBy, countId].filter(Boolean).join(" ") : describedBy}
+        onValueChange={(next) => {
+          if (!controlled) setLength(next.length);
+          onValueChange?.(next);
+        }}
+        className={cn(
+          "m-0 h-full min-w-0 flex-1 border-0 bg-transparent px-3 py-0 [font:inherit] text-inherit outline-none",
+          "placeholder:text-(color:--od-placeholder) disabled:cursor-not-allowed",
+          prefix != null && "pl-2",
+          (suffix != null || showCount) && "pr-2",
+          inputClassName,
+        )}
+      />
+      {suffix != null && (
+        <span data-slot="input-suffix" className="inline-flex shrink-0 items-center pr-3">{suffix}</span>
+      )}
+      {showCount && (
+        <span
+          id={countId}
+          data-slot="input-count"
+          className={cn("shrink-0 pr-3 text-step-12 tabular-nums", overLimit ? "text-(color:--od-danger-ink)" : "text-(color:--od-dim)")}
+        >
+          {maxLength === undefined ? count : `${count}/${maxLength}`}
+        </span>
+      )}
+      {addonAfter != null && (
+        <span data-slot="input-addon-after" className="inline-flex h-full shrink-0 items-center before:h-4 before:w-px before:bg-(--od-outline-border)">
+          {addonAfter}
+        </span>
+      )}
+    </span>
   );
-}
+});
+Input.displayName = "Input";

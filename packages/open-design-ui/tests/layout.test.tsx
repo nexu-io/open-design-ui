@@ -149,6 +149,8 @@ describe("Layout classes", () => {
 
     expect(trigger.getAttribute("data-preview-state")).toBe("focus");
     expect(resizer.getAttribute("data-preview-state")).toBe("focus");
+    expect(trigger.classList.contains("border-outline-border")).toBe(true);
+    expect(resizer.classList.contains("not-data-[released]:hover:text-outline-border")).toBe(true);
     assertPreviewStateParity(trigger, "LayoutSider trigger");
     assertPreviewStateParity(resizer, "LayoutSider resizer");
   });

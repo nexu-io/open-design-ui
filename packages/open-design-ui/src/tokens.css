@@ -581,7 +581,7 @@
   --od-component-active: var(--N4);
   --od-disabled: var(--N3);
   --od-foreground-disabled: var(--N5);
-  --od-outline-border: var(--N1);
+  --od-outline-border: var(--N2);
   --od-alert-info-bg: var(--Link);
   --od-alert-success-bg: var(--Success);
   --od-alert-warning-bg: var(--Warning);
@@ -1008,7 +1008,7 @@
     --od-component-active: var(--N4);
     --od-disabled: var(--N3);
     --od-foreground-disabled: var(--N5);
-    --od-outline-border: var(--N1);
+    --od-outline-border: var(--N2);
     --od-alert-info-bg: var(--Link);
     --od-alert-success-bg: var(--Success);
     --od-alert-warning-bg: var(--Warning);

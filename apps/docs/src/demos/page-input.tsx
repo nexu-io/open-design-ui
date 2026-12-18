@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Input } from 'open-design-ui/input';
+import { PromptInput } from 'open-design-ui/prompt-input';
 import { Button } from 'open-design-ui/button';
 import {
   RiAddLine,
@@ -12,40 +12,40 @@ import {
 } from 'open-design-ui/icons';
 
 export function PageInput() {
-  const prompt =
-    '像克制的 COO 一样写经营复盘——一份可商业交付的企业战略 Deck，围绕真实主题、证据链与决策目标组织。';
   const [slides, setSlides] = useState(true);
   const [status, setStatus] = useState('');
   return (
     <>
-      <Input
+      <PromptInput
         mode="page"
-        defaultValue={prompt}
+        className="[&_textarea:focus]:font-normal"
         placeholder="输入需求"
         onSend={() => {
           setStatus('已触发运行演示，未提交到真实服务。');
         }}
         tools={
-          <div className="contents min-w-0 flex-1 flex-wrap items-center gap-1.5 @sm:flex">
+          <div className="contents min-w-0 flex-1 flex-wrap items-center gap-0.5 @sm:flex">
             <Button
               type="button"
-              variant="secondary"
+              variant="ghost"
+              size="lg"
               aria-label="添加"
-              icon={<RiAddLine />}
+              icon={<RiAddLine size={18} />}
               onClick={() => setStatus('添加')}
             />
             <Button
               type="button"
-              variant="secondary"
+              variant="ghost"
+              size="lg"
               aria-label="设计体系"
-              icon={<RiPaletteLine />}
+              icon={<RiPaletteLine size={18} />}
               onClick={() => setStatus('设计体系')}
             />
             {slides && (
               <Button
                 type="button"
-                variant="secondary"
-                className="text-(--od-accent)"
+                variant="ghost"
+                className="border-0 px-[15px] text-(--od-accent)"
                 aria-label="清除幻灯片"
                 onClick={() => setSlides(false)}
               >
@@ -56,8 +56,8 @@ export function PageInput() {
             )}
             <Button
               type="button"
-              className="ml-auto shrink-0"
-              variant="secondary"
+              className="ml-auto shrink-0 border-0 px-[15px]"
+              variant="ghost"
               title="GPT-6.1-Sol"
               onClick={() => setStatus('GPT-6.1-Sol')}
             >

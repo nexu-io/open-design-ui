@@ -213,12 +213,15 @@ it("pairs preview styles with real states on disclosures, toolbar buttons, menu 
           .map((cls) => cls.slice(cls.lastIndexOf(":") + 1))
           .sort();
       const preview = utilities((peer ? "peer-" : "") + "data-[preview-state=" + state + "]:");
-      expect(preview.length).toBeGreaterThan(0);
+      // The checkbox keeps its neutral border on hover and shrinks only while pressed.
+      if (peer && state === "hover") expect(preview).toHaveLength(0);
+      else expect(preview.length).toBeGreaterThan(0);
       expect(preview).toEqual(utilities((peer ? "peer-" : "") + real + ":"));
     }
   }
   const indicator = host.querySelector("input + span")!;
-  expect(indicator.classList).toContain("border-(--od-border-strong)");
+  expect(indicator.classList).toContain("border-outline-border");
+  expect(indicator.classList).toContain("peer-enabled:peer-active:scale-95");
   expect(indicator.classList).toContain("peer-checked:bg-(--od-brand)");
   expect(indicator.classList).toContain("peer-checked:text-(--od-on-brand)");
 });

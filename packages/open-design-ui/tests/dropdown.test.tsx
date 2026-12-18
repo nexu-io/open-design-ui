@@ -205,8 +205,11 @@ describe("Dropdown classes and tokens", () => {
 
     expect(trigger.classList.contains("rounded-full")).toBe(true);
     expect(trigger.classList.contains("min-h-[38px]")).toBe(true);
+    expect(trigger.classList.contains("border-outline-border")).toBe(true);
+    expect(trigger.classList.contains("enabled:active:scale-[0.98]")).toBe(true);
     expect(trigger.classList.contains("focus-visible:outline-ring")).toBe(true);
     expect(trigger.classList.contains("data-[popup-open]:border-transparent")).toBe(true);
+    expect(popup.classList.contains("border-outline-border")).toBe(true);
     expect(popup.classList.contains("shadow-none")).toBe(true);
     expect(items[0].classList.contains("min-h-[30px]")).toBe(true);
   });

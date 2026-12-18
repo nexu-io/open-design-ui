@@ -174,6 +174,7 @@ describe("Blur behaviour and rendering", () => {
     expect(items[0].classList.contains("bg-bg-0/65")).toBe(true);
     expect(items[0].classList.contains("rounded-lg")).toBe(true);
     expect(items[0].classList.contains("border")).toBe(true);
+    expect(items[0].classList.contains("border-outline-border")).toBe(true);
 
     expect(items[1].classList.contains(blurIntensities.sm)).toBe(true);
     expect(items[2].classList.contains(blurIntensities.lg)).toBe(true);

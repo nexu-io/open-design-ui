@@ -141,12 +141,17 @@ describe("Pagination classes", () => {
       }
     }
 
+    const list = host.querySelector('[data-slot="pagination-list"]')!;
+    expect(list.classList.contains("[scrollbar-width:none]")).toBe(true);
+    expect(list.classList.contains("overflow-x-auto")).toBe(true);
+
     const currentBtn = host.querySelector('[aria-current="page"]')!;
     expect(currentBtn.classList.contains("rounded-full")).toBe(true);
     expect(currentBtn.classList.contains("bg-(--od-pagination-current-bg)")).toBe(true);
     expect(currentBtn.classList.contains("size-8")).toBe(true);
 
     const idleBtn = host.querySelector('[aria-label="Page 1"]')!;
+    expect(idleBtn.classList.contains("rounded-full")).toBe(true);
     expect(idleBtn.classList.contains("text-(--od-tab-idle)")).toBe(true);
     expect(idleBtn.classList.contains("disabled:text-(--od-tab-disabled)")).toBe(true);
   });

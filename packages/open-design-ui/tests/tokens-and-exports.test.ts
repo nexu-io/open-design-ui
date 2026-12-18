@@ -144,6 +144,13 @@ describe("design tokens and registry contract", () => {
     expect(tokens.theme["color-border-faint"]).toBe("var(--od-border-faint)");
   });
 
+  it("uses the divider colors for neutral control outlines in both themes", () => {
+    const tokens = JSON.parse(readFileSync(path.join(pkgRoot, "tokens/tokens.json"), "utf8"));
+    expect(tokens.themes.light["outline-border"]).toBe("var(--N3)");
+    expect(tokens.themes.dark["outline-border"]).toBe("var(--N2)");
+    expect(tokens.theme["color-outline-border"]).toBe("var(--od-outline-border)");
+  });
+
   it("keeps dark semantic focus/status roles opaque and separate from translucent Figma primitives", () => {
     const tokens = JSON.parse(readFileSync(path.join(pkgRoot, "tokens/tokens.json"), "utf8"));
     for (const key of ["focus", "link", "info", "danger", "danger-ink", "error", "warning", "success"]) {

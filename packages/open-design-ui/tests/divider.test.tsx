@@ -113,14 +113,15 @@ describe("Divider classes", () => {
     );
     const [horizontal, vertical] = host.querySelectorAll('[role="separator"]');
     expect(horizontal.classList.contains("border-danger")).toBe(true);
-    expect(horizontal.classList.contains("border-(--od-border-subtle)")).toBe(false);
+    expect(horizontal.classList.contains("border-outline-border")).toBe(false);
+    expect(vertical.classList.contains("border-outline-border")).toBe(true);
     expect(vertical.classList.contains("h-6")).toBe(true);
     expect(vertical.classList.contains("h-(--Spacing-7)")).toBe(false);
   });
 });
 
 describe("Divider behaviour and accessibility", () => {
-  it("renders a horizontal solid subtle separator by default (v33 parity)", () => {
+  it("renders a horizontal solid separator with the shared outline color by default", () => {
     const host = mountHost(<Divider />);
     const sep = host.querySelector('[role="separator"]')!;
 
@@ -130,7 +131,7 @@ describe("Divider behaviour and accessibility", () => {
     expect(sep.getAttribute("data-variant")).toBe("solid");
     expect(sep.classList.contains("border-t")).toBe(true);
     expect(sep.classList.contains("border-solid")).toBe(true);
-    expect(sep.classList.contains("border-(--od-border-subtle)")).toBe(true);
+    expect(sep.classList.contains("border-outline-border")).toBe(true);
   });
 
   it("supports dashed line style via both variant='dashed' and dashed prop", () => {
@@ -144,6 +145,7 @@ describe("Divider behaviour and accessibility", () => {
     for (const el of [byVariant, byBool]) {
       expect(el.getAttribute("data-variant")).toBe("dashed");
       expect(el.classList.contains("border-dashed")).toBe(true);
+      expect(el.classList.contains("border-outline-border")).toBe(true);
       expect(el.classList.contains("border-solid")).toBe(false);
     }
   });
@@ -183,6 +185,8 @@ describe("Divider behaviour and accessibility", () => {
     expect(startEl.querySelector('[data-slot="divider-label"]')?.textContent).toBe("Start");
 
     const [centerBefore, centerAfter] = centerEl.querySelectorAll('[data-slot="divider-line"]');
+    expect(centerBefore.classList.contains("border-outline-border")).toBe(true);
+    expect(centerAfter.classList.contains("border-outline-border")).toBe(true);
     expect(centerBefore.classList.contains("flex-1")).toBe(true);
     expect(centerAfter.classList.contains("flex-1")).toBe(true);
 

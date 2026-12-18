@@ -23,9 +23,18 @@ describe('component catalogue', () => {
   it.each(registry.items)('uses the rendered demo source for every $name example', ({ name }) => {
     const { Preview, code, examples } = componentDocs[name];
     expect(examples.length).toBeGreaterThan(0);
-    expect(sourceByDemo.get(Preview)).toBe(code);
-    for (const example of examples) {
-      expect(sourceByDemo.get(example.Demo), example.title).toBe(example.code);
+    for (const { Demo, code: snippet, title } of [{ Demo: Preview, code, title: name }, ...examples]) {
+      const source = sourceByDemo.get(Demo);
+      if (name === 'input-number') {
+        // Each card includes shared imports and just its own exported example.
+        const start = source!.indexOf('export function ' + Demo.name + '(');
+        const end = source!.indexOf('export function ', start + 1);
+        expect(start).toBeGreaterThan(0);
+        expect(snippet).toBe(source!.slice(0, source!.indexOf('export function ')) +
+          source!.slice(start, end < 0 ? undefined : end).trim());
+      } else {
+        expect(source, title).toBe(snippet);
+      }
     }
   });
 
@@ -39,7 +48,40 @@ describe('component catalogue', () => {
     }
     const registered = new Set(registry.items.map((item) => item.name));
     for (const { id } of references) expect(registered.has(id)).toBe(false);
-    expect(ids[ids.indexOf('input') + 1]).toBe('form');
+    const inputs = ['input', 'prompt-input', 'form', 'input-number', 'mentions'];
+    expect(ids.slice(ids.indexOf('input'), ids.indexOf('radio'))).toEqual(inputs);
+    for (const id of inputs) {
+      expect(references.some((entry) => entry.id === id)).toBe(false);
+    }
+    expect(componentDocs.input.examples).toHaveLength(5);
+    expect(componentDocs['prompt-input'].examples).toHaveLength(3);
+    expect(componentDocs['input-number'].examples).toHaveLength(6);
+    expect(componentDocs.form.examples).toHaveLength(2);
+    expect(componentDocs.mentions.examples).toHaveLength(1);
+  });
+
+  it.each([
+    ['input', 'Input'],
+    ['prompt-input', 'PromptInput'],
+    ['form', 'Form'],
+    ['input-number', 'InputNumber'],
+    ['mentions', 'Mentions'],
+  ])('documents and renders the exported %s control', (id, component) => {
+    const path = `open-design-ui/${id}`;
+    expect(registry.items.find((item) => item.name === id)).toMatchObject({ import: path, export: component });
+    const docs = componentDocs[id];
+    for (const example of docs.examples) {
+      expect(example.code).toContain(`from '${path}'`);
+      expect(example.code).toContain(`<${component}`);
+    }
+    expect(docs.props.length).toBeGreaterThan(0);
+    const html = renderToStaticMarkup(createElement(App, { initialPath: `/components/${id}` }));
+    expect(html).toContain(`data-component="${id}"`);
+    expect(html).toContain(`data-odui-component="${id}"`);
+    expect(html).toContain('引入方式');
+    expect(html).toContain('API 参考');
+    expect(html).not.toContain('coming-soon-card');
+    expect(html).not.toContain('ant.design');
   });
 
   it('renders unimplemented components as Coming Soon without external Ant Design links', () => {
@@ -50,9 +92,9 @@ describe('component catalogue', () => {
       expect(meta.description.toLowerCase()).not.toContain('ant.design');
     }
 
-    const detailHtml = renderToStaticMarkup(createElement(App, { initialPath: '/components/form' }));
+    const detailHtml = renderToStaticMarkup(createElement(App, { initialPath: '/components/radio' }));
     expect(detailHtml).toContain('Coming Soon');
-    expect(detailHtml).toContain('Form');
+    expect(detailHtml).toContain('Radio');
     expect(detailHtml.toLowerCase()).not.toContain('ant.design');
     expect(detailHtml.toLowerCase()).not.toContain('ant design');
 

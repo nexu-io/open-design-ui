@@ -109,7 +109,7 @@ const actionButtonFocus = cn(
 const triggerBase = cn(
   "relative z-10 inline-flex shrink-0 items-center justify-center select-none whitespace-nowrap",
   "font-sans m-0 border-0 appearance-none cursor-pointer",
-  "transition-[background-color,border-color,color,transform] ease-out-quint duration-press",
+  "transition-[background-color,border-color,color,transform,scale] ease-out-quint duration-press",
   "disabled:bg-transparent disabled:text-(--od-tab-disabled) disabled:cursor-not-allowed",
   "data-[disabled]:bg-transparent data-[disabled]:text-(--od-tab-disabled) data-[disabled]:cursor-not-allowed",
   tabFocus,
@@ -144,12 +144,12 @@ function getListClasses(
   const isVertical = orientation === "vertical";
   const lineBorder =
     position === "bottom"
-      ? "border-t border-(--od-border-subtle)"
+      ? "border-t border-outline-border"
       : position === "left"
-        ? "border-r border-(--od-border-subtle)"
+        ? "border-r border-outline-border"
         : position === "right"
-          ? "border-l border-(--od-border-subtle)"
-          : "border-b border-(--od-border-subtle)";
+          ? "border-l border-outline-border"
+          : "border-b border-outline-border";
 
   return cn(
     "relative inline-flex min-w-0 font-sans",
@@ -160,14 +160,14 @@ function getListClasses(
         isVertical ? "max-h-[200px]" : "w-full",
       ),
     !isVertical && !scrollable && (variant === "capsule" || variant === "pill") &&
-      "w-fit max-w-full overflow-x-auto [scrollbar-width:none]",
+      "w-fit max-w-full overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
     variant === "line" && cn("gap-1", lineBorder),
     variant === "text" && "gap-1",
     variant === "rounded" && "gap-1",
     isCapsuleLike(variant) &&
-      (isVertical ? "gap-1 rounded-lg bg-hover p-1" : "gap-1 rounded-full bg-hover p-1"),
+      (isVertical ? "gap-1 rounded-lg bg-hover p-0.5" : "gap-1 rounded-full bg-hover p-0.5"),
     variant === "card" &&
-      (isVertical ? "gap-1 border-r border-border" : "gap-1 border-b border-border"),
+      (isVertical ? "gap-1 border-r border-outline-border" : "gap-1 border-b border-outline-border"),
   );
 }
 
@@ -258,7 +258,7 @@ function getTriggerClasses(
       isVertical ? "justify-start rounded-l-md -mr-px" : "rounded-t-md -mb-px",
       "not-data-[disabled]:hover:bg-hover not-data-[disabled]:hover:text-text-0 data-[preview-state=hover]:bg-hover data-[preview-state=hover]:text-text-0",
       "not-data-[disabled]:active:scale-[0.98] data-[preview-state=active]:scale-[0.98]",
-      "data-[active]:bg-bg-0 data-[active]:text-text-0 data-[active]:font-medium data-[active]:border-border",
+      "data-[active]:bg-bg-0 data-[active]:text-text-0 data-[active]:font-medium data-[active]:border-outline-border",
       isVertical ? "data-[active]:border-r-bg-0" : "data-[active]:border-b-bg-0",
       dragClasses,
     );

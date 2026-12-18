@@ -25,7 +25,7 @@ export function ProjectGroup() {
       <div className="group flex items-center rounded-xl hover:bg-hover">
         <Button
           variant="ghost"
-          className="flex-1 justify-start"
+          className="flex-1 justify-start enabled:hover:bg-transparent"
           aria-expanded={expanded}
           onClick={() => setExpanded(!expanded)}
         >
@@ -34,7 +34,7 @@ export function ProjectGroup() {
         </Button>
         <Dropdown onOpenChange={() => setConfirm(false)}>
           <DropdownTrigger
-            className="opacity-0 group-hover:opacity-100 focus:opacity-100 aria-expanded:opacity-100"
+            className="bg-transparent border-transparent enabled:hover:bg-transparent data-[popup-open]:bg-transparent opacity-0 group-hover:opacity-100 focus:opacity-100 aria-expanded:opacity-100"
             aria-label="更多操作"
           >
             <RiMore2Fill />
@@ -63,13 +63,14 @@ export function ProjectGroup() {
         </Dropdown>
       </div>
       {expanded && (
-        <div className="pl-7">
+        <div className="flex flex-col gap-px pl-7 [--conversation-bg:light-dark(var(--od-hover),var(--od-nav-hover))]">
           {conversations.map((name, index) => (
             <Button
               type="button"
               key={index}
-              variant={selected === index ? 'secondary' : 'ghost'}
-              className="flex w-full justify-start"
+              variant="ghost"
+              aria-pressed={selected === index}
+              className="flex w-full justify-start rounded-lg font-normal enabled:hover:bg-(--conversation-bg) aria-pressed:bg-(--conversation-bg)"
               onClick={() => setSelected(index)}
             >
               {name}

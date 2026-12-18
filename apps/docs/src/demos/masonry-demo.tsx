@@ -87,7 +87,7 @@ export function MasonryDemo() {
           <Masonry.Item
             key={card.id}
             style={{ minHeight: `${card.height}px` }}
-            className={`flex flex-col justify-between rounded-md border border-(--od-border-subtle) p-3 ${card.tone}`}
+            className={`flex flex-col justify-between rounded-md border border-outline-border p-3 ${card.tone}`}
           >
             <span className="font-mono text-step-11 leading-tight text-text-muted">
               {card.tag}

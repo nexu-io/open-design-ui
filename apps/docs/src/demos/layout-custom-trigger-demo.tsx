@@ -6,7 +6,7 @@ export function LayoutCustomTriggerDemo() {
   return (
     <div className="grid w-full gap-3">
       <button
-        className="justify-self-start rounded-full border border-(--od-border) px-3 py-1.5 text-step-13"
+        className="justify-self-start rounded-full border border-outline-border px-3 py-1.5 text-step-13"
         type="button"
         onClick={() => setCollapsed(!collapsed)}
       >

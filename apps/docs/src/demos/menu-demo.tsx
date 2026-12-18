@@ -81,7 +81,7 @@ export function MenuDemo() {
       </div>
 
       {mode === 'horizontal' ? (
-        <div className="rounded-lg border border-(--od-border-subtle) bg-(--od-shell) p-5">
+        <div className="rounded-lg border border-outline-border bg-(--od-shell) p-5">
           <Menu
             mode="horizontal"
             variant={variant}
@@ -97,7 +97,7 @@ export function MenuDemo() {
           </Menu>
         </div>
       ) : (
-        <div className="w-fit min-w-56 rounded-xl border border-border bg-surface p-2">
+        <div className="w-fit min-w-56 rounded-xl border border-outline-border bg-surface p-2">
           <Menu
             mode="vertical"
             variant={variant}

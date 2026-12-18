@@ -1,8 +1,8 @@
 /**
  * Button — a native `<button>` wearing Open Design UI's semantic tokens.
  *
- * Aligned with the Open Design v33 pill geometry, responsive desktop/mobile
- * heights, semantic surface/outline/ghost variants, wide CTA mode, and
+ * Aligned with the Open Design pill geometry, four text-button heights,
+ * semantic surface/outline/ghost variants, wide CTA mode, and
  * reduced-motion-safe press and spinner animations.
  *
  * Two conventions: classes merge through `cn`, so a caller's `className`
@@ -11,7 +11,7 @@
  * visual review). `tests/button.test.tsx` asserts the two stay in sync.
  */
 
-import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from "react";
+import { Children, forwardRef, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { cn } from "./cn.js";
 
 /**
@@ -46,13 +46,48 @@ const buttonFocus = cn(
   "data-[preview-state=focus]:outline-solid data-[preview-state=focus]:outline-2 data-[preview-state=focus]:outline-offset-2 data-[preview-state=focus]:outline-ring",
 );
 
+const buttonLabel = cn(
+  "font-normal aria-pressed:font-medium aria-selected:font-medium",
+  "enabled:hover:font-medium data-[preview-state=hover]:font-medium",
+  "enabled:active:font-medium data-[preview-state=active]:font-medium",
+);
+
+const labelWidth = cn(
+  "pointer-events-none inline-grid grid-rows-[0_auto_0] justify-items-center",
+  "before:invisible before:overflow-clip before:font-normal before:content-[attr(data-label)]",
+  "after:invisible after:overflow-clip after:font-medium after:content-[attr(data-label)]",
+);
+
+function isText(value: ReactNode): value is string | number {
+  return typeof value === "string" || typeof value === "number";
+}
+
+// The two invisible rows reserve the wider of the regular and medium text
+// metrics without duplicating accessible text or mounting custom children twice.
+function stableLabel(label: ReactNode): ReactNode {
+  if (Array.isArray(label)) {
+    // Keep adjacent interpolations in one flex item, including next to an icon.
+    const parts: ReactNode[] = [];
+    Children.forEach(label, (child) => {
+      if (child == null) return;
+      const last = parts[parts.length - 1];
+      if (isText(last) && isText(child)) parts[parts.length - 1] = String(last) + child;
+      else parts.push(child);
+    });
+    return Children.map(parts, stableLabel);
+  }
+  if (!isText(label) || label === "") return label;
+  return <span data-label={label} className={labelWidth}>{label}</span>;
+}
+
 /**
  * Shared by Button and IconButton. `disabled:` keeps pointer events alive so a
  * wrapping Tooltip can still explain why the control is disabled.
  */
 export const buttonBase = cn(
   "inline-flex items-center justify-center rounded-full select-none cursor-pointer whitespace-nowrap",
-  "transition-[background-color,border-color,color,filter,transform] ease-out-quint duration-press",
+  "transition-[background-color,border-color,color,filter,transform,translate] ease-out-quint duration-press",
+  "enabled:active:translate-y-px data-[preview-state=active]:translate-y-px",
   "disabled:bg-disabled disabled:text-foreground-disabled disabled:border-transparent disabled:cursor-not-allowed",
   "[&>svg]:size-4 [&>svg]:shrink-0",
   "outline-hidden",
@@ -68,17 +103,14 @@ export const buttonVariants: Record<ButtonVariant, string> = {
   primary: cn(
     "hf-od-primary bg-accent text-on-accent font-medium border border-transparent",
     "enabled:hover:bg-accent-hover data-[preview-state=hover]:bg-accent-hover",
-    "enabled:active:translate-y-px data-[preview-state=active]:translate-y-px",
   ),
   secondary: cn(
     "bg-hover text-text-0 font-medium border border-transparent",
     "enabled:hover:bg-(--od-chrome-active) data-[preview-state=hover]:bg-(--od-chrome-active)",
-    "enabled:active:translate-y-px data-[preview-state=active]:translate-y-px",
   ),
   outline: cn(
     "bg-transparent text-text-0 font-medium border border-outline-border",
     "enabled:hover:bg-hover enabled:hover:border-outline-border data-[preview-state=hover]:bg-hover data-[preview-state=hover]:border-outline-border",
-    "enabled:active:translate-y-px data-[preview-state=active]:translate-y-px",
   ),
   /**
    * Legacy compatibility variant retained for existing consumers (`opentv`, `opengame`).
@@ -87,25 +119,22 @@ export const buttonVariants: Record<ButtonVariant, string> = {
   danger: cn(
     "bg-danger text-on-danger font-medium border border-transparent",
     "enabled:hover:brightness-95 data-[preview-state=hover]:brightness-95",
-    "enabled:active:translate-y-px data-[preview-state=active]:translate-y-px",
   ),
   ghost: cn(
     "bg-transparent text-text-0 font-medium border border-transparent",
     "enabled:hover:bg-hover data-[preview-state=hover]:bg-hover",
-    "enabled:active:translate-y-px data-[preview-state=active]:translate-y-px",
   ),
 };
 
 /**
- * Responsive button sizes aligned with Open Design v33:
- * `xs` (28px dense toolbar), `sm` (36px / 32px md), `md` (40px / 36px md), `lg` (44px / 40px md).
+ * Text button heights at all breakpoints: xs 24px, sm 28px, md 32px, lg 36px.
  * Exported so link controls (`<a href>`) can wear the same recipe as a Button.
  */
 export const buttonSizes: Record<ButtonSize, string> = {
-  xs: "h-ctl px-2.5 gap-1.5 text-step-12",
-  sm: "h-9 md:h-8 px-(--Spacing-6) gap-(--Spacing-4) text-step-12",
-  md: "h-10 md:h-9 px-4 gap-(--Spacing-4) text-step-14",
-  lg: "h-11 md:h-10 px-4 gap-(--Spacing-4) text-step-16",
+  xs: "h-ctl-sm px-2 gap-1.5 text-step-12",
+  sm: "h-ctl px-2 gap-(--Spacing-4) text-step-12",
+  md: "h-ctl-lg px-3 gap-(--Spacing-4) text-step-14",
+  lg: "h-9 px-4 gap-(--Spacing-4) text-step-16",
 };
 
 /** Circular icon-only button dimensions aligned with Open Design v33 (28 / 32 / 36 / 40 px md+). */
@@ -182,7 +211,11 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       loading && variant === "outline"
         ? "disabled:bg-bg-0 disabled:text-text-2 disabled:border-outline-border"
         : undefined;
-    const classes = buttonClasses(variant, sizeClasses, cn(outlineLoadingClasses, className));
+    const classes = buttonClasses(
+      variant,
+      sizeClasses,
+      cn(hasChildren && variant !== "plain" && buttonLabel, outlineLoadingClasses, className),
+    );
     return (
       <button
         ref={ref}
@@ -200,7 +233,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         data-odui-component="button"
       >
         {leading}
-        {children}
+        {hasChildren && variant !== "plain" ? stableLabel(children) : children}
       </button>
     );
   },

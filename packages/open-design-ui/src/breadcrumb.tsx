@@ -356,7 +356,7 @@ export const BreadcrumbDropdown = forwardRef<HTMLDivElement, BreadcrumbDropdownP
             role="menu"
             onKeyDown={handleMenuKeyDown}
             data-slot="breadcrumb-dropdown-menu"
-            className="absolute left-0 top-full z-20 mt-1 min-w-28 m-0 list-none rounded-xl border border-border bg-raised p-1 text-text-0 shadow-none"
+            className="absolute left-0 top-full z-20 mt-1 min-w-28 m-0 list-none rounded-xl border border-outline-border bg-raised p-1 text-text-0 shadow-none"
           >
             {items.map((item) => (
               <li key={item.value} role="none">
@@ -511,7 +511,7 @@ export const BreadcrumbEllipsis = forwardRef<HTMLSpanElement, BreadcrumbEllipsis
           <div
             id={popoverId}
             data-slot="breadcrumb-ellipsis-menu"
-            className="absolute left-0 top-full z-20 mt-1 min-w-28 rounded-md border border-border bg-raised p-1 text-text-0 shadow-none"
+            className="absolute left-0 top-full z-20 mt-1 min-w-28 rounded-md border border-outline-border bg-raised p-1 text-text-0 shadow-none"
           >
             {items && items.length > 0 ? (
               <ul className="m-0 list-none p-0">
