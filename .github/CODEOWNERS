@@ -1,0 +1,11 @@
+# Protect CI/CD workflows, release automation, dependency lockfiles,
+# design token single source of truth, and package build/deploy boundaries.
+/.github/ @luogao
+/.changeset/config.json @luogao
+/package.json @luogao
+/package-lock.json @luogao
+/packages/open-design-ui/package.json @luogao
+/packages/open-design-ui/tokens/ @luogao
+/packages/open-design-ui/scripts/ @luogao
+/packages/open-design-ui-lint/package.json @luogao
+/apps/docs/wrangler.jsonc @luogao
