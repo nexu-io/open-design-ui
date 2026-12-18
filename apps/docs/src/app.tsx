@@ -291,7 +291,7 @@ function SearchDialog({
       ...references.map((entry) => ({
         id: entry.id,
         title: `${entry.name} ${entry.label}`,
-        desc: 'Ant Design 文档',
+        desc: 'Coming Soon',
         summary: entry.label,
         icon: 'apps-2-line' as IconName,
       })),

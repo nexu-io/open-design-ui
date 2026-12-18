@@ -1,139 +1,221 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" width="1200" height="420" fill="none" role="img" aria-label="Open Design UI — Shared React controls, semantic tokens, and agent skills">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" width="1200" height="420" fill="none" role="img" aria-label="Open Design UI — Shared React UI components, semantic design tokens, 3,229 icons, and Agent Skills">
   <defs>
-    <linearGradient id="bg-light" x1="0" y1="0" x2="1200" y2="420" gradientUnits="userSpaceOnUse">
+    <linearGradient id="bg-light" x1="0" y1="0" x2="0" y2="420" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#ffffff"/>
-      <stop offset="55%" stop-color="#fafafa"/>
-      <stop offset="100%" stop-color="#f4f7f4"/>
+      <stop offset="100%" stop-color="#fafafa"/>
     </linearGradient>
-    <radialGradient id="glow-light" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(940 70) rotate(145) scale(480 280)">
+    <radialGradient id="glow-light" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(1060 20) rotate(148) scale(520 290)">
       <stop offset="0%" stop-color="#00ff08" stop-opacity="0.16"/>
-      <stop offset="60%" stop-color="#00ff08" stop-opacity="0.04"/>
+      <stop offset="55%" stop-color="#00ff08" stop-opacity="0.04"/>
       <stop offset="100%" stop-color="#00ff08" stop-opacity="0"/>
     </radialGradient>
     <pattern id="grid-light" width="32" height="32" patternUnits="userSpaceOnUse">
-      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#121212" stroke-opacity="0.04" stroke-width="1"/>
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#121212" stroke-opacity="0.035" stroke-width="1"/>
     </pattern>
+    <clipPath id="neutral-clip-light">
+      <rect x="14" y="12" width="210" height="24" rx="6"/>
+    </clipPath>
   </defs>
 
-  <!-- Canvas -->
+  <!-- Canvas matching ui.open-design.ai hero -->
   <rect width="1200" height="420" rx="20" fill="url(#bg-light)"/>
   <rect width="1200" height="420" rx="20" fill="url(#grid-light)"/>
   <rect width="1200" height="420" rx="20" fill="url(#glow-light)"/>
-  <rect x="0.75" y="0.75" width="1198.5" height="418.5" rx="19.25" stroke="#e4e6e8" stroke-width="1.5"/>
+  <rect x="0.75" y="0.75" width="1198.5" height="418.5" rx="19.25" stroke="#ededed" stroke-width="1.5"/>
 
-  <!-- Left column: Brand + Headline -->
-  <g transform="translate(64, 68)">
-    <!-- od emblem -->
-    <rect width="48" height="48" rx="11" fill="#202020"/>
-    <text x="9" y="34" fill="#87ea5c" font-size="29" font-weight="700" font-family="'Albert Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" letter-spacing="-1">o</text>
-    <text x="24" y="34" fill="#fafafa" font-size="29" font-weight="700" font-family="'Albert Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" letter-spacing="-1">d</text>
+  <!-- Left column: Real OpenDesign brand mark + Hero -->
+  <g transform="translate(56, 56)">
+    <!-- Official library-mark.svg scaled to 42x42 -->
+    <g transform="scale(0.353)">
+      <path d="M59.0534 0C91.6676 0 118.107 26.4391 118.107 59.0534C118.107 91.6676 91.6676 118.107 59.0534 118.107H7.85679C3.50824 118.107 0.000276793 114.599 0.000250192 110.251C0.000169627 97.0801 6.11329e-10 70.8327 0 59.0534C0 26.4391 26.4391 2.1133e-06 59.0534 0ZM59.0536 11.8108C32.9622 11.8108 11.8108 32.9622 11.8108 59.0536C11.8109 85.145 32.9622 106.296 59.0536 106.296C85.145 106.296 106.296 85.145 106.296 59.0536C106.296 32.9622 85.145 11.8109 59.0536 11.8108Z" fill-rule="evenodd" clip-rule="evenodd" fill="#121212"/>
+      <path d="M55.9825 87.2774L38.2779 40.6866C37.7049 39.1788 39.1776 37.7006 40.6753 38.28L87.288 56.3136C89.2063 57.0557 88.6777 59.9192 86.6224 59.9192H59.5684V86.6115C59.5684 88.6811 56.7171 89.2106 55.9825 87.2774Z" fill="#121212"/>
+    </g>
 
-    <!-- Org pill -->
-    <g transform="translate(62, 10)">
-      <rect width="112" height="28" rx="14" fill="#ffffff" stroke="#dfe2e6"/>
-      <circle cx="15" cy="14" r="3.5" fill="#007106"/>
-      <text x="26" y="18.5" fill="#4b5057" font-size="12" font-weight="500" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace">OpenDesign</text>
+    <!-- Live docs pill matching .home-version-pill -->
+    <g transform="translate(56, 7)">
+      <rect width="176" height="28" rx="14" fill="#ffffff" stroke="#dbdbdb"/>
+      <circle cx="16" cy="14" r="3.5" fill="#00ff08"/>
+      <text x="28" y="18" fill="#121212" font-size="12" font-weight="500" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace">ui.open-design.ai</text>
     </g>
 
     <!-- Title -->
-    <text x="0" y="122" fill="#18191b" font-size="54" font-weight="700" font-family="'Albert Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" letter-spacing="-1.6">Open Design UI</text>
+    <text x="0" y="114" fill="#121212" font-size="52" font-weight="700" font-family="'Albert Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" letter-spacing="-1.6">Open Design UI</text>
 
     <!-- Subtitle -->
-    <text x="0" y="160" fill="#596069" font-size="18.5" font-weight="400" font-family="'Albert Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">Shared React controls, semantic design tokens,</text>
-    <text x="0" y="188" fill="#596069" font-size="18.5" font-weight="400" font-family="'Albert Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">and Agent Skills for Open Design &amp; OpenMotion.</text>
+    <text x="0" y="152" fill="#5c5c5c" font-size="18" font-weight="400" font-family="'Albert Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">React UI components, semantic design tokens,</text>
+    <text x="0" y="180" fill="#5c5c5c" font-size="18" font-weight="400" font-family="'Albert Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">3,229 icons &amp; Agent Skills for Open Design.</text>
 
-    <!-- Feature chips -->
-    <g transform="translate(0, 226)">
-      <rect x="0" y="0" width="126" height="30" rx="8" fill="#ffffff" stroke="#dfe2e6"/>
-      <text x="63" y="19.5" text-anchor="middle" fill="#26292e" font-size="12" font-weight="500" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace">React 18 / 19</text>
+    <!-- Feature pills (full-pill matching site) -->
+    <g transform="translate(0, 214)">
+      <rect x="0" y="0" width="124" height="30" rx="15" fill="#ededed"/>
+      <text x="62" y="19" text-anchor="middle" fill="#121212" font-size="12" font-weight="500" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace">33 Components</text>
 
-      <rect x="136" y="0" width="84" height="30" rx="8" fill="#ffffff" stroke="#dfe2e6"/>
-      <text x="178" y="19.5" text-anchor="middle" fill="#26292e" font-size="12" font-weight="500" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace">Base UI</text>
+      <rect x="134" y="0" width="108" height="30" rx="15" fill="#ededed"/>
+      <text x="188" y="19" text-anchor="middle" fill="#121212" font-size="12" font-weight="500" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace">3,229 Icons</text>
 
-      <rect x="230" y="0" width="112" height="30" rx="8" fill="#ffffff" stroke="#dfe2e6"/>
-      <text x="286" y="19.5" text-anchor="middle" fill="#26292e" font-size="12" font-weight="500" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace">Tailwind v4</text>
+      <rect x="252" y="0" width="110" height="30" rx="15" fill="#ededed"/>
+      <text x="307" y="19" text-anchor="middle" fill="#121212" font-size="12" font-weight="500" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace">Tailwind v4</text>
 
-      <rect x="352" y="0" width="126" height="30" rx="8" fill="#ebf9ec" stroke="#b9e6bd"/>
-      <text x="415" y="19.5" text-anchor="middle" fill="#007106" font-size="12" font-weight="500" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace">registry.json</text>
+      <rect x="372" y="0" width="122" height="30" rx="15" fill="#eaffeb" stroke="#aaffab"/>
+      <text x="433" y="19" text-anchor="middle" fill="#004a04" font-size="12" font-weight="500" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace">React 18 / 19</text>
+    </g>
+
+    <!-- Install bar matching .home-install-cmd -->
+    <g transform="translate(0, 266)">
+      <rect x="0" y="0" width="310" height="36" rx="18" fill="#ffffff" stroke="#dbdbdb"/>
+      <text x="18" y="22" fill="#848484" font-size="12" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace">$</text>
+      <text x="34" y="22" fill="#121212" font-size="12.5" font-weight="500" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace">npm install open-design-ui</text>
+      <rect x="254" y="5" width="50" height="26" rx="13" fill="#ededed"/>
+      <text x="279" y="22" text-anchor="middle" fill="#121212" font-size="11" font-weight="500" font-family="'Albert Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">npm</text>
     </g>
   </g>
 
-  <!-- Right column: Miniature interactive component & token preview card -->
-  <g transform="translate(656, 48)">
-    <!-- Outer preview frame -->
-    <rect width="480" height="324" rx="16" fill="#ffffff" stroke="#dfe2e6" stroke-width="1.2"/>
+  <!-- Right column: Bento showcase mirroring ui.open-design.ai -->
+  <g transform="translate(628, 42)">
+    <rect width="516" height="336" rx="18" fill="#ffffff" stroke="#dbdbdb" stroke-width="1.2"/>
 
-    <!-- Window chrome -->
-    <rect width="480" height="38" rx="16" fill="#f7f8f9"/>
-    <rect y="22" width="480" height="16" fill="#f7f8f9"/>
-    <line x1="0" y1="38" x2="480" y2="38" stroke="#e6e8eb"/>
-    <circle cx="20" cy="19" r="4.5" fill="#d5d8dc"/>
-    <circle cx="35" cy="19" r="4.5" fill="#d5d8dc"/>
-    <circle cx="50" cy="19" r="4.5" fill="#d5d8dc"/>
-    <text x="72" y="23" fill="#6b7280" font-size="11.5" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace">open-design-ui · light</text>
-    <rect x="382" y="10" width="74" height="18" rx="9" fill="#ebf9ec" stroke="#b9e6bd"/>
-    <text x="419" y="22.5" text-anchor="middle" fill="#007106" font-size="10.5" font-weight="500" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace">27.3 kB</text>
-
-    <!-- Buttons row (exact 432px span matching Slider & Tokens) -->
-    <text x="24" y="68" fill="#6b7280" font-size="11" font-weight="600" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace">BUTTON &amp; ICON BUTTON</text>
-    <g transform="translate(24, 80)">
-      <!-- Primary: 0..118 -->
-      <rect x="0" y="0" width="118" height="32" rx="6" fill="#121212"/>
-      <text x="59" y="20.5" text-anchor="middle" fill="#ffffff" font-size="12.5" font-weight="600" font-family="'Albert Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">Save changes</text>
-
-      <!-- Secondary: 128..212 -->
-      <rect x="128" y="0" width="84" height="32" rx="6" fill="#ffffff" stroke="#c8ccd2"/>
-      <text x="170" y="20.5" text-anchor="middle" fill="#202020" font-size="12.5" font-weight="500" font-family="'Albert Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">Cancel</text>
-
-      <!-- Danger: 222..300 -->
-      <rect x="222" y="0" width="78" height="32" rx="6" fill="#dc2626"/>
-      <text x="261" y="20.5" text-anchor="middle" fill="#ffffff" font-size="12.5" font-weight="500" font-family="'Albert Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">Delete</text>
-
-      <!-- Focus ring button: 310..390 -->
-      <rect x="310" y="0" width="80" height="32" rx="6" fill="#f3f4f6" stroke="#007106" stroke-width="1.8"/>
-      <text x="350" y="20.5" text-anchor="middle" fill="#18191b" font-size="12.5" font-weight="500" font-family="'Albert Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">Focus</text>
-
-      <!-- IconButton: 400..432 -->
-      <rect x="400" y="0" width="32" height="32" rx="6" fill="#f3f4f6" stroke="#dfe2e6"/>
-      <path d="M411.5 13.5H414L417.5 10.5V21.5L414 18.5H411.5V13.5Z" fill="#202020"/>
-      <path d="M420 13.5C421.2 14.5 421.2 17.5 420 18.5" stroke="#007106" stroke-width="1.6" stroke-linecap="round"/>
+    <!-- Top bar -->
+    <text x="20" y="27" fill="#121212" font-size="13" font-weight="600" font-family="'Albert Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">Controls &amp; Foundations</text>
+    <g transform="translate(364, 10)">
+      <rect width="132" height="24" rx="12" fill="#fafafa" stroke="#ededed"/>
+      <circle cx="13" cy="12" r="3" fill="#00ff08"/>
+      <text x="24" y="15.5" fill="#5c5c5c" font-size="10.5" font-weight="500" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace">open-design-ui</text>
     </g>
+    <line x1="0" y1="44" x2="516" y2="44" stroke="#ededed"/>
 
-    <!-- Slider block -->
-    <g transform="translate(24, 142)">
-      <text x="0" y="0" fill="#6b7280" font-size="11" font-weight="600" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace">SLIDER</text>
-      <rect x="0" y="12" width="432" height="58" rx="10" fill="#fafafa" stroke="#e6e8eb"/>
-      <text x="16" y="34" fill="#202020" font-size="12.5" font-weight="500" font-family="'Albert Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">Opacity</text>
-      <text x="416" y="34" text-anchor="end" fill="#6b7280" font-size="12" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace">68%</text>
-      <!-- Track -->
-      <rect x="16" y="49" width="400" height="3" rx="1.5" fill="#e2e5e9"/>
-      <rect x="16" y="49" width="272" height="3" rx="1.5" fill="#6b7280"/>
-      <!-- Thumb -->
-      <circle cx="288" cy="50.5" r="7" fill="#18191b" stroke="#ffffff" stroke-width="2.5"/>
-    </g>
+    <!-- Card 1: Full-pill Buttons & Slider stage -->
+    <g transform="translate(20, 56)">
+      <rect width="476" height="110" rx="12" fill="#fafafa" stroke="#ededed"/>
+      <text x="16" y="22" fill="#848484" font-size="10" font-weight="600" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace">BUTTON &amp; SLIDER</text>
 
-    <!-- Token Swatches -->
-    <g transform="translate(24, 240)">
-      <text x="0" y="0" fill="#6b7280" font-size="11" font-weight="600" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace">SEMANTIC TOKENS · LIGHT &amp; DARK PARITY</text>
-      <g transform="translate(0, 12)">
-        <rect x="0" y="0" width="64" height="46" rx="8" fill="#ffffff" stroke="#dfe2e6"/>
-        <text x="10" y="38" fill="#596069" font-size="9.5" font-family="'IBM Plex Mono', monospace">bg</text>
+      <!-- Full-pill buttons + circular icon buttons -->
+      <g transform="translate(16, 31)">
+        <!-- Primary pill -->
+        <rect x="0" y="0" width="118" height="30" rx="15" fill="#121212"/>
+        <path d="M18 11V19M14 15H22" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"/>
+        <text x="68" y="19" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="600" font-family="'Albert Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">New canvas</text>
 
-        <rect x="74" y="0" width="64" height="46" rx="8" fill="#f3f4f6" stroke="#dfe2e6"/>
-        <text x="82" y="38" fill="#374151" font-size="9.5" font-family="'IBM Plex Mono', monospace">raised</text>
+        <!-- Secondary pill -->
+        <rect x="126" y="0" width="88" height="30" rx="15" fill="#ededed"/>
+        <text x="170" y="19" text-anchor="middle" fill="#121212" font-size="12" font-weight="500" font-family="'Albert Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">Secondary</text>
 
-        <rect x="148" y="0" width="64" height="46" rx="8" fill="#121212"/>
-        <text x="157" y="38" fill="#ffffff" font-size="9.5" font-family="'IBM Plex Mono', monospace">action</text>
+        <!-- Outline pill -->
+        <rect x="222" y="0" width="76" height="30" rx="15" fill="#ffffff" stroke="#dbdbdb"/>
+        <text x="260" y="19" text-anchor="middle" fill="#121212" font-size="12" font-weight="500" font-family="'Albert Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">Outline</text>
 
-        <rect x="222" y="0" width="64" height="46" rx="8" fill="#00ff08"/>
-        <text x="232" y="38" fill="#121212" font-size="9.5" font-weight="600" font-family="'IBM Plex Mono', monospace">brand</text>
+        <!-- Circular icon button: Primary play -->
+        <circle cx="322" cy="15" r="15" fill="#121212"/>
+        <path d="M319.5 10.5L327 15L319.5 19.5V10.5Z" fill="#ffffff"/>
 
-        <rect x="296" y="0" width="64" height="46" rx="8" fill="#dc2626"/>
-        <text x="305" y="38" fill="#ffffff" font-size="9.5" font-family="'IBM Plex Mono', monospace">danger</text>
+        <!-- Circular icon button: Secondary sliders -->
+        <circle cx="360" cy="15" r="15" fill="#ededed"/>
+        <path d="M354 12H366M354 18H366" stroke="#121212" stroke-width="1.4" stroke-linecap="round"/>
+        <circle cx="358" cy="12" r="2" fill="#121212"/>
+        <circle cx="362" cy="18" r="2" fill="#121212"/>
 
-        <rect x="370" y="0" width="62" height="46" rx="8" fill="#d97706"/>
-        <text x="378" y="38" fill="#ffffff" font-size="9.5" font-family="'IBM Plex Mono', monospace">warn</text>
+        <!-- Circular icon button: Outline plus -->
+        <circle cx="398" cy="15" r="15" fill="#ffffff" stroke="#dbdbdb"/>
+        <path d="M398 10.5V19.5M393.5 15H402.5" stroke="#121212" stroke-width="1.5" stroke-linecap="round"/>
+
+        <!-- Circular icon button: Focus ring -->
+        <circle cx="436" cy="15" r="14" fill="#eaffeb" stroke="#007106" stroke-width="1.8"/>
+        <path d="M432 15.2L434.8 18L440.5 12.3" stroke="#004a04" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
       </g>
+
+      <line x1="16" y1="73" x2="460" y2="73" stroke="#ededed"/>
+
+      <!-- Compact Slider -->
+      <g transform="translate(16, 82)">
+        <text x="0" y="14" fill="#5c5c5c" font-size="11.5" font-weight="500" font-family="'Albert Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">Zoom</text>
+        <rect x="48" y="8" width="346" height="4" rx="2" fill="#dbdbdb"/>
+        <rect x="48" y="8" width="242" height="4" rx="2" fill="#121212"/>
+        <circle cx="290" cy="10" r="6" fill="#121212" stroke="#ffffff" stroke-width="2"/>
+        <text x="444" y="14" text-anchor="end" fill="#121212" font-size="11.5" font-weight="600" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace">100%</text>
+      </g>
+    </g>
+
+    <!-- Row 2: Icons Bento + Foundations Bento -->
+    <g transform="translate(20, 178)">
+      <!-- Left sub-card: Icons 3,229 -->
+      <rect x="0" y="0" width="232" height="80" rx="12" fill="#fafafa" stroke="#ededed"/>
+      <text x="14" y="22" fill="#121212" font-size="12" font-weight="600" font-family="'Albert Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">Icons</text>
+      <rect x="166" y="9" width="52" height="18" rx="9" fill="#eaffeb" stroke="#aaffab"/>
+      <text x="192" y="21.5" text-anchor="middle" fill="#004a04" font-size="10" font-weight="600" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace">3,229</text>
+
+      <!-- 5 icon tiles -->
+      <g transform="translate(14, 34)">
+        <rect x="0" y="0" width="36" height="34" rx="8" fill="#ffffff" stroke="#ededed"/>
+        <circle cx="17" cy="16" r="5" stroke="#121212" stroke-width="1.5"/>
+        <path d="M21 20L24 23" stroke="#121212" stroke-width="1.5" stroke-linecap="round"/>
+
+        <rect x="42" y="0" width="36" height="34" rx="8" fill="#ffffff" stroke="#ededed"/>
+        <path d="M60 11L61.8 15.2L66 17L61.8 18.8L60 23L58.2 18.8L54 17L58.2 15.2L60 11Z" stroke="#121212" stroke-width="1.4" stroke-linejoin="round"/>
+
+        <rect x="84" y="0" width="36" height="34" rx="8" fill="#ffffff" stroke="#ededed"/>
+        <rect x="96" y="11" width="5" height="5" rx="1" stroke="#121212" stroke-width="1.4"/>
+        <rect x="103" y="11" width="5" height="5" rx="1" stroke="#121212" stroke-width="1.4"/>
+        <rect x="96" y="18" width="5" height="5" rx="1" stroke="#121212" stroke-width="1.4"/>
+        <rect x="103" y="18" width="5" height="5" rx="1" stroke="#121212" stroke-width="1.4"/>
+
+        <rect x="126" y="0" width="36" height="34" rx="8" fill="#ffffff" stroke="#ededed"/>
+        <path d="M140 13L136 17L140 21M148 13L152 17L148 21M145 12L143 22" stroke="#121212" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+
+        <rect x="168" y="0" width="36" height="34" rx="8" fill="#ffffff" stroke="#ededed"/>
+        <circle cx="186" cy="17" r="4.2" stroke="#121212" stroke-width="1.4"/>
+        <path d="M186 9.5V11M186 23V24.5M178.5 17H180M192 17H193.5" stroke="#121212" stroke-width="1.4" stroke-linecap="round"/>
+      </g>
+
+      <!-- Right sub-card: Typography, Radius & Spacing -->
+      <rect x="244" y="0" width="232" height="80" rx="12" fill="#fafafa" stroke="#ededed"/>
+      <text x="258" y="22" fill="#121212" font-size="12" font-weight="600" font-family="'Albert Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">Foundations</text>
+      <rect x="394" y="9" width="68" height="18" rx="9" fill="#ededed"/>
+      <text x="428" y="21.5" text-anchor="middle" fill="#5c5c5c" font-size="10" font-weight="500" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace">70 tokens</text>
+
+      <!-- Type Aa -->
+      <text x="260" y="61" fill="#121212" font-size="28" font-weight="700" font-family="'Albert Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" letter-spacing="-1">Aa</text>
+      <text x="299" y="58" fill="#848484" font-size="10" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace">T0–T10</text>
+
+      <!-- Nested radius visual -->
+      <g transform="translate(362, 34)">
+        <rect x="0" y="0" width="34" height="34" rx="10" fill="#ffffff" stroke="#dbdbdb"/>
+        <rect x="6" y="6" width="22" height="22" rx="6.5" fill="#fafafa" stroke="#bdbdbd"/>
+        <rect x="12" y="12" width="10" height="10" rx="3" fill="#ededed" stroke="#848484"/>
+      </g>
+
+      <!-- Spacing bars -->
+      <g transform="translate(410, 40)">
+        <rect x="0" y="0" width="16" height="4" rx="2" fill="#bdbdbd"/>
+        <rect x="0" y="9" width="30" height="4" rx="2" fill="#848484"/>
+        <rect x="0" y="18" width="48" height="4" rx="2" fill="#121212"/>
+      </g>
+    </g>
+
+    <!-- Row 3: Color Palette Strip matching .home-visual-colors -->
+    <g transform="translate(20, 270)">
+      <rect width="476" height="48" rx="12" fill="#fafafa" stroke="#ededed"/>
+      <!-- 7-step neutral strip -->
+      <g clip-path="url(#neutral-clip-light)">
+        <rect x="14" y="12" width="30" height="24" fill="#ffffff"/>
+        <rect x="44" y="12" width="30" height="24" fill="#fafafa"/>
+        <rect x="74" y="12" width="30" height="24" fill="#ededed"/>
+        <rect x="104" y="12" width="30" height="24" fill="#bdbdbd"/>
+        <rect x="134" y="12" width="30" height="24" fill="#848484"/>
+        <rect x="164" y="12" width="30" height="24" fill="#494949"/>
+        <rect x="194" y="12" width="30" height="24" fill="#121212"/>
+      </g>
+      <rect x="14" y="12" width="210" height="24" rx="6" stroke="#dbdbdb"/>
+
+      <!-- Brand B5 pill -->
+      <rect x="236" y="12" width="46" height="24" rx="12" fill="#00ff08"/>
+      <text x="259" y="28" text-anchor="middle" fill="#121212" font-size="11" font-weight="700" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace">B5</text>
+
+      <!-- Functional status dots -->
+      <circle cx="302" cy="24" r="6" fill="#de2e03"/>
+      <circle cx="322" cy="24" r="6" fill="#1f68fe"/>
+      <circle cx="342" cy="24" r="6" fill="#ff8d02"/>
+      <circle cx="362" cy="24" r="6" fill="#00d007"/>
+
+      <text x="462" y="27.5" text-anchor="end" fill="#848484" font-size="10.5" font-weight="500" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace">Light &amp; Dark</text>
     </g>
   </g>
 </svg>

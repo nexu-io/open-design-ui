@@ -1,5 +1,8 @@
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import registry from 'open-design-ui/registry.json';
+import { App } from '../src/app';
 import { catalogEntries, references } from '../src/catalog';
 import { componentDocs } from '../src/examples';
 import { normalizePath } from '../src/navigation';
@@ -37,5 +40,24 @@ describe('component catalogue', () => {
     const registered = new Set(registry.items.map((item) => item.name));
     for (const { id } of references) expect(registered.has(id)).toBe(false);
     expect(ids[ids.indexOf('input') + 1]).toBe('form');
+  });
+
+  it('renders unimplemented components as Coming Soon without external Ant Design links', () => {
+    for (const entry of references) {
+      const meta = getRouteMeta('/components/' + entry.id);
+      expect(meta.description).toContain('Coming Soon');
+      expect(meta.description.toLowerCase()).not.toContain('ant design');
+      expect(meta.description.toLowerCase()).not.toContain('ant.design');
+    }
+
+    const detailHtml = renderToStaticMarkup(createElement(App, { initialPath: '/components/form' }));
+    expect(detailHtml).toContain('Coming Soon');
+    expect(detailHtml).toContain('Form');
+    expect(detailHtml.toLowerCase()).not.toContain('ant.design');
+    expect(detailHtml.toLowerCase()).not.toContain('ant design');
+
+    const overviewHtml = renderToStaticMarkup(createElement(App, { initialPath: '/components' }));
+    expect(overviewHtml).toContain('Coming Soon');
+    expect(overviewHtml.toLowerCase()).not.toContain('ant.design');
   });
 });
