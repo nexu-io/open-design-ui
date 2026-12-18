@@ -1,5 +1,4 @@
-// Documentation links stay out of the package registry and its public exports.
-// Reference categories follow https://ant.design/components/menu-cn/.
+// Planned components stay out of the package registry and its public exports until implemented.
 export interface CatalogEntry {
   id: string;
   name: string;
