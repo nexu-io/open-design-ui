@@ -32,6 +32,8 @@ import './site.css';
 
 const LazyComponentInspector = lazy(() => import('open-design-ui/inspector'));
 
+export const GITHUB_REPO_URL = 'https://github.com/nexu-io/open-design-ui';
+
 const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 type PageId = 'home' | 'colors' | 'radius' | 'text' | 'spacing' | 'icons' | 'components' | 'guide';
@@ -665,6 +667,16 @@ function Library({ IconsView }: { IconsView?: ComponentType<{ embedded?: boolean
               <span>搜索组件和设计基础</span>
               <kbd aria-hidden="true">⌘ K</kbd>
             </button>
+            <a
+              href={GITHUB_REPO_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="library-repo-link"
+              aria-label="GitHub 仓库"
+              title="GitHub · nexu-io/open-design-ui"
+            >
+              <DocIcon name="github-fill" size={18} />
+            </a>
             <ThemeControl mode={mode} onChange={setMode} label="外观" />
           </div>
         </div>
@@ -723,7 +735,13 @@ function Library({ IconsView }: { IconsView?: ComponentType<{ embedded?: boolean
                     </button>
                   ) : null}
                   <div className="foundation-rail-meta">
-                    <span>open-design-ui</span>
+                    <a
+                      href={GITHUB_REPO_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      open-design-ui
+                    </a>
                     <span className="version" title={`open-design-ui@${packageVersion}`}>
                       <span className="live-dot" aria-hidden="true" />
                       v{packageVersion}

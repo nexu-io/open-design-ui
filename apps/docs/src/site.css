@@ -256,6 +256,28 @@ html[data-theme="dark"] .library-mark {
   border-radius: var(--r1);
   color: var(--foreground-tertiary);
 }
+.library-repo-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border: 1px solid var(--border);
+  border-radius: var(--full);
+  background: var(--shell);
+  color: var(--foreground-secondary);
+  transition: background-color 120ms, border-color 120ms, color 120ms;
+}
+.library-repo-link:hover {
+  background: var(--card);
+  border-color: var(--border-hover);
+  color: var(--foreground);
+}
+.library-repo-link:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
 .library-main {
   padding-block: var(--Spacing-10) calc(var(--Spacing-11) * 2);
   outline: none;
@@ -379,6 +401,17 @@ html[data-theme="dark"] .library-mark {
   padding: 0 var(--Spacing-3);
   font: 500 var(--T0)/1 var(--od-font-mono);
   color: var(--foreground-tertiary);
+}
+.foundation-rail-meta a {
+  transition: color 120ms;
+}
+.foundation-rail-meta a:hover {
+  color: var(--foreground);
+}
+.foundation-rail-meta a:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+  border-radius: var(--r1);
 }
 .foundations .page-header { margin-bottom: var(--Spacing-8); }
 .foundations .page-header h1 { font-size: var(--T5); font-weight: 600; }
@@ -1590,6 +1623,34 @@ html[data-theme="dark"] .library-mark {
   font-size: var(--T0);
   line-height: 1;
 }
+.home-repo-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--Spacing-2);
+  height: 28px;
+  padding: 0 var(--Spacing-5);
+  border: 1px solid var(--border);
+  border-radius: var(--full);
+  background: var(--page);
+  font-size: var(--T0);
+  font-weight: 500;
+  line-height: 1;
+  color: var(--foreground-secondary);
+  transition: background-color 120ms, border-color 120ms, color 120ms;
+}
+.home-repo-pill:hover {
+  background: var(--component);
+  border-color: var(--border-hover);
+  color: var(--foreground);
+}
+.home-repo-pill:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.home-repo-ext {
+  color: var(--foreground-tertiary);
+}
 .home-meta-pill {
   display: inline-flex;
   align-items: center;
@@ -2111,6 +2172,10 @@ html[data-theme="dark"] .library-mark {
     height: 32px;
     justify-content: center;
     padding: 0;
+  }
+  .library-repo-link {
+    width: 32px;
+    height: 32px;
   }
   .library-main { padding-block-start: var(--Spacing-6); }
   .catalog-mobile-toggle { display: inline-flex; margin-block-end: var(--Spacing-7); }
