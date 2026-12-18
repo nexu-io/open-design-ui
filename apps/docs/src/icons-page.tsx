@@ -353,7 +353,7 @@ export default function IconsPage({ embedded = false }: { embedded?: boolean }) 
               <button
                 key={key}
                 type="button"
-                className="od-btn outline small"
+                className="od-btn od-btn-outline small"
                 aria-pressed={style === key}
                 onClick={() => {
                   setStyle(key);
@@ -368,7 +368,7 @@ export default function IconsPage({ embedded = false }: { embedded?: boolean }) 
           <div className="icon-style-filter" role="group" aria-label="点击复制格式">
             <button
               type="button"
-              className="od-btn outline small"
+              className="od-btn od-btn-outline small"
               aria-pressed={copyMode === 'import'}
               onClick={() => setCopyMode('import')}
             >
@@ -376,7 +376,7 @@ export default function IconsPage({ embedded = false }: { embedded?: boolean }) 
             </button>
             <button
               type="button"
-              className="od-btn outline small"
+              className="od-btn od-btn-outline small"
               aria-pressed={copyMode === 'jsx'}
               onClick={() => setCopyMode('jsx')}
             >
@@ -395,7 +395,7 @@ export default function IconsPage({ embedded = false }: { embedded?: boolean }) 
           <div className="icon-empty">
             没有找到匹配的图标
             <p>试试「搜索」「箭头」「音量」或英文名称。</p>
-            <button type="button" className="od-btn outline small" onClick={resetFilters}>
+            <button type="button" className="od-btn od-btn-outline small" onClick={resetFilters}>
               清除筛选
             </button>
           </div>

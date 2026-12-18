@@ -37,7 +37,7 @@ function ComingSoonPage({ entry }: { entry: CatalogEntry }) {
             <DocLink className="od-btn primary small" href="/components">
               浏览已上线组件
             </DocLink>
-            <DocLink className="od-btn outline small" href="/icons">
+            <DocLink className="od-btn od-btn-outline small" href="/icons">
               查看图标库
             </DocLink>
           </div>
@@ -297,7 +297,7 @@ export function ComponentsPage({
     <>
       <button
         type="button"
-        className="od-btn outline catalog-mobile-toggle"
+        className="od-btn od-btn-outline catalog-mobile-toggle"
         aria-controls="catalog-rail"
         aria-expanded={mobileNavOpen}
         onClick={() => setMobileNavOpen((v) => !v)}

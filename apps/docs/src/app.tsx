@@ -123,12 +123,10 @@ const NAV_PAGES: NavPage[] = [
 ];
 
 const FOUNDATION_LINKS: { id: PageId; title: string; href: string }[] = [
-  { id: 'home', title: '概览', href: '/' },
   { id: 'colors', title: '颜色', href: '/colors' },
   { id: 'radius', title: '圆角', href: '/radius' },
   { id: 'text', title: '文本', href: '/text' },
   { id: 'spacing', title: '间距', href: '/spacing' },
-  { id: 'guide', title: '使用指南', href: '/guide' },
 ];
 
 const PAGE_SECTIONS: Partial<Record<PageId, readonly Section[]>> = {
@@ -490,10 +488,12 @@ function Library({ IconsView }: { IconsView?: ComponentType<{ embedded?: boolean
 
   const resolvedTheme: ResolvedTheme = mode === 'system' ? (systemDark ? 'dark' : 'light') : mode;
   const sections = PAGE_SECTIONS[pageId] ?? [];
+  const activeSectionId = activeSection || sections[0]?.[0] || '';
   const isComponentsSection = pageId === 'components' || pageId === 'icons';
   const isFoundationsSection =
     pageId === 'colors' || pageId === 'radius' || pageId === 'text' || pageId === 'spacing';
   const isGuideSection = pageId === 'guide';
+  const showRightToc = sections.length > 0 && !isGuideSection;
 
   useIsomorphicLayoutEffect(() => {
     const savedTheme = readSetting('od-theme', 'light');
@@ -643,7 +643,7 @@ function Library({ IconsView }: { IconsView?: ComponentType<{ embedded?: boolean
             </DocLink>
             <DocLink
               href="/colors"
-              aria-current={isFoundationsSection || pageId === 'home' ? 'page' : undefined}
+              aria-current={isFoundationsSection ? 'page' : undefined}
             >
               设计基础
             </DocLink>
@@ -681,30 +681,60 @@ function Library({ IconsView }: { IconsView?: ComponentType<{ embedded?: boolean
         ) : (
           <div className="catalog-layout foundations">
             <div className="catalog-rail" id="catalog-rail">
-              <nav className="catalog-tabs" aria-label="设计基础">
-                {FOUNDATION_LINKS.map((link) => (
-                  <DocLink
-                    key={link.id}
-                    href={link.href}
-                    className="catalog-nav-link"
-                    aria-current={pageId === link.id ? 'page' : undefined}
-                  >
-                    {link.title}
-                  </DocLink>
-                ))}
+              <nav className="catalog-tabs" aria-label={isGuideSection ? '使用指南' : '设计基础'}>
+                {isGuideSection
+                  ? guideSections.map(([id, label]) => (
+                      <a
+                        key={id}
+                        href={`#${id}`}
+                        className="catalog-nav-link"
+                        aria-current={activeSectionId === id ? 'location' : undefined}
+                        onClick={(event) => {
+                          event.preventDefault();
+                          document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+                          setActiveSection(id);
+                        }}
+                      >
+                        {label}
+                      </a>
+                    ))
+                  : FOUNDATION_LINKS.map((link) => (
+                      <DocLink
+                        key={link.id}
+                        href={link.href}
+                        className="catalog-nav-link"
+                        aria-current={pageId === link.id ? 'page' : undefined}
+                      >
+                        {link.title}
+                      </DocLink>
+                    ))}
                 <div className="foundation-rail-footer">
-                  <button type="button" className="od-btn outline small" onClick={openExport}>
-                    导出变量 <DocIcon name="arrow-right-s-line" size={14} />
-                  </button>
-                  <span className="version" title={`open-design-ui@${packageVersion}`}>
-                    v{packageVersion} <span className="live-dot" />
-                  </span>
+                  {isFoundationsSection ? (
+                    <button
+                      type="button"
+                      className="od-btn od-btn-outline foundation-export-btn"
+                      onClick={openExport}
+                    >
+                      <span className="foundation-export-label">
+                        <DocIcon name="download-2-line" size={14} />
+                        导出变量
+                      </span>
+                      <DocIcon name="arrow-right-s-line" size={14} className="foundation-export-arrow" />
+                    </button>
+                  ) : null}
+                  <div className="foundation-rail-meta">
+                    <span>open-design-ui</span>
+                    <span className="version" title={`open-design-ui@${packageVersion}`}>
+                      <span className="live-dot" aria-hidden="true" />
+                      v{packageVersion}
+                    </span>
+                  </div>
                 </div>
               </nav>
             </div>
 
             <div id="catalog-panel" className="foundations-panel">
-              <div className={sections.length ? 'foundations-content-grid' : undefined}>
+              <div className={showRightToc ? 'foundations-content-grid' : undefined}>
                 <div className="foundations-content-body">
                   {pageId === 'colors' ? (
                     <ColorsPage
@@ -727,14 +757,14 @@ function Library({ IconsView }: { IconsView?: ComponentType<{ embedded?: boolean
                   )}
                 </div>
 
-                {sections.length ? (
+                {showRightToc ? (
                   <aside className="toc" aria-label="本页目录">
                     <div className="toc-title">本页目录</div>
                     {sections.map(([id, label]) => (
                       <a
                         key={id}
                         href={`#${id}`}
-                        className={activeSection === id ? 'active' : undefined}
+                        className={activeSectionId === id ? 'active' : undefined}
                         onClick={(event) => {
                           event.preventDefault();
                           document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
