@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Autocomplete } from '@base-ui/react/autocomplete';
 import { Select } from '@base-ui/react/select';
 import { Button } from 'open-design-ui/button';
@@ -14,14 +14,16 @@ import {
   DropdownSubTrigger,
   DropdownTrigger,
 } from 'open-design-ui/dropdown';
+import { Form, FormItem } from 'open-design-ui/form';
 import { RiAddLine, RiArrowDownSLine, RiCheckLine, RiCloseLine, RiStarFill } from 'open-design-ui/icons';
+import { Input, inputHeights as sizes } from 'open-design-ui/input';
+import { InputNumber } from 'open-design-ui/input-number';
 import { Slider } from 'open-design-ui/slider';
 
-const sizes = { mini: 24, small: 28, default: 32, large: 38 };
 const initialValues = (assetBase: string) => ({
   'Form size': 'default' as keyof typeof sizes,
   Username: '',
-  Age: '',
+  Age: null as number | null,
   Province: '',
   'Auto-complete': '',
   Post: '',
@@ -44,7 +46,7 @@ const departments = {
   Operations: ['Marketing', 'Support'],
 };
 const control =
-  'w-full min-w-0 min-h-(--field-height) rounded-(--field-radius) border border-outline-border bg-(--od-bg) text-left leading-tight font-normal text-text-0 outline-none ring-outline-border focus:ring-1 aria-invalid:border-(color:--Error) aria-invalid:ring-(color:--Error)';
+  'w-full min-w-0 min-h-(--field-height) rounded-(--field-radius) border border-outline-border bg-(--od-bg) text-left leading-tight font-normal text-text-0 outline-none ring-outline-border focus:ring-1 aria-invalid:border-(color:--od-error) aria-invalid:ring-(color:--od-error)';
 const trigger = control + ' flex items-center justify-between gap-1 py-0 px-2 text-inherit';
 const popup = 'rounded-(--r4) bg-raised p-1 text-step-14 text-text-0 border border-outline-border outline-none';
 const option =
@@ -79,9 +81,7 @@ function Thumbnail({ source, remove }: { source: File | string; remove: () => vo
 }
 
 export function ControlledForm({ assetBase = '' }: { assetBase?: string } = {}) {
-  const id = useId();
   const choiceField = useRef<HTMLDivElement>(null);
-  const ageInput = useRef<HTMLInputElement>(null);
   const [values, setValues] = useState(() => initialValues(assetBase));
   const [touched, setTouched] = useState<Key[]>([]);
   const [result, setResult] = useState('');
@@ -104,8 +104,7 @@ export function ControlledForm({ assetBase = '' }: { assetBase?: string } = {}) 
   }
   const errors: Partial<Record<Key, string>> = {
     Username: values.Username.trim() ? '' : '请输入用户名',
-    Age:
-      values.Age && Number.isInteger(Number(values.Age)) && Number(values.Age) > 0 ? '' : '请输入正整数年龄',
+    Age: values.Age !== null && Number.isSafeInteger(values.Age) && values.Age > 0 ? '' : '请输入正整数年龄',
     Province: values.Province ? '' : '请选择省份',
     'Auto-complete': values['Auto-complete'].trim() ? '' : '请输入或选择城市',
     Post: values.Post ? '' : '请选择岗位',
@@ -119,39 +118,19 @@ export function ControlledForm({ assetBase = '' }: { assetBase?: string } = {}) 
     return (submitted || touched.includes(name) || name === 'Slide') && !!errors[name];
   }
   function row(name: Key, children: ReactNode) {
-    const error = invalid(name) && errors[name];
-    const labelId = id + name.replaceAll(' ', '-');
     return (
-      <div
-        role="group"
-        aria-labelledby={labelId}
-        aria-describedby={error ? labelId + '-error' : undefined}
-        className="grid min-w-0 gap-x-4 gap-y-1 sm:grid-cols-[144px_minmax(0,1fr)]"
+      <FormItem
+        name={name}
+        label={name}
+        required={name in errors && name !== 'Slide'}
+        error={invalid(name) && errors[name]}
+        errorClassName="-mb-4"
         onBlur={(event) => {
           if (!event.currentTarget.contains(event.relatedTarget)) touch(name);
         }}
       >
-        <span
-          id={labelId}
-          className="flex min-h-5 items-center gap-1 text-text-1 sm:min-h-(--field-height) sm:justify-end sm:self-start"
-        >
-          {name in errors && name !== 'Slide' && (
-            <span aria-hidden="true" className="text-(color:--Error)">
-              *
-            </span>
-          )}
-          {name}
-        </span>
-        <div className="flex min-h-(--field-height) min-w-0 flex-col justify-center">
-          {children}
-          {/* Use the row gap for the first line of feedback. Wrapped lines still take up space. */}
-          {error && (
-            <span id={labelId + '-error'} className="-mb-4 text-step-13 leading-4 font-medium text-(color:--Error)">
-              {error}
-            </span>
-          )}
-        </div>
-      </div>
+        {children}
+      </FormItem>
     );
   }
   function picker(name: 'Province' | 'Post' | 'TreeSelect', items?: string[]) {
@@ -189,10 +168,12 @@ export function ControlledForm({ assetBase = '' }: { assetBase?: string } = {}) 
     );
   }
   return (
-    <form
+    <Form
+      key={revision}
       aria-label="受控表单"
-      noValidate
       autoComplete="off"
+      layout="horizontal"
+      size={size}
       style={
         {
           '--field-height': sizes[size] + 'px',
@@ -204,31 +185,23 @@ export function ControlledForm({ assetBase = '' }: { assetBase?: string } = {}) 
           }[size],
         } as React.CSSProperties
       }
-      className={
-        'grid w-full max-w-[500px] min-w-0 font-sans text-text-0 ' +
-        {
-          mini: 'gap-4 text-step-12',
-          small: 'gap-4 text-step-13',
-          default: 'gap-[18px] text-step-14',
-          large: 'gap-5 text-step-14',
-        }[size]
-      }
-      onSubmit={(e) => {
-        e.preventDefault();
+      className="max-w-[500px]"
+      onSubmitCapture={(e) => {
+        // Include custom controls such as the star rating in the same error summary.
         setSubmitted(true);
-        const invalid = Object.values(errors).filter(Boolean).length;
-        setResult(invalid ? '请检查 ' + invalid + ' 个字段' : '表单校验通过');
-        if (invalid) {
-          const form = e.currentTarget;
-          requestAnimationFrame(() => {
-            const first = form.querySelector('[role="group"][aria-describedby]');
-            first
-              ?.querySelector<HTMLElement>('input, button, [tabindex="0"]')
-              ?.focus({ preventScroll: true });
-            first?.scrollIntoView({ block: 'center' });
-          });
-        }
+        const count = Object.values(errors).filter(Boolean).length;
+        if (!count) return;
+        e.preventDefault();
+        e.stopPropagation();
+        setResult('请检查 ' + count + ' 个字段');
+        const form = e.currentTarget;
+        requestAnimationFrame(() => {
+          const first = form.querySelector('[data-slot="form-item"][aria-describedby]');
+          first?.querySelector<HTMLElement>('input:not([type="hidden"]), button, [tabindex="0"]')?.focus({ preventScroll: true });
+          first?.scrollIntoView({ block: 'center' });
+        });
       }}
+      onFormSubmit={() => setResult('表单校验通过')}
       onReset={(e) => {
         e.preventDefault();
         setValues(initialValues(assetBase));
@@ -256,11 +229,7 @@ export function ControlledForm({ assetBase = '' }: { assetBase?: string } = {}) 
       )}
       {row(
         'Username',
-        <input
-          aria-label="Username"
-          aria-invalid={invalid('Username')}
-          className={input}
-          required
+        <Input
           placeholder="please enter..."
           value={values.Username}
           onChange={(e) => change('Username', e.target.value)}
@@ -268,44 +237,13 @@ export function ControlledForm({ assetBase = '' }: { assetBase?: string } = {}) 
       )}
       {row(
         'Age',
-        <div className="relative">
-          <input
-            ref={ageInput}
-            aria-label="Age"
-            aria-invalid={invalid('Age')}
-            className={input + ' [appearance:textfield] pr-9 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none'}
-            required
-            type="number"
-            min={1}
-            placeholder="please enter"
-            value={values.Age}
-            onChange={(e) => change('Age', e.target.value)}
-          />
-          <div className="absolute inset-y-0 right-2 grid w-6 grid-rows-2 text-text-1">
-            {/* Remix Icon v4.9.1 · expand-up-down-fill · Copyright RemixIcon.com · Remix Icon License 1.0 */}
-            <svg aria-hidden="true" className="pointer-events-none absolute inset-0 m-auto size-4" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M18 9 12 3 6 9H18ZM18 15 12 21 6 15H18Z" />
-            </svg>
-            {['增加年龄', '减少年龄'].map((label, index) => (
-              <button
-                key={label}
-                type="button"
-                aria-label={label}
-                tabIndex={-1}
-                className="cursor-pointer"
-                onMouseDown={(event) => event.preventDefault()}
-                onClick={() => {
-                  const field = ageInput.current;
-                  if (!field) return;
-                  field.focus();
-                  if (index === 0) field.stepUp();
-                  else field.stepDown();
-                  change('Age', field.value);
-                }}
-              />
-            ))}
-          </div>
-        </div>
+        // Keep fractional input visible for validation instead of rounding an invalid age.
+        <InputNumber
+          placeholder="please enter"
+          precision={20}
+          value={values.Age}
+          onValueChange={(age) => change('Age', age)}
+        />
       )}
       {row('Province', picker('Province', provinces))}
       {row(
@@ -422,7 +360,7 @@ export function ControlledForm({ assetBase = '' }: { assetBase?: string } = {}) 
       {row(
         'Date',
         <div className="w-full max-w-[252px] [&_output]:hidden [&_.odui-date-field_button]:h-[calc(var(--field-height)-2px)] [&_.odui-date-field_button]:min-h-0 [&_.odui-date-field_button]:py-0">
-          <DatePicker key={revision} onValueChange={(date) => change('Date', date ?? '')} />
+          <DatePicker onValueChange={(date) => change('Date', date ?? '')} />
         </div>
       )}
       {row(
@@ -504,7 +442,7 @@ export function ControlledForm({ assetBase = '' }: { assetBase?: string } = {}) 
           </label>
         </div>
       )}
-      <div className="grid gap-4 sm:ml-40">
+      <div className="grid gap-4 sm:col-start-2">
         <Checkbox
           checked={values['Employee manual']}
           onChange={(e) => change('Employee manual', e.target.checked)}
@@ -539,6 +477,6 @@ export function ControlledForm({ assetBase = '' }: { assetBase?: string } = {}) 
           </output>
         )}
       </div>
-    </form>
+    </Form>
   );
 }

@@ -54,7 +54,7 @@ import mentionsCode from '../demos/mentions.tsx?raw';
 import * as numbers from '../demos/input-number';
 import numberSource from '../demos/input-number.tsx?raw';
 
-// Include the shared field and only the selected example in copied code.
+// Copy the imports, shared layout and only the selected example.
 const [numberFieldSource, ...numberExamples] = numberSource.split('export function ');
 function numberExample(id: string, title: string, name: keyof typeof numbers, description?: string): ComponentExample {
   const source = numberExamples.find(part => part.startsWith(name + '('));
@@ -69,6 +69,11 @@ function numberExample(id: string, title: string, name: keyof typeof numbers, de
 }
 
 const basicNumbers = numberExample('basic', '基础用法', 'BasicNumbers', '输入 0 到 10 之间的整数，或使用上下方向键调节。');
+const inputSize = ['size', 'mini | small | default | large', '继承表单或 default', '高度依次为 24、28、32、38px'] as const;
+const inputStatus = ['status', 'default | warning | error', 'default', '常规、警告或错误状态'] as const;
+const inputDisabled = ['disabled', 'boolean', 'false', '禁用输入和交互'] as const;
+const inputValue = ['value / defaultValue', 'string', '空字符串', '受控值或初始值'] as const;
+const inputChange = ['onValueChange', '(value: string) => void', '—', '输入内容变化时返回完整文本'] as const;
 
 export const extendedDocs: Record<string, ComponentDocs> = {
   cascader: {
@@ -179,25 +184,33 @@ export const extendedDocs: Record<string, ComponentDocs> = {
   mentions: {
     icon: 'font-size',
     label: '提及',
-    tag: '组合示例',
-    summary: '在评论、聊天或发布内容时，输入 @ 提及某人或团队。',
+    summary: '在文本中输入 @ 提及成员或团队，也可以用带头像的单人输入框选择一位成员。',
     Preview: BasicMentions,
     code: mentionsCode.trim(),
-    migration: '使用 Autocomplete 在光标处插入提及。',
+    migration: '使用 Mentions 在光标处插入提及。',
     examples: [
       { title: '基础用法', id: 'mentions-basic', Demo: BasicMentions, code: mentionsCode.trim(), stage: 'center' },
     ],
-    props: [],
-    guidance: ['上下方向键切换候选项，回车确认，Esc 收起。'],
+    props: [
+      ['options', 'readonly string[]', '必填', '不含 @ 前缀的成员或团队名称，名称需唯一'],
+      ['mode', 'inline | single', 'inline', '在光标处插入提及，或选择单人并随内容调整宽度'],
+      inputValue,
+      inputChange,
+      ['renderOption', '(name: string) => ReactNode', '—', '自定义每一行候选内容，可加入头像'],
+      ['renderPrefix', '(name?: string) => ReactNode', '—', '自定义输入框前缀，单人模式选中时可获取名称'],
+      inputSize,
+      inputStatus,
+      inputDisabled,
+    ],
+    guidance: ['输入 @ 后继续输入名称可过滤候选项。上下方向键切换，回车确认，Esc 收起并保留草稿。'],
   },
   'input-number': {
     icon: 'font-size',
     label: '数字输入框',
-    tag: '组合示例',
     summary: '通过键盘或按钮调节数值，支持范围限制、精度设置和金额格式化。',
     Preview: numbers.BasicNumbers,
     code: basicNumbers.code,
-    migration: '使用 NumberField 管理数值范围、精度与步长。',
+    migration: '使用 InputNumber 管理数值范围、精度与步长。',
     examples: [
       basicNumbers,
       numberExample('buttons', '按钮模式', 'ButtonNumbers'),
@@ -206,17 +219,29 @@ export const extendedDocs: Record<string, ComponentDocs> = {
       numberExample('format', '格式化展示值', 'FormattedNumbers', '左侧输入时实时添加千分位分隔符，右侧在失去焦点后格式化。'),
       numberExample('affixes', '前缀及后缀', 'NumberAffixes'),
     ],
-    props: [],
-    guidance: ['上下方向键调节数值。'],
+    props: [
+      ['mode', 'stepper | buttons', 'stepper', '右侧上下箭头，或左右减号与加号'],
+      ['value / defaultValue', 'number | null', 'null', '受控值或初始值，null 表示空值'],
+      ['onValueChange', '(value: number | null) => void', '—', '返回数值，清空时返回 null'],
+      ['min / max', 'number', '—', '允许的最小值和最大值'],
+      ['step', 'number', '1', '每次调节的增量'],
+      ['precision', 'number', '0', '最大小数位数，至少保留步长所需的精度'],
+      ['grouping', 'live | blur', '不分组', '输入时或失焦后显示千分位分隔符'],
+      ['prefix / suffix', 'ReactNode', '—', '数值前后的货币符号或单位'],
+      ['separateControls', 'boolean', 'false', '在步进按钮和编辑区域之间显示分隔线'],
+      inputSize,
+      inputStatus,
+      inputDisabled,
+    ],
+    guidance: ['上下方向键按步长调节数值。货币符号、单位和分隔符只影响显示，提交时保留数值。'],
   },
   input: {
     icon: 'font-size',
     label: '输入框',
-    tag: '组合示例',
-    summary: '使用原生输入框实现不同状态、尺寸、前后缀和字数统计。可直接复制示例源码。',
+    summary: '输入单行文本，支持四档尺寸、校验状态、前后缀、组合区和字数统计。',
     Preview: BasicInput,
     code: BasicInputCode.trim(),
-    migration: '使用原生输入框组合不同的输入样式。',
+    migration: '单行文本使用 Input，输入提示词和发送消息使用 PromptInput。',
     examples: [
       { title: '基础用法', Demo: BasicInput, code: BasicInputCode.trim() },
       { title: '输入框状态', Demo: InputStatus, code: InputStatusCode.trim() },
@@ -229,8 +254,24 @@ export const extendedDocs: Record<string, ComponentDocs> = {
         code: InputWordCountCode.trim(),
       },
     ],
-    props: [],
-    guidance: [],
+    props: [
+      inputValue,
+      inputChange,
+      inputSize,
+      inputStatus,
+      inputDisabled,
+      ['prefix / suffix', 'ReactNode', '—', '输入区域内的图标或文字'],
+      ['addonBefore / addonAfter', 'ReactNode', '—', '带分隔线的前后组合区，可放置区号或按钮'],
+      ['showCount', 'boolean', 'false', '显示当前长度，设置 maxLength 后同时显示上限'],
+      ['maxLength', 'number', '—', '允许输入的最大长度'],
+      ['allowOverflow', 'boolean', 'false', '允许超限并显示错误。需要拦截提交时请配合 FormItem.validate'],
+      ['className / inputClassName', 'string', '—', '分别应用于外层容器和原生输入框'],
+      ['ref', 'Ref<HTMLInputElement>', '—', '指向原生输入框，可用于聚焦或选中文本'],
+    ],
+    guidance: [
+      '用 FormItem 的 label 或 aria-label 标明字段用途。支持原生输入属性和 onChange 事件。',
+      '多行字数统计示例使用原生 textarea。编辑提示词并发送消息请使用 PromptInput。',
+    ],
   },
   'prompt-input': {
     icon: 'font-size',
@@ -256,17 +297,29 @@ export const extendedDocs: Record<string, ComponentDocs> = {
   form: {
     icon: 'file-copy-line',
     label: '表单',
-    tag: '组合示例',
     summary: '通过登录和受控表单示例体验字段校验、尺寸切换和状态管理。输入内容和图片仅在本地处理。',
     Preview: LoginForm,
     code: LoginFormCode.trim(),
-    migration: '使用 React 状态管理字段值、校验结果和重置操作。',
+    migration: '用 FormItem 将标签、输入控件、说明和校验结果关联起来。',
     examples: [
       { title: '基础用法', id: 'form', Demo: LoginForm, code: LoginFormCode.trim() },
       { title: '受控表单', id: 'form-controlled', Demo: ControlledForm, code: ControlledFormCode.trim() },
     ],
-    props: [],
-    guidance: ['切换尺寸时保留已填写的内容。'],
+    props: [
+      ['layout', 'vertical | horizontal', 'vertical', '标签显示在上方或左侧，窄屏时自动上下排列'],
+      ['labelWidth', 'number | string', '144', '横向布局的标签列宽，数字以 px 为单位'],
+      ['size', 'mini | small | default | large', 'default', '为 Input、InputNumber 和 Mentions 设置默认尺寸'],
+      ['validationMode', 'onSubmit | onBlur | onChange', 'onSubmit', '首次触发校验的时机'],
+      ['onFormSubmit', '(values, details) => void', '—', '同步校验通过后接收字段值并阻止页面跳转'],
+      ['errors', 'Record<string, string | string[]>', '—', '按字段名提供外部校验错误'],
+      ['FormItem.name', 'string', '—', '提交和校验时使用的字段名'],
+      ['FormItem.label / description', 'ReactNode', '—', '字段标签及辅助说明'],
+      ['FormItem.required', 'boolean', 'false', '显示必填标记，并将必填约束传给输入组件'],
+      ['FormItem.validate', '(value, values) => string | string[] | null | Promise', '—', '通过时返回 null，失败时返回错误提示。异步结果用于更新提示'],
+      ['FormItem.error', 'ReactNode', '—', '立即显示受控错误信息'],
+      ['FormItem.errorMessage', 'ReactNode', '—', '替换默认的校验失败提示'],
+    ],
+    guidance: ['每个字段使用独立的 FormItem 和唯一的 name。控件单独设置的 size 优先于表单尺寸。', '受控字段可通过 value 和 onValueChange 保存内容，在 onReset 中恢复初始值。', '提交时只等待同步校验。如需先查询远端结果，请在 onFormSubmit 中等待检查完成后再保存。'],
   },
   'canvas-dock': {
     icon: 'apps-2-line',

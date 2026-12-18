@@ -1,17 +1,9 @@
 import { useState } from 'react';
-import { cn } from 'open-design-ui/cn';
-
-const sizes = {
-  mini: { height: 24, field: 'rounded-(--r2) text-step-12', selector: 'text-step-12' },
-  small: { height: 28, field: 'rounded-(--r3) text-step-12', selector: 'text-step-13' },
-  default: { height: 32, field: 'rounded-(--r3) text-step-13', selector: 'text-step-14' },
-  large: { height: 38, field: 'rounded-(--r4) text-step-14', selector: 'text-step-14' },
-};
-type Size = keyof typeof sizes;
+import { Input, inputHeights, type InputSize } from 'open-design-ui/input';
 
 export function InputSizes() {
-  const [size, setSize] = useState<Size>('default');
-  const { height, field, selector } = sizes[size];
+  const [size, setSize] = useState<InputSize>('default');
+  const height = inputHeights[size];
 
   return (
     <div className="mx-auto grid w-full max-w-[400px] gap-4 font-sans">
@@ -19,10 +11,11 @@ export function InputSizes() {
         <div
           role="group"
           aria-label="输入框尺寸"
-          className={cn('flex rounded-full bg-hover p-0.5', selector)}
+          className="flex rounded-full bg-hover p-0.5 text-step-14 data-[size=mini]:text-step-12 data-[size=small]:text-step-13"
+          data-size={size}
           style={{ height }}
         >
-          {(Object.keys(sizes) as Size[]).map((key) => (
+          {(Object.keys(inputHeights) as InputSize[]).map((key) => (
             <button
               key={key}
               type="button"
@@ -38,17 +31,7 @@ export function InputSizes() {
           {height}px
         </output>
       </div>
-      <input
-        type="text"
-        aria-label="尺寸示例输入框"
-        placeholder="please enter..."
-        style={{ height }}
-        className={cn(
-          'w-full min-w-0 border border-outline-border bg-(--od-bg) px-3 leading-tight font-normal text-text-0',
-          'outline-none ring-outline-border focus:ring-1',
-          field,
-        )}
-      />
+      <Input size={size} aria-label="尺寸示例输入框" placeholder="please enter..." />
     </div>
   );
 }

@@ -26,14 +26,11 @@ assert.ok(registry.items.length > 0, 'Register at least one component before bui
 
 const entryPoints = {
   index: path.join(srcDir, 'index.ts'),
-  // Compatibility re-export only. PromptInput owns the registry and inspector entry.
-  input: path.join(srcDir, 'input.tsx'),
   cn: path.join(srcDir, 'cn.ts'),
   inspector: path.join(srcDir, 'inspector.tsx'),
 };
 const expectedExports = {
   '.': { types: './dist/index.d.ts', import: './dist/index.js' },
-  './input': { types: './dist/input.d.ts', import: './dist/input.js' },
 };
 
 for (const item of registry.items) {

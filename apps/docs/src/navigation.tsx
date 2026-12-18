@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState, type AnchorHTMLAttributes, type ReactNode } from 'react';
-import { previewPages, references } from './catalog';
+import { references } from './catalog';
+import registry from 'open-design-ui/registry.json';
 
 const rawBase = import.meta.env.BASE_URL || '/';
 const basePrefix = rawBase.endsWith('/') ? rawBase.slice(0, -1) : rawBase;
@@ -47,7 +48,7 @@ export function navigate(path: string) {
 }
 
 const VALID_COMPONENT_SLUGS = new Set([
-  ...previewPages.map((entry) => entry.id),
+  ...registry.items.map((item) => item.name),
   ...references.map((item) => item.id),
   'icons',
 ]);
@@ -95,7 +96,7 @@ export function readPath(fallback = '/'): string {
   if (pathname === '/' && hash.startsWith('#/')) {
     return normalizePath(hash.slice(1));
   }
-  if (pathname === '/' && previewPages.some((entry) => hash === '#' + entry.id)) {
+  if (pathname === '/' && registry.items.some((item) => hash === '#' + item.name)) {
     return '/components/' + hash.slice(1);
   }
   if (pathname === '/' && !search) {

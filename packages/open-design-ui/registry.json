@@ -163,6 +163,80 @@
       }
     },
     {
+      "name": "input",
+      "type": "registry:ui",
+      "title": "Input",
+      "description": "单行文本输入，支持状态、前后缀、组合区和字数统计。",
+      "source": "src/input.tsx",
+      "export": "Input",
+      "import": "open-design-ui/input",
+      "example": "<Input aria-label=\"用户名\" showCount maxLength={30} />",
+      "dependencies": ["cn", "@base-ui/react"],
+      "files": [
+        { "path": "src/input.tsx", "type": "registry:ui" },
+        { "path": "src/input-shared.ts", "type": "registry:lib" },
+        { "path": "src/cn.ts", "type": "registry:lib" },
+        { "path": "src/button.tsx", "type": "registry:ui" }
+      ],
+      "adoption": { "mode": "opt-in", "review": "使用可访问名称，保留原生输入框的键盘操作与表单校验。" }
+    },
+    {
+      "name": "form",
+      "type": "registry:ui",
+      "title": "Form",
+      "description": "通过 Form 和 FormItem 组织表单布局、标签、必填校验和提交反馈。",
+      "source": "src/form.tsx",
+      "export": "Form",
+      "import": "open-design-ui/form",
+      "example": "<Form onFormSubmit={handleSubmit}><FormItem name=\"username\" label=\"用户名\" required><Input /></FormItem></Form>",
+      "dependencies": ["cn", "@base-ui/react"],
+      "files": [
+        { "path": "src/form.tsx", "type": "registry:ui" },
+        { "path": "src/input.tsx", "type": "registry:ui" },
+        { "path": "src/button.tsx", "type": "registry:ui" },
+        { "path": "src/input-shared.ts", "type": "registry:lib" },
+        { "path": "src/cn.ts", "type": "registry:lib" }
+      ],
+      "adoption": { "mode": "opt-in", "review": "为字段设置唯一名称和标签，校验通过后再处理提交数据。" }
+    },
+    {
+      "name": "input-number",
+      "type": "registry:ui",
+      "title": "InputNumber",
+      "description": "用键盘或按钮调节数值，支持步长、精度、范围和千分位格式化。",
+      "source": "src/input-number.tsx",
+      "export": "InputNumber",
+      "import": "open-design-ui/input-number",
+      "example": "<InputNumber aria-label=\"数量\" min={0} defaultValue={1} />",
+      "dependencies": ["cn", "@base-ui/react"],
+      "files": [
+        { "path": "src/input-number.tsx", "type": "registry:ui" },
+        { "path": "src/input-shared.ts", "type": "registry:lib" },
+        { "path": "src/cn.ts", "type": "registry:lib" },
+        { "path": "src/button.tsx", "type": "registry:ui" }
+      ],
+      "adoption": { "mode": "opt-in", "review": "确认空值和上下限处理，保留方向键步进与可访问名称。" }
+    },
+    {
+      "name": "mentions",
+      "type": "registry:ui",
+      "title": "Mentions",
+      "description": "在光标处输入 @ 提及成员或团队，可自定义候选项和头像。",
+      "source": "src/mentions.tsx",
+      "export": "Mentions",
+      "import": "open-design-ui/mentions",
+      "example": "<Mentions aria-label=\"提及成员\" options={['Alex', 'Mia']} />",
+      "dependencies": ["cn", "@base-ui/react"],
+      "files": [
+        { "path": "src/mentions.tsx", "type": "registry:ui" },
+        { "path": "src/input-shared.ts", "type": "registry:lib" },
+        { "path": "src/use-portal-theme.ts", "type": "registry:lib" },
+        { "path": "src/cn.ts", "type": "registry:lib" },
+        { "path": "src/button.tsx", "type": "registry:ui" }
+      ],
+      "adoption": { "mode": "opt-in", "review": "方向键浏览候选项，Enter 确认，Esc 收起并保留输入。" }
+    },
+    {
       "name": "canvas-dock",
       "type": "registry:ui",
       "title": "CanvasDock",

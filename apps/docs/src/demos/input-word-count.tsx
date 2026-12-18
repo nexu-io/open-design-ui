@@ -1,62 +1,60 @@
-import { useId, useState, type ChangeEvent } from 'react';
+import { useId, useState } from 'react';
+import { Input } from 'open-design-ui/input';
 import { cn } from 'open-design-ui/cn';
 
-type CountedFieldProps = {
-  limit: number;
+// Multiline text uses a native textarea with the same two counting modes.
+function CountedTextarea({ placeholder, allowOverflow, fixed }: {
   placeholder: string;
-  multiline?: boolean;
-  resizable?: boolean;
-  errorOnly?: boolean;
-  initialValue?: string;
-};
-
-function CountedField({ limit, placeholder, multiline, resizable = true, errorOnly, initialValue = '' }: CountedFieldProps) {
-  const [value, setValue] = useState(initialValue);
+  allowOverflow?: boolean;
+  fixed?: boolean;
+}) {
+  const [value, setValue] = useState('');
   const countId = useId();
-  const invalid = value.length > limit;
-  const field = {
-    value,
-    placeholder,
-    maxLength: errorOnly ? undefined : limit,
-    'aria-label': placeholder,
-    'aria-invalid': invalid,
-    'aria-describedby': countId,
-    onChange: (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setValue(event.target.value),
-    className: 'min-w-0 border-0 bg-transparent text-text-0 outline-none placeholder:text-(color:--od-placeholder)',
-  };
-
+  const invalid = value.length > 50;
   return (
-    <label
-      data-invalid={invalid}
-      className="relative flex min-w-0 items-center gap-2 rounded-(--r4) border border-outline-border bg-(--od-bg) ring-outline-border focus-within:ring-1 data-[invalid=true]:border-(color:--Error) data-[invalid=true]:ring-(color:--Error)"
-    >
-      {multiline ? (
-        <textarea {...field} rows={1} className={cn(field.className, 'min-h-[58px] w-full px-3 pt-[10px] pb-7 leading-5', resizable ? 'resize-y' : 'resize-none')} />
-      ) : (
-        <input {...field} className={cn(field.className, 'h-9 flex-1 py-0 pl-3 pr-0')} />
-      )}
-      <span
-        id={countId}
+    <div className={cn(
+      'relative flex min-w-0 rounded-(--r4) border border-outline-border bg-(--od-bg) ring-outline-border focus-within:ring-1',
+      invalid && 'border-(color:--od-error) ring-(color:--od-error)',
+    )}>
+      <textarea
+        rows={1}
+        value={value}
+        placeholder={placeholder}
+        aria-label={placeholder}
+        aria-invalid={invalid}
+        aria-describedby={countId}
+        maxLength={allowOverflow ? undefined : 50}
+        onChange={(event) => setValue(event.target.value)}
         className={cn(
-          'pointer-events-none shrink-0 text-step-12 tabular-nums',
-          multiline ? 'absolute right-3 bottom-1' : 'mr-3',
-          invalid ? 'text-(color:--Error)' : 'text-(color:--od-placeholder)'
+          'min-h-[58px] w-full min-w-0 bg-transparent px-3 pt-[10px] pb-7 leading-5 text-text-0 outline-none placeholder:text-(color:--od-placeholder)',
+          fixed ? 'resize-none' : 'resize-y',
         )}
-      >
-        {value.length}/{limit}
+      />
+      <span id={countId} className={cn('pointer-events-none absolute right-3 bottom-1 text-step-12 tabular-nums', invalid ? 'text-danger-ink' : 'text-text-muted')}>
+        {value.length}/50
       </span>
-    </label>
+    </div>
   );
 }
 
 export function InputWordCount() {
+  const [text, setText] = useState('More than 10 letters will be error');
   return (
     <div className="mx-auto grid w-full max-w-[708px] grid-cols-[repeat(auto-fit,minmax(min(100%,280px),1fr))] items-start gap-x-6 gap-y-2 font-sans text-step-14">
-      <CountedField limit={10} placeholder="Enter no more than 10 letters" />
-      <CountedField limit={50} multiline placeholder="Enter no more than 50 letters" />
-      <CountedField limit={10} errorOnly placeholder="More than 10 letters will be error" initialValue="More than 10 letters will be error" />
-      <CountedField limit={50} multiline errorOnly placeholder="More than 50 letters will be error" />
-      <CountedField limit={50} multiline resizable={false} placeholder="Word count below the textarea" />
+      <Input size="large" showCount maxLength={10} aria-label="最多 10 个字符" placeholder="Enter no more than 10 letters" />
+      <CountedTextarea placeholder="Enter no more than 50 letters" />
+      <Input
+        size="large"
+        showCount
+        maxLength={10}
+        allowOverflow
+        value={text}
+        onValueChange={setText}
+        aria-label="超过 10 个字符时提示错误"
+        placeholder="More than 10 letters will be error"
+      />
+      <CountedTextarea allowOverflow placeholder="More than 50 letters will be error" />
+      <CountedTextarea fixed placeholder="Word count below the textarea" />
     </div>
   );
 }

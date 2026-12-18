@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentType } from 'react';
+import registry from 'open-design-ui/registry.json';
 import { version as packageVersion } from '../../../packages/open-design-ui/package.json';
-import { catalogEntries, previewPages, references } from './catalog';
+import { catalogEntries, references } from './catalog';
 import { ComponentsPage } from './components-page';
 import { componentDocs } from './examples';
 import { CopyFeedback } from './copy-button';
@@ -268,18 +269,18 @@ function SearchDialog({
     }
 
     const componentEntries = [
-      ...previewPages
-        .filter((entry) => entry.id !== 'icon-button')
-        .map(({ id, title, item }) => {
-          const doc = componentDocs[id];
-          return {
-            id,
-            title: doc?.label ? `${title} ${doc.label}` : title,
-            desc: item?.import ?? doc?.tag ?? '组合示例',
-            summary: doc?.summary ?? '',
-            icon: doc?.icon ?? 'apps-2-line',
-          };
-        }),
+      ...registry.items
+        .filter((item) => item.name !== 'icon-button')
+        .map((item) => {
+        const doc = componentDocs[item.name];
+        return {
+          id: item.name,
+          title: doc?.label ? `${item.title} ${doc.label}` : item.title,
+          desc: item.import,
+          summary: doc?.summary ?? '',
+          icon: (doc?.icon ?? 'apps-2-line') as IconName,
+        };
+      }),
       {
         id: 'icons',
         title: 'Icon 图标',

@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import registry from 'open-design-ui/registry.json';
 import { App } from '../src/app';
-import { catalogEntries, previewPages, references } from '../src/catalog';
+import { catalogEntries, references } from '../src/catalog';
 import { componentDocs } from '../src/examples';
 import { normalizePath } from '../src/navigation';
 import { getRouteMeta } from '../src/routes';
@@ -20,13 +20,13 @@ for (const [file, exports] of Object.entries(modules)) {
 }
 
 describe('component catalogue', () => {
-  it.each(previewPages)('uses the rendered demo source for every $id example', ({ id: name }) => {
+  it.each(registry.items)('uses the rendered demo source for every $name example', ({ name }) => {
     const { Preview, code, examples } = componentDocs[name];
     expect(examples.length).toBeGreaterThan(0);
     for (const { Demo, code: snippet, title } of [{ Demo: Preview, code, title: name }, ...examples]) {
       const source = sourceByDemo.get(Demo);
       if (name === 'input-number') {
-        // Each card includes the shared control and just its own exported example.
+        // Each card includes shared imports and just its own exported example.
         const start = source!.indexOf('export function ' + Demo.name + '(');
         const end = source!.indexOf('export function ', start + 1);
         expect(start).toBeGreaterThan(0);
@@ -53,19 +53,6 @@ describe('component catalogue', () => {
     for (const id of inputs) {
       expect(references.some((entry) => entry.id === id)).toBe(false);
     }
-    expect(previewPages.find((entry) => entry.id === 'prompt-input')?.item).toMatchObject({
-      name: 'prompt-input',
-      import: 'open-design-ui/prompt-input',
-      export: 'PromptInput',
-    });
-    for (const example of componentDocs['prompt-input'].examples) {
-      expect(example.code).toContain("import { PromptInput } from 'open-design-ui/prompt-input'");
-    }
-    for (const { id } of catalogEntries.filter((entry) => entry.exampleOnly)) {
-      expect(registered.has(id)).toBe(false);
-      expect(previewPages.filter((entry) => entry.id === id)).toHaveLength(1);
-      expect(componentDocs[id].tag).toBe('组合示例');
-    }
     expect(componentDocs.input.examples).toHaveLength(5);
     expect(componentDocs['prompt-input'].examples).toHaveLength(3);
     expect(componentDocs['input-number'].examples).toHaveLength(6);
@@ -73,10 +60,26 @@ describe('component catalogue', () => {
     expect(componentDocs.mentions.examples).toHaveLength(1);
   });
 
-  it.each(['input', 'form', 'input-number', 'mentions'])('renders %s as a local example with copyable source', (id) => {
+  it.each([
+    ['input', 'Input'],
+    ['prompt-input', 'PromptInput'],
+    ['form', 'Form'],
+    ['input-number', 'InputNumber'],
+    ['mentions', 'Mentions'],
+  ])('documents and renders the exported %s control', (id, component) => {
+    const path = `open-design-ui/${id}`;
+    expect(registry.items.find((item) => item.name === id)).toMatchObject({ import: path, export: component });
+    const docs = componentDocs[id];
+    for (const example of docs.examples) {
+      expect(example.code).toContain(`from '${path}'`);
+      expect(example.code).toContain(`<${component}`);
+    }
+    expect(docs.props.length).toBeGreaterThan(0);
     const html = renderToStaticMarkup(createElement(App, { initialPath: `/components/${id}` }));
     expect(html).toContain(`data-component="${id}"`);
-    expect(html).toContain('组合示例');
+    expect(html).toContain(`data-odui-component="${id}"`);
+    expect(html).toContain('引入方式');
+    expect(html).toContain('API 参考');
     expect(html).not.toContain('coming-soon-card');
     expect(html).not.toContain('ant.design');
   });

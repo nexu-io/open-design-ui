@@ -1,4 +1,5 @@
-import { previewPages, references } from './catalog';
+import { references } from './catalog';
+import registry from 'open-design-ui/registry.json';
 import { radiusEntries, spacingEntries, textEntries } from './token-data';
 
 export interface RouteMeta {
@@ -43,10 +44,10 @@ const STATIC_ROUTES: RouteMeta[] = [
     title: '组件库 · Open Design UI',
     description: 'Open Design UI 共享 React 组件库。',
   },
-  ...previewPages.map(({ id, title, item }) => ({
-    path: `/components/${id}`,
-    title: `${title} · Open Design UI`,
-    description: item ? `${title} 组件预览与 API。` : `${title} 交互示例与源码。`,
+  ...registry.items.map((item) => ({
+    path: `/components/${item.name}`,
+    title: `${item.title} · Open Design UI`,
+    description: `${item.title} 组件预览与 API。`,
   })),
   ...references.map((entry) => ({
     path: `/components/${entry.id}`,

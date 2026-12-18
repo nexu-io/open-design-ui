@@ -1,12 +1,9 @@
-import registry from 'open-design-ui/registry.json';
-
-// Planned components and example-only pages stay out of the package registry.
+// Planned components stay out of the package registry and its public exports until implemented.
 export interface CatalogEntry {
   id: string;
   name: string;
   label: string;
   reference?: boolean;
-  exampleOnly?: boolean;
   deprecated?: boolean;
 }
 
@@ -54,11 +51,11 @@ export const CATALOG_GROUPS: readonly CatalogGroup[] = [
       { id: 'checkbox', name: 'Checkbox', label: '多选框' },
       { id: 'color-picker', name: 'ColorPicker', label: '颜色选择器' },
       { id: 'date-picker', name: 'DatePicker', label: '日期选择框' },
-      { id: 'input', name: 'Input', label: '输入框', exampleOnly: true },
+      { id: 'input', name: 'Input', label: '输入框' },
       { id: 'prompt-input', name: 'PromptInput', label: '提示词输入框' },
-      { id: 'form', name: 'Form', label: '表单', exampleOnly: true },
-      { id: 'input-number', name: 'InputNumber', label: '数字输入框', exampleOnly: true },
-      { id: 'mentions', name: 'Mentions', label: '提及', exampleOnly: true },
+      { id: 'form', name: 'Form', label: '表单' },
+      { id: 'input-number', name: 'InputNumber', label: '数字输入框' },
+      { id: 'mentions', name: 'Mentions', label: '提及' },
       { id: 'radio', name: 'Radio', label: '单选框', reference: true },
       { id: 'rate', name: 'Rate', label: '评分', reference: true },
       { id: 'select', name: 'Select', label: '选择器', reference: true },
@@ -138,16 +135,3 @@ export const CATALOG_GROUPS: readonly CatalogGroup[] = [
 
 export const catalogEntries = CATALOG_GROUPS.flatMap((group) => group.items);
 export const references = catalogEntries.filter((entry) => entry.reference);
-
-export const previewPages = [
-  ...registry.items.map((item) => ({
-    id: item.name,
-    title: item.title,
-    item,
-  })),
-  ...catalogEntries.filter((entry) => entry.exampleOnly).map((entry) => ({
-    id: entry.id,
-    title: entry.name,
-    item: undefined,
-  })),
-];

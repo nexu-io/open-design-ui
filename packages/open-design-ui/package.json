@@ -73,6 +73,18 @@
       "types": "./dist/input.d.ts",
       "import": "./dist/input.js"
     },
+    "./form": {
+      "types": "./dist/form.d.ts",
+      "import": "./dist/form.js"
+    },
+    "./input-number": {
+      "types": "./dist/input-number.d.ts",
+      "import": "./dist/input-number.js"
+    },
+    "./mentions": {
+      "types": "./dist/mentions.d.ts",
+      "import": "./dist/mentions.js"
+    },
     "./canvas-dock": {
       "types": "./dist/canvas-dock.d.ts",
       "import": "./dist/canvas-dock.js"

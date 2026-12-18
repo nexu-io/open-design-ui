@@ -24,8 +24,11 @@ function parsePackResult(stdout) {
   return entry;
 }
 
-function assertPickerLayers(css, entry) {
+function assertComponentStyles(css, entry) {
   const root = parse(css);
+  for (const utility of ['.field-sizing-content', '.has-aria-invalid\\:', '.sm\\:grid-cols-subgrid', '.h-\\[38px\\]']) {
+    assert.ok(css.includes(utility), `${entry}: missing field utility ${utility}`);
+  }
   // The first declaration fixes cascade order, even when layer blocks appear later.
   const layers = new Set();
   for (const node of root.nodes) {
@@ -107,6 +110,13 @@ try {
     'dist/prompt-input.d.ts',
     'dist/input.js',
     'dist/input.d.ts',
+    'dist/input-shared.d.ts',
+    'dist/input-number.js',
+    'dist/input-number.d.ts',
+    'dist/form.js',
+    'dist/form.d.ts',
+    'dist/mentions.js',
+    'dist/mentions.d.ts',
     'dist/icon-button.js',
     'dist/slider.js',
     'dist/alert.js',
@@ -191,7 +201,10 @@ import { Button, type ButtonProps } from 'open-design-ui/button';
 import { ColorPicker } from 'open-design-ui/color-picker';
 import { DatePicker } from 'open-design-ui/date-picker';
 import { PromptInput, type PromptInputProps } from 'open-design-ui/prompt-input';
-import { Input, type InputProps } from 'open-design-ui/input';
+import { Input, type InputProps, type InputSize } from 'open-design-ui/input';
+import { InputNumber, type InputNumberProps } from 'open-design-ui/input-number';
+import { Form, FormItem, type FormProps, type FormItemProps } from 'open-design-ui/form';
+import { Mentions, type MentionsProps } from 'open-design-ui/mentions';
 import { IconButton } from 'open-design-ui/icon-button';
 import { Slider } from 'open-design-ui/slider';
 import { Alert } from 'open-design-ui/alert';
@@ -234,6 +247,14 @@ export function App(
   },
 ) {
   const [value, setValue] = useState(50);
+  const size: InputSize = 'small';
+  const form: FormProps<{ user: string; age: number | null; member: string }> = {
+    size, layout: 'horizontal', onFormSubmit: ({ age }) => setValue(age ?? 0),
+  };
+  const user: FormItemProps = { name: 'user', label: 'Username', required: true };
+  const input: InputProps = { showCount: true, maxLength: 20, prefix: <span>@</span> };
+  const number: InputNumberProps = { mode: 'buttons', step: 1, min: 0, grouping: 'blur' };
+  const mentions: MentionsProps = { options: ['Alex'], renderOption: (name) => <b>{name}</b> };
   const lightPrimitiveCount = Object.keys(tokens.primitives.themes.light).length;
   const darkPrimitiveCount = Object.keys(tokens.primitives.themes.dark).length;
   const primitiveCount = Object.keys(tokens.primitives.shared).length + lightPrimitiveCount;
@@ -253,8 +274,12 @@ export function App(
       </Button>
       <ColorPicker defaultValue="#123456" className="w-full" />
       <DatePicker defaultValue="2026-12-17" className="w-full" />
-      <PromptInput defaultValue="Design" onSend={() => setValue(0)} />
-      <Input {...({ mode: 'compact' } satisfies InputProps & PromptInputProps)} />
+      <PromptInput {...({ mode: 'compact' } satisfies PromptInputProps)} defaultValue="Design" onSend={() => setValue(0)} />
+      <Form {...form}>
+        <FormItem {...user}><Input {...input} /></FormItem>
+        <FormItem name="age" label="Age"><InputNumber {...number} defaultValue={value} /></FormItem>
+        <FormItem name="member" label="Member"><Mentions {...mentions} /></FormItem>
+      </Form>
       <IconButton type="button" aria-label="Mute" icon={<RiVolumeMuteLine size={props.iconSize} />} />
       <RiSunLineDirect size="sm" />
       <Slider label="Opacity" min={0} max={100} value={value} onCommit={setValue} />
@@ -300,7 +325,7 @@ export function App(
   // Test both supported CSS paths from the installed tarball. The Tailwind host never imports styles.css.
   const modules = path.join(consumerDir, 'node_modules');
   const standalone = await readFile(path.join(modules, 'open-design-ui/dist/styles.css'), 'utf8');
-  assertPickerLayers(standalone, 'open-design-ui/styles.css');
+  assertComponentStyles(standalone, 'open-design-ui/styles.css');
   await symlink(path.join(repoRoot, 'node_modules/tailwindcss'), path.join(modules, 'tailwindcss'), 'junction');
   const hostCss = path.join(consumerDir, 'src/host.css');
   await writeFile(hostCss, `@import "tailwindcss" source(none);
@@ -316,7 +341,7 @@ export function App(
   });
   const asset = hostBuild.output.find((file) => file.type === 'asset' && file.fileName.endsWith('.css'));
   assert.ok(asset, 'The Tailwind v4 host did not emit CSS');
-  assertPickerLayers(asset.source, 'Tailwind v4 + open-design-ui/theme.css');
+  assertComponentStyles(asset.source, 'Tailwind v4 + open-design-ui/theme.css');
 
   // Typecheck consumer against the packed .d.ts files (with workspace React 19 + @base-ui/react types)
   const tsc = path.join(repoRoot, 'node_modules/typescript/bin/tsc');
@@ -442,8 +467,11 @@ import { Button } from 'open-design-ui/button';
 import { ColorPicker } from 'open-design-ui/color-picker';
 import { DatePicker } from 'open-design-ui/date-picker';
 import { Input } from 'open-design-ui/input';
+import { InputNumber } from 'open-design-ui/input-number';
+import { Form, FormItem } from 'open-design-ui/form';
+import { Mentions } from 'open-design-ui/mentions';
 import { PromptInput } from 'open-design-ui/prompt-input';
-import { PromptInput as RootPromptInput, Input as RootInput } from 'open-design-ui';
+import * as UI from 'open-design-ui';
 import { IconButton } from 'open-design-ui/icon-button';
 import { Slider } from 'open-design-ui/slider';
 import { Alert } from 'open-design-ui/alert';
@@ -469,9 +497,23 @@ import { BendSlider } from 'open-design-ui/bend-slider';
 import ComponentInspector from 'open-design-ui/inspector';
 import { RiVolumeMuteLine } from 'open-design-ui/icons';
 
-assert.equal(PromptInput, RootPromptInput);
-assert.equal(Input, RootInput);
-assert.equal(Input, PromptInput);
+for (const [name, control] of Object.entries({ PromptInput, Input, InputNumber, Form, FormItem, Mentions })) {
+  assert.equal(control, UI[name], 'Inconsistent subpath export for ' + name);
+}
+assert.notEqual(Input, PromptInput);
+const fields = renderToStaticMarkup(
+  React.createElement(Form, { size: 'mini' },
+    React.createElement(FormItem, { label: 'Name', name: 'user', required: true }, React.createElement(Input)),
+    React.createElement(FormItem, { label: 'Age', name: 'age' }, React.createElement(InputNumber)),
+    React.createElement(FormItem, { label: 'Team', name: 'team' }, React.createElement(Mentions, { options: ['Alex'] })),
+  ),
+);
+for (const slot of ['form', 'input', 'input-number', 'mentions']) {
+  assert.ok(fields.includes('data-odui-component="' + slot + '"'));
+  assert.ok(fields.includes('data-slot="' + slot + '"'));
+}
+assert.equal(fields.match(/data-size="mini"/g)?.length, 4, 'Form size must flow across package entry points');
+assert.ok(!fields.includes('data-odui-component="prompt-input"'));
 const html = renderToStaticMarkup(
   React.createElement(
     React.Fragment,
@@ -565,7 +607,7 @@ assert.ok(html.includes('Save'));
 
   const cssKB = (Buffer.byteLength(distCss) / 1024).toFixed(1);
   console.log(
-    `Smoke check passed: ${filename} (${filePaths.length} files, dist/styles.css ${cssKB} kB, single-icon bundle ${iconBundleBytes} B, standalone + Tailwind v4 picker styles, consumer tsc + bundle + SSR render OK).`,
+    `Smoke check passed: ${filename} (${filePaths.length} files, dist/styles.css ${cssKB} kB, single-icon bundle ${iconBundleBytes} B, standalone + Tailwind v4 picker and field styles, consumer tsc + bundle + SSR render OK).`,
   );
 } finally {
   await rm(tempDir, { recursive: true, force: true });
