@@ -1,5 +1,8 @@
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import registry from 'open-design-ui/registry.json';
+import { App } from '../src/app';
 import { catalogEntries, previewPages, references } from '../src/catalog';
 import { componentDocs } from '../src/examples';
 import { normalizePath } from '../src/navigation';
@@ -68,5 +71,32 @@ describe('component catalogue', () => {
     expect(componentDocs['input-number'].examples).toHaveLength(6);
     expect(componentDocs.form.examples).toHaveLength(2);
     expect(componentDocs.mentions.examples).toHaveLength(1);
+  });
+
+  it.each(['input', 'form', 'input-number', 'mentions'])('renders %s as a local example with copyable source', (id) => {
+    const html = renderToStaticMarkup(createElement(App, { initialPath: `/components/${id}` }));
+    expect(html).toContain(`data-component="${id}"`);
+    expect(html).toContain('组合示例');
+    expect(html).not.toContain('coming-soon-card');
+    expect(html).not.toContain('ant.design');
+  });
+
+  it('renders unimplemented components as Coming Soon without external Ant Design links', () => {
+    for (const entry of references) {
+      const meta = getRouteMeta('/components/' + entry.id);
+      expect(meta.description).toContain('Coming Soon');
+      expect(meta.description.toLowerCase()).not.toContain('ant design');
+      expect(meta.description.toLowerCase()).not.toContain('ant.design');
+    }
+
+    const detailHtml = renderToStaticMarkup(createElement(App, { initialPath: '/components/radio' }));
+    expect(detailHtml).toContain('Coming Soon');
+    expect(detailHtml).toContain('Radio');
+    expect(detailHtml.toLowerCase()).not.toContain('ant.design');
+    expect(detailHtml.toLowerCase()).not.toContain('ant design');
+
+    const overviewHtml = renderToStaticMarkup(createElement(App, { initialPath: '/components' }));
+    expect(overviewHtml).toContain('Coming Soon');
+    expect(overviewHtml.toLowerCase()).not.toContain('ant.design');
   });
 });

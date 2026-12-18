@@ -10,7 +10,7 @@ const IconsPage = lazy(() => import('./icons-page'));
 
 const assetBase = withBase('/').slice(0, -1);
 
-function ReferencePage({ entry }: { entry: CatalogEntry }) {
+function ComingSoonPage({ entry }: { entry: CatalogEntry }) {
   return (
     <section className="docs-section">
       <div className="component-heading">
@@ -18,14 +18,29 @@ function ReferencePage({ entry }: { entry: CatalogEntry }) {
           <h2>{entry.label}</h2>
           <code>{entry.name}</code>
         </div>
-        <span className="component-tag">{entry.deprecated ? '已废弃 · ' : ''}文档</span>
+        <span className="component-tag component-tag-soon">Coming Soon</span>
       </div>
-      <p className="section-desc">查看 Ant Design 的{entry.label}用法、示例和 API。本站暂未提供此组件的交互预览和源码。</p>
-      <div className="flex flex-wrap gap-2">
-        <a className="od-btn outline small" href={`https://ant.design/components/${entry.id}-cn/`} target="_blank" rel="noopener noreferrer">
-          查看 {entry.name} 文档 ↗
-        </a>
-        <DocLink className="od-btn ghost small" href="/components">返回组件总览</DocLink>
+      <div className="sample-card coming-soon-card">
+        <div className="sample-stage coming-soon-stage">
+          <span className="coming-soon-badge">
+            <span className="live-dot" aria-hidden="true" />
+            Coming Soon
+          </span>
+          <h3>
+            {entry.name} · {entry.label}
+          </h3>
+          <p className="coming-soon-desc">
+            该组件正在规划与建设中，暂未开放交互预览与源码。你可以先浏览已上线的组件与图标库。
+          </p>
+          <div className="coming-soon-actions">
+            <DocLink className="od-btn primary small" href="/components">
+              浏览已上线组件
+            </DocLink>
+            <DocLink className="od-btn outline small" href="/icons">
+              查看图标库
+            </DocLink>
+          </div>
+        </div>
       </div>
     </section>
   );
@@ -108,7 +123,7 @@ function ExampleCard({
 
 function ComponentDetail({ name }: { name: string }) {
   const reference = references.find((entry) => entry.id === name);
-  if (reference) return <ReferencePage entry={reference} />;
+  if (reference) return <ComingSoonPage entry={reference} />;
 
   const page = previewPages.find((entry) => entry.id === name);
   const docs = componentDocs[name];
@@ -167,14 +182,9 @@ function ComponentDetail({ name }: { name: string }) {
             </div>
             <CodeBlock text={importLine} />
           </section>
-        ) : name !== 'input' ? (
-          <div className="flex flex-wrap gap-2">
-            <a className="od-btn outline small" href={`https://ant.design/components/${name}-cn/`} target="_blank" rel="noopener noreferrer">
-              查看 {page.title} 文档 ↗
-            </a>
-            <DocLink className="od-btn ghost small" href="/components">返回组件总览</DocLink>
-          </div>
-        ) : null}
+        ) : (
+          <DocLink className="od-btn ghost small" href="/components">返回组件总览</DocLink>
+        )}
 
         {item && docs.props.length > 0 && (
           <section>
@@ -228,7 +238,7 @@ function ComponentOverview() {
     <section className="docs-section">
       <div className="component-heading">
         <h2>组件总览</h2>
-        <span className="catalog-count">共 {catalogEntries.length} 项 · {catalogEntries.length - references.length} 项可预览 · {references.length} 项文档</span>
+        <span className="catalog-count">共 {catalogEntries.length} 项 · {catalogEntries.length - references.length} 项可预览 · {references.length} 项 Coming Soon</span>
       </div>
 
       {CATALOG_GROUPS.map((group) => (
@@ -243,7 +253,7 @@ function ComponentOverview() {
                   <h4>
                     {entry.name} <span>{entry.label}</span>
                   </h4>
-                  {entry.reference && <span className="component-tag">文档</span>}
+                  {entry.reference && <span className="component-tag component-tag-soon">Coming Soon</span>}
                 </DocLink>
               </li>
             ))}

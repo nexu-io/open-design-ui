@@ -51,7 +51,7 @@ const STATIC_ROUTES: RouteMeta[] = [
   ...references.map((entry) => ({
     path: `/components/${entry.id}`,
     title: `${entry.name} ${entry.label} · Open Design UI`,
-    description: `查看 Ant Design 的${entry.label}用法、示例和 API。`,
+    description: `${entry.name} ${entry.label} 正在建设中（Coming Soon）。`,
   })),
   {
     path: '/components/icons',

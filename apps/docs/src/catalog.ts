@@ -1,7 +1,6 @@
 import registry from 'open-design-ui/registry.json';
 
-// Documentation links stay out of the package registry and its public exports.
-// Reference categories follow https://ant.design/components/menu-cn/.
+// Planned components and example-only pages stay out of the package registry.
 export interface CatalogEntry {
   id: string;
   name: string;
