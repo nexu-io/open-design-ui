@@ -139,7 +139,7 @@ Token 默认在 `:root` 自动生效（同时兼容 `[data-od-ui]`、`[data-odui
 | **反馈** | [Alert 警告提示](https://ui.open-design.ai/components/alert) |
 | **OpenDesign** | [DarkMode 深色模式](https://ui.open-design.ai/components/dark-mode) · [CanvasDock 画布工具栏](https://ui.open-design.ai/components/canvas-dock) · [RailRecentMenu 操作菜单](https://ui.open-design.ai/components/rail-recent-menu) · [ThinkingStatus 思考中](https://ui.open-design.ai/components/thinking-status) · [TabsSliding 滑动标签](https://ui.open-design.ai/components/tabs-sliding) · [TaskProgress 任务进度](https://ui.open-design.ai/components/task-progress) · [BendSlider 弹性滑块](https://ui.open-design.ai/components/bend-slider) |
 
-带字按钮的 `xs`、`sm`、`md`、`lg` 高度依次为 24、28、32、36px。`Form` 的 `mini`、`small`、`default`、`large` 对应 24、28、32、38px 的输入框高度，`Input`、`InputNumber` 和 `Mentions` 默认继承表单尺寸。
+带字按钮的 `xs`、`sm`、`md`、`lg` 高度依次为 24、28、32、38px。`Form` 的 `mini`、`small`、`default`、`large` 对应 24、28、32、38px 的输入框高度，`Input`、`InputNumber` 和 `Mentions` 默认继承表单尺寸。
 
 单行输入框使用 `open-design-ui/input` 导出的 `Input`。如果曾在开发版中使用 `Input` 编辑提示词，请改从 `open-design-ui/prompt-input` 引入 `PromptInput` 和 `PromptInputProps`。
 

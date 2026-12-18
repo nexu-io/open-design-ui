@@ -27,6 +27,8 @@ const studios = [
   ['Design Studio', RiPencilRuler2Line, RiPencilRuler2Fill],
 ] as const;
 
+const tasks = ['Untitled prototype', 'Mobile onboarding flow and interaction prototype'];
+
 const groupProps = {
   className: 'mt-0 gap-1 [&>ul]:gap-1',
   labelClassName: 'px-2 pt-2.5 pb-1 text-step-12 leading-[18px] font-normal text-[color:light-dark(var(--od-muted),var(--od-neutral-n6))]',
@@ -37,7 +39,7 @@ export function WorkspaceRail() {
   const [search, setSearch] = useState(false);
   const [active, setActive] = useState('Game Studio');
   const matches = studios.filter(([name]) => name.toLowerCase().includes(query.trim().toLowerCase()));
-  function item(name: string, Outline: typeof RiGamepadLine, Filled: typeof RiGamepadLine) {
+  function item(name: string, Outline: typeof RiGamepadLine, Filled: typeof RiGamepadLine, scrollLabel = false) {
     const selected = active === name;
     return (
       <Menu.Item
@@ -47,6 +49,7 @@ export function WorkspaceRail() {
           text-text-1 not-data-[disabled]:hover:text-text-0
           data-[active]:bg-(--rail-selected) data-[active]:text-text-0
           [&_[data-slot=menu-item-icon]]:size-[18px] [&_[data-slot=menu-item-icon]>svg]:size-[18px]
+          ${scrollLabel ? '[&_[data-slot=menu-item-label]]:@container [&_[data-slot=menu-item-label]]:flex-1' : ''}
           ${selected
             ? 'not-data-[disabled]:hover:bg-(--rail-selected) not-data-[disabled]:active:text-text-0'
             : 'not-data-[disabled]:hover:bg-text-1/6'}
@@ -58,13 +61,24 @@ export function WorkspaceRail() {
           </>
         )}
       >
-        {name}
+        {scrollLabel ? (
+          <span className="block w-max max-w-full truncate text-start
+            [--scroll-end:min(0px,100cqw_-_100%)]
+            motion-safe:group-hover/row:[transition:translate_1.8s_linear_200ms]
+            motion-safe:group-hover/row:max-w-none motion-safe:group-hover/row:translate-x-(--scroll-end)
+            motion-safe:group-focus-visible/row:[transition:translate_1.8s_linear_200ms]
+            motion-safe:group-focus-visible/row:max-w-none motion-safe:group-focus-visible/row:translate-x-(--scroll-end)
+            group-data-[preview-state=hover]/row:max-w-none group-data-[preview-state=hover]/row:translate-x-(--scroll-end)
+            group-data-[preview-state=focus]/row:max-w-none group-data-[preview-state=focus]/row:translate-x-(--scroll-end)">
+            {name}
+          </span>
+        ) : name}
       </Menu.Item>
     );
   }
 
   return (
-    <div className="h-[26rem] w-full max-w-[248px] overflow-auto px-2 bg-[light-dark(var(--od-panel),var(--od-shell))]
+    <div className="h-[28rem] w-full max-w-[248px] overflow-auto px-2 bg-[light-dark(var(--od-panel),var(--od-shell))]
       [--rail-selected:light-dark(var(--od-hover),var(--od-nav-hover))]">
       <div className="mb-1 flex h-11 items-center gap-2">
         <Button
@@ -115,7 +129,7 @@ export function WorkspaceRail() {
           )}
         </MenuGroup>
         <MenuGroup label="Tasks" {...groupProps}>
-          {item('Untitled prototype', RiFileLine, RiFileFill)}
+          {tasks.map((name) => item(name, RiFileLine, RiFileFill, true))}
         </MenuGroup>
       </Menu>
     </div>

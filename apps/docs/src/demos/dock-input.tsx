@@ -31,6 +31,7 @@ export function DockInput() {
               type="button"
               variant="ghost"
               size="lg"
+              className="size-9 md:size-9"
               aria-label="添加"
               icon={<RiAddLine size={18} />}
               onClick={() => setStatus('添加')}
@@ -39,6 +40,7 @@ export function DockInput() {
               type="button"
               variant="ghost"
               size="lg"
+              className="size-9 md:size-9"
               aria-label="设计体系"
               icon={<RiPaletteLine size={18} />}
               onClick={() => setStatus('设计体系')}
@@ -47,7 +49,7 @@ export function DockInput() {
               <Button
                 type="button"
                 variant="ghost"
-                className="border-0 px-[15px] text-(--od-accent)"
+                className="border border-current/3 bg-current/5 bg-clip-padding px-3.5 text-(--od-accent) enabled:hover:bg-current/5 data-[preview-state=hover]:bg-current/5"
                 aria-label="清除幻灯片"
                 onClick={() => setSlides(false)}
               >
@@ -70,7 +72,7 @@ export function DockInput() {
           </div>
         }
         footer={
-          <Button type="button" variant="ghost" onClick={() => setStatus('工作目录')}>
+          <Button type="button" variant="ghost" className="mt-1" onClick={() => setStatus('工作目录')}>
             <RiFolderLine />
             工作目录
             <RiArrowDownSLine />

@@ -42,7 +42,7 @@ export interface InputProps extends Omit<ComponentPropsWithoutRef<"input">, "siz
 export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
   {
     size, status = "default", prefix, suffix, addonBefore, addonAfter, showCount, maxLength,
-    allowOverflow, value, defaultValue, onValueChange, className, inputClassName, disabled,
+    allowOverflow, value, defaultValue, onValueChange, onBlur, className, inputClassName, disabled,
     required, form, style, "data-preview-state": preview, "aria-describedby": describedBy,
     "aria-invalid": invalid, ...props
   },
@@ -73,6 +73,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
       style={style}
       className={cn(
         fieldStyles(resolvedSize, state, disabled),
+        state === "warning" && "border-(color:--od-input-warning-border) ring-(color:--od-input-warning-border)",
         "inline-flex w-full items-center overflow-hidden align-middle",
         decorated && !disabled && "has-[:placeholder-shown]:text-(color:--od-placeholder)",
         className,
@@ -92,17 +93,27 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
         form={form}
         required={isRequired}
         disabled={disabled}
+        data-preview-state={disabled ? undefined : preview}
         value={value}
         defaultValue={defaultValue}
         maxLength={allowOverflow ? undefined : maxLength}
         aria-invalid={state === "error" ? true : invalid}
         aria-describedby={showCount ? [describedBy, countId].filter(Boolean).join(" ") : describedBy}
+        onBlur={(event) => {
+          // Firefox may scroll to the caret after blur, hiding the trailing ellipsis.
+          const field = event.currentTarget;
+          requestAnimationFrame(() => {
+            if (field.isConnected && !field.matches(":focus")) field.scrollLeft = 0;
+          });
+          onBlur?.(event);
+        }}
         onValueChange={(next) => {
           if (!controlled) setLength(next.length);
           onValueChange?.(next);
         }}
         className={cn(
-          "m-0 h-full min-w-0 flex-1 border-0 bg-transparent px-3 py-0 [font:inherit] text-inherit outline-none",
+          "m-0 h-[inherit] min-w-0 flex-1 border-0 bg-transparent px-3 py-0 [font:inherit] text-inherit outline-none",
+          "text-ellipsis focus:text-clip data-[preview-state=focus]:text-clip",
           "placeholder:text-(color:--od-placeholder) disabled:cursor-not-allowed",
           prefix != null && "pl-2",
           (suffix != null || showCount) && "pr-2",

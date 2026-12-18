@@ -127,14 +127,14 @@ export const buttonVariants: Record<ButtonVariant, string> = {
 };
 
 /**
- * Text button heights at all breakpoints: xs 24px, sm 28px, md 32px, lg 36px.
+ * Text buttons are 24px (xs), 28px (sm), 32px (md) and 38px (lg) at all breakpoints.
  * Exported so link controls (`<a href>`) can wear the same recipe as a Button.
  */
 export const buttonSizes: Record<ButtonSize, string> = {
   xs: "h-ctl-sm px-2 gap-1.5 text-step-12",
   sm: "h-ctl px-2 gap-(--Spacing-4) text-step-12",
   md: "h-ctl-lg px-3 gap-(--Spacing-4) text-step-14",
-  lg: "h-9 px-4 gap-(--Spacing-4) text-step-16",
+  lg: "h-[38px] px-4 gap-(--Spacing-4) text-step-16",
 };
 
 /** Circular icon-only button dimensions aligned with Open Design v33 (28 / 32 / 36 / 40 px md+). */

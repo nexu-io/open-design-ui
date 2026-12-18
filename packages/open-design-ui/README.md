@@ -81,7 +81,7 @@ Browse interactive examples and prop tables at [https://ui.open-design.ai/compon
 
 | Import | Purpose |
 | --- | --- |
-| `open-design-ui/button` | Text buttons use 24/28/32/36px heights for `xs`/`sm`/`md`/`lg` with separate `wide` and icon-only sizing. Supports `primary`, `secondary`, `outline`, `ghost`, `danger`, `plain` and `loading`. |
+| `open-design-ui/button` | Text buttons use 24/28/32/38px heights for `xs`/`sm`/`md`/`lg` with separate `wide` and icon-only sizing. Supports `primary`, `secondary`, `outline`, `ghost`, `danger`, `plain` and `loading`. |
 | `open-design-ui/input` | `Input` for single-line text, status, affixes, grouped controls, character counts and native input refs. |
 | `open-design-ui/prompt-input` | `PromptInput` for page, dock and compact prompt editing. If a development build used `Input` for prompts, migrate it and its type to `PromptInput` and `PromptInputProps` here. |
 | `open-design-ui/input-number` | `InputNumber` for numeric stepping, precision, optional thousands separators and units. |
