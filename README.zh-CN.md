@@ -1,18 +1,19 @@
 <p align="center">
   <a href="https://ui.open-design.ai">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-dark.svg">
-      <source media="(prefers-color-scheme: light)" srcset="docs/assets/banner-light.svg">
-      <img src="docs/assets/banner-light.svg" width="100%" alt="Open Design UI — 面向 Open Design 的共享 React UI 组件库、语义设计 Token、3,229 个图标与 Agent Skills">
+      <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hero-zh-dark.webp">
+      <source media="(prefers-color-scheme: light)" srcset="docs/assets/hero-zh-light.webp">
+      <img src="docs/assets/hero-zh-light.webp" width="100%" alt="Open Design UI — 面向 Open Design 的共享 React UI 组件库、语义设计 Token、3,229 个图标、一键 Agent 接入与交互场景示例">
     </picture>
   </a>
 </p>
 
 <p align="center">
-  <strong>面向 Open Design 的共享 React UI 组件库、语义化设计 Token、3,229 个图标、规范检查器与 Agent Skills 套件。</strong>
+  <strong>面向 Open Design 的共享 React UI 组件库、语义化设计 Token、3,229 个图标、规范检查器与 Agent 原生 Skills 套件。</strong>
 </p>
 
 <p align="center">
+  <a href="https://github.com/nexu-io/open-design"><img src="https://img.shields.io/badge/Built_by-OpenDesign-121212?style=flat-square" alt="Built by OpenDesign"></a>
   <a href="https://ui.open-design.ai"><img src="https://img.shields.io/badge/Docs-ui.open--design.ai-007106?style=flat-square&logo=cloudflarepages&logoColor=white" alt="在线文档站：ui.open-design.ai"></a>
   <a href="https://www.npmjs.com/package/open-design-ui"><img src="https://img.shields.io/npm/v/open-design-ui?style=flat-square&color=121212&logo=npm&logoColor=white" alt="npm 版本"></a>
   <a href="packages/open-design-ui/registry.json"><img src="https://img.shields.io/badge/Components-37-242424?style=flat-square" alt="37 个组件"></a>
@@ -24,6 +25,8 @@
 
 <p align="center">
   <a href="https://ui.open-design.ai"><strong>在线文档站 ↗</strong></a> ·
+  <a href="#场景展示">场景展示</a> ·
+  <a href="#在-agent-中安装">Agent 接入</a> ·
   <a href="#快速开始">快速开始</a> ·
   <a href="#组件一览">组件一览</a> ·
   <a href="#token-与样式入口">Token 与样式</a> ·
@@ -40,22 +43,108 @@
 
 ---
 
+## 场景展示
+
+4 套覆盖 33 个组件的[交互工作流](https://ui.open-design.ai/showcase)，支持深浅主题与中英文双语切换，可一键复制 Agent 复刻提示词。
+
+<table width="100%">
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://ui.open-design.ai/showcase#studio">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="docs/assets/showcase/studio-dark.webp">
+          <img width="100%" src="docs/assets/showcase/studio-light.webp" alt="AI 设计工作室">
+        </picture>
+        <br><strong>AI 设计工作室 ↗</strong>
+      </a><br>
+      切换图层、调波纹，发提示词迭代展览海报。<br>
+      <code>CanvasDock</code> <code>PromptInput</code> <code>BendSlider</code>
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://ui.open-design.ai/showcase#gallery">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="docs/assets/showcase/gallery-dark.webp">
+          <img width="100%" src="docs/assets/showcase/gallery-light.webp" alt="创意素材库">
+        </picture>
+        <br><strong>创意素材库 ↗</strong>
+      </a><br>
+      按系列筛选、翻页并在瀑布流中收藏作品。<br>
+      <code>Masonry</code> <code>TabsSliding</code> <code>Pagination</code>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://ui.open-design.ai/showcase#workbench">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="docs/assets/showcase/workbench-dark.webp">
+          <img width="100%" src="docs/assets/showcase/workbench-light.webp" alt="票面设计工作台">
+        </picture>
+        <br><strong>票面设计工作台 ↗</strong>
+      </a><br>
+      拖动分栏，实时微调票面配色、日期与留白。<br>
+      <code>Splitter</code> <code>Form</code> <code>DatePicker</code>
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://ui.open-design.ai/showcase#review">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="docs/assets/showcase/review-dark.webp">
+          <img width="100%" src="docs/assets/showcase/review-light.webp" alt="Agent 评审与发布">
+        </picture>
+        <br><strong>Agent 评审与发布 ↗</strong>
+      </a><br>
+      用 @ 提及协作者，核对变更并逐步确认发布。<br>
+      <code>Mentions</code> <code>ThinkingStatus</code> <code>TaskProgress</code>
+    </td>
+  </tr>
+</table>
+
+## 在 Agent 中安装
+
+在在线首页点击 **[Agent 接入](https://ui.open-design.ai)**，可直接拉起 **Cursor**、**Codex**、**Claude Desktop**、**Claude Web** 或 **ChatGPT** 并自动预填安装与配置提示词；也可以直接在 React 项目中安装[应用接入 Skill](skills/open-design-ui/SKILL.md)：
+
+```sh
+npx skills add nexu-io/open-design-ui --skill open-design-ui
+```
+
+或将这段入门提示词发给 Codex、Claude Code、Antigravity、Cursor、OpenCode、DeepSeek Harness、Pi 或 GitHub Copilot：
+
+```text
+读取 https://ui.open-design.ai/llms.txt 和 open-design-ui Skill。
+安装 open-design-ui 和 @base-ui/react，按项目选择一个样式入口。
+参考 https://ui.open-design.ai/showcase#gallery 搭建可搜索的素材库。
+按注册表子路径导入组件，使用语义变量和 open-design-ui/icons 的具名图标。
+验证键盘焦点、空结果、窄屏布局和浅深主题。
+```
+
+| Agent 资源 | 内容 |
+| --- | --- |
+| [llms.txt](https://ui.open-design.ai/llms.txt) | 安装命令、导入路径与文档索引 |
+| [llms-full.txt](https://ui.open-design.ai/llms-full.txt) | 单文件接入 Skill、规则、组件清单与变量角色 |
+| [registry.json](https://ui.open-design.ai/registry.json) | 组件导出与用法示例 |
+| [tokens.json](https://ui.open-design.ai/tokens.json) | 基础变量与双主题映射 |
+| [icons-manifest.json](https://ui.open-design.ai/icons-manifest.json) | 图标导出名、风格与分类 |
+
+在已注册组件的详情页点击 **复制 Agent 上下文**，即可获取 Markdown 格式的 API、用法示例和无障碍说明。[查看迁移指南 →](https://ui.open-design.ai/guide#agent-skills)
+
+---
+
 ## 在线文档与交互预览
 
-访问 **[ui.open-design.ai](https://ui.open-design.ai)** 直接体验全部组件交互、深浅色主题切换、设计变量与图标检索：
+访问 **[ui.open-design.ai](https://ui.open-design.ai)** 直接体验全部组件交互、深浅色主题切换、**简体中文 / English 双语切换**、设计变量与图标检索：
 
 | 模块 | 在线地址 | 内容说明 |
 | --- | --- | --- |
-| **组件库** | [ui.open-design.ai/components](https://ui.open-design.ai/components) | 37 个 React 组件、112 个交互示例，可查看和复制示例源码 |
+| **场景展示** | [ui.open-design.ai/showcase](https://ui.open-design.ai/showcase) | 4 套中英双语可交互产品工作流，覆盖 33 个组件，支持一键复制 Agent 复刻提示词 |
+| **组件库** | [ui.open-design.ai/components](https://ui.open-design.ai/components) | 37 个 React 组件、112 个交互示例，可查看示例源码并一键复制 Agent 上下文 |
 | **设计基础** | [ui.open-design.ai/colors](https://ui.open-design.ai/colors) | [颜色](https://ui.open-design.ai/colors) · [圆角](https://ui.open-design.ai/radius) · [文本](https://ui.open-design.ai/text) · [间距](https://ui.open-design.ai/spacing)，支持一键导出 CSS / JSON |
 | **图标库** | [ui.open-design.ai/icons](https://ui.open-design.ai/icons) | 3,229 个可搜索的 React SVG 图标（Remix Icon 4.9.1 `Ri*` + 定制 `Od*`） |
-| **使用指南** | [ui.open-design.ai/guide](https://ui.open-design.ai/guide) | 安装接入、主题切换、图标用法与 `?debug=ui` 运行时 UI 检查器体验 |
+| **使用指南** | [ui.open-design.ai/guide](https://ui.open-design.ai/guide) | Agent Skill 接入、主题切换、图标用法与 `?debug=ui` 运行时 UI 检查器体验 |
 
 ---
 
 ## 核心特性
 
-- **单一信源设计 Token。** 所有背景层级、边框层级、12 级中性灰、功能色与品牌色（`#00FF08` `B5`）、圆角、字号与间距均维护在 [`tokens.json`](packages/open-design-ui/tokens/tokens.json)（122 个共享变量 + 88 组深浅主题语义对），CI 自动校验深浅主题键一致、零悬空 `var(--*)` 与 WCAG AA 对比度。
+- **单一信源设计 Token。** 所有背景层级、边框层级、12 级中性灰、功能色与品牌色（`#00FF08` `B5`）、圆角、字号与间距均维护在 [`tokens.json`](packages/open-design-ui/tokens/tokens.json)（123 个共享变量 + 88 组深浅主题语义对），CI 自动校验深浅主题键一致、零悬空 `var(--*)` 与 WCAG AA 对比度。
 - **不污染宿主样式。** `open-design-ui/styles.css` 剥离了全局 Tailwind Preflight 与色板清空规则，仅对 `[data-odui-component]` 子树做最小盒模型重置，无论宿主是否使用 Tailwind 都不会破坏现有页面样式。
 - **原生语义 + Base UI + 零图标耦合。** 基于原生 HTML 与 [`@base-ui/react`](https://base-ui.com/) 构建，核心控件通过 `icon?: ReactNode` 接收图标而不绑定图标库；每个交互态（`hover` / `active` / `focus-visible`）均与 `data-[preview-state]` 保持单测同步。
 - **规范门禁 + Agent 原生协作。** 配套提供 [`open-design-ui-lint`](packages/open-design-ui-lint/README.md)（ESLint / Stylelint / 增量 CLI），随包发布机器可读 [`registry.json`](packages/open-design-ui/registry.json)，并在根目录内置完整 [`skills/`](skills/) 套件。
@@ -185,7 +274,7 @@ npx odui-lint --changed
 
 ## Agent Skills 与组件清单
 
-所有 Skill 直接放在仓库根目录 [`skills/`](skills/) 下：
+参与组件库开发时，运行以下命令并在提示中选中全部四个 [Skill](skills/)。
 
 ```sh
 npx skills add nexu-io/open-design-ui
@@ -244,7 +333,7 @@ open-design-ui/
 │   └── open-design-ui-lint/        # ESLint、Stylelint 与增量 CLI（`odui-lint`）
 ├── apps/docs/                      # React + Vite 文档站与预渲染（ui.open-design.ai）
 ├── skills/                         # 根目录 Agent Skills（open-design-ui、odui-dev、odui-build、odui-check）
-├── docs/assets/                    # README 深浅主题自适应矢量图
+├── docs/assets/                    # 中英文深浅主题首屏与交互场景截图
 ├── .changeset/                     # Changesets 版本与变更日志配置
 └── .github/workflows/              # CI 门禁、Changesets OIDC 发版与 Cloudflare 文档部署
 ```

@@ -1,29 +1,32 @@
 <p align="center">
-  <a href="https://ui.open-design.ai">
+  <a href="https://ui.open-design.ai/?lang=en">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-dark.svg">
-      <source media="(prefers-color-scheme: light)" srcset="docs/assets/banner-light.svg">
-      <img src="docs/assets/banner-light.svg" width="100%" alt="Open Design UI — Shared React UI components, semantic design tokens, 3,229 icons, and Agent Skills">
+      <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hero-en-dark.webp">
+      <source media="(prefers-color-scheme: light)" srcset="docs/assets/hero-en-light.webp">
+      <img src="docs/assets/hero-en-light.webp" width="100%" alt="Open Design UI — Shared React UI components, semantic design tokens, 3,229 icons, 1-click Agent launcher, and interactive showcases">
     </picture>
   </a>
 </p>
 
 <p align="center">
-  <strong>Shared React UI components, semantic design tokens, 3,229 icons, lint guardrails, and Agent Skills for Open Design.</strong>
+  <strong>Shared React UI components, semantic design tokens, 3,229 icons, lint guardrails, and Agent-native skills for Open Design.</strong>
 </p>
 
 <p align="center">
-  <a href="https://ui.open-design.ai"><img src="https://img.shields.io/badge/Docs-ui.open--design.ai-007106?style=flat-square&logo=cloudflarepages&logoColor=white" alt="Live Documentation: ui.open-design.ai"></a>
+  <a href="https://github.com/nexu-io/open-design"><img src="https://img.shields.io/badge/Built_by-OpenDesign-121212?style=flat-square" alt="Built by OpenDesign"></a>
+  <a href="https://ui.open-design.ai/?lang=en"><img src="https://img.shields.io/badge/Docs-ui.open--design.ai-007106?style=flat-square&logo=cloudflarepages&logoColor=white" alt="Live Documentation: ui.open-design.ai"></a>
   <a href="https://www.npmjs.com/package/open-design-ui"><img src="https://img.shields.io/npm/v/open-design-ui?style=flat-square&color=121212&logo=npm&logoColor=white" alt="npm version"></a>
   <a href="packages/open-design-ui/registry.json"><img src="https://img.shields.io/badge/Components-37-242424?style=flat-square" alt="37 Components"></a>
-  <a href="https://ui.open-design.ai/icons"><img src="https://img.shields.io/badge/Icons-3%2C229-242424?style=flat-square" alt="3,229 Icons"></a>
+  <a href="https://ui.open-design.ai/icons?lang=en"><img src="https://img.shields.io/badge/Icons-3%2C229-242424?style=flat-square" alt="3,229 Icons"></a>
   <a href="packages/open-design-ui/package.json"><img src="https://img.shields.io/badge/React-18%20%7C%2019-242424?style=flat-square&logo=react&logoColor=61dafb" alt="React 18 and 19"></a>
   <a href="packages/open-design-ui/tokens/tokens.json"><img src="https://img.shields.io/badge/Tokens-Tailwind%20v4-242424?style=flat-square&logo=tailwindcss&logoColor=38bdf8" alt="Tailwind CSS v4 tokens"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache--2.0-242424?style=flat-square" alt="Apache-2.0 License"></a>
 </p>
 
 <p align="center">
-  <a href="https://ui.open-design.ai"><strong>Live Docs ↗</strong></a> ·
+  <a href="https://ui.open-design.ai/?lang=en"><strong>Live Docs ↗</strong></a> ·
+  <a href="#showcases">Showcases</a> ·
+  <a href="#install-in-your-agent">Connect Agent</a> ·
   <a href="#quick-start">Quick Start</a> ·
   <a href="#components">Components</a> ·
   <a href="#tokens--stylesheets">Tokens &amp; CSS</a> ·
@@ -40,22 +43,108 @@
 
 ---
 
+## Showcases
+
+Four [interactive workflows](https://ui.open-design.ai/showcase?lang=en) covering 33 components—live in light & dark themes (EN / 简体中文) with copyable Agent prompts.
+
+<table width="100%">
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://ui.open-design.ai/showcase?lang=en#studio">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="docs/assets/showcase/studio-en-dark.webp">
+          <img width="100%" src="docs/assets/showcase/studio-en-light.webp" alt="AI Design Studio showcase">
+        </picture>
+        <br><strong>AI Design Studio ↗</strong>
+      </a><br>
+      Switch layers, bend waves, and iterate exhibition posters.<br>
+      <code>CanvasDock</code> <code>PromptInput</code> <code>BendSlider</code>
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://ui.open-design.ai/showcase?lang=en#gallery">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="docs/assets/showcase/gallery-en-dark.webp">
+          <img width="100%" src="docs/assets/showcase/gallery-en-light.webp" alt="Creative Asset Library showcase">
+        </picture>
+        <br><strong>Creative Asset Library ↗</strong>
+      </a><br>
+      Filter artwork series, paginate, and save favorites.<br>
+      <code>Masonry</code> <code>TabsSliding</code> <code>Pagination</code>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://ui.open-design.ai/showcase?lang=en#workbench">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="docs/assets/showcase/workbench-en-dark.webp">
+          <img width="100%" src="docs/assets/showcase/workbench-en-light.webp" alt="Exhibition Pass Workbench showcase">
+        </picture>
+        <br><strong>Exhibition Pass Workbench ↗</strong>
+      </a><br>
+      Split inspector for live pass colors, date, and spacing.<br>
+      <code>Splitter</code> <code>Form</code> <code>DatePicker</code>
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://ui.open-design.ai/showcase?lang=en#review">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="docs/assets/showcase/review-en-dark.webp">
+          <img width="100%" src="docs/assets/showcase/review-en-light.webp" alt="Agent Release Review showcase">
+        </picture>
+        <br><strong>Agent Release Review ↗</strong>
+      </a><br>
+      Mention teammates, inspect diffs, and step through checks.<br>
+      <code>Mentions</code> <code>ThinkingStatus</code> <code>TaskProgress</code>
+    </td>
+  </tr>
+</table>
+
+## Install in your agent
+
+Click **[Connect Agent](https://ui.open-design.ai/?lang=en)** on the live homepage to launch **Cursor**, **Codex**, **Claude Desktop**, **Claude Web**, or **ChatGPT** with the Skill setup prompt prefilled—or install the [consumer Skill](skills/open-design-ui/SKILL.md) directly in your React project:
+
+```sh
+npx skills add nexu-io/open-design-ui --skill open-design-ui
+```
+
+Or paste this starter prompt into Codex, Claude Code, Antigravity, Cursor, OpenCode, DeepSeek Harness, Pi, or GitHub Copilot:
+
+```text
+Read https://ui.open-design.ai/llms.txt and the open-design-ui Skill.
+Install open-design-ui and @base-ui/react. Pick one stylesheet for this app.
+Build a searchable gallery like https://ui.open-design.ai/showcase?lang=en#gallery.
+Use registry subpaths, semantic tokens and named icons from open-design-ui/icons.
+Check keyboard focus, empty results, mobile layout and both themes.
+```
+
+| Agent resource | Contents |
+| --- | --- |
+| [llms.txt](https://ui.open-design.ai/llms.txt) | Install commands, imports and live documentation |
+| [llms-full.txt](https://ui.open-design.ai/llms-full.txt) | Consumer Skill, rules, registry and token roles in one file |
+| [registry.json](https://ui.open-design.ai/registry.json) | Component exports and examples |
+| [tokens.json](https://ui.open-design.ai/tokens.json) | Primitives and both theme maps |
+| [icons-manifest.json](https://ui.open-design.ai/icons-manifest.json) | Icon export names, styles and categories |
+
+Open any registered component page and click **Copy Agent Context** for its Markdown API, usage example, and accessibility notes. [Setup & migration guide →](https://ui.open-design.ai/guide?lang=en#agent-skills)
+
+---
+
 ## Explore the Live Catalogue
 
-Visit **[ui.open-design.ai](https://ui.open-design.ai)** to browse every component, interactive example, design token, and icon in light and dark themes:
+Visit **[ui.open-design.ai](https://ui.open-design.ai/?lang=en)** to browse every component, interactive example, design token, and icon in light & dark themes with built-in **English / 简体中文** switching:
 
 | Section | Live URL | Highlights |
 | --- | --- | --- |
-| **Component Catalogue** | [ui.open-design.ai/components](https://ui.open-design.ai/components) | 37 React components and 112 interactive TSX examples with source previews |
-| **Design Foundations** | [ui.open-design.ai/colors](https://ui.open-design.ai/colors) | [Colors](https://ui.open-design.ai/colors) · [Radius](https://ui.open-design.ai/radius) · [Text](https://ui.open-design.ai/text) · [Spacing](https://ui.open-design.ai/spacing) with one-click CSS / JSON export |
-| **Icon Library** | [ui.open-design.ai/icons](https://ui.open-design.ai/icons) | 3,229 searchable React SVG icons (`Ri*` from Remix Icon 4.9.1 + custom `Od*` slot) |
-| **Usage Guide** | [ui.open-design.ai/guide](https://ui.open-design.ai/guide) | Installation, theming, icon usage, and interactive `?debug=ui` Runtime UI Inspector |
+| **Interactive Showcases** | [ui.open-design.ai/showcase](https://ui.open-design.ai/showcase?lang=en) | 4 bilingual end-to-end interactive workflows covering 33 components with copyable Agent prompts |
+| **Component Catalogue** | [ui.open-design.ai/components](https://ui.open-design.ai/components?lang=en) | 37 React components and 112 interactive TSX examples with source previews & Agent context export |
+| **Design Foundations** | [ui.open-design.ai/colors](https://ui.open-design.ai/colors?lang=en) | [Colors](https://ui.open-design.ai/colors?lang=en) · [Radius](https://ui.open-design.ai/radius?lang=en) · [Typography](https://ui.open-design.ai/text?lang=en) · [Spacing](https://ui.open-design.ai/spacing?lang=en) with one-click CSS / JSON export |
+| **Icon Library** | [ui.open-design.ai/icons](https://ui.open-design.ai/icons?lang=en) | 3,229 searchable React SVG icons (`Ri*` from Remix Icon 4.9.1 + custom `Od*` slot) |
+| **Usage Guide** | [ui.open-design.ai/guide](https://ui.open-design.ai/guide?lang=en) | Agent Skill setup, styling, theming, icon usage, and interactive `?debug=ui` Runtime UI Inspector |
 
 ---
 
 ## Why Open Design UI
 
-- **Single source of truth for tokens.** All surface roles, borders, 12-step neutral ramps, functional & brand scales (`#00FF08` `B5`), radius, typography, and spacing live in [`tokens.json`](packages/open-design-ui/tokens/tokens.json) (122 shared variables + 88 light/dark semantic pairs) with automated theme key parity, zero dangling `var(--*)` checks, and WCAG AA contrast gates.
+- **Single source of truth for tokens.** All surface roles, borders, 12-step neutral ramps, functional & brand scales (`#00FF08` `B5`), radius, typography, and spacing live in [`tokens.json`](packages/open-design-ui/tokens/tokens.json) (123 shared variables + 88 light/dark semantic pairs) with automated theme key parity, zero dangling `var(--*)` checks, and WCAG AA contrast gates.
 - **Zero host CSS pollution.** `open-design-ui/styles.css` omits Tailwind's global preflight and palette resets—only `[data-odui-component]` subtrees receive a scoped box-model reset, so Tailwind v4 apps and non-Tailwind apps keep their own styles intact.
 - **Accessible primitives, zero icon lock-in.** Built on native HTML semantics and [`@base-ui/react`](https://base-ui.com/). Core controls accept `icon?: ReactNode` without coupling to any icon pack, and interactive states (`hover`, `active`, `focus-visible`) stay test-verified in parity with `data-[preview-state]`.
 - **Lint guardrails & Agent-native distribution.** Pairs `open-design-ui` with [`open-design-ui-lint`](packages/open-design-ui-lint/README.md) (ESLint, Stylelint, and diff-only CLI), ships a machine-readable [`registry.json`](packages/open-design-ui/registry.json), and provides root [`skills/`](skills/) for AI coding agents.
@@ -131,19 +220,19 @@ Prefer **subpath imports** (`open-design-ui/<component>`) for optimal tree-shaki
 
 | Category | Components (linked to live docs) |
 | --- | --- |
-| **General** | [Button](https://ui.open-design.ai/components/button) · [Icon](https://ui.open-design.ai/components/icons) (`3,229` icons) · [Typography](https://ui.open-design.ai/components/typography) · [Blur](https://ui.open-design.ai/components/blur) |
-| **Layout** | [Divider](https://ui.open-design.ai/components/divider) · [Flex](https://ui.open-design.ai/components/flex) · [Grid](https://ui.open-design.ai/components/grid) · [Layout](https://ui.open-design.ai/components/layout) · [Masonry](https://ui.open-design.ai/components/masonry) · [Space](https://ui.open-design.ai/components/space) · [Splitter](https://ui.open-design.ai/components/splitter) |
-| **Navigation** | [Breadcrumb](https://ui.open-design.ai/components/breadcrumb) · [Dropdown](https://ui.open-design.ai/components/dropdown) · [Menu](https://ui.open-design.ai/components/menu) · [Pagination](https://ui.open-design.ai/components/pagination) · [Tabs](https://ui.open-design.ai/components/tabs) |
-| **Data Entry** | [Cascader](https://ui.open-design.ai/components/cascader) · [Checkbox](https://ui.open-design.ai/components/checkbox) · [ColorPicker](https://ui.open-design.ai/components/color-picker) · [DatePicker](https://ui.open-design.ai/components/date-picker) · [Input](https://ui.open-design.ai/components/input) · [Form](https://ui.open-design.ai/components/form) · [InputNumber](https://ui.open-design.ai/components/input-number) · [Mentions](https://ui.open-design.ai/components/mentions) · [PromptInput](https://ui.open-design.ai/components/prompt-input) · [Slider](https://ui.open-design.ai/components/slider) |
-| **Data Display** | [Avatar](https://ui.open-design.ai/components/avatar) · [Badge](https://ui.open-design.ai/components/badge) · [Popover](https://ui.open-design.ai/components/popover) |
-| **Feedback** | [Alert](https://ui.open-design.ai/components/alert) |
-| **OpenDesign** | [DarkMode](https://ui.open-design.ai/components/dark-mode) · [CanvasDock](https://ui.open-design.ai/components/canvas-dock) · [RailRecentMenu](https://ui.open-design.ai/components/rail-recent-menu) · [ThinkingStatus](https://ui.open-design.ai/components/thinking-status) · [TabsSliding](https://ui.open-design.ai/components/tabs-sliding) · [TaskProgress](https://ui.open-design.ai/components/task-progress) · [BendSlider](https://ui.open-design.ai/components/bend-slider) |
+| **General** | [Button](https://ui.open-design.ai/components/button?lang=en) · [Icon](https://ui.open-design.ai/components/icons?lang=en) (`3,229` icons) · [Typography](https://ui.open-design.ai/components/typography?lang=en) · [Blur](https://ui.open-design.ai/components/blur?lang=en) |
+| **Layout** | [Divider](https://ui.open-design.ai/components/divider?lang=en) · [Flex](https://ui.open-design.ai/components/flex?lang=en) · [Grid](https://ui.open-design.ai/components/grid?lang=en) · [Layout](https://ui.open-design.ai/components/layout?lang=en) · [Masonry](https://ui.open-design.ai/components/masonry?lang=en) · [Space](https://ui.open-design.ai/components/space?lang=en) · [Splitter](https://ui.open-design.ai/components/splitter?lang=en) |
+| **Navigation** | [Breadcrumb](https://ui.open-design.ai/components/breadcrumb?lang=en) · [Dropdown](https://ui.open-design.ai/components/dropdown?lang=en) · [Menu](https://ui.open-design.ai/components/menu?lang=en) · [Pagination](https://ui.open-design.ai/components/pagination?lang=en) · [Tabs](https://ui.open-design.ai/components/tabs?lang=en) |
+| **Data Entry** | [Cascader](https://ui.open-design.ai/components/cascader?lang=en) · [Checkbox](https://ui.open-design.ai/components/checkbox?lang=en) · [ColorPicker](https://ui.open-design.ai/components/color-picker?lang=en) · [DatePicker](https://ui.open-design.ai/components/date-picker?lang=en) · [Input](https://ui.open-design.ai/components/input?lang=en) · [Form](https://ui.open-design.ai/components/form?lang=en) · [InputNumber](https://ui.open-design.ai/components/input-number?lang=en) · [Mentions](https://ui.open-design.ai/components/mentions?lang=en) · [PromptInput](https://ui.open-design.ai/components/prompt-input?lang=en) · [Slider](https://ui.open-design.ai/components/slider?lang=en) |
+| **Data Display** | [Avatar](https://ui.open-design.ai/components/avatar?lang=en) · [Badge](https://ui.open-design.ai/components/badge?lang=en) · [Popover](https://ui.open-design.ai/components/popover?lang=en) |
+| **Feedback** | [Alert](https://ui.open-design.ai/components/alert?lang=en) |
+| **OpenDesign** | [DarkMode](https://ui.open-design.ai/components/dark-mode?lang=en) · [CanvasDock](https://ui.open-design.ai/components/canvas-dock?lang=en) · [RailRecentMenu](https://ui.open-design.ai/components/rail-recent-menu?lang=en) · [ThinkingStatus](https://ui.open-design.ai/components/thinking-status?lang=en) · [TabsSliding](https://ui.open-design.ai/components/tabs-sliding?lang=en) · [TaskProgress](https://ui.open-design.ai/components/task-progress?lang=en) · [BendSlider](https://ui.open-design.ai/components/bend-slider?lang=en) |
 
 Text buttons use 24, 28, 32 and 38px heights for `xs`, `sm`, `md` and `lg`. Set `Form` to `mini`, `small`, `default` or `large` for 24, 28, 32 or 38px fields. `Input`, `InputNumber` and `Mentions` inherit that size unless explicitly overridden.
 
 Import `Input` from `open-design-ui/input` for single-line text. If you used `Input` for prompts in a development build, switch to `PromptInput` and `PromptInputProps` from `open-design-ui/prompt-input`.
 
-> `open-design-ui/icon-button` remains exported as a deprecated compatibility wrapper—prefer `<Button icon={...} aria-label="..." />` for new icon-only actions. Planned roadmap components appear as **Coming Soon** in the [live catalogue](https://ui.open-design.ai/components).
+> `open-design-ui/icon-button` remains exported as a deprecated compatibility wrapper—prefer `<Button icon={...} aria-label="..." />` for new icon-only actions. Planned roadmap components appear as **Coming Soon** in the [live catalogue](https://ui.open-design.ai/components?lang=en).
 
 ---
 
@@ -185,7 +274,7 @@ Checks raw colors, raw lengths, arbitrary Tailwind values, static inline styles,
 
 ## Agent Skills & Registry
 
-Skills live directly under [`skills/`](skills/) following the Agent Skills convention:
+Contributing to the library? Select all four [skills](skills/) when prompted.
 
 ```sh
 npx skills add nexu-io/open-design-ui
@@ -224,7 +313,7 @@ Saving any component under [`packages/open-design-ui/src/`](packages/open-design
 | `npm run test` | Vitest suite across `open-design-ui`, `open-design-ui-lint`, and `apps/docs` |
 | `npm run build` | Builds ESM bundles, `.d.ts` declarations, layered CSS, and bundled fonts into `packages/open-design-ui/dist` |
 | `npm run smoke` | Runs `npm pack`, audits tarball & CSS hygiene, and verifies TypeScript + `esbuild` + SSR render in a clean consumer project |
-| `npm run build:docs` | Builds and prerenders the static React docs site (`apps/docs/dist`) deployed to [`ui.open-design.ai`](https://ui.open-design.ai) |
+| `npm run build:docs` | Builds and prerenders the static React docs site (`apps/docs/dist`) deployed to [`ui.open-design.ai`](https://ui.open-design.ai/?lang=en) |
 
 ---
 
@@ -244,7 +333,7 @@ open-design-ui/
 │   └── open-design-ui-lint/        # ESLint, Stylelint & diff-only CLI (`odui-lint`)
 ├── apps/docs/                      # React + Vite catalogue & prerendered docs (ui.open-design.ai)
 ├── skills/                         # Root Agent Skills (open-design-ui, odui-dev, odui-build, odui-check)
-├── docs/assets/                    # Light/dark adaptive README vector banners
+├── docs/assets/                    # Bilingual light/dark hero & interactive showcase screenshots
 ├── .changeset/                     # Changesets versioning & changelog config
 └── .github/workflows/              # CI gate, Changesets OIDC release & Cloudflare docs deploy
 ```
