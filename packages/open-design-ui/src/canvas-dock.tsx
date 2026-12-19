@@ -13,6 +13,7 @@ export interface CanvasDockProps {
   defaultValue?: string | null;
   onValueChange?: (id: string | null) => void;
   className?: string;
+  "aria-label"?: string;
   "data-preview-state"?: PreviewState;
 }
 
@@ -21,6 +22,7 @@ export function CanvasDock({
   defaultValue = null,
   onValueChange,
   className,
+  "aria-label": ariaLabel = "画布工具栏",
   "data-preview-state": previewState,
 }: CanvasDockProps) {
   const [selected, setSelected] = useState(defaultValue);
@@ -38,7 +40,7 @@ export function CanvasDock({
   return (
     <div
       role="toolbar"
-      aria-label="画布工具栏"
+      aria-label={ariaLabel}
       data-slot="canvas-dock"
       data-odui-component="canvas-dock"
       className={cn(

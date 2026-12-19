@@ -318,7 +318,7 @@ export { Form, FormItem, type FormProps, type FormItemProps } from "./form.js";
 export { InputNumber, type InputNumberProps } from "./input-number.js";
 export { Mentions, type MentionsProps } from "./mentions.js";
 export { CanvasDock, type CanvasDockProps } from "./canvas-dock.js";
-export { RailRecentMenu, type RailRecentMenuProps } from "./rail-recent-menu.js";
+export { RailRecentMenu, type RailRecentMenuLabels, type RailRecentMenuProps } from "./rail-recent-menu.js";
 export { TabsSliding, type TabsSlidingProps } from "./tabs-sliding.js";
 export { ThinkingStatus, type ThinkingStatusProps } from "./thinking-status.js";
 export { TaskProgress, type TaskProgressProps } from "./task-progress.js";

@@ -13,6 +13,11 @@ export interface PromptInputProps {
   footer?: ReactNode;
   className?: string;
   disabled?: boolean;
+  /** Optional localized button labels for collapse and send controls. */
+  labels?: {
+    collapse?: string;
+    send?: string;
+  };
   "data-preview-state"?: PreviewState;
 }
 
@@ -47,8 +52,11 @@ export function PromptInput({
   footer,
   className,
   disabled,
+  labels,
   "data-preview-state": preview,
 }: PromptInputProps) {
+  const collapseLabel = labels?.collapse ?? "收起";
+  const sendLabel = labels?.send ?? "发送";
   const [expanded, setExpanded] = useState(mode !== "compact");
   const [message, setMessage] = useState(defaultValue);
   const opener = useRef<HTMLButtonElement>(null);
@@ -165,7 +173,7 @@ export function PromptInput({
                     disabled={disabled}
                     onClick={collapse}
                   >
-                    收起
+                    {collapseLabel}
                   </Button>
                 )}
                 <Button
@@ -174,7 +182,7 @@ export function PromptInput({
                   data-preview-state={preview}
                   disabled={disabled || !onSend || !message.trim()}
                   onClick={send}
-                  aria-label="发送"
+                  aria-label={sendLabel}
                   className={cn(
                     actionIcon,
                     "cursor-pointer p-0 disabled:cursor-not-allowed disabled:opacity-50",

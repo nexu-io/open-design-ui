@@ -8,21 +8,29 @@ import { usePortalTheme } from "./use-portal-theme.js";
 const calendarNavigation = {
   "-12": {
     label: "上一年",
+    enLabel: "Previous year",
     path: "M4.83582 12L11.0429 18.2071L12.4571 16.7929L7.66424 12L12.4571 7.20712L11.0429 5.79291L4.83582 12ZM10.4857 12L16.6928 18.2071L18.107 16.7929L13.3141 12L18.107 7.20712L16.6928 5.79291L10.4857 12Z",
   },
   "-1": {
     label: "上个月",
+    enLabel: "Previous month",
     path: "M11.8284 12.0005L14.6569 14.8289L13.2426 16.2431L9 12.0005L13.2426 7.75781L14.6569 9.17203L11.8284 12.0005Z",
   },
   "1": {
     label: "下个月",
+    enLabel: "Next month",
     path: "M12.1717 12.0005L9.34326 9.17203L10.7575 7.75781L15.0001 12.0005L10.7575 16.2431L9.34326 14.8289L12.1717 12.0005Z",
   },
   "12": {
     label: "下一年",
+    enLabel: "Next year",
     path: "M19.1642 12L12.9571 5.79291L11.5429 7.20712L16.3358 12L11.5429 16.7929L12.9571 18.2071L19.1642 12ZM13.5143 12L7.30722 5.79291L5.89301 7.20712L10.6859 12L5.89301 16.7929L7.30722 18.2071L13.5143 12Z",
   },
 } as const;
+
+const EN_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] as const;
+const EN_WEEKDAYS_SUN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as const;
+const EN_WEEKDAYS_MON = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"] as const;
 
 /** Local calendar date in YYYY-MM-DD format, or null to clear. */
 export type DatePickerValue = string | null;
@@ -36,6 +44,8 @@ export interface DatePickerProps {
   "data-preview-state"?: PreviewState;
   range?: boolean;
   defaultOpen?: boolean;
+  /** Locale for built-in calendar labels and status output. */
+  locale?: "zh-CN" | "en";
   onValueChange?: (start: string | null, end: string | null) => void;
 }
 
@@ -80,9 +90,11 @@ export function DatePicker({
   defaultValue = null,
   onValueChange,
   disabled = false,
+  locale = "zh-CN",
   className,
   "data-preview-state": previewState,
 }: DatePickerProps) {
+  const isEn = locale === "en";
   const today = shift(new Date(), 0);
   const trigger = useRef<HTMLButtonElement>(null);
   const field = useRef<HTMLDivElement>(null);
@@ -98,9 +110,16 @@ export function DatePicker({
   const base = shift(first, -leadingDays);
   const daysInMonth = shift(month(first, 1), -1).getDate();
   const cellCount = Math.ceil((leadingDays + daysInMonth) / 7) * 7;
-  const label = range ? "选择日期范围" : "选择日期";
+  const label = range
+    ? isEn
+      ? "Select date range"
+      : "选择日期范围"
+    : isEn
+    ? "Select date"
+    : "选择日期";
   const display = start
-    ? format(start) + (range ? " 至 " + (end ? format(end) : "结束日期") : "")
+    ? format(start) +
+      (range ? (isEn ? " to " : " 至 ") + (end ? format(end) : isEn ? "End date" : "结束日期") : "")
     : label;
 
   useEffect(() => {
@@ -122,16 +141,17 @@ export function DatePicker({
   }
 
   function navigationButton(offset: -12 | -1 | 1 | 12) {
-    const { label, path } = calendarNavigation[offset];
+    const item = calendarNavigation[offset];
+    const navLabel = isEn ? item.enLabel : item.label;
     return (
       <button
         type="button"
-        aria-label={label}
-        title={label}
+        aria-label={navLabel}
+        title={navLabel}
         onClick={() => setCursor(changeMonth(offset))}
       >
         <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          <path d={path} />
+          <path d={item.path} />
         </svg>
       </button>
     );
@@ -194,7 +214,7 @@ export function DatePicker({
             disabled={disabled}
             data-slot="date-picker-trigger"
             data-preview-state={previewState}
-            aria-label={start ? label + "，" + display : label}
+            aria-label={start ? label + (isEn ? ", " : "，") + display : label}
             onKeyDown={(e) => {
               if (e.key === "ArrowDown") {
                 e.preventDefault();
@@ -212,7 +232,7 @@ export function DatePicker({
             <button
               type="button"
               data-slot="date-picker-clear"
-              aria-label="清空日期"
+              aria-label={isEn ? "Clear date" : "清空日期"}
               onClick={() => {
                 update(null, null);
                 move(today);
@@ -242,13 +262,15 @@ export function DatePicker({
                 {navigationButton(-12)}
                 {navigationButton(-1)}
                 <strong aria-live="polite">
-                  {first.getFullYear()} 年 {first.getMonth() + 1} 月
+                  {isEn
+                    ? `${EN_MONTHS[first.getMonth()]} ${first.getFullYear()}`
+                    : `${first.getFullYear()} 年 ${first.getMonth() + 1} 月`}
                 </strong>
                 {navigationButton(1)}
                 {navigationButton(12)}
               </div>
               <div className="odui-date-grid">
-                {Array.from("一二三四五六日", (x) => (
+                {(isEn ? EN_WEEKDAYS_MON : Array.from("一二三四五六日")).map((x) => (
                   <span key={x}>{x}</span>
                 ))}
                 {Array.from({ length: cellCount }, (_, i) => {
@@ -292,7 +314,14 @@ export function DatePicker({
                 })}
               </div>
               <div className="odui-date-row">
-                {(range ? ["近 7 天", "近 30 天", "本月"] : ["今天", "明天", "一周后"]).map(
+                {(range
+                  ? isEn
+                    ? ["Last 7d", "Last 30d", "This month"]
+                    : ["近 7 天", "近 30 天", "本月"]
+                  : isEn
+                  ? ["Today", "Tomorrow", "In 1 week"]
+                  : ["今天", "明天", "一周后"]
+                ).map(
                   (x, i) => (
                     <button
                       type="button"
@@ -318,12 +347,25 @@ export function DatePicker({
       <output>
         {!start
           ? range
-            ? "请先选择开始日期"
+            ? isEn
+              ? "Select a start date"
+              : "请先选择开始日期"
+            : isEn
+            ? "Dot marks today"
             : "圆点标记今天"
           : !range
-          ? "已选 " + format(start) + " 星期" + "日一二三四五六"[start.getDay()]
+          ? isEn
+            ? `Selected ${format(start)} · ${EN_WEEKDAYS_SUN[start.getDay()]}`
+            : "已选 " + format(start) + " 星期" + "日一二三四五六"[start.getDay()]
           : !end
-          ? "请选择结束日期"
+          ? isEn
+            ? "Select an end date"
+            : "请选择结束日期"
+          : isEn
+          ? (() => {
+              const days = 1 + Math.round((+end - +start) / 86400000);
+              return `Selected ${days} ${days === 1 ? "day" : "days"}`;
+            })()
           : "已选 " + (1 + Math.round((+end - +start) / 86400000)) + " 天"}
       </output>
     </div>

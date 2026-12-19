@@ -40,6 +40,7 @@ export interface MentionsProps extends Omit<
   renderPrefix?: (option: string | undefined) => ReactNode;
   size?: InputSize;
   status?: InputStatus;
+  emptyText?: string;
   "data-preview-state"?: PreviewState;
 }
 
@@ -67,6 +68,7 @@ export const Mentions = forwardRef<HTMLInputElement, MentionsProps>(function Men
     renderPrefix,
     size: sizeProp,
     status = "default",
+    emptyText = "无匹配项",
     name,
     form,
     disabled,
@@ -219,7 +221,7 @@ export const Mentions = forwardRef<HTMLInputElement, MentionsProps>(function Men
             data-odui-component="mentions-popup"
             className="max-h-(--available-height) overflow-auto rounded-(--r4) border border-(color:--od-outline-border) bg-(--od-raised) p-1 font-sans text-step-14 text-(color:--od-strong) outline-none"
           >
-            <Autocomplete.Empty className="px-2 text-(color:--od-dim) not-empty:py-2">无匹配项</Autocomplete.Empty>
+            <Autocomplete.Empty className="px-2 text-(color:--od-dim) not-empty:py-2">{emptyText}</Autocomplete.Empty>
             <Autocomplete.List>
               {(option: string) => (
                 <Autocomplete.Item
