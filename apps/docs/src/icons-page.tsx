@@ -5,6 +5,7 @@ import { iconSizes, RiArrowDownSLine, RiCheckLine, RiSearchLine, type IconSize }
 import { glyphs, manifest as iconManifest, type IconCatalogEntry, type IconGlyphData } from 'virtual:odui-icon-catalog';
 import { CodeBlock } from './code-block';
 import { useCopyFeedback } from './copy-button';
+import { useLocale } from './locale';
 import { withBase } from './navigation';
 
 const BATCH_SIZE = 96;
@@ -40,6 +41,13 @@ const STYLE_LABELS: Record<StyleFilter, string> = {
   line: '线性',
   fill: '面性',
   solid: '其他',
+};
+
+const STYLE_LABELS_EN: Record<StyleFilter, string> = {
+  all: 'All',
+  line: 'Line',
+  fill: 'Fill',
+  solid: 'Solid',
 };
 
 const CN_KEYWORDS: Record<string, string[]> = {
@@ -124,12 +132,34 @@ export function Toolbar() {
   );
 }`;
 
+const usageSnippetEn = `import { Button } from 'open-design-ui/button';
+import { RiAddLine, RiSearchLine } from 'open-design-ui/icons';
+
+export function Toolbar() {
+  return (
+    <>
+      <Button type="button" variant="primary" icon={<RiAddLine />}>
+        New project
+      </Button>
+      <RiSearchLine size="lg" aria-label="Search" />
+    </>
+  );
+}`;
+
 const iconPropsTable: readonly [string, string, string, string][] = [
   ['size', '"xs" | "sm" | "md" | "lg" | "xl" | number | string', '16 ("md")', '设置图标宽高（12 / 14 / 16 / 20 / 24 px 或自定义数值）。'],
   ['title', 'string', '—', '为图标提供无障碍标题文本。'],
   ['aria-label', 'string', '—', '独立图标的可访问名称。'],
   ['className', 'string', '—', '附加样式类名，颜色继承 currentColor。'],
   ['ref', 'Ref<SVGSVGElement>', '—', '透传至底层 <svg> 元素。'],
+];
+
+const iconPropsTableEn: readonly [string, string, string, string][] = [
+  ['size', '"xs" | "sm" | "md" | "lg" | "xl" | number | string', '16 ("md")', 'Width and height (12 / 14 / 16 / 20 / 24 px presets or custom value).'],
+  ['title', 'string', '—', 'Accessible title text for standalone meaningful icons.'],
+  ['aria-label', 'string', '—', 'Accessible label for standalone icons.'],
+  ['className', 'string', '—', 'Additional classes; stroke/fill inherits currentColor.'],
+  ['ref', 'Ref<SVGSVGElement>', '—', 'Forwarded to the underlying <svg> element.'],
 ];
 
 type StyleFilter = 'all' | 'line' | 'fill' | 'solid';
@@ -173,6 +203,19 @@ const CATEGORY_VALUE_LABELS: Record<string, string> = Object.fromEntries(
   CATEGORY_OPTIONS.map((option) => [option.value, option.label]),
 );
 
+const CATEGORY_OPTIONS_EN = [
+  { value: 'all', label: `All (${iconManifest.categories.length})`, count: iconManifest.count },
+  ...iconManifest.categories.map((cat) => ({
+    value: cat,
+    label: cat,
+    count: CATEGORY_COUNTS.get(cat) ?? 0,
+  })),
+];
+
+const CATEGORY_VALUE_LABELS_EN: Record<string, string> = Object.fromEntries(
+  CATEGORY_OPTIONS_EN.map((option) => [option.value, option.label]),
+);
+
 const INDEXED_ICONS_BY_CATEGORY: IndexedIcon[] = [...INDEXED_ICONS].sort((a, b) => {
   const catDiff = (CATEGORY_ORDER.get(a.category) ?? 999) - (CATEGORY_ORDER.get(b.category) ?? 999);
   return catDiff;
@@ -193,12 +236,19 @@ function CatalogGlyph({ data }: { data: IconGlyphData }) {
 
 export default function IconsPage({ embedded = false }: { embedded?: boolean }) {
   const notify = useCopyFeedback();
+  const { isEn, t } = useLocale();
   const sentinelRef = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('all');
   const [style, setStyle] = useState<StyleFilter>('all');
   const [copyMode, setCopyMode] = useState<CopyMode>('import');
   const [limit, setLimit] = useState(BATCH_SIZE);
+
+  const categoryOptions = isEn ? CATEGORY_OPTIONS_EN : CATEGORY_OPTIONS;
+  const categoryValueLabels = isEn ? CATEGORY_VALUE_LABELS_EN : CATEGORY_VALUE_LABELS;
+  const styleLabels = isEn ? STYLE_LABELS_EN : STYLE_LABELS;
+  const formatCategory = (cat: string) => (isEn ? cat : (CATEGORY_LABELS[cat] ?? cat));
+  const numLocale = isEn ? 'en-US' : 'zh-CN';
 
   const groupedMode = category === 'all' && query.trim().length === 0;
 
@@ -229,11 +279,11 @@ export default function IconsPage({ embedded = false }: { embedded?: boolean }) 
     }
     return [...byCategory.entries()].map(([cat, items]) => ({
       key: cat,
-      label: CATEGORY_LABELS[cat] ?? cat,
+      label: isEn ? cat : (CATEGORY_LABELS[cat] ?? cat),
       total: totals.get(cat) ?? items.length,
       items,
     }));
-  }, [groupedMode, filtered, visible]);
+  }, [groupedMode, filtered, visible, isEn]);
 
   useEffect(() => {
     const node = sentinelRef.current;
@@ -257,9 +307,9 @@ export default function IconsPage({ embedded = false }: { embedded?: boolean }) 
         : `<${exportName} />`;
     try {
       await navigator.clipboard.writeText(snippet);
-      notify(`已复制 ${snippet}`);
+      notify(t(`已复制 ${snippet}`, `Copied ${snippet}`));
     } catch {
-      notify('复制失败，请手动复制。');
+      notify(t('复制失败，请手动复制。', 'Copy failed. Please copy manually.'));
     }
   };
 
@@ -275,24 +325,26 @@ export default function IconsPage({ embedded = false }: { embedded?: boolean }) 
       {embedded ? (
         <div className="component-heading">
           <div>
-            <h2>图标</h2>
+            <h2>{t('图标', 'Icons')}</h2>
             <code>open-design-ui/icons</code>
           </div>
-          <span className="component-tag">{iconManifest.count.toLocaleString('zh-CN')} 个</span>
+          <span className="component-tag">
+            {iconManifest.count.toLocaleString(numLocale)} {t('个', 'icons')}
+          </span>
         </div>
       ) : (
         <div className="page-header">
-          <h1>图标</h1>
+          <h1>{t('图标', 'Icons')}</h1>
         </div>
       )}
 
       <section className="docs-section" id="icon-browse">
         <div className="icons-toolbar">
           <div className="icon-category-control">
-            <span id="icon-category-label">图标分类</span>
+            <span id="icon-category-label">{t('图标分类', 'Category')}</span>
             <Select.Root
               value={category}
-              items={CATEGORY_VALUE_LABELS}
+              items={categoryValueLabels}
               modal={false}
               onValueChange={(next) => {
                 if (!next) return;
@@ -315,7 +367,7 @@ export default function IconsPage({ embedded = false }: { embedded?: boolean }) 
                 >
                   <Select.Popup className="od-select-popup">
                     <Select.List className="od-select-list">
-                      {CATEGORY_OPTIONS.map((option) => (
+                      {categoryOptions.map((option) => (
                         <Select.Item key={option.value} value={option.value} className="od-select-item">
                           <Select.ItemText className="od-select-item-label">{option.label}</Select.ItemText>
                           <span className="od-select-item-meta">
@@ -334,12 +386,15 @@ export default function IconsPage({ embedded = false }: { embedded?: boolean }) 
           </div>
 
           <label className="icon-search">
-            <span>搜索图标</span>
+            <span>{t('搜索图标', 'Search icons')}</span>
             <input
               className="od-input"
               type="search"
-              aria-label="搜索图标"
-              placeholder="搜索中文关键词、kebab 名或 Ri* 组件名，如 搜索、箭头、RiAddLine"
+              aria-label={t('搜索图标', 'Search icons')}
+              placeholder={t(
+                '搜索中文关键词、kebab 名或 Ri* 组件名，如 搜索、箭头、RiAddLine',
+                'Search by keyword, kebab name, or Ri* export (e.g. search, arrow, RiAddLine)',
+              )}
               value={query}
               onChange={(event) => {
                 setQuery(event.currentTarget.value);
@@ -348,8 +403,8 @@ export default function IconsPage({ embedded = false }: { embedded?: boolean }) 
             />
           </label>
 
-          <div className="icon-style-filter" role="group" aria-label="图标样式">
-            {(Object.keys(STYLE_LABELS) as StyleFilter[]).map((key) => (
+          <div className="icon-style-filter" role="group" aria-label={t('图标样式', 'Icon style')}>
+            {(Object.keys(styleLabels) as StyleFilter[]).map((key) => (
               <button
                 key={key}
                 type="button"
@@ -360,19 +415,19 @@ export default function IconsPage({ embedded = false }: { embedded?: boolean }) 
                   setLimit(BATCH_SIZE);
                 }}
               >
-                {STYLE_LABELS[key]}
+                {styleLabels[key]}
               </button>
             ))}
           </div>
 
-          <div className="icon-style-filter" role="group" aria-label="点击复制格式">
+          <div className="icon-style-filter" role="group" aria-label={t('点击复制格式', 'Copy format')}>
             <button
               type="button"
               className="od-btn od-btn-outline small"
               aria-pressed={copyMode === 'import'}
               onClick={() => setCopyMode('import')}
             >
-              复制 Import
+              {t('复制 Import', 'Copy Import')}
             </button>
             <button
               type="button"
@@ -380,23 +435,23 @@ export default function IconsPage({ embedded = false }: { embedded?: boolean }) 
               aria-pressed={copyMode === 'jsx'}
               onClick={() => setCopyMode('jsx')}
             >
-              复制 JSX
+              {t('复制 JSX', 'Copy JSX')}
             </button>
           </div>
         </div>
 
         <p className="icon-result-count" aria-live="polite">
-          {filtered.length.toLocaleString('zh-CN')} 个图标
-          {category !== 'all' ? ` · ${CATEGORY_LABELS[category] ?? category}` : ''}
-          {query.trim() ? ' · 搜索结果' : ''}
+          {filtered.length.toLocaleString(numLocale)} {t('个图标', 'icons')}
+          {category !== 'all' ? ` · ${formatCategory(category)}` : ''}
+          {query.trim() ? t(' · 搜索结果', ' · Search results') : ''}
         </p>
 
         {visible.length === 0 ? (
           <div className="icon-empty">
-            没有找到匹配的图标
-            <p>试试「搜索」「箭头」「音量」或英文名称。</p>
+            {t('没有找到匹配的图标', 'No matching icons')}
+            <p>{t('试试「搜索」「箭头」「音量」或英文名称。', 'Try "search", "arrow", "volume", or a Ri* export name.')}</p>
             <button type="button" className="od-btn od-btn-outline small" onClick={resetFilters}>
-              清除筛选
+              {t('清除筛选', 'Clear filters')}
             </button>
           </div>
         ) : (
@@ -421,7 +476,7 @@ export default function IconsPage({ embedded = false }: { embedded?: boolean }) 
                         <button
                           type="button"
                           className="library-icon-btn"
-                          title={`点击复制 ${entry.export} (${entry.name})`}
+                          title={t(`点击复制 ${entry.export} (${entry.name})`, `Copy ${entry.export} (${entry.name})`)}
                           onClick={() => copyIcon(entry.export)}
                         >
                           <span className="library-glyph" aria-hidden="true">
@@ -429,7 +484,7 @@ export default function IconsPage({ embedded = false }: { embedded?: boolean }) 
                           </span>
                           <span className="library-icon-name">{entry.export}</span>
                           <span className="library-download-label">
-                            {copyMode === 'import' ? '复制 Import' : '复制 JSX'}
+                            {copyMode === 'import' ? t('复制 Import', 'Copy Import') : t('复制 JSX', 'Copy JSX')}
                           </span>
                         </button>
                       </article>
@@ -449,7 +504,10 @@ export default function IconsPage({ embedded = false }: { embedded?: boolean }) 
               variant="secondary"
               onClick={() => setLimit((prev) => prev + BATCH_SIZE)}
             >
-              加载更多（剩余 {(filtered.length - visible.length).toLocaleString('zh-CN')} 个）
+              {t(
+                `加载更多（剩余 ${(filtered.length - visible.length).toLocaleString('zh-CN')} 个）`,
+                `Load more (${(filtered.length - visible.length).toLocaleString('en-US')} remaining)`,
+              )}
             </Button>
           </div>
         ) : null}
@@ -457,9 +515,9 @@ export default function IconsPage({ embedded = false }: { embedded?: boolean }) 
 
       <section className="docs-section" id="icon-usage">
         <div className="section-heading">
-          <h2>引入与尺寸</h2>
+          <h2>{t('引入与尺寸', 'Usage & Sizes')}</h2>
         </div>
-        <CodeBlock text={usageSnippet} />
+        <CodeBlock text={isEn ? usageSnippetEn : usageSnippet} />
         <div className="sample-card" style={{ marginTop: 'var(--Spacing-6)' }}>
           <div className="sample-stage icon-size-stage">
             {sizeEntries.map(([token, px]) => (
@@ -476,20 +534,20 @@ export default function IconsPage({ embedded = false }: { embedded?: boolean }) 
 
       <section className="docs-section" id="icon-api">
         <div className="section-heading">
-          <h2>API 参考</h2>
+          <h2>{t('API 参考', 'API Reference')}</h2>
         </div>
         <div className="table-scroll">
           <table className="property-table">
             <thead>
               <tr>
-                <th>属性</th>
-                <th>类型</th>
-                <th>默认值</th>
-                <th>说明</th>
+                <th>{t('属性', 'Prop')}</th>
+                <th>{t('类型', 'Type')}</th>
+                <th>{t('默认值', 'Default')}</th>
+                <th>{t('说明', 'Description')}</th>
               </tr>
             </thead>
             <tbody>
-              {iconPropsTable.map(([name, type, defaultValue, description]) => (
+              {(isEn ? iconPropsTableEn : iconPropsTable).map(([name, type, defaultValue, description]) => (
                 <tr key={name}>
                   <td><code>{name}</code></td>
                   <td><code>{type}</code></td>

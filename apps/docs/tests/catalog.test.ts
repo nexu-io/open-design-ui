@@ -1,3 +1,8 @@
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { agentAsset } from '../agent-assets';
+import { agentClients, agentLaunchPrompt, agentLaunchPromptEn, commands, endpoints, scenes } from '../src/agent-data';
+import { componentMarkdown } from '../src/components-page';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
@@ -5,8 +10,10 @@ import registry from 'open-design-ui/registry.json';
 import { App } from '../src/app';
 import { catalogEntries, references } from '../src/catalog';
 import { componentDocs } from '../src/examples';
+import { parseLocaleParam } from '../src/locale';
 import { normalizePath } from '../src/navigation';
-import { getRouteMeta } from '../src/routes';
+import { getLocalizedRouteTitle, getRouteMeta, PRERENDER_ROUTES } from '../src/routes';
+import { buildExportCss } from '../src/token-data';
 
 const modules = import.meta.glob<Record<string, unknown>>('../src/demos/*.tsx', { eager: true });
 const sources = import.meta.glob<string>('../src/demos/*.tsx', {
@@ -147,5 +154,167 @@ describe('component catalogue', () => {
 
     const homeHtml = renderToStaticMarkup(createElement(App, { initialPath: '/' }));
     expect(homeHtml).toContain('class="home-repo-pill"');
+  });
+});
+
+describe('agent documentation and showcases', () => {
+  const render = (initialPath: string) => renderToStaticMarkup(createElement(App, { initialPath }));
+
+  it('prerenders all scenes with interactive controls, prompts and registered component links', () => {
+    expect(PRERENDER_ROUTES.map(route => route.path)).toContain('/showcase');
+    const html = render('/showcase');
+    expect(html.match(/class="scene-frame"/g)).toHaveLength(4);
+    for (const { id, components } of scenes) {
+      expect(html).toContain('href="#' + id + '"');
+      const section = html.split('id="' + id + '"')[1].split('</section>')[0];
+      expect(section).toContain('复制 Agent 复刻提示词');
+      expect(section).toContain('data-odui-component="' + components[0] + '"');
+      for (const name of components) expect(section).toContain('href="/components/' + name + '"');
+    }
+    const gallerySection = html.split('id="gallery"')[1].split('</section>')[0];
+    expect(gallerySection).not.toMatch(/role="tabpanel"[^>]*><\/div>/);
+    expect(gallerySection).toMatch(/role="tabpanel"[^>]*>[\s\S]*data-odui-component="masonry"/);
+  });
+
+  it('exposes the skill, agent resources and launcher on onboarding pages', () => {
+    const homeHtml = render('/');
+    expect(homeHtml).toContain(commands.skill);
+    expect(homeHtml).toContain('Agent 接入');
+    expect(homeHtml).toContain('Design System');
+    expect(homeHtml).toContain('agent-connect-btn');
+    expect(homeHtml).toContain('aria-haspopup="menu"');
+    expect(homeHtml).toContain('class="hero-vitrine"');
+    expect(homeHtml).toContain('href="/showcase"');
+    expect(homeHtml).not.toContain('id="home-scenes"');
+
+    const guideHtml = render('/guide');
+    expect(guideHtml).toContain(commands.skill);
+    expect(guideHtml).toContain('Agent 接入');
+    expect(guideHtml).toContain('#agent-skills');
+    expect(guideHtml).toContain('odui-check');
+    for (const file of Object.keys(endpoints)) expect(guideHtml).toContain('href="/' + file + '"');
+
+    expect(agentClients.map((c) => c.id)).toEqual([
+      'cursor',
+      'codex',
+      'claude-desktop',
+      'claude-web',
+      'chatgpt',
+    ]);
+    for (const client of agentClients) {
+      const url = client.buildUrl(agentLaunchPrompt);
+      expect(url).toContain(encodeURIComponent(commands.skill));
+      expect(url).toContain(encodeURIComponent('https://ui.open-design.ai/llms.txt'));
+    }
+  });
+
+  it.each(registry.items)('exports Markdown for $name', item => {
+    const spec = componentMarkdown(item);
+    expect(spec).toContain(item.import);
+    expect(spec).toContain(item.export);
+    expect(spec).toContain('| 属性 |');
+    expect(spec).toContain(componentDocs[item.name].examples[0].code);
+    expect(spec).toContain('--od-card');
+  });
+
+  it('derives endpoint contents from package and skill sources', () => {
+    const root = fileURLToPath(new URL('../../../packages/open-design-ui/', import.meta.url));
+    const asset = (name: string) => agentAsset(name, root, 'https://ui.open-design.ai');
+    for (const file of ['registry.json', 'tokens.json', 'icons-manifest.json']) {
+      const path = file === 'tokens.json' ? 'tokens/' + file : file;
+      expect(asset(file)).toBe(readFileSync(root + path, 'utf8'));
+    }
+    const index = asset('llms.txt');
+    expect(index).toContain(commands.skill);
+    expect(index).toContain('# Install the consumer Skill for your coding agent');
+    expect(index).toContain('# Library contributors only');
+    for (const item of registry.items) {
+      const exports = item.name === 'form' ? 'Form, FormItem' : item.export;
+      expect(index).toContain('/components/' + item.name + ')');
+      expect(index).toContain("import { " + exports + " } from '" + item.import + "'");
+    }
+    expect(index).toContain("import { IconButton } from 'open-design-ui/icon-button'; (deprecated");
+    const full = asset('llms-full.txt');
+    expect(full).toContain(index);
+    expect(full).toContain('--od-card:');
+    expect(full).not.toContain('undefined');
+    for (const file of ['SKILL.md', 'rules/styling.md', 'rules/composition.md', 'rules/icons.md']) {
+      expect(full).toContain(readFileSync(root + '../../skills/open-design-ui/' + file, 'utf8'));
+    }
+  });
+});
+
+describe('bilingual locale support', () => {
+  const renderEn = (initialPath: string) =>
+    renderToStaticMarkup(createElement(App, { initialPath, initialLocale: 'en' }));
+
+  it('parses locale query values and localizes route titles', () => {
+    expect(parseLocaleParam('en')).toBe('en');
+    expect(parseLocaleParam('en-US')).toBe('en');
+    expect(parseLocaleParam('zh-CN')).toBe('zh-CN');
+    expect(parseLocaleParam('fr')).toBeNull();
+    expect(getLocalizedRouteTitle('/', 'en')).toBe('Open Design UI · Open Design Component Library');
+    expect(getLocalizedRouteTitle('/showcase', 'en')).toBe('Showcases · Open Design UI');
+    expect(getLocalizedRouteTitle('/components/button', 'en')).toBe('Button · Open Design UI');
+  });
+
+  it('renders the language switcher and English homepage with localized vitrine assets', () => {
+    const zhHome = renderToStaticMarkup(createElement(App, { initialPath: '/' }));
+    expect(zhHome).toContain('class="library-locale-btn"');
+    expect(zhHome).toContain('>EN<');
+
+    const enHome = renderEn('/');
+    expect(enHome).toContain('class="library-locale-btn"');
+    expect(enHome).toContain('>中文<');
+    expect(enHome).toContain('Open Design Component Library');
+    expect(enHome).toContain('Connect Agent');
+    expect(enHome).toContain('Design System');
+    expect(enHome).toContain('Explore all 4 interactive showcases');
+    expect(enHome).toContain('href="/showcase?lang=en"');
+    expect(enHome).toContain('href="/components?lang=en"');
+    expect(enHome).not.toContain('像素');
+    expect(enHome).not.toContain('开放设计');
+    expect(enHome).toContain('studio-en-light');
+    expect(enHome).toContain('workbench-en-light');
+    expect(enHome).toContain('gallery-en-light');
+    expect(enHome).toContain('review-en-light');
+  });
+
+  it('renders all four interactive showcases in English without Chinese default leaks', () => {
+    const html = renderEn('/showcase');
+    expect(html).toContain('AI Design Studio');
+    expect(html).toContain('Canvas toolbar');
+    expect(html).toContain('Exhibition Pass');
+    expect(html).toContain('Selected 2027-06-21');
+    expect(html).toContain('Creative Asset Library');
+    expect(html).toContain('Release Review');
+    expect(html).toContain('Collapse');
+    expect(html).toContain('Running · 1/4');
+    expect(html).toContain('Copy Agent Prompt');
+    expect(html).not.toContain('已完成 ·');
+    expect(html).not.toContain('进行中 ·');
+    expect(html).not.toContain('已选 2027-06-21');
+    expect(html).not.toContain('>收起<');
+    expect(html).not.toContain('画布工具栏');
+  });
+
+  it('renders English guide, token export, component markdown, and English agent launch URLs', () => {
+    const guideHtml = renderEn('/guide');
+    expect(guideHtml).toContain('Install &amp; Styles');
+    expect(guideHtml).toContain('Agent Skills &amp; AI');
+    expect(guideHtml).toContain('Connect Agent');
+    expect(buildExportCss('en')).toContain('Open Design ·');
+    expect(buildExportCss('en')).not.toContain('开放设计');
+
+    const buttonItem = registry.items.find((item) => item.name === 'button')!;
+    const spec = componentMarkdown(buttonItem, 'en');
+    expect(spec).toContain('| Prop | Type | Default | Description |');
+    expect(spec).toContain('Use semantic tokens (--od-bg, --od-card, --od-raised, --od-strong)');
+
+    for (const client of agentClients) {
+      const url = client.buildUrl(agentLaunchPromptEn);
+      expect(url).toContain(encodeURIComponent(commands.skill));
+      expect(url).toContain(encodeURIComponent('https://ui.open-design.ai/llms.txt'));
+    }
   });
 });

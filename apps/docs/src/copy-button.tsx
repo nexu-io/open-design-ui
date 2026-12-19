@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Button } from 'open-design-ui/button';
 import { DocIcon, type IconName } from './icons';
+import { useLocale } from './locale';
 
 interface CopyButtonProps {
   text: string;
@@ -82,15 +83,20 @@ export function CopyButton({
   accessibleLabel = label,
   icon = 'file-copy-line',
   compact,
-  failure = '复制失败，请手动复制。',
+  failure,
 }: CopyButtonProps) {
   const notify = useCopyFeedback();
+  const { t } = useLocale();
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(text);
-      notify(text.length > 60 ? `已复制 ${label}` : `已复制 ${text}`);
+      notify(
+        text.length > 60
+          ? t(`已复制 ${label}`, `Copied ${label}`)
+          : t(`已复制 ${text}`, `Copied ${text}`),
+      );
     } catch {
-      notify(failure);
+      notify(failure ?? t('复制失败，请手动复制。', 'Copy failed. Please copy manually.'));
     }
   };
 

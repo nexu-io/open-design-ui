@@ -1,22 +1,24 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ComponentType } from 'react';
 import registry from 'open-design-ui/registry.json';
 import { CodeBlock, highlightTsx } from './code-block';
-import { useCopyFeedback } from './copy-button';
+import { CopyButton, useCopyFeedback } from './copy-button';
 import { componentDocs, type ComponentExample } from './examples';
 import { DocIcon } from './icons';
+import { useLocale, type Locale } from './locale';
 import { DocLink, withBase } from './navigation';
-import { catalogEntries, CATALOG_GROUPS, references, type CatalogEntry } from './catalog';
+import { catalogEntries, CATALOG_GROUPS, CATALOG_GROUP_LABELS_EN, references, type CatalogEntry } from './catalog';
 
 const IconsPage = lazy(() => import('./icons-page'));
 
 const assetBase = withBase('/').slice(0, -1);
 
 function ComingSoonPage({ entry }: { entry: CatalogEntry }) {
+  const { isEn, t } = useLocale();
   return (
     <section className="docs-section">
       <div className="component-heading">
         <div>
-          <h2>{entry.label}</h2>
+          <h2>{isEn ? entry.name : entry.label}</h2>
           <code>{entry.name}</code>
         </div>
         <span className="component-tag component-tag-soon">Coming Soon</span>
@@ -28,17 +30,20 @@ function ComingSoonPage({ entry }: { entry: CatalogEntry }) {
             Coming Soon
           </span>
           <h3>
-            {entry.name} · {entry.label}
+            {isEn ? entry.name : `${entry.name} · ${entry.label}`}
           </h3>
           <p className="coming-soon-desc">
-            该组件正在规划与建设中，暂未开放交互预览与源码。你可以先浏览已上线的组件与图标库。
+            {t(
+              '该组件正在规划与建设中，暂未开放交互预览与源码。你可以先浏览已上线的组件与图标库。',
+              'This component is planned and currently in development. Explore the live components and icon library in the meantime.',
+            )}
           </p>
           <div className="coming-soon-actions">
             <DocLink className="od-btn primary small" href="/components">
-              浏览已上线组件
+              {t('浏览已上线组件', 'Browse live components')}
             </DocLink>
             <DocLink className="od-btn od-btn-outline small" href="/icons">
-              查看图标库
+              {t('查看图标库', 'Explore icons')}
             </DocLink>
           </div>
         </div>
@@ -54,6 +59,7 @@ function ExampleCard({
 }) {
   const [resetKey, setResetKey] = useState(0);
   const notify = useCopyFeedback();
+  const { t } = useLocale();
   const { title, description, code, Demo, stage = 'center' } = example;
   const highlightedCode = useMemo(() => (code ? highlightTsx(code) : null), [code]);
 
@@ -61,9 +67,9 @@ function ExampleCard({
     if (!code) return;
     try {
       await navigator.clipboard.writeText(code);
-      notify('已复制代码');
+      notify(t('已复制代码', 'Code copied'));
     } catch {
-      notify('复制失败，请手动复制。');
+      notify(t('复制失败，请手动复制。', 'Copy failed. Please copy manually.'));
     }
   };
 
@@ -83,7 +89,7 @@ function ExampleCard({
           className="od-btn ghost small"
           onClick={() => setResetKey((k) => k + 1)}
         >
-          重置
+          {t('重置', 'Reset')}
         </button>
       </div>
       {typeof description === 'string' ? (
@@ -103,15 +109,15 @@ function ExampleCard({
             <button
               type="button"
               className="sample-copy"
-              aria-label={`复制 ${title} 代码`}
+              aria-label={t(`复制 ${title} 代码`, `Copy ${title} code`)}
               onClick={copyCode}
             >
               <DocIcon name="file-copy-line" size={15} />
             </button>
             <details>
               <summary>
-                <span className="open-code">查看代码</span>
-                <span className="close-code">收起代码</span>
+                <span className="open-code">{t('查看代码', 'Show code')}</span>
+                <span className="close-code">{t('收起代码', 'Hide code')}</span>
                 <DocIcon name="arrow-down-s-line" size={14} />
               </summary>
             </details>
@@ -122,7 +128,37 @@ function ExampleCard({
   );
 }
 
+function componentImport(item: typeof registry.items[number]) {
+  const exports = item.name === 'form' ? 'Form, FormItem' : item.export;
+  return `import { ${exports} } from "${item.import}";`;
+}
+
+export function componentMarkdown(item: typeof registry.items[number], locale: Locale = 'zh-CN') {
+  const importLine = componentImport(item);
+  const docs = componentDocs[item.name];
+  const isEn = locale === 'en';
+  const rows = docs.props.map(row =>
+    '| ' + row.map(cell => cell.replaceAll('|', '\\|').replaceAll('\n', '<br>')).join(' | ') + ' |'
+  );
+  return [
+    isEn ? '# ' + item.export : '# ' + item.export + ' · ' + docs.label,
+    docs.summary,
+    '```tsx\n' + importLine + '\n```',
+    [
+      isEn ? '| Prop | Type | Default | Description |' : '| 属性 | 类型 | 默认值 | 说明 |',
+      '| --- | --- | --- | --- |',
+      ...rows,
+    ].join('\n'),
+    '```tsx\n' + docs.examples[0].code + '\n```',
+    isEn
+      ? 'Use semantic tokens (--od-bg, --od-card, --od-raised, --od-strong) instead of raw colors. Verify light/dark themes, keyboard focus, and accessible names.'
+      : '使用语义变量 --od-bg、--od-card、--od-raised 和 --od-strong，避免硬编码颜色。验证浅深主题、键盘焦点与无障碍名称。',
+    docs.guidance.map(line => '- ' + line).join('\n'),
+  ].filter(Boolean).join('\n\n');
+}
+
 function ComponentDetail({ name }: { name: string }) {
+  const { locale, isEn, t } = useLocale();
   const reference = references.find((entry) => entry.id === name);
   if (reference) return <ComingSoonPage entry={reference} />;
 
@@ -131,27 +167,33 @@ function ComponentDetail({ name }: { name: string }) {
 
   if (!item || !docs) return null;
 
-  const exports = name === 'form' ? 'Form, FormItem' : item.export;
-  const importLine = `import { ${exports} } from "${item.import}";`;
+  const importLine = componentImport(item);
 
   return (
     <section id="catalog-preview" className="docs-section">
       <div className="component-heading">
         <div>
-          <h2>{docs.label}</h2>
+          <h2>{isEn ? item.title : docs.label}</h2>
           <div className="component-heading-sub">
             <code>{item.title}</code>
             <code>{item.import}</code>
           </div>
         </div>
-        <span className="component-tag">{docs.tag ?? '基础组件'}</span>
+        <div className="scene-row">
+          <span className="component-tag">{isEn ? 'Component' : (docs.tag ?? '基础组件')}</span>
+          <CopyButton
+            compact
+            label={t('复制 Agent 上下文', 'Copy Agent Context')}
+            text={componentMarkdown(item, locale)}
+          />
+        </div>
       </div>
 
       {docs.summary ? <p className="section-desc">{docs.summary}</p> : null}
 
       {docs.usage?.length ? (
         <section id="catalog-usage" className="catalog-usage" aria-labelledby="catalog-usage-heading">
-          <h2 id="catalog-usage-heading">何时使用</h2>
+          <h2 id="catalog-usage-heading">{t('何时使用', 'When to Use')}</h2>
           <ul>
             {docs.usage.map((line) => (
               <li key={line}>{line}</li>
@@ -169,23 +211,23 @@ function ComponentDetail({ name }: { name: string }) {
       <div className="catalog-api-details">
         <section>
           <div className="section-heading">
-            <h2>引入方式</h2>
+            <h2>{t('引入方式', 'Import')}</h2>
           </div>
           <CodeBlock text={importLine} />
         </section>
 
         <section>
           <div className="section-heading">
-            <h2>API 参考</h2>
+            <h2>{t('API 参考', 'API Reference')}</h2>
           </div>
           <div className="table-scroll">
             <table className="property-table">
               <thead>
                 <tr>
-                  <th>属性</th>
-                  <th>类型</th>
-                  <th>默认值</th>
-                  <th>说明</th>
+                  <th>{t('属性', 'Prop')}</th>
+                  <th>{t('类型', 'Type')}</th>
+                  <th>{t('默认值', 'Default')}</th>
+                  <th>{t('说明', 'Description')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -205,7 +247,7 @@ function ComponentDetail({ name }: { name: string }) {
         {docs.guidance.length ? (
           <section>
             <div className="section-heading">
-              <h2>无障碍与交互规范</h2>
+              <h2>{t('无障碍与交互规范', 'Accessibility & Interaction')}</h2>
             </div>
             <ul className="doc-list">
               {docs.guidance.map((line) => (
@@ -220,24 +262,32 @@ function ComponentDetail({ name }: { name: string }) {
 }
 
 function ComponentOverview() {
+  const { isEn, t } = useLocale();
+  const readyCount = catalogEntries.length - references.length;
   return (
     <section className="docs-section">
       <div className="component-heading">
-        <h2>组件总览</h2>
-        <span className="catalog-count">共 {catalogEntries.length} 项 · {catalogEntries.length - references.length} 项可预览 · {references.length} 项 Coming Soon</span>
+        <h2>{t('组件总览', 'Component Overview')}</h2>
+        <span className="catalog-count">
+          {t(
+            `共 ${catalogEntries.length} 项 · ${readyCount} 项可预览 · ${references.length} 项 Coming Soon`,
+            `${catalogEntries.length} total · ${readyCount} live · ${references.length} Coming Soon`,
+          )}
+        </span>
       </div>
 
       {CATALOG_GROUPS.map((group) => (
         <section className="catalog-overview-group" key={group.title}>
           <h3>
-            {group.title} <span className="catalog-count">{group.items.length}</span>
+            {isEn ? (CATALOG_GROUP_LABELS_EN[group.title] ?? group.title) : group.title}{' '}
+            <span className="catalog-count">{group.items.length}</span>
           </h3>
           <ul className="catalog-overview">
             {group.items.map((entry) => (
               <li key={entry.id}>
                 <DocLink href={`/components/${entry.id}`} className="catalog-overview-card">
                   <h4>
-                    {entry.name} <span>{entry.label}</span>
+                    {entry.name} {!isEn && <span>{entry.label}</span>}
                   </h4>
                   {entry.reference && <span className="component-tag component-tag-soon">Coming Soon</span>}
                 </DocLink>
@@ -257,6 +307,7 @@ export function ComponentsPage({
   activeId: string;
   IconsView?: ComponentType<{ embedded?: boolean }>;
 }) {
+  const { isEn, t } = useLocale();
   const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({});
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [moreAbove, setMoreAbove] = useState(false);
@@ -303,7 +354,7 @@ export function ComponentsPage({
         aria-expanded={mobileNavOpen}
         onClick={() => setMobileNavOpen((v) => !v)}
       >
-        浏览组件
+        {t('浏览组件', 'Browse components')}
         <DocIcon
           name="arrow-down-s-line"
           size={16}
@@ -319,14 +370,14 @@ export function ComponentsPage({
           data-more-below={moreBelow ? '' : undefined}
           data-mobile-hidden={mobileNavOpen ? undefined : 'true'}
         >
-          <nav ref={tabsRef} className="catalog-tabs" aria-label="组件分类">
+          <nav ref={tabsRef} className="catalog-tabs" aria-label={t('组件分类', 'Component categories')}>
             <DocLink
               href="/components"
               className="catalog-nav-link"
               aria-current={activeId === 'overview' ? 'page' : undefined}
             >
               <span className="catalog-tab-label" style={{ fontSize: 'inherit', color: 'inherit' }}>
-                组件总览
+                {t('组件总览', 'Overview')}
               </span>
             </DocLink>
 
@@ -341,7 +392,7 @@ export function ComponentsPage({
                     aria-expanded={expanded}
                     onClick={() => toggleGroup(group.title)}
                   >
-                    {group.title}
+                    {isEn ? (CATALOG_GROUP_LABELS_EN[group.title] ?? group.title) : group.title}
                     <DocIcon
                       name="arrow-down-s-line"
                       size={16}
@@ -357,8 +408,13 @@ export function ComponentsPage({
                           className="catalog-nav-link"
                           aria-current={activeId === entry.id ? 'page' : undefined}
                         >
-                          <span className="catalog-tab-name">{entry.name}</span>{' '}
-                          <span className="catalog-tab-label">{entry.label}</span>
+                          <span className="catalog-tab-name">{entry.name}</span>
+                          {!isEn && (
+                            <>
+                              {' '}
+                              <span className="catalog-tab-label">{entry.label}</span>
+                            </>
+                          )}
                         </DocLink>
                       ))}
                     </div>
@@ -376,19 +432,24 @@ export function ComponentsPage({
             <section className="docs-section catalog-icon-library">
               <div className="component-heading">
                 <div>
-                  <h2>图标</h2>
+                  <h2>{t('图标', 'Icons')}</h2>
                   <div className="component-heading-sub">
                     <code>Icon</code>
                     <code>open-design-ui/icons</code>
                   </div>
                 </div>
-                <span className="component-tag">基础组件</span>
+                <span className="component-tag">{t('基础组件', 'Core')}</span>
               </div>
-              <p className="section-desc">查看、筛选和复制 OpenDesign 图标库中的 3,229 个 React SVG 图标组件。</p>
+              <p className="section-desc">
+                {t(
+                  '查看、筛选和复制 OpenDesign 图标库中的 3,229 个 React SVG 图标组件。',
+                  'Browse, filter, and copy all 3,229 React SVG icon components in Open Design UI.',
+                )}
+              </p>
               {IconsView ? (
                 <ActiveIcons embedded />
               ) : (
-                <Suspense fallback={<p className="icon-result-count">正在加载图标库…</p>}>
+                <Suspense fallback={<p className="icon-result-count">{t('正在加载图标库…', 'Loading icons…')}</p>}>
                   <ActiveIcons embedded />
                 </Suspense>
               )}

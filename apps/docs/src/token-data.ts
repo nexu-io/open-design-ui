@@ -327,12 +327,16 @@ export const spacingEntries = catalog.spacingEntries;
 export const COLOR_COUNT = catalog.colorCount;
 export const TOTAL_TOKEN_COUNT = catalog.totalTokenCount;
 
-export function formatNumericRange(entries: readonly NumericEntry[], excludeFull = false): string {
+export function formatNumericRange(
+  entries: readonly NumericEntry[],
+  excludeFull = false,
+  unit = '像素',
+): string {
   const values = entries
     .filter((entry) => (!excludeFull || entry.name !== 'full') && Number.isFinite(entry.value))
     .map((entry) => entry.value);
   if (!values.length) return '';
-  return `${Math.min(...values)}–${Math.max(...values)} 像素`;
+  return `${Math.min(...values)}–${Math.max(...values)} ${unit}`;
 }
 
 const primShared = tokens.primitives.shared as Record<string, string>;
@@ -397,7 +401,7 @@ export function formatColorDisplay(entry: ColorEntry): string {
   return pct < 100 ? `${entry.hex} · ${pct}%` : entry.hex;
 }
 
-export function buildExportCss(): string {
+export function buildExportCss(locale: 'zh-CN' | 'en' = 'zh-CN'): string {
   const block = (map: Record<string, string>) =>
     Object.entries(map)
       .map(([k, v]) => `  --${k}: ${v};`)
@@ -405,9 +409,13 @@ export function buildExportCss(): string {
 
   const lightAll = { ...primShared, ...primThemes.light, ...colorTokens('light', 'css') };
   const darkAll = { ...primShared, ...primThemes.dark, ...colorTokens('dark', 'css') };
+  const header =
+    locale === 'en'
+      ? `/* Open Design · ${TOTAL_TOKEN_COUNT} design tokens (single source of truth with open-design-ui/tokens.css) */`
+      : `/* 开放设计 · ${TOTAL_TOKEN_COUNT} 个设计变量（与 open-design-ui/tokens.css 保持单一信源） */`;
 
   return [
-    `/* 开放设计 · ${TOTAL_TOKEN_COUNT} 个设计变量（与 open-design-ui/tokens.css 保持单一信源） */`,
+    header,
     ':root {',
     block(lightAll),
     '}',

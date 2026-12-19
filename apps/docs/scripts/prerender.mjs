@@ -87,7 +87,11 @@ async function main() {
       await writeFile(outPath, pageHtml, 'utf8');
     }
 
-    const siteUrl = process.env.SITE_URL || 'https://ui.open-design.ai';
+    const basePath = process.env.VITE_BASE_PATH || '/';
+    const normalizedBase = basePath.endsWith('/') ? basePath : `${basePath}/`;
+    const baseSuffix = normalizedBase.slice(0, -1);
+    const rawSite = (process.env.SITE_URL || 'https://ui.open-design.ai').replace(/\/$/, '');
+    const siteUrl = baseSuffix && !rawSite.endsWith(baseSuffix) ? `${rawSite}${baseSuffix}` : rawSite;
     await writeFile(path.join(distDir, 'sitemap.xml'), buildSitemap(PRERENDER_ROUTES, siteUrl), 'utf8');
 
     // Only GitHub Pages uses 404.html fallback (write empty shell template so client routes cleanly without mismatch);

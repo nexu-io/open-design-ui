@@ -1,9 +1,10 @@
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
-import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
+import { agentAsset } from './agent-assets';
+import { endpoints } from './src/agent-data';
 import { collectIcons } from '../../packages/open-design-ui/icons/generate.mjs';
 
 const docsRoot = fileURLToPath(new URL('.', import.meta.url));
@@ -13,6 +14,13 @@ const normalizedBase = basePath.endsWith('/') ? basePath : `${basePath}/`;
 const VIRTUAL_ICON_CATALOG = 'virtual:odui-icon-catalog';
 const RESOLVED_ICON_CATALOG = `\0${VIRTUAL_ICON_CATALOG}`;
 
+const baseSuffix = normalizedBase.slice(0, -1);
+const rawSite = (process.env.SITE_URL || 'https://ui.open-design.ai').replace(/\/$/, '');
+const site = baseSuffix && !rawSite.endsWith(baseSuffix) ? `${rawSite}${baseSuffix}` : rawSite;
+const assets = Object.entries(endpoints).map(([fileName, title]) => ({
+  fileName, title, type: fileName.endsWith('.json') ? 'application/json' : 'text/plain',
+}));
+
 export default defineConfig(({ isSsrBuild }) => ({
   base: normalizedBase,
   root: docsRoot,
@@ -20,34 +28,27 @@ export default defineConfig(({ isSsrBuild }) => ({
     react(),
     tailwindcss(),
     {
-      name: 'odui-registry-head-and-asset',
+      name: 'odui-agent-assets',
       transformIndexHtml() {
-        return [
-          {
-            tag: 'link',
-            attrs: {
-              rel: 'alternate',
-              type: 'application/json',
-              href: `${normalizedBase}registry.json`,
-              title: 'Component registry',
-            },
-            injectTo: 'head',
-          },
-        ];
+        return assets.map(({ fileName, type, title }) => ({
+          tag: 'link',
+          attrs: { rel: 'alternate', type, href: normalizedBase + fileName, title },
+          injectTo: 'head' as const,
+        }));
       },
       configureServer(server) {
-        server.middlewares.use(`${normalizedBase}registry.json`, (_req, res) => {
-          res.setHeader('Content-Type', 'application/json; charset=utf-8');
-          res.end(readFileSync(path.join(pkgRoot, 'registry.json'), 'utf8'));
-        });
+        for (const { fileName, type } of assets) {
+          server.middlewares.use(normalizedBase + fileName, (_req, res) => {
+            res.setHeader('Content-Type', type + '; charset=utf-8');
+            res.end(agentAsset(fileName, pkgRoot, site));
+          });
+        }
       },
       generateBundle() {
         if (isSsrBuild) return;
-        this.emitFile({
-          type: 'asset',
-          fileName: 'registry.json',
-          source: readFileSync(path.join(pkgRoot, 'registry.json'), 'utf8'),
-        });
+        for (const { fileName } of assets) {
+          this.emitFile({ type: 'asset', fileName, source: agentAsset(fileName, pkgRoot, site) });
+        }
       },
     },
     {

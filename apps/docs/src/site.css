@@ -2157,6 +2157,10 @@ html[data-theme="dark"] .library-mark {
   .imported-spacing-row > code { display: none; }
   .home-control-split { grid-template-columns: 1fr; }
 }
+@media (max-width: 910px) {
+  .library-tools .search-trigger span, .library-tools .search-trigger kbd { display: none; }
+  .library-tools .search-trigger { min-inline-size: 0; width: 32px; justify-content: center; padding: 0; }
+}
 @media (max-width: 680px) {
   .component-site { --library-header-height: 56px; }
   .library-header-inner,
@@ -2189,7 +2193,7 @@ html[data-theme="dark"] .library-mark {
   .home-icon-wall { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
-@media (max-width: 460px) {
+@media (max-width: 600px) {
   .library-header-inner { flex-wrap: wrap; gap: 0 var(--Spacing-6); padding-top: var(--Spacing-4); }
   .library-sections {
     order: 1;
