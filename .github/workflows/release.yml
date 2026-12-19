@@ -54,14 +54,69 @@ jobs:
         run: npm run check && npm run test && npm run build && npm run smoke
 
       - name: Create Version PR or publish via npm OIDC
+        id: changesets
         uses: changesets/action@v1
         with:
           version: npm run version-packages
           publish: npm run release
           title: 'chore(release): version packages'
           commit: 'chore(release): version packages'
+          createGithubReleases: false
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # Only publish GitHub Releases for the primary `open-design-ui` package so
+      # auxiliary `open-design-ui-lint` publishes do not hijack the repo "Latest" badge.
+      - name: Create GitHub Release for open-design-ui
+        if: steps.changesets.outputs.published == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PUBLISHED_PACKAGES: ${{ steps.changesets.outputs.publishedPackages }}
+        run: |
+          node --input-type=module - <<'EOF'
+          import { execFileSync } from 'node:child_process';
+          import fs from 'node:fs';
+
+          const published = JSON.parse(process.env.PUBLISHED_PACKAGES || '[]');
+          const main = published.find((pkg) => pkg.name === 'open-design-ui');
+          if (!main) {
+            console.log('open-design-ui was not published in this run; skipping GitHub Release.');
+            process.exit(0);
+          }
+
+          const tag = `${main.name}@${main.version}`;
+          try {
+            execFileSync('gh', ['release', 'view', tag], { stdio: 'ignore' });
+            console.log(`GitHub Release ${tag} already exists; skipping.`);
+            process.exit(0);
+          } catch {
+            // Release does not exist yet.
+          }
+
+          const changelog = fs.readFileSync('packages/open-design-ui/CHANGELOG.md', 'utf8');
+          const lines = changelog.split(/\r?\n/);
+          const start = lines.findIndex((line) => line.trim() === `## ${main.version}`);
+          let notes = '';
+          if (start !== -1) {
+            const end = lines.findIndex((line, i) => i > start && line.startsWith('## '));
+            notes = lines.slice(start + 1, end === -1 ? undefined : end).join('\n').trim();
+          }
+
+          const args = ['release', 'create', tag, '--title', tag];
+          if (main.version.includes('-')) {
+            args.push('--prerelease');
+          } else {
+            args.push('--latest');
+          }
+
+          if (notes) {
+            args.push('--notes-file', '-');
+            execFileSync('gh', args, { input: notes, stdio: ['pipe', 'inherit', 'inherit'] });
+          } else {
+            args.push('--generate-notes');
+            execFileSync('gh', args, { stdio: 'inherit' });
+          }
+          EOF
 
   canary:
     name: Publish canary snapshot
