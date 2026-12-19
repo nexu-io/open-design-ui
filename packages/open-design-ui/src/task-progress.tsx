@@ -10,6 +10,12 @@ export interface TaskProgressProps {
     details: ReactNode;
   }[];
   elapsed?: string;
+  /** Optional localized status labels. */
+  labels?: {
+    done?: string;
+    running?: string;
+    pending?: string;
+  };
   className?: string;
   "data-preview-state"?: PreviewState;
 }
@@ -24,10 +30,14 @@ const summaryClass = cn(
 export function TaskProgress({
   steps,
   elapsed,
+  labels,
   className,
   "data-preview-state": previewState,
 }: TaskProgressProps) {
   const done = steps.filter((s) => s.status === "done").length;
+  const doneLabel = labels?.done ?? "已完成";
+  const runningLabel = labels?.running ?? "进行中";
+  const pendingLabel = labels?.pending ?? "待处理";
   return (
     <details
       data-slot="task-progress"
@@ -37,7 +47,7 @@ export function TaskProgress({
     >
       <summary data-preview-state={previewState} className={summaryClass}>
         <span role="status">
-          {done === steps.length ? "已完成" : "进行中"} · {done}/{steps.length}
+          {done === steps.length ? doneLabel : runningLabel} · {done}/{steps.length}
         </span>{" "}
         <span className="text-text-muted">{elapsed}</span>
       </summary>
@@ -45,7 +55,11 @@ export function TaskProgress({
         <details key={step.id} open={step.status === "running"} className="mt-3 pl-4">
           <summary data-preview-state={previewState} className={summaryClass}>
             <span className={cn("mr-2", step.status === "running" && "motion-safe:animate-pulse")}>
-              {{ done: "✓ 已完成", running: "◉ 进行中", pending: "○ 待处理" }[step.status]}
+              {{
+                done: `✓ ${doneLabel}`,
+                running: `◉ ${runningLabel}`,
+                pending: `○ ${pendingLabel}`,
+              }[step.status]}
             </span>
             {step.title}
           </summary>

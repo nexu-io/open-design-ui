@@ -5,7 +5,6 @@ import {
   RiArrowRightLine,
   RiCheckLine,
   RiCodeSSlashLine,
-  RiDownload2Line,
   RiEqualizerLine,
   RiExternalLinkLine,
   RiFileCopyLine,
@@ -29,6 +28,7 @@ import {
 import { Slider } from 'open-design-ui/slider';
 import { CodeBlock } from './code-block';
 import { useCopyFeedback } from './copy-button';
+import { useLocale } from './locale';
 import { DocLink, navigate } from './navigation';
 import {
   COLOR_COUNT,
@@ -37,11 +37,15 @@ import {
   textEntries,
   TOTAL_TOKEN_COUNT,
 } from './token-data';
+import { AgentConnectMenu } from './agent-guide';
+import { commands } from './agent-data';
+import { HeroVitrine } from './hero-vitrine';
+import './showcase.css';
 
-const INSTALL_CMD = 'npm install open-design-ui';
+const INSTALL_CMD = commands.skill;
 const GITHUB_REPO_URL = 'https://github.com/nexu-io/open-design-ui';
 
-const QUICK_START_SNIPPET = `import 'open-design-ui/styles.css';
+const QUICK_START_ZH = `import 'open-design-ui/styles.css';
 import { Button } from 'open-design-ui/button';
 import { RiAddLine } from 'open-design-ui/icons';
 
@@ -53,19 +57,31 @@ export function CreateAction() {
   );
 }`;
 
-const SPOTLIGHT_ICONS: readonly { name: string; label: string; Icon: IconComponent }[] = [
-  { name: 'RiSearchLine', label: '搜索', Icon: RiSearchLine },
-  { name: 'RiAddLine', label: '新建', Icon: RiAddLine },
-  { name: 'RiSparkling2Line', label: '智能', Icon: RiSparkling2Line },
-  { name: 'RiPaletteLine', label: '颜色', Icon: RiPaletteLine },
-  { name: 'RiLayoutGridLine', label: '网格', Icon: RiLayoutGridLine },
-  { name: 'RiEqualizerLine', label: '调节', Icon: RiEqualizerLine },
-  { name: 'RiFlashlightLine', label: '快捷', Icon: RiFlashlightLine },
-  { name: 'RiMagicLine', label: '增强', Icon: RiMagicLine },
-  { name: 'RiShapesLine', label: '图形', Icon: RiShapesLine },
-  { name: 'RiCodeSSlashLine', label: '代码', Icon: RiCodeSSlashLine },
-  { name: 'RiSunLine', label: '浅色', Icon: RiSunLine },
-  { name: 'RiMoonLine', label: '深色', Icon: RiMoonLine },
+const QUICK_START_EN = `import 'open-design-ui/styles.css';
+import { Button } from 'open-design-ui/button';
+import { RiAddLine } from 'open-design-ui/icons';
+
+export function CreateAction() {
+  return (
+    <Button type="button" variant="primary" icon={<RiAddLine />}>
+      New canvas
+    </Button>
+  );
+}`;
+
+const SPOTLIGHT_ICONS: readonly { name: string; label: string; enLabel: string; Icon: IconComponent }[] = [
+  { name: 'RiSearchLine', label: '搜索', enLabel: 'Search', Icon: RiSearchLine },
+  { name: 'RiAddLine', label: '新建', enLabel: 'Add', Icon: RiAddLine },
+  { name: 'RiSparkling2Line', label: '智能', enLabel: 'AI', Icon: RiSparkling2Line },
+  { name: 'RiPaletteLine', label: '颜色', enLabel: 'Color', Icon: RiPaletteLine },
+  { name: 'RiLayoutGridLine', label: '网格', enLabel: 'Grid', Icon: RiLayoutGridLine },
+  { name: 'RiEqualizerLine', label: '调节', enLabel: 'Tune', Icon: RiEqualizerLine },
+  { name: 'RiFlashlightLine', label: '快捷', enLabel: 'Quick', Icon: RiFlashlightLine },
+  { name: 'RiMagicLine', label: '增强', enLabel: 'Enhance', Icon: RiMagicLine },
+  { name: 'RiShapesLine', label: '图形', enLabel: 'Shapes', Icon: RiShapesLine },
+  { name: 'RiCodeSSlashLine', label: '代码', enLabel: 'Code', Icon: RiCodeSSlashLine },
+  { name: 'RiSunLine', label: '浅色', enLabel: 'Light', Icon: RiSunLine },
+  { name: 'RiMoonLine', label: '深色', enLabel: 'Dark', Icon: RiMoonLine },
 ];
 
 const NEUTRAL_STRIP = ['--N0', '--N1', '--N3', '--N5', '--N7', '--N9', '--N11'] as const;
@@ -79,6 +95,7 @@ export function HomePage({
   onOpenExport: () => void;
 }) {
   const notify = useCopyFeedback();
+  const { isEn, t } = useLocale();
   const [copiedInstall, setCopiedInstall] = useState(false);
   const [simulating, setSimulating] = useState(false);
   const [playing, setPlaying] = useState(false);
@@ -104,7 +121,7 @@ export function HomePage({
         copyTimerRef.current = window.setTimeout(() => setCopiedInstall(false), 1800);
       }
     } catch {
-      notify('复制失败，请手动复制。');
+      notify(t('复制失败，请手动复制。', 'Copy failed. Please copy manually.'));
     }
   };
 
@@ -113,13 +130,13 @@ export function HomePage({
     setSimulating(true);
     simTimerRef.current = window.setTimeout(() => {
       setSimulating(false);
-      notify('画布已创建');
+      notify(t('画布已创建', 'Canvas created'));
     }, 1000);
   };
 
   return (
     <div className="home-root">
-      <section className="home-hero" aria-label="Open Design UI 概览">
+      <section className="home-hero" aria-label={t('Open Design UI 概览', 'Open Design UI Overview')}>
         <div className="home-hero-badge-row">
           <span className="home-version-pill">
             <span className="live-dot" aria-hidden="true" />
@@ -140,21 +157,15 @@ export function HomePage({
 
         <h1 className="home-title">
           Open Design UI
-          <span>开放设计组件库</span>
+          <span>{t('开放设计组件库', 'Open Design Component Library')}</span>
         </h1>
 
         <div className="home-cta-row">
-          <DocLink href="/components" className="od-btn primary home-cta-btn">
-            浏览组件库
+          <AgentConnectMenu />
+          <DocLink href="/components" className="od-btn od-btn-outline home-cta-btn">
+            Design System
             <RiArrowRightLine size={15} />
           </DocLink>
-          <DocLink href="/colors" className="od-btn od-btn-outline home-cta-btn">
-            设计变量
-          </DocLink>
-          <button type="button" className="od-btn ghost home-cta-btn" onClick={onOpenExport}>
-            <RiDownload2Line size={15} />
-            导出变量
-          </button>
         </div>
 
         <div className="home-install-bar">
@@ -164,30 +175,31 @@ export function HomePage({
             <button
               type="button"
               className="home-install-copy"
-              aria-label="复制安装命令"
-              onClick={() => copyText(INSTALL_CMD, `已复制 ${INSTALL_CMD}`, true)}
+              aria-label={t('复制 Skill 安装命令', 'Copy Skill install command')}
+              onClick={() => copyText(INSTALL_CMD, t(`已复制 ${INSTALL_CMD}`, `Copied ${INSTALL_CMD}`), true)}
             >
               {copiedInstall ? <RiCheckLine size={14} /> : <RiFileCopyLine size={14} />}
-              <span>{copiedInstall ? '已复制' : '复制'}</span>
+              <span>{copiedInstall ? t('已复制', 'Copied') : t('复制', 'Copy')}</span>
             </button>
           </div>
         </div>
+        <HeroVitrine />
       </section>
 
       <section className="home-section" aria-labelledby="home-live-heading">
         <div className="home-section-head">
-          <h2 id="home-live-heading">组件预览</h2>
+          <h2 id="home-live-heading">{t('组件预览', 'Component Preview')}</h2>
           <DocLink href="/components" className="home-section-link">
-            全部组件 <RiArrowRightLine size={14} />
+            {t('全部组件', 'All components')} <RiArrowRightLine size={14} />
           </DocLink>
         </div>
 
         <div className="home-bento">
           <article className="home-bento-card home-bento-controls">
             <header className="home-card-top">
-              <h3>基础控件</h3>
+              <h3>{t('基础控件', 'Core Controls')}</h3>
               <span className="home-status-chip">
-                {playing ? '播放中' : '就绪'} · {muted ? '静音' : `${zoom}%`}
+                {playing ? t('播放中', 'Playing') : t('就绪', 'Ready')} · {muted ? t('静音', 'Muted') : `${zoom}%`}
               </span>
             </header>
 
@@ -202,20 +214,20 @@ export function HomePage({
                     icon={<RiAddLine />}
                     onClick={triggerCreateDemo}
                   >
-                    {simulating ? '创建中…' : '新建画布'}
+                    {simulating ? t('创建中…', 'Creating…') : t('新建画布', 'New canvas')}
                   </Button>
                   <Button type="button" variant="secondary" onClick={() => navigate('/components/button')}>
-                    次要操作
+                    {t('次要操作', 'Secondary')}
                   </Button>
                   <Button type="button" variant="outline" onClick={() => navigate('/components/button')}>
-                    描边按钮
+                    {t('描边按钮', 'Outline')}
                   </Button>
                   <Button
                     type="button"
                     variant="ghost"
                     onClick={() => setMuted((m) => !m)}
                   >
-                    {muted ? '已静音' : '文字按钮'}
+                    {muted ? t('已静音', 'Muted') : t('文字按钮', 'Ghost')}
                   </Button>
                 </div>
               </div>
@@ -224,39 +236,39 @@ export function HomePage({
 
               <div className="home-control-split">
                 <div className="home-control-group">
-                  <span className="home-control-label">图标按钮</span>
+                  <span className="home-control-label">{t('图标按钮', 'Icon Buttons')}</span>
                   <div className="home-control-row">
                     <Button
                       type="button"
                       variant="primary"
-                      aria-label={playing ? '暂停' : '播放'}
+                      aria-label={playing ? t('暂停', 'Pause') : t('播放', 'Play')}
                       icon={playing ? <RiPauseFill /> : <RiPlayFill />}
                       onClick={() => setPlaying((p) => !p)}
                     />
                     <Button
                       type="button"
                       variant="secondary"
-                      aria-label={muted ? '取消静音' : '静音'}
+                      aria-label={muted ? t('取消静音', 'Unmute') : t('静音', 'Mute')}
                       icon={muted ? <RiVolumeMuteLine /> : <RiVolumeUpLine />}
                       onClick={() => setMuted((m) => !m)}
                     />
                     <Button
                       type="button"
                       variant="outline"
-                      aria-label="放大 10%"
+                      aria-label={t('放大 10%', 'Zoom in 10%')}
                       icon={<RiAddLine />}
                       onClick={() => setZoom((z) => Math.min(200, z + 10))}
                     />
                     <Button
                       type="button"
                       variant="ghost"
-                      aria-label="重置"
+                      aria-label={t('重置', 'Reset')}
                       icon={<RiEqualizerLine />}
                       onClick={() => {
                         setZoom(100);
                         setMuted(false);
                         setPlaying(false);
-                        notify('已重置');
+                        notify(t('已重置', 'Reset'));
                       }}
                     />
                   </div>
@@ -268,7 +280,7 @@ export function HomePage({
                     <code>{zoom}%</code>
                   </div>
                   <Slider
-                    label="画布缩放"
+                    label={t('画布缩放', 'Canvas zoom')}
                     min={25}
                     max={200}
                     step={5}
@@ -287,37 +299,40 @@ export function HomePage({
                 <DocLink href="/components/slider">Slider</DocLink>
               </div>
               <DocLink href="/components" className="home-inline-link">
-                查看详情 <RiArrowRightLine size={14} />
+                {t('查看详情', 'View details')} <RiArrowRightLine size={14} />
               </DocLink>
             </footer>
           </article>
 
           <article className="home-bento-card home-bento-icons">
             <header className="home-card-top">
-              <h3>图标</h3>
+              <h3>{t('图标', 'Icons')}</h3>
               <span className="home-status-chip home-chip-brand">3,229</span>
             </header>
 
-            <div className="home-icon-wall" role="group" aria-label="精选图标">
-              {SPOTLIGHT_ICONS.map(({ name, label, Icon }) => (
+            <div className="home-icon-wall" role="group" aria-label={t('精选图标', 'Spotlight icons')}>
+              {SPOTLIGHT_ICONS.map(({ name, label, enLabel, Icon }) => (
                 <button
                   key={name}
                   type="button"
                   className="home-icon-tile"
-                  title={`复制 ${name}`}
+                  title={t(`复制 ${name}`, `Copy ${name}`)}
                   onClick={() =>
-                    copyText(`import { ${name} } from 'open-design-ui/icons';`, `已复制 ${name}`)
+                    copyText(
+                      `import { ${name} } from 'open-design-ui/icons';`,
+                      t(`已复制 ${name}`, `Copied ${name}`),
+                    )
                   }
                 >
                   <Icon size={20} />
-                  <span>{label}</span>
+                  <span>{isEn ? enLabel : label}</span>
                 </button>
               ))}
             </div>
 
             <footer className="home-card-footer">
               <DocLink href="/icons" className="home-inline-link home-inline-link-end">
-                浏览全部图标 <RiArrowRightLine size={14} />
+                {t('浏览全部图标', 'Browse all icons')} <RiArrowRightLine size={14} />
               </DocLink>
             </footer>
           </article>
@@ -326,9 +341,9 @@ export function HomePage({
 
       <section className="home-section" aria-labelledby="home-foundations-heading">
         <div className="home-section-head">
-          <h2 id="home-foundations-heading">设计基础</h2>
+          <h2 id="home-foundations-heading">{t('设计基础', 'Design Foundations')}</h2>
           <button type="button" className="home-section-link" onClick={onOpenExport}>
-            导出 {TOTAL_TOKEN_COUNT} 个变量 <RiArrowRightLine size={14} />
+            {t(`导出 ${TOTAL_TOKEN_COUNT} 个变量`, `Export ${TOTAL_TOKEN_COUNT} tokens`)} <RiArrowRightLine size={14} />
           </button>
         </div>
 
@@ -352,7 +367,7 @@ export function HomePage({
             </div>
             <div className="home-foundation-meta">
               <h3>
-                颜色 <span>{COLOR_COUNT}</span>
+                {t('颜色', 'Colors')} <span>{COLOR_COUNT}</span>
               </h3>
             </div>
           </DocLink>
@@ -367,7 +382,7 @@ export function HomePage({
             </div>
             <div className="home-foundation-meta">
               <h3>
-                圆角 <span>{radiusEntries.length}</span>
+                {t('圆角', 'Radius')} <span>{radiusEntries.length}</span>
               </h3>
             </div>
           </DocLink>
@@ -381,7 +396,7 @@ export function HomePage({
             </div>
             <div className="home-foundation-meta">
               <h3>
-                文本 <span>{textEntries.length}</span>
+                {t('文本', 'Typography')} <span>{textEntries.length}</span>
               </h3>
             </div>
           </DocLink>
@@ -394,7 +409,7 @@ export function HomePage({
             </div>
             <div className="home-foundation-meta">
               <h3>
-                间距 <span>{spacingEntries.length}</span>
+                {t('间距', 'Spacing')} <span>{spacingEntries.length}</span>
               </h3>
             </div>
           </DocLink>
@@ -403,12 +418,12 @@ export function HomePage({
 
       <section className="home-section" aria-labelledby="home-quickstart-heading">
         <div className="home-section-head">
-          <h2 id="home-quickstart-heading">快速开始</h2>
+          <h2 id="home-quickstart-heading">{t('快速开始', 'Quick Start')}</h2>
           <DocLink href="/guide" className="home-section-link">
-            使用指南 <RiArrowRightLine size={14} />
+            {t('使用指南', 'Usage guide')} <RiArrowRightLine size={14} />
           </DocLink>
         </div>
-        <CodeBlock text={QUICK_START_SNIPPET} />
+        <CodeBlock text={isEn ? QUICK_START_EN : QUICK_START_ZH} />
       </section>
     </div>
   );

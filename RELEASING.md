@@ -20,7 +20,7 @@ Follow Semantic Versioning with explicit `0.x` guardrails so downstream apps (Op
 
 1. Add a changeset in your PR (`npm run changeset`), selecting the affected package(s) and SemVer bump level.
 2. Merge the PR to `main`. CI automatically runs `npm run check && npm run test && npm run build && npm run smoke` and opens or updates the **"chore(release): version packages"** PR.
-3. Review and merge the version PR. The merge push to `main` automatically verifies and publishes the updated package(s) to npm under `latest` (provenance attestations are generated automatically by npm OIDC Trusted Publishing for public packages).
+3. Review and merge the version PR. The merge push to `main` automatically verifies and publishes the updated package(s) to npm under `latest` (provenance attestations are generated automatically by npm OIDC Trusted Publishing for public packages), pushes git tags for all published packages, and creates a GitHub Release only for `open-design-ui` (so `open-design-ui-lint` releases do not replace the repository's **Latest** release badge; `open-design-ui-lint` still publishes to npm, tags git, and updates `packages/open-design-ui-lint/CHANGELOG.md`).
 
 You can also manually trigger **Actions → Release (`mode: stable`)** at any time to re-run verification, version PR sync, or publishing.
 

@@ -237,3 +237,30 @@ it("locks the input and its internal actions when disabled", () => {
   expect(host.querySelectorAll("button:disabled")).toHaveLength(3);
   expect(host.querySelector("textarea")?.disabled).toBe(true);
 });
+
+it("supports localized labels on PromptInput, TaskProgress, and RailRecentMenu", () => {
+  const host = mountHost(
+    <>
+      <PromptInput
+        mode="dock"
+        defaultValue="Hello"
+        labels={{ collapse: "Collapse", send: "Send" }}
+        onSend={vi.fn()}
+      />
+      <TaskProgress
+        labels={{ done: "Done", running: "Running", pending: "Pending" }}
+        steps={[
+          { id: "1", title: "Step one", status: "done", details: "OK" },
+          { id: "2", title: "Step two", status: "pending", details: "Next" },
+        ]}
+      />
+      <RailRecentMenu labels={{ trigger: "Project actions" }} onAction={vi.fn()} />
+    </>
+  );
+  expect(host.textContent).toContain("Collapse");
+  expect(host.querySelector('[aria-label="Send"]')).not.toBeNull();
+  expect(host.textContent).toContain("Running · 1/2");
+  expect(host.textContent).toContain("✓ Done");
+  expect(host.textContent).toContain("○ Pending");
+  expect(host.querySelector('[aria-label="Project actions"]')).not.toBeNull();
+});

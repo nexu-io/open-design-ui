@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type MouseEvent, type PointerEvent, type RefObject } from 'react';
 import { DocIcon } from './icons';
 import { useCopyFeedback } from './copy-button';
+import { useLocale } from './locale';
 import {
   buildExportCss,
   buildExportJson,
@@ -20,12 +21,17 @@ import {
 
 function useCopyAction() {
   const notify = useCopyFeedback();
+  const { t } = useLocale();
   return async (value: string, label?: string) => {
     try {
       await navigator.clipboard.writeText(value);
-      notify(label ? `已复制 ${label}` : `已复制 ${value.length > 56 ? '代码' : value}`);
+      notify(
+        label
+          ? t(`已复制 ${label}`, `Copied ${label}`)
+          : t(`已复制 ${value.length > 56 ? '代码' : value}`, `Copied ${value.length > 56 ? 'snippet' : value}`),
+      );
     } catch {
-      notify('复制失败，请手动复制。');
+      notify(t('复制失败，请手动复制。', 'Copy failed. Please copy manually.'));
     }
   };
 }
@@ -69,6 +75,7 @@ export function ColorDetailDialog({
   const dialogRef = useRef<HTMLDialogElement>(null);
   const backdropHandlers = useDialogBackdropClose(dialogRef, onClose);
   const copy = useCopyAction();
+  const { t } = useLocale();
 
   useEffect(() => {
     const el = dialogRef.current;
@@ -77,7 +84,7 @@ export function ColorDetailDialog({
     if (!entry && el.open) el.close();
   }, [entry]);
 
-  if (!entry) return <dialog ref={dialogRef} className="od-dialog" aria-label="颜色详情" />;
+  if (!entry) return <dialog ref={dialogRef} className="od-dialog" aria-label={t('颜色详情', 'Color details')} />;
 
   const pageBg = getPageBackgroundHex(theme);
   const composite = entry.hex ? compositeColor(entry.hex, entry.alpha, pageBg) : null;
@@ -96,7 +103,7 @@ export function ColorDetailDialog({
     <dialog
       ref={dialogRef}
       className="od-dialog"
-      aria-label={`${entry.label} 颜色详情`}
+      aria-label={t(`${entry.label} 颜色详情`, `${entry.name} color details`)}
       onCancel={(event) => {
         event.preventDefault();
         onClose();
@@ -104,8 +111,8 @@ export function ColorDetailDialog({
       {...backdropHandlers}
     >
       <div className="dialog-header">
-        <h2>{entry.label}</h2>
-        <button type="button" className="icon-btn" aria-label="关闭对话框" onClick={onClose}>
+        <h2>{t(entry.label, entry.name)}</h2>
+        <button type="button" className="icon-btn" aria-label={t('关闭对话框', 'Close dialog')} onClick={onClose}>
           <DocIcon name="close-line" size={18} />
         </button>
       </div>
@@ -122,44 +129,44 @@ export function ColorDetailDialog({
           </div>
         </div>
         <div className="detail-row">
-          <span>变量名称</span>
+          <span>{t('变量名称', 'Token')}</span>
           <code>--{entry.name}</code>
         </div>
         <div className="detail-row">
-          <span>当前模式</span>
-          <span>{theme === 'dark' ? '深色模式' : '浅色模式'}</span>
+          <span>{t('当前模式', 'Theme')}</span>
+          <span>{theme === 'dark' ? t('深色模式', 'Dark') : t('浅色模式', 'Light')}</span>
         </div>
         <div className="detail-row">
-          <span>不透明度</span>
+          <span>{t('不透明度', 'Opacity')}</span>
           <code>{Math.round(entry.alpha * 100)}%</code>
         </div>
         <div className="detail-row">
-          <span>CSS 色值</span>
+          <span>{t('CSS 色值', 'CSS value')}</span>
           <code>{entry.cssValue}</code>
         </div>
         <div className="detail-row">
-          <span>白色文字对比度</span>
+          <span>{t('白色文字对比度', 'Contrast on white')}</span>
           <code>
             {whiteContrast !== null
-              ? `${whiteContrast.toFixed(2)}:1 · ${whiteContrast >= 4.5 ? 'AA 通过' : '未通过 AA'}`
-              : '—（非 sRGB/Hex）'}
+              ? `${whiteContrast.toFixed(2)}:1 · ${whiteContrast >= 4.5 ? t('AA 通过', 'AA pass') : t('未通过 AA', 'Below AA')}`
+              : t('—（非 sRGB/Hex）', '— (non-sRGB/Hex)')}
           </code>
         </div>
         <div className="detail-row">
-          <span>深色文字对比度</span>
+          <span>{t('深色文字对比度', 'Contrast on dark')}</span>
           <code>
             {darkContrast !== null
-              ? `${darkContrast.toFixed(2)}:1 · ${darkContrast >= 4.5 ? 'AA 通过' : '未通过 AA'}`
-              : '—（非 sRGB/Hex）'}
+              ? `${darkContrast.toFixed(2)}:1 · ${darkContrast >= 4.5 ? t('AA 通过', 'AA pass') : t('未通过 AA', 'Below AA')}`
+              : t('—（非 sRGB/Hex）', '— (non-sRGB/Hex)')}
           </code>
         </div>
       </div>
       <div className="dialog-footer">
         <button type="button" className="od-btn ghost" onClick={() => copy(entry.cssValue)}>
-          复制色值
+          {t('复制色值', 'Copy value')}
         </button>
         <button type="button" className="od-btn primary" onClick={() => copy(`var(--${entry.name})`)}>
-          复制变量
+          {t('复制变量', 'Copy token')}
         </button>
       </div>
     </dialog>
@@ -178,6 +185,7 @@ export function ExportTokensDialog({
   const [format, setFormat] = useState<'css' | 'json'>('css');
   const copy = useCopyAction();
   const notify = useCopyFeedback();
+  const { locale, t } = useLocale();
 
   useEffect(() => {
     const el = dialogRef.current;
@@ -186,7 +194,7 @@ export function ExportTokensDialog({
     if (!open && el.open) el.close();
   }, [open]);
 
-  const payload = format === 'css' ? buildExportCss() : buildExportJson();
+  const payload = format === 'css' ? buildExportCss(locale) : buildExportJson();
 
   const downloadFile = () => {
     const mime = format === 'css' ? 'text/css' : 'application/json';
@@ -196,14 +204,14 @@ export function ExportTokensDialog({
     link.download = `open-design-tokens.${format}`;
     link.click();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-    notify('设计变量已导出');
+    notify(t('设计变量已导出', 'Tokens exported'));
   };
 
   return (
     <dialog
       ref={dialogRef}
       className="od-dialog"
-      aria-label="导出设计变量"
+      aria-label={t('导出设计变量', 'Export design tokens')}
       onCancel={(event) => {
         event.preventDefault();
         onClose();
@@ -211,21 +219,26 @@ export function ExportTokensDialog({
       {...backdropHandlers}
     >
       <div className="dialog-header">
-        <h2>导出设计变量</h2>
-        <button type="button" className="icon-btn" aria-label="关闭对话框" onClick={onClose}>
+        <h2>{t('导出设计变量', 'Export Design Tokens')}</h2>
+        <button type="button" className="icon-btn" aria-label={t('关闭对话框', 'Close dialog')} onClick={onClose}>
           <DocIcon name="close-line" size={18} />
         </button>
       </div>
       <div className="dialog-body">
-        <p>共 {TOTAL_TOKEN_COUNT} 个变量，包含基础变量和背景层级的浅色与深色值。</p>
-        <div className="tab-strip" role="tablist" aria-label="导出格式">
+        <p>
+          {t(
+            `共 ${TOTAL_TOKEN_COUNT} 个变量，包含基础变量和背景层级的浅色与深色值。`,
+            `${TOTAL_TOKEN_COUNT} tokens covering primitive scales and light/dark surface roles.`,
+          )}
+        </p>
+        <div className="tab-strip" role="tablist" aria-label={t('导出格式', 'Export format')}>
           <button
             type="button"
             role="tab"
             aria-selected={format === 'css'}
             onClick={() => setFormat('css')}
           >
-            CSS 变量
+            {t('CSS 变量', 'CSS Variables')}
           </button>
           <button
             type="button"
@@ -233,18 +246,18 @@ export function ExportTokensDialog({
             aria-selected={format === 'json'}
             onClick={() => setFormat('json')}
           >
-            JSON 数据
+            {t('JSON 数据', 'JSON Data')}
           </button>
         </div>
         <pre>{payload}</pre>
       </div>
       <div className="dialog-footer">
         <button type="button" className="od-btn ghost" onClick={() => copy(payload, format.toUpperCase())}>
-          复制代码
+          {t('复制代码', 'Copy code')}
         </button>
         <button type="button" className="od-btn primary" onClick={downloadFile}>
           <DocIcon name="download-2-line" size={15} />
-          下载 {format.toUpperCase()}
+          {t(`下载 ${format.toUpperCase()}`, `Download ${format.toUpperCase()}`)}
         </button>
       </div>
     </dialog>
@@ -263,6 +276,7 @@ export function ColorsPage({
   onSelectColor: (name: string | null) => void;
 }) {
   const copy = useCopyAction();
+  const { t } = useLocale();
   const all = getColorEntries(theme);
   const surfaces = all.filter((e) => e.group === 'surface');
   const borders = all.filter((e) => e.group === 'border');
@@ -279,7 +293,7 @@ export function ColorsPage({
           <button
             type="button"
             className="swatch"
-            aria-label={`复制 ${entry.name} 颜色值`}
+            aria-label={t(`复制 ${entry.name} 颜色值`, `Copy ${entry.name} value`)}
             onClick={() => copy(entry.cssValue)}
           >
             <span
@@ -292,7 +306,7 @@ export function ColorsPage({
               </span>
             </span>
             <span className="swatch-label">
-              <span>{entry.label}</span>
+              <span>{t(entry.label, entry.name)}</span>
               <span className="swatch-value">{formatColorDisplay(entry)}</span>
             </span>
           </button>
@@ -301,10 +315,10 @@ export function ColorsPage({
             <button
               type="button"
               className="detail-trigger"
-              aria-label={`查看 ${entry.name} 颜色详情`}
+              aria-label={t(`查看 ${entry.name} 颜色详情`, `Inspect ${entry.name} details`)}
               onClick={() => onSelectColor(entry.name)}
             >
-              详情 <DocIcon name="arrow-right-s-line" size={13} />
+              {t('详情', 'Details')} <DocIcon name="arrow-right-s-line" size={13} />
             </button>
           </div>
         </div>
@@ -315,11 +329,11 @@ export function ColorsPage({
   return (
     <>
       <div className="page-header">
-        <h1>颜色</h1>
+        <h1>{t('颜色', 'Colors')}</h1>
         <div
           className="page-mode-control"
           role="group"
-          aria-label="颜色显示模式"
+          aria-label={t('颜色显示模式', 'Color theme mode')}
           style={{ ['--mode-index' as string]: theme === 'dark' ? 1 : 0 }}
         >
           <span className="page-mode-indicator" aria-hidden="true" />
@@ -328,21 +342,21 @@ export function ColorsPage({
             aria-pressed={theme === 'light'}
             onClick={() => onSelectTheme('light')}
           >
-            浅色模式
+            {t('浅色模式', 'Light')}
           </button>
           <button
             type="button"
             aria-pressed={theme === 'dark'}
             onClick={() => onSelectTheme('dark')}
           >
-            深色模式
+            {t('深色模式', 'Dark')}
           </button>
         </div>
       </div>
 
       <section id="colors-surfaces" className="docs-section">
         <div className="section-heading">
-          <h2>背景层级</h2>
+          <h2>{t('背景层级', 'Surface Roles')}</h2>
           <span className="count">{surfaces.length}</span>
         </div>
         {renderGrid(surfaces)}
@@ -350,18 +364,21 @@ export function ColorsPage({
 
       <section id="colors-borders" className="docs-section">
         <div className="section-heading">
-          <h2>边框层级</h2>
+          <h2>{t('边框层级', 'Border Roles')}</h2>
           <span className="count">{borders.length}</span>
         </div>
         <p className="section-desc">
-          极弱边框用于面板和卡片的装饰性轮廓。需要标识控件边界、键盘焦点或选中状态时，请使用对应的控件样式。
+          {t(
+            '极弱边框用于面板和卡片的装饰性轮廓。需要标识控件边界、键盘焦点或选中状态时，请使用对应的控件样式。',
+            'Use faint borders for decorative panel and card outlines. Keep control boundaries, keyboard focus, and selected states on their dedicated styles.',
+          )}
         </p>
         {renderGrid(borders)}
       </section>
 
       <section id="colors-neutral" className="docs-section">
         <div className="section-heading">
-          <h2>中性色</h2>
+          <h2>{t('中性色', 'Neutral Scale')}</h2>
           <span className="count">{neutrals.length}</span>
         </div>
         {renderGrid(neutrals)}
@@ -369,18 +386,18 @@ export function ColorsPage({
 
       <section id="colors-functional" className="docs-section">
         <div className="section-heading">
-          <h2>功能色</h2>
+          <h2>{t('功能色', 'Functional Colors')}</h2>
           <span className="count">{statusColors.length + tagColors.length}</span>
         </div>
-        <h3 className="color-sub-heading">状态颜色</h3>
+        <h3 className="color-sub-heading">{t('状态颜色', 'Status')}</h3>
         {renderGrid(statusColors)}
-        <h3 className="color-sub-heading">标签颜色</h3>
+        <h3 className="color-sub-heading">{t('标签颜色', 'Tags')}</h3>
         {renderGrid(tagColors)}
       </section>
 
       <section id="colors-brand" className="docs-section">
         <div className="section-heading">
-          <h2>品牌色</h2>
+          <h2>{t('品牌色', 'Brand Scale')}</h2>
           <span className="count">{brandColors.length}</span>
         </div>
         {renderGrid(brandColors)}
@@ -397,20 +414,21 @@ export function ColorsPage({
 
 function ValuesTable({ items }: { items: NumericEntry[] }) {
   const copy = useCopyAction();
+  const { t } = useLocale();
   return (
     <section id="values" className="docs-section">
       <div className="section-heading">
-        <h2>变量明细</h2>
+        <h2>{t('变量明细', 'Token Values')}</h2>
         <span className="count">{items.length}</span>
       </div>
       <div className="table-scroll">
         <table className="property-table">
           <thead>
             <tr>
-              <th>变量名</th>
-              <th>数值</th>
-              <th>CSS 变量</th>
-              <th>操作</th>
+              <th>{t('变量名', 'Name')}</th>
+              <th>{t('数值', 'Value')}</th>
+              <th>{t('CSS 变量', 'CSS Variable')}</th>
+              <th>{t('操作', 'Copy')}</th>
             </tr>
           </thead>
           <tbody>
@@ -419,7 +437,7 @@ function ValuesTable({ items }: { items: NumericEntry[] }) {
                 <td>
                   <code>{item.name}</code>
                 </td>
-                <td>{item.value} 像素</td>
+                <td>{t(`${item.value} 像素`, `${item.value}px`)}</td>
                 <td>
                   <code>{item.cssVar}</code>
                 </td>
@@ -427,7 +445,7 @@ function ValuesTable({ items }: { items: NumericEntry[] }) {
                   <button
                     type="button"
                     className="od-btn ghost small"
-                    aria-label={`复制 ${item.name}`}
+                    aria-label={t(`复制 ${item.name}`, `Copy ${item.name}`)}
                     onClick={() => copy(`var(${item.cssVar})`)}
                   >
                     <DocIcon name="file-copy-line" size={14} />
@@ -444,14 +462,15 @@ function ValuesTable({ items }: { items: NumericEntry[] }) {
 
 export function RadiusPage() {
   const copy = useCopyAction();
+  const { isEn, t } = useLocale();
   return (
     <>
       <div className="page-header">
-        <h1>圆角</h1>
+        <h1>{t('圆角', 'Radius')}</h1>
       </div>
       <section id="scale" className="docs-section">
         <div className="section-heading">
-          <h2>圆角梯度</h2>
+          <h2>{t('圆角梯度', 'Radius Scale')}</h2>
           <span className="count">{radiusEntries.length}</span>
         </div>
         <div className="radius-grid imported-radius">
@@ -465,10 +484,10 @@ export function RadiusPage() {
               <div className="radius-shape" style={{ borderRadius: `var(${entry.cssVar})` }} />
               <strong>{entry.name}</strong>
               <code>
-                {entry.name === 'full' ? '全圆角 · ' : ''}
-                {entry.value} 像素
+                {entry.name === 'full' ? t('全圆角 · ', 'Full pill · ') : ''}
+                {t(`${entry.value} 像素`, `${entry.value}px`)}
               </code>
-              {entry.usage ? (
+              {!isEn && entry.usage ? (
                 <span className="radius-usage">
                   <span>适用范围</span>
                   {entry.usage}
@@ -486,34 +505,40 @@ export function RadiusPage() {
 const FONT_FAMILIES = {
   product: {
     label: '产品字体',
+    enLabel: 'Product UI',
     name: 'Albert Sans',
     sample: 'Aa Bb Cc 0123456789 · 让设计意图清晰可见',
+    enSample: 'Aa Bb Cc 0123456789 · Make design intent legible',
     sampleClass: 'font-product',
     cssVar: 'var(--od-font-sans)',
     weights: [
-      { label: '常规', name: 'Regular', weight: 400, use: '正文、说明与长段文字' },
-      { label: '中等', name: 'Medium', weight: 500, use: '按钮、标签与重点信息' },
-      { label: '半粗', name: 'SemiBold', weight: 600, use: '标题、列表标题与强调内容' },
+      { label: '常规', name: 'Regular', weight: 400, use: '正文、说明与长段文字', enUse: 'Body copy, descriptions, and long text' },
+      { label: '中等', name: 'Medium', weight: 500, use: '按钮、标签与重点信息', enUse: 'Buttons, tabs, and emphasized labels' },
+      { label: '半粗', name: 'SemiBold', weight: 600, use: '标题、列表标题与强调内容', enUse: 'Headings, card titles, and strong emphasis' },
     ],
   },
   numeric: {
     label: '数字字体',
+    enLabel: 'Mono & Numerics',
     name: 'JetBrains Mono',
     sample: '0123456789 · var(--T2) · RiSearchLine',
+    enSample: '0123456789 · var(--T2) · RiSearchLine',
     sampleClass: 'font-numeric',
     cssVar: 'var(--od-font-mono)',
     weights: [
-      { label: '中等', name: 'Medium', weight: 500, use: '金额、统计数据、编号与代码' },
+      { label: '中等', name: 'Medium', weight: 500, use: '金额、统计数据、编号与代码', enUse: 'Metrics, serial numbers, tokens, and code' },
     ],
   },
   campaign: {
     label: '活动运营字体',
+    enLabel: 'Editorial Display',
     name: 'DM Serif Text',
     sample: 'Make Every Moment Matter.',
+    enSample: 'Make Every Moment Matter.',
     sampleClass: 'font-campaign',
     cssVar: 'var(--od-font-display)',
     weights: [
-      { label: '常规', name: 'Regular', weight: 400, use: '活动标题、运营海报与专题视觉' },
+      { label: '常规', name: 'Regular', weight: 400, use: '活动标题、运营海报与专题视觉', enUse: 'Campaign headlines, posters, and editorial hero copy' },
     ],
   },
 } as const;
@@ -523,6 +548,7 @@ const FONT_FAMILY_KEYS: FontFamilyKey[] = ['product', 'numeric', 'campaign'];
 
 export function TextPage() {
   const copy = useCopyAction();
+  const { isEn, t } = useLocale();
   const [familyKey, setFamilyKey] = useState<FontFamilyKey>('product');
   const [previewWeight, setPreviewWeight] = useState<400 | 500 | 600>(400);
   const family = FONT_FAMILIES[familyKey];
@@ -530,17 +556,17 @@ export function TextPage() {
   return (
     <>
       <div className="page-header">
-        <h1>文本</h1>
+        <h1>{t('文本', 'Typography')}</h1>
       </div>
 
       <section id="font-types" className="docs-section">
         <div className="section-heading">
-          <h2>字体家族</h2>
+          <h2>{t('字体家族', 'Font Families')}</h2>
         </div>
         <div
           className="page-mode-control inline-section wide"
           role="tablist"
-          aria-label="字体用途"
+          aria-label={t('字体用途', 'Font role')}
           style={{
             ['--seg-count' as string]: FONT_FAMILY_KEYS.length,
             ['--mode-index' as string]: FONT_FAMILY_KEYS.indexOf(familyKey),
@@ -555,7 +581,7 @@ export function TextPage() {
               aria-selected={familyKey === key}
               onClick={() => setFamilyKey(key)}
             >
-              {FONT_FAMILIES[key].label}
+              {isEn ? FONT_FAMILIES[key].enLabel : FONT_FAMILIES[key].label}
             </button>
           ))}
         </div>
@@ -564,8 +590,8 @@ export function TextPage() {
             <article className="font-type-card" key={item.weight}>
               <div className="font-type-heading">
                 <h3>
-                  {item.label}
-                  <span>{item.name}</span>
+                  {isEn ? item.name : item.label}
+                  {!isEn && <span>{item.name}</span>}
                 </h3>
                 <code>{item.weight}</code>
               </div>
@@ -573,10 +599,10 @@ export function TextPage() {
                 className={`font-type-sample ${family.sampleClass}`}
                 style={{ fontWeight: item.weight }}
               >
-                {family.sample}
+                {isEn ? family.enSample : family.sample}
               </p>
               <div className="font-type-footer">
-                <span>{item.use}</span>
+                <span>{isEn ? item.enUse : item.use}</span>
                 <button
                   type="button"
                   className="od-btn ghost small"
@@ -587,7 +613,7 @@ export function TextPage() {
                     )
                   }
                 >
-                  <DocIcon name="file-copy-line" size={14} /> 复制 CSS
+                  <DocIcon name="file-copy-line" size={14} /> {t('复制 CSS', 'Copy CSS')}
                 </button>
               </div>
             </article>
@@ -597,11 +623,11 @@ export function TextPage() {
 
       <section id="scale" className="docs-section">
         <div className="section-heading">
-          <h2>字号层级</h2>
+          <h2>{t('字号层级', 'Type Scale')}</h2>
           <div
             className="page-mode-control compact"
             role="group"
-            aria-label="字号预览字重"
+            aria-label={t('字号预览字重', 'Preview font weight')}
             style={{
               ['--seg-count' as string]: 3,
               ['--mode-index' as string]: previewWeight === 400 ? 0 : previewWeight === 500 ? 1 : 2,
@@ -633,10 +659,10 @@ export function TextPage() {
             >
               <span className="type-key">
                 <strong>{entry.name}</strong>
-                <code>{entry.value} 像素</code>
+                <code>{t(`${entry.value} 像素`, `${entry.value}px`)}</code>
               </span>
               <span className="imported-type-sample" style={{ fontSize: `var(${entry.cssVar})` }}>
-                让设计意图清晰可见
+                {t('让设计意图清晰可见', 'Make design intent legible')}
               </span>
               <span className="copy-mark">
                 <DocIcon name="file-copy-line" size={15} />
@@ -653,14 +679,15 @@ export function TextPage() {
 
 export function SpacingPage() {
   const copy = useCopyAction();
+  const { t } = useLocale();
   return (
     <>
       <div className="page-header">
-        <h1>间距</h1>
+        <h1>{t('间距', 'Spacing')}</h1>
       </div>
       <section id="scale" className="docs-section">
         <div className="section-heading">
-          <h2>间距梯度</h2>
+          <h2>{t('间距梯度', 'Spacing Scale')}</h2>
           <span className="count">{spacingEntries.length}</span>
         </div>
         <div className="imported-spacing-list">
@@ -673,7 +700,7 @@ export function SpacingPage() {
             >
               <span>
                 <strong>{entry.name}</strong>
-                <code>{entry.value} 像素</code>
+                <code>{t(`${entry.value} 像素`, `${entry.value}px`)}</code>
               </span>
               <span className="spacing-ruler">
                 <span className="spacing-bar" style={{ width: `var(${entry.cssVar})` }} />

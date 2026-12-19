@@ -60,6 +60,11 @@ const STATIC_ROUTES: RouteMeta[] = [
     description: 'Icon 图标组件与图标库。',
   },
   {
+    path: '/showcase',
+    title: '场景示例 · Open Design UI',
+    description: '交互体验 AI 设计工作室、票面设计工作台、创意素材库与 Agent 评审发布。',
+  },
+  {
     path: '/guide',
     title: '使用指南 · Open Design UI',
     description: 'Open Design UI 安装、样式与主题使用指南。',
@@ -72,6 +77,32 @@ const ROUTE_BY_PATH = new Map<string, RouteMeta>(
   STATIC_ROUTES.map((route) => [route.path, route]),
 );
 
+const EN_TITLES: Record<string, string> = {
+  '/': 'Open Design UI · Open Design Component Library',
+  '/colors': 'Colors · Open Design UI',
+  '/radius': 'Radius · Open Design UI',
+  '/text': 'Typography · Open Design UI',
+  '/spacing': 'Spacing · Open Design UI',
+  '/icons': 'Icons · Open Design UI',
+  '/components': 'Components · Open Design UI',
+  '/components/icons': 'Icons · Open Design UI',
+  '/showcase': 'Showcases · Open Design UI',
+  '/guide': 'Usage Guide · Open Design UI',
+};
+
 export function getRouteMeta(path: string): RouteMeta {
   return ROUTE_BY_PATH.get(path) ?? STATIC_ROUTES[0];
+}
+
+export function getLocalizedRouteTitle(path: string, locale: 'zh-CN' | 'en'): string {
+  if (locale !== 'en') return getRouteMeta(path).title;
+  if (EN_TITLES[path]) return EN_TITLES[path];
+  if (path.startsWith('/components/')) {
+    const slug = path.slice('/components/'.length);
+    const item = registry.items.find((entry) => entry.name === slug);
+    if (item) return `${item.title} · Open Design UI`;
+    const ref = references.find((entry) => entry.id === slug);
+    if (ref) return `${ref.name} · Open Design UI`;
+  }
+  return EN_TITLES['/'];
 }

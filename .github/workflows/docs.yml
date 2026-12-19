@@ -6,6 +6,8 @@ on:
     paths:
       - 'apps/docs/**'
       - 'packages/open-design-ui/**'
+      - 'skills/open-design-ui/**'
+      - 'docs/assets/showcase/**'
       - 'package.json'
       - 'package-lock.json'
       - '.github/workflows/docs.yml'

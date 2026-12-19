@@ -133,5 +133,16 @@ export const CATALOG_GROUPS: readonly CatalogGroup[] = [
   },
 ];
 
+export const CATALOG_GROUP_LABELS_EN: Record<string, string> = {
+  通用: 'General',
+  布局: 'Layout',
+  导航: 'Navigation',
+  数据录入: 'Data Entry',
+  数据展示: 'Data Display',
+  反馈: 'Feedback',
+  其他: 'Other',
+  OpenDesign: 'OpenDesign',
+};
+
 export const catalogEntries = CATALOG_GROUPS.flatMap((group) => group.items);
 export const references = catalogEntries.filter((entry) => entry.reference);

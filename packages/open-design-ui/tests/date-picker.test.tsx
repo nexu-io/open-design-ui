@@ -151,3 +151,12 @@ it("ignores invalid dates instead of rolling them over into another month", () =
   expect(button("选择日期").textContent).toBe("选择日期");
   expect(button("清空日期")).toBeNull();
 });
+
+it("supports English locale labels, weekday headers, and status output", () => {
+  const host = mountHost(<DatePicker locale="en" defaultValue="2027-06-21" defaultOpen />);
+  expect(button("Select date, 2027-06-21").textContent).toBe("2027-06-21");
+  expect(button("Clear date")).not.toBeNull();
+  expect(host.querySelector("output")?.textContent).toBe("Selected 2027-06-21 · Mon");
+  expect(sheet()?.textContent).toContain("Jun 2027");
+  expect(sheet()?.textContent).toContain("Today");
+});

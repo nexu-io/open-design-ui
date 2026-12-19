@@ -14,6 +14,13 @@ export interface CascaderProps {
   disabled?: boolean;
   className?: string;
   icon?: ReactNode;
+  labels?: {
+    expand?: string;
+    clear?: string;
+    toggle?: string;
+    search?: string;
+    suggestions?: string;
+  };
   "data-preview-state"?: PreviewState;
 }
 
@@ -30,6 +37,7 @@ export function Cascader({
   disabled,
   className,
   icon,
+  labels,
   "data-preview-state": preview,
 }: CascaderProps) {
   const [draft, setDraft] = useState(defaultValue);
@@ -53,12 +61,12 @@ export function Cascader({
     input.current?.focus();
   }
   const action = !expanded
-    ? "展开搜索"
+    ? (labels?.expand ?? "展开搜索")
     : mode === "clear"
-    ? "清空输入"
+    ? (labels?.clear ?? "清空输入")
     : mode === "select"
-    ? "切换输入建议"
-    : "搜索";
+    ? (labels?.toggle ?? "切换输入建议")
+    : (labels?.search ?? "搜索");
   return (
     <div
       data-slot="cascader"
@@ -169,7 +177,7 @@ export function Cascader({
       {visible && (
         <div
           role="listbox"
-          aria-label="输入建议"
+          aria-label={labels?.suggestions ?? "输入建议"}
           id={id}
           className="absolute inset-x-0 top-full z-30 mt-1 flex flex-col gap-px rounded-(--r4) border border-outline-border bg-(--od-raised) p-1 shadow-none"
         >

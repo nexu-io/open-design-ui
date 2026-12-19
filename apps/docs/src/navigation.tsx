@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState, type AnchorHTMLAttributes, type ReactNode } from 'react';
 import { references } from './catalog';
+import { useLocale, type Locale } from './locale';
 import registry from 'open-design-ui/registry.json';
 
 const rawBase = import.meta.env.BASE_URL || '/';
@@ -30,19 +31,23 @@ function stripBase(pathname: string) {
   return pathname;
 }
 
-function withDebugQuery(url: string): string {
+function withPreservedQuery(url: string): string {
   if (typeof window === 'undefined') return url;
-  if (new URLSearchParams(window.location.search).get('debug') !== 'ui') return url;
+  const currentParams = new URLSearchParams(window.location.search);
+  const debugUi = currentParams.get('debug') === 'ui';
+  const lang = currentParams.get('lang');
+  if (!debugUi && !lang) return url;
   const parsed = new URL(url, window.location.origin);
-  parsed.searchParams.set('debug', 'ui');
+  if (debugUi) parsed.searchParams.set('debug', 'ui');
+  if (lang && !parsed.searchParams.has('lang')) parsed.searchParams.set('lang', lang);
   return `${parsed.pathname}${parsed.search}${parsed.hash}`;
 }
 
 export function navigate(path: string) {
   if (typeof window === 'undefined') return;
-  const full = withDebugQuery(withBase(path));
-  const current = window.location.pathname + window.location.search;
-  if (full === current && !window.location.hash) return;
+  const full = withPreservedQuery(withBase(path));
+  const current = window.location.pathname + window.location.search + window.location.hash;
+  if (full === current) return;
   window.history.pushState(null, '', full);
   window.dispatchEvent(new PopStateEvent('popstate'));
 }
@@ -111,14 +116,27 @@ export function useCatalogPath() {
     typeof window === 'undefined' ? normalizePath(initialPath ?? '/') : readPath(initialPath ?? '/'),
   );
   useEffect(() => {
+    let previousHash = window.location.hash;
     const syncPath = () => {
+      const pathname = stripBase(window.location.pathname);
+      const rawHash = window.location.hash;
+      const legacyHashRedirect =
+        pathname === '/' &&
+        (rawHash.startsWith('#/') || registry.items.some((item) => rawHash === '#' + item.name));
       const current = readPath();
-      const target = withDebugQuery(withBase(current));
-      const currentFull = window.location.pathname + window.location.search;
-      if (currentFull !== target || window.location.hash) {
+      const hash = legacyHashRedirect ? '' : rawHash;
+      const target = withPreservedQuery(withBase(current + hash));
+      const currentFull = window.location.pathname + window.location.search + window.location.hash;
+      if (currentFull !== target) {
         window.history.replaceState(null, '', target);
       }
       setPath(current);
+      if (hash) {
+        document.getElementById(hash.slice(1))?.scrollIntoView();
+      } else if (previousHash && !legacyHashRedirect) {
+        window.scrollTo(0, 0);
+      }
+      previousHash = hash;
     };
     syncPath();
     window.addEventListener('popstate', syncPath);
@@ -131,11 +149,23 @@ export function useCatalogPath() {
   return path;
 }
 
+function withLocaleHref(route: string, locale: Locale): string {
+  const full = withBase(route);
+  if (locale !== 'en') return full;
+  const [beforeHash, hashPart] = full.split('#');
+  const [pathPart, queryPart] = beforeHash.split('?');
+  const params = new URLSearchParams(queryPart ?? '');
+  if (!params.has('lang')) params.set('lang', 'en');
+  const query = params.toString();
+  return `${pathPart}${query ? `?${query}` : ''}${hashPart !== undefined ? `#${hashPart}` : ''}`;
+}
+
 export function DocLink({ href, onClick, ...props }: AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }) {
+  const { locale } = useLocale();
   return (
     <a
       {...props}
-      href={withBase(href)}
+      href={withLocaleHref(href, locale)}
       onClick={(event) => {
         onClick?.(event);
         if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;

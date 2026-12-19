@@ -2,6 +2,7 @@ import { useMemo, type ReactNode } from 'react';
 import { highlightTree, tagHighlighter, tags } from '@lezer/highlight';
 import { parser } from '@lezer/javascript';
 import { CopyButton } from './copy-button';
+import { useLocale } from './locale';
 
 const tsx = parser.configure({ dialect: 'ts jsx' });
 const highlighter = tagHighlighter([
@@ -28,12 +29,13 @@ export function highlightTsx(source: string) {
 }
 
 export function CodeBlock({ label = 'TSX', text }: { label?: string; text: string }) {
+  const { t } = useLocale();
   const code = useMemo(() => (label === 'TSX' ? highlightTsx(text) : text), [label, text]);
   return (
     <div className="code-block">
       <div className="code-header">
         <span>{label}</span>
-        <CopyButton label="复制" accessibleLabel="复制代码" text={text} compact failure="复制失败，请手动复制。" />
+        <CopyButton label={t('复制', 'Copy')} accessibleLabel={t('复制代码', 'Copy code')} text={text} compact />
       </div>
       <pre tabIndex={0}><code>{code}</code></pre>
     </div>

@@ -35,6 +35,10 @@ export interface InputNumberProps
   prefix?: ReactNode;
   suffix?: ReactNode;
   inputClassName?: string;
+  labels?: {
+    increase?: string;
+    decrease?: string;
+  };
   "data-preview-state"?: PreviewState;
 }
 
@@ -102,6 +106,7 @@ export const InputNumber = forwardRef<HTMLInputElement, InputNumberProps>(
       className,
       style,
       inputClassName,
+      labels,
       onChangeCapture,
       onFocus,
       onBlur,
@@ -145,7 +150,7 @@ export const InputNumber = forwardRef<HTMLInputElement, InputNumberProps>(
       return (
         <Control
           type="button"
-          aria-label={increase ? "增加" : "减少"}
+          aria-label={increase ? (labels?.increase ?? "增加") : (labels?.decrease ?? "减少")}
           data-preview-state={controlPreview}
           className={cn(
             control,
