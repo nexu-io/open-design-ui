@@ -1,5 +1,18 @@
 # open-design-ui
 
+## 0.4.0
+
+### Minor Changes
+
+- c6f37c0: Add backward-compatible optional localization props across interactive controls (`DatePicker` `locale`, `PromptInput` `labels`, `TaskProgress` `labels`, `RailRecentMenu` `labels` + `RailRecentMenuLabels` export, `Mentions` `emptyText`, `CanvasDock` `aria-label`, `Cascader` `labels`, and `InputNumber` `labels`). Existing defaults remain unchanged (`zh-CN`).
+
+### Patch Changes
+
+- 05bc964: Use the same outline for the `Cascader` suggestion panel and its input so the panel stays visible on white backgrounds. Increase vertical padding to 8px on each side of every option and keep the 1px gap between options.
+- 05bc964: The native `Input` editor matches the full field height at all four sizes (24, 28, 32 and 38px). Single-line fields show an ellipsis for overflowing text when unfocused and keep the full value for editing and submission. Warning borders and focus rings use the dedicated `--od-input-warning-border` color in both themes.
+- Increase the height of large (`lg`) text buttons from 36px to 38px at all viewport widths to match large input fields. Icon-only and wide buttons keep their existing sizes.
+- 05bc964: Use the same 24px outer radius for the expanded compact `PromptInput` as for the page and dock modes. The collapsed button stays pill-shaped.
+
 ## 0.3.0
 
 ### Minor Changes

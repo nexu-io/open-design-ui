@@ -1,6 +1,6 @@
 {
   "name": "open-design-ui-lint",
-  "version": "3.0.0",
+  "version": "4.0.0",
   "description": "ESLint, Stylelint, and diff-only CLI rules for open-design-ui design token and component compliance.",
   "type": "module",
   "license": "Apache-2.0",
@@ -70,7 +70,7 @@
     "tailwindcss": "^4.1.17"
   },
   "peerDependencies": {
-    "open-design-ui": ">=0.3.0"
+    "open-design-ui": ">=0.4.0"
   },
   "peerDependenciesMeta": {
     "open-design-ui": {
