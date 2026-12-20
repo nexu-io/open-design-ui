@@ -58,6 +58,7 @@ interface MenuContextValue {
   activeValue: string | undefined;
   selectValue: (value: string) => void;
   hasLiveIndicator: boolean;
+  inPopup?: boolean;
   depth: number;
 }
 
@@ -679,7 +680,7 @@ export const MenuItem = forwardRef<HTMLElement, MenuItemProps>(
     },
     ref,
   ) => {
-    const { mode, variant, size, collapsed, activeValue, selectValue, hasLiveIndicator, depth } =
+    const { mode, variant, size, collapsed, activeValue, selectValue, hasLiveIndicator, inPopup, depth } =
       useContext(MenuContext);
     const isActive = activeProp ?? activeValue === value;
     const resolvedTitle =
@@ -687,6 +688,7 @@ export const MenuItem = forwardRef<HTMLElement, MenuItemProps>(
 
     const classes = cn(
       getItemClasses(mode, variant, size, collapsed, hasLiveIndicator, depth),
+      inPopup && "h-(--od-option-height)",
       className,
     );
 
@@ -883,7 +885,7 @@ export const MenuSubTrigger = forwardRef<HTMLButtonElement, MenuSubTriggerProps>
     },
     ref,
   ) => {
-    const { mode, variant, size, collapsed } = useContext(MenuContext);
+    const { mode, variant, size, collapsed, inPopup } = useContext(MenuContext);
     const sub = useContext(MenuSubContext);
     const isDisabled = Boolean(disabledProp || sub?.disabled);
     const isExpanded = Boolean(sub?.expanded);
@@ -928,7 +930,11 @@ export const MenuSubTrigger = forwardRef<HTMLButtonElement, MenuSubTriggerProps>
         data-preview-state={previewState}
         onClick={handleClick}
         onKeyDown={handleKeyDown}
-        className={cn(getSubTriggerClasses(mode, variant, size, collapsed), className)}
+        className={cn(
+          getSubTriggerClasses(mode, variant, size, collapsed),
+          inPopup && "h-(--od-option-height)",
+          className,
+        )}
         {...props}
         data-odui-menu-control="sub-trigger"
       >
@@ -1084,6 +1090,7 @@ export const MenuSub = forwardRef<HTMLLIElement, MenuSubProps>(
               mode: "vertical",
               variant: "subtle",
               hasLiveIndicator: false,
+              inPopup: true,
               depth: 0,
               selectValue: selectFromHorizontalSub,
             }

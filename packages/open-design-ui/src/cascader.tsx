@@ -187,7 +187,7 @@ export function Cascader({
               key={i}
               id={id + i}
               aria-selected={i === active}
-              className="cursor-pointer truncate rounded-(--r3) px-2 py-2 hover:bg-hover data-[preview-state=hover]:bg-hover aria-selected:bg-hover"
+              className="h-(--od-option-height) shrink-0 cursor-pointer truncate rounded-(--r3) px-2 leading-(--od-option-height) hover:bg-hover data-[preview-state=hover]:bg-hover aria-selected:bg-hover"
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => choose(option)}
             >

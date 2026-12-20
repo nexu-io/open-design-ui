@@ -102,6 +102,7 @@ it("renders a content-sized single member and custom options within the enclosin
   expect(root.textContent).toBe("A");
   await key(input, "ArrowDown");
   expect(items()).toHaveLength(options.length);
+  for (const item of items()) expect(item.classList).toContain("h-(--od-option-height)");
   expect(items()[0].closest("[data-theme]")?.getAttribute("data-theme")).toBe("dark");
   await act(async () => items().find((item) => item.querySelector("b")?.textContent === "Mia")!.click());
   expect(input.value).toBe("@Mia");

@@ -127,7 +127,7 @@ const pageButtonFocus = cn(
 const pageButtonBase = cn(
   "inline-flex shrink-0 items-center justify-center select-none font-sans font-medium tabular-nums",
   "m-0 p-0 border-0 rounded-full appearance-none bg-transparent cursor-pointer",
-  "transition-[background-color,color,transform,scale] ease-out-quint duration-press",
+  "ease-out-quint duration-press",
   "disabled:bg-transparent disabled:text-(--od-tab-disabled) disabled:cursor-not-allowed",
   pageButtonFocus,
 );
@@ -142,6 +142,12 @@ const pageButtonCurrent = cn(
   "bg-(--od-pagination-current-bg) text-text-0 font-medium",
   "enabled:hover:bg-(--od-pagination-current-bg) data-[preview-state=hover]:bg-(--od-pagination-current-bg)",
   "enabled:active:scale-[0.96] data-[preview-state=active]:scale-[0.96]",
+);
+
+const arrowButton = cn(
+  pageButtonBase,
+  pageButtonIdle,
+  "transition-[background-color,color,transform,scale]",
 );
 
 const itemSizes: Record<PaginationSize, string> = {
@@ -315,7 +321,7 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(
               aria-disabled={isPrevDisabled || undefined}
               aria-label="Previous page"
               onClick={() => goToPage(currentPage - 1)}
-              className={cn(pageButtonBase, pageButtonIdle, itemSizes[size])}
+              className={cn(arrowButton, itemSizes[size])}
               data-preview-state={isPrevDisabled ? undefined : previewState}
               data-slot="pagination-prev"
             >
@@ -372,6 +378,8 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(
                     onClick={() => goToPage(item)}
                     className={cn(
                       pageButtonBase,
+                      // Page buttons move when the range shifts. Fading their colors would move the old highlight too.
+                      "transition-[scale]",
                       isCurrent ? pageButtonCurrent : pageButtonIdle,
                       itemSizes[size],
                     )}
@@ -392,7 +400,7 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(
               aria-disabled={isNextDisabled || undefined}
               aria-label="Next page"
               onClick={() => goToPage(currentPage + 1)}
-              className={cn(pageButtonBase, pageButtonIdle, itemSizes[size])}
+              className={cn(arrowButton, itemSizes[size])}
               data-preview-state={isNextDisabled ? undefined : previewState}
               data-slot="pagination-next"
             >

@@ -845,7 +845,7 @@ html[data-theme="dark"] .library-mark {
   align-items: center;
   justify-content: space-between;
   gap: var(--Spacing-4);
-  min-height: 32px;
+  height: var(--od-option-height);
   padding: var(--Spacing-2) var(--Spacing-4);
   border-radius: var(--r2);
   color: var(--foreground-secondary);

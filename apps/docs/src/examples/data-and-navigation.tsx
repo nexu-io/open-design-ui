@@ -322,6 +322,7 @@ export const dataAndNavigationDocs: Record<
     ],
     guidance: [
       'Dropdown 适用于上下文操作命令收纳，表单字段取值选择请优先使用选择器组件。',
+      '操作项、单选项和子菜单入口默认高 36px，切换触发按钮尺寸时保持不变。',
       '菜单展开后支持方向键移动高亮、Enter / Space 执行操作、Escape 关闭菜单。',
       '破坏性操作应通过 DropdownSeparator 与常规操作隔开，并标注 tone="danger"。',
     ],

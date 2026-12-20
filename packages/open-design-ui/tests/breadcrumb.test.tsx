@@ -277,6 +277,7 @@ describe("Breadcrumb behaviour and accessibility", () => {
     expect(menu.classList.contains("rounded-xl")).toBe(true);
     const items = menu.querySelectorAll<HTMLButtonElement>('[role="menuitem"]');
     expect(items).toHaveLength(3);
+    for (const item of items) expect(item.classList).toContain("h-(--od-option-height)");
     expect(items[2].disabled).toBe(true);
     expect(document.activeElement).toBe(items[0]);
 
@@ -347,6 +348,7 @@ describe("Breadcrumb behaviour and accessibility", () => {
     const menu = host.querySelector('[data-slot="breadcrumb-ellipsis-menu"]')!;
     expect(menu).not.toBeNull();
     expect(menu.classList.contains("border-outline-border")).toBe(true);
+    for (const row of menu.querySelectorAll("li")) expect(row.classList).toContain("h-(--od-option-height)");
     expect([...menu.querySelectorAll("li")].map((li) => li.textContent)).toEqual([
       "Explore",
       "Topics",

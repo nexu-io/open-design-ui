@@ -50,7 +50,7 @@ const control =
 const trigger = control + ' flex items-center justify-between gap-1 py-0 px-2 text-inherit';
 const popup = 'rounded-(--r4) bg-raised p-1 text-step-14 text-text-0 border border-outline-border outline-none';
 const option =
-  'flex min-h-8 items-center justify-between rounded-(--r3) px-2 cursor-pointer data-highlighted:bg-hover outline-none';
+  'flex h-(--od-option-height) shrink-0 items-center justify-between rounded-(--r3) px-2 cursor-pointer data-highlighted:bg-hover outline-none';
 
 function Thumbnail({ source, remove }: { source: File | string; remove: () => void }) {
   const [url, setUrl] = useState('');
@@ -140,7 +140,7 @@ export function ControlledForm({ assetBase = '' }: { assetBase?: string } = {}) 
           {values[name] || <span className="text-text-muted">please select</span>}
           <RiArrowDownSLine />
         </DropdownTrigger>
-        <DropdownContent className="min-w-(--anchor-width)">
+        <DropdownContent className={'min-w-(--anchor-width)' + (name === 'Province' ? ' rounded-(--r4)' : '')}>
           {items ? (
             <DropdownRadioGroup value={values[name]} onValueChange={(v) => change(name, String(v))}>
               {items.map((v) => (

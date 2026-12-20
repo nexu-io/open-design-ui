@@ -166,7 +166,7 @@ const dropdownItemFocus = cn(
 );
 
 const dropdownItemBase = cn(
-  "flex w-full items-center gap-2 min-h-[30px] px-2 py-1 rounded-md text-step-14 font-medium text-left whitespace-nowrap select-none cursor-pointer outline-hidden",
+  "flex h-(--od-option-height) w-full shrink-0 items-center gap-2 px-2 rounded-md text-step-14 font-medium text-left whitespace-nowrap select-none cursor-pointer outline-hidden",
   "transition-[background-color,color] ease-out-quint duration-press",
   "data-[disabled]:bg-transparent data-[disabled]:text-foreground-disabled data-[disabled]:cursor-not-allowed data-[disabled]:pointer-events-none",
   dropdownItemFocus,

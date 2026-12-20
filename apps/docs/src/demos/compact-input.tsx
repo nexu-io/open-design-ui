@@ -14,6 +14,7 @@ import {
 export function CompactInput() {
   const prompt =
     '像克制的 COO 一样写经营复盘——一份可商业交付的企业战略 Deck，围绕真实主题、证据链与决策目标组织。';
+  const model = 'GPT-6.1-Sol';
   const [slides, setSlides] = useState(true);
   const [status, setStatus] = useState('');
   return (
@@ -58,17 +59,29 @@ export function CompactInput() {
                 <RiCloseLine />
               </Button>
             )}
-            <Button
-              type="button"
-              className="ml-auto shrink-0 border-0 px-[15px]"
-              variant="ghost"
-              title="GPT-6.1-Sol"
-              onClick={() => setStatus('GPT-6.1-Sol')}
-            >
-              <span className="size-2 rounded-full bg-success" />
-              <RiOpenaiLine className="text-text-0" />
-              <span className="sr-only">GPT-6.1-Sol</span>
-            </Button>
+            <span className="ml-auto flex w-36 max-w-full justify-end">
+              <Button
+                type="button"
+                className="group/model max-w-full border-0 px-[15px]"
+                variant="ghost"
+                aria-label={model}
+                onClick={() => setStatus(model)}
+              >
+                <span className="size-2 shrink-0 rounded-full bg-success" />
+                <RiOpenaiLine className="text-text-0" />
+                <span
+                  className="-ms-(--Spacing-4) max-w-0 truncate text-step-12 font-semibold leading-tight opacity-0
+                    motion-safe:transition-[max-width,margin-inline-start,opacity] motion-safe:duration-[180ms,180ms,120ms] ease-(--od-ease-out)
+                    group-hover/model:ms-0 group-hover/model:max-w-40 group-hover/model:opacity-100
+                    group-focus-visible/model:ms-0 group-focus-visible/model:max-w-40 group-focus-visible/model:opacity-100
+                    group-aria-expanded/model:ms-0 group-aria-expanded/model:max-w-40 group-aria-expanded/model:opacity-100
+                    group-data-[preview-state=hover]/model:ms-0 group-data-[preview-state=hover]/model:max-w-40 group-data-[preview-state=hover]/model:opacity-100
+                    group-data-[preview-state=focus]/model:ms-0 group-data-[preview-state=focus]/model:max-w-40 group-data-[preview-state=focus]/model:opacity-100"
+                >
+                  {model}
+                </span>
+              </Button>
+            </span>
           </div>
         }
         footer={

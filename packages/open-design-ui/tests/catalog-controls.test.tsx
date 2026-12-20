@@ -169,7 +169,9 @@ it("opens a populated cascader with the first suggestion ready to select", () =>
   expect(list.classList).toContain("border-outline-border");
   expect(list.classList).toContain("gap-px");
   for (const option of list.querySelectorAll('[role="option"]')) {
-    expect(option.classList).toContain("py-2");
+    expect(option.classList).toContain("h-(--od-option-height)");
+    expect(option.classList).toContain("leading-(--od-option-height)");
+    expect(option.classList).toContain("truncate");
   }
   expect(list.querySelector('[aria-selected="true"]')?.textContent).toBe("示例_0");
   key(input, "Enter");

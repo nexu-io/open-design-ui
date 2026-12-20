@@ -91,6 +91,7 @@
   --od-radius-pill: var(--full);
   --od-control-sm: 28px;
   --od-control: 32px;
+  --od-option-height: 36px;
   --od-icon: 16px;
   --od-icon-button: 32px;
   --od-duration-fast: 150ms;
@@ -209,6 +210,7 @@
   --motion-radius-pill: var(--od-radius-pill);
   --motion-control-sm: var(--od-control-sm);
   --motion-control: var(--od-control);
+  --motion-option-height: var(--od-option-height);
   --motion-icon: var(--od-icon);
   --motion-icon-button: var(--od-icon-button);
   --motion-duration-fast: var(--od-duration-fast);

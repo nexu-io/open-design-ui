@@ -227,6 +227,28 @@ describe("Pagination behaviour and accessibility", () => {
     expect(next().disabled).toBe(false);
   });
 
+  it("switches the highlight immediately and keeps focus on the chosen page when the range shifts", () => {
+    const host = mountHost(
+      <Pagination total={200} defaultPage={7} siblingCount={2} showSizeChanger />,
+    );
+    const seven = host.querySelector<HTMLButtonElement>('[aria-label="Page 7"]')!;
+    const eight = host.querySelector<HTMLButtonElement>('[aria-label="Page 8"]')!;
+    const pages = () => [...host.querySelectorAll('[data-slot="pagination-page"]')];
+    const index = pages().indexOf(seven);
+
+    eight.focus();
+    act(() => eight.click());
+    expect(host.querySelector('[aria-current="page"]')).toBe(eight);
+    expect(document.activeElement).toBe(eight);
+    expect(pages()[index]).toBe(eight);
+    expect(seven.hasAttribute("aria-current")).toBe(false);
+    for (const button of [seven, eight]) {
+      expect([...button.classList].filter((cls) => cls.startsWith("transition-"))).toEqual([
+        "transition-[scale]",
+      ]);
+    }
+  });
+
   it("supports controlled page without mutating internally", () => {
     const events: Array<[number, number]> = [];
     const host = mountHost(

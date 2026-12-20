@@ -332,6 +332,35 @@ describe("Menu behaviour and accessibility", () => {
     expect(tokens.getAttribute("aria-current")).toBeNull();
   });
 
+  it.each(SIZES)("uses the option height only inside the %s horizontal menu popup", (size) => {
+    const host = mountHost(
+      <>
+        <Menu mode="horizontal" size={size}>
+          <Menu.Sub label="Products" defaultOpen>
+            <Menu.Item value="studio">Studio</Menu.Item>
+            <Menu.Sub label="More" defaultOpen>
+              <Menu.Item value="canvas">Canvas</Menu.Item>
+            </Menu.Sub>
+          </Menu.Sub>
+        </Menu>
+        <Menu mode="vertical" size={size}>
+          <Menu.Sub label="Settings" defaultOpen>
+            <Menu.Item value="profile">Profile</Menu.Item>
+          </Menu.Sub>
+        </Menu>
+      </>,
+    );
+    const [top, sidebar] = host.querySelectorAll('[data-odui-component="menu"]');
+    const popup = top.querySelector('[data-slot="menu-sub-list"]')!;
+    const rows = popup.querySelectorAll("[data-odui-menu-control]");
+    expect(rows).toHaveLength(3);
+    for (const row of rows) expect(row.classList).toContain("h-(--od-option-height)");
+    expect(top.querySelector('[data-slot="menu-sub-trigger"]')!.classList).not.toContain("h-(--od-option-height)");
+    for (const row of sidebar.querySelectorAll("[data-odui-menu-control]")) {
+      expect(row.classList).toContain(size === "sm" ? "h-ctl" : "h-ctl-lg");
+    }
+  });
+
   it("toggles MenuSub with aria-expanded and supports explicit MenuSubTrigger children", () => {
     const onOpenChange = vi.fn();
     const host = mountHost(

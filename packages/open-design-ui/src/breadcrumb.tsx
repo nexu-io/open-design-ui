@@ -373,7 +373,7 @@ export const BreadcrumbDropdown = forwardRef<HTMLDivElement, BreadcrumbDropdownP
                   }}
                   data-slot="breadcrumb-dropdown-item"
                   className={cn(
-                    "flex w-full items-center rounded-md border-0 bg-transparent px-2 py-1 text-left font-sans text-step-14 font-medium text-text-0 whitespace-nowrap cursor-pointer outline-hidden",
+                    "flex h-(--od-option-height) w-full items-center rounded-md border-0 bg-transparent px-2 text-left font-sans text-step-14 font-medium text-text-0 whitespace-nowrap cursor-pointer outline-hidden",
                     "transition-colors ease-out-quint duration-press",
                     "enabled:hover:bg-hover focus-visible:bg-hover focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
                     "disabled:cursor-not-allowed disabled:text-foreground-disabled",
@@ -518,7 +518,7 @@ export const BreadcrumbEllipsis = forwardRef<HTMLSpanElement, BreadcrumbEllipsis
                 {items.map((item, index) => (
                   <li
                     key={index}
-                    className="rounded-sm px-2 py-1 text-step-14 font-medium text-text-0 whitespace-nowrap"
+                    className="flex h-(--od-option-height) items-center rounded-sm px-2 text-step-14 font-medium text-text-0 whitespace-nowrap"
                   >
                     {item}
                   </li>

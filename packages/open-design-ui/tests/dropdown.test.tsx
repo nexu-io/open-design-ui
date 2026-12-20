@@ -211,7 +211,12 @@ describe("Dropdown classes and tokens", () => {
     expect(trigger.classList.contains("data-[popup-open]:border-transparent")).toBe(true);
     expect(popup.classList.contains("border-outline-border")).toBe(true);
     expect(popup.classList.contains("shadow-none")).toBe(true);
-    expect(items[0].classList.contains("min-h-[30px]")).toBe(true);
+    for (const row of [...items, radioItem, subTrigger]) {
+      expect(row.classList).toContain("h-(--od-option-height)");
+    }
+    const css = compileLibraryCss(["h-(--od-option-height)"]);
+    expect(css).toContain("--od-option-height: 36px;");
+    expect(css).toContain("height: var(--od-option-height);");
   });
 
   it("uses reduced-motion duration tokens on popup and controls", () => {

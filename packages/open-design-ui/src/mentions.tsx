@@ -227,7 +227,7 @@ export const Mentions = forwardRef<HTMLInputElement, MentionsProps>(function Men
                 <Autocomplete.Item
                   key={option}
                   value={option}
-                  className="flex min-h-8 cursor-pointer items-center gap-1 rounded-(--r3) px-2 outline-none data-highlighted:bg-(--od-hover)"
+                  className="flex h-(--od-option-height) shrink-0 cursor-pointer items-center gap-1 rounded-(--r3) px-2 outline-none data-highlighted:bg-(--od-hover)"
                 >
                   {renderOption ? renderOption(option) : "@" + option}
                 </Autocomplete.Item>
