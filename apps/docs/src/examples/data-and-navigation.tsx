@@ -32,6 +32,12 @@ import { DropdownPlacementsDemo } from '../demos/dropdown-placements-demo';
 import DropdownPlacementsDemoCode from '../demos/dropdown-placements-demo.tsx?raw';
 import { DropdownSplitAndRadioDemo } from '../demos/dropdown-split-and-radio-demo';
 import DropdownSplitAndRadioDemoCode from '../demos/dropdown-split-and-radio-demo.tsx?raw';
+import { DropdownCheckboxAndSharedDemo } from '../demos/dropdown-checkbox-and-shared-demo';
+import DropdownCheckboxAndSharedDemoCode from '../demos/dropdown-checkbox-and-shared-demo.tsx?raw';
+import { ContextMenuDemo } from '../demos/context-menu-demo';
+import ContextMenuDemoCode from '../demos/context-menu-demo.tsx?raw';
+import { ContextMenuCompactDemo } from '../demos/context-menu-compact-demo';
+import ContextMenuCompactDemoCode from '../demos/context-menu-compact-demo.tsx?raw';
 import { MenuHorizontalDemo } from '../demos/menu-horizontal-demo';
 import MenuHorizontalDemoCode from '../demos/menu-horizontal-demo.tsx?raw';
 import { SlidingNavigation } from '../demos/sliding-navigation';
@@ -72,7 +78,7 @@ import { OffsetTabs } from '../demos/offset-tabs';
 import OffsetTabsCode from '../demos/offset-tabs.tsx?raw';
 
 export const dataAndNavigationDocs: Record<
-  'avatar' | 'badge' | 'popover' | 'breadcrumb' | 'dropdown' | 'menu' | 'pagination' | 'tabs',
+  'avatar' | 'badge' | 'popover' | 'breadcrumb' | 'dropdown' | 'context-menu' | 'menu' | 'pagination' | 'tabs',
   ComponentDocs
 > = {
   avatar: {
@@ -308,23 +314,78 @@ export const dataAndNavigationDocs: Record<
         Demo: DropdownSplitAndRadioDemo,
         code: DropdownSplitAndRadioDemoCode.trim(),
       },
+      {
+        id: 'dropdown-checkbox-shared',
+        title: '多选项与共享弹层',
+        description: '使用 createDropdownHandle 让多行列表共享一个菜单实例，支持紧凑行高与多选切换。',
+        Demo: DropdownCheckboxAndSharedDemo,
+        code: DropdownCheckboxAndSharedDemoCode.trim(),
+      },
     ],
     props: [
       ['triggerMode', '"click" | "hover"', '"click"', '菜单展开方式：点击触发或悬停触发。'],
+      ['handle', 'DropdownHandle<Payload>', '—', '通过 createDropdownHandle 创建的共享句柄，供多个 DropdownTrigger 复用单个弹层。'],
       ['DropdownTrigger.size', '"sm" | "md"', '"md"', '内置触发按钮默认最小高度为 38px。紧凑模式为 32px，自定义 render 元素自行控制尺寸。'],
       ['open / defaultOpen', 'boolean', 'false', '受控或非受控展开状态。'],
       ['onOpenChange', '(open: boolean, details) => void', '—', '菜单打开或关闭时触发的回调。'],
       ['placement', 'DropdownPlacement', '"bottom-start"', '12 方向快捷定位，设置在 DropdownContent 上。'],
+      ['DropdownContent.density', '"default" | "compact"', '"default"', '菜单项垂直密度：默认 36px，紧凑编辑器菜单 24px。'],
+      ['DropdownContent.portal', 'boolean', 'true', '设为 false 时在宿主内联挂载弹层，避免脱离局部作用域。'],
       ['DropdownItem tone', '"default" | "danger"', '"default"', '菜单项语义强调；破坏性操作使用 "danger"。'],
       ['DropdownItem icon / shortcut', 'ReactNode', '—', '菜单项前置图标与右侧等宽快捷键提示。'],
+      ['DropdownCheckboxItem', '{ checked, onCheckedChange, closeOnClick? }', 'closeOnClick=false', '内置勾选指示器的多选开关菜单项。'],
       ['DropdownSplit', '{ primary, onPrimaryClick, triggerLabel?, triggerIcon?, disabled? }', '—', '主按钮与下拉触发器拼接而成的组合按钮。'],
       ['DropdownRadioGroup / RadioItem', '{ value, onValueChange }', '—', '内置勾选指示器的单选菜单项组。'],
     ],
     guidance: [
       'Dropdown 适用于上下文操作命令收纳，表单字段取值选择请优先使用选择器组件。',
-      '操作项、单选项和子菜单入口默认高 36px，切换触发按钮尺寸时保持不变。',
-      '菜单展开后支持方向键移动高亮、Enter / Space 执行操作、Escape 关闭菜单。',
+      '操作项、单选项和子菜单入口默认高 36px，切换触发按钮尺寸时保持不变；编辑器场景可通过 density="compact" 切换至 24px。',
+      '长列表每行均需操作菜单时，建议使用 createDropdownHandle + payload 共享单一弹层以减少 DOM 挂载。',
       '破坏性操作应通过 DropdownSeparator 与常规操作隔开，并标注 tone="danger"。',
+    ],
+  },
+
+  'context-menu': {
+    icon: 'menu-line',
+    label: '右键菜单',
+    tag: '基础组件',
+    summary: '在指针右键或长按位置弹出上下文操作菜单，复用 Dropdown 视觉语义与键盘导航。',
+    usage: ['在画布节点、时间轴片段或文件条目上通过右键触发高频上下文操作。'],
+    Preview: ContextMenuDemo,
+    code: ContextMenuDemoCode.trim(),
+    migration:
+      '使用 ContextMenu、ContextMenuTrigger、ContextMenuContent 及子项原语替换手写 onContextMenu 浮层，自动继承深浅色主题与碰撞避让。',
+    examples: [
+      {
+        id: 'context-menu-basic',
+        title: '基础用法',
+        description: '右键点击画布区域打开菜单，支持图标、快捷键、多选项、单选子菜单与危险操作。',
+        Demo: ContextMenuDemo,
+        code: ContextMenuDemoCode.trim(),
+      },
+      {
+        id: 'context-menu-compact',
+        title: '紧凑密度',
+        description: '通过 density="compact" 将选项行高收紧至 24px，适配时间轴与属性面板右键场景。',
+        Demo: ContextMenuCompactDemo,
+        code: ContextMenuCompactDemoCode.trim(),
+      },
+    ],
+    props: [
+      ['open / defaultOpen', 'boolean', 'false', '受控或非受控展开状态。'],
+      ['onOpenChange', '(open: boolean, details) => void', '—', '右键菜单打开或关闭时触发。'],
+      ['ContextMenuContent.density', '"default" | "compact"', '"default"', '菜单项行高：默认 36px，紧凑模式 24px。'],
+      ['ContextMenuContent.portal', 'boolean', 'true', '设为 false 时在触发区域旁内联挂载弹层。'],
+      ['ContextMenuItem tone', '"default" | "danger"', '"default"', '破坏性操作设为 "danger"。'],
+      ['ContextMenuItem icon / shortcut', 'ReactNode', '—', '前置图标与右侧快捷键提示。'],
+      ['ContextMenuCheckboxItem', '{ checked, onCheckedChange, closeOnClick? }', 'closeOnClick=false', '多选开关菜单项，默认点击后保持展开。'],
+      ['ContextMenuRadioGroup / RadioItem', '{ value, onValueChange }', '—', '单选菜单项组，带勾选指示器。'],
+      ['ContextMenuSub / SubTrigger', 'ContextMenuSubProps', '—', '嵌套二级右键子菜单。'],
+    ],
+    guidance: [
+      '所有右键菜单中的高频核心操作也应保留工具栏或快捷键入口，确保无右键设备可访问。',
+      '破坏性操作应放在菜单底部，使用 ContextMenuSeparator 隔开并设置 tone="danger"。',
+      '支持方向键、Enter / Space 激活以及 Esc 关闭菜单。',
     ],
   },
 

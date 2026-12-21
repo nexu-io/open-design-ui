@@ -7,7 +7,9 @@ import { compile } from "tailwindcss";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { Button } from "../src/button.js";
 import {
+  createDropdownHandle,
   Dropdown,
+  DropdownCheckboxItem,
   DropdownContent,
   DropdownGroup,
   DropdownGroupLabel,
@@ -119,6 +121,7 @@ describe("Dropdown classes and tokens", () => {
               <DropdownItem disabled>Archive</DropdownItem>
             </DropdownGroup>
             <DropdownSeparator />
+            <DropdownCheckboxItem checked>Show grid</DropdownCheckboxItem>
             <DropdownRadioGroup value="bottom">
               <DropdownRadioItem value="top">Top</DropdownRadioItem>
               <DropdownRadioItem value="bottom">Bottom</DropdownRadioItem>
@@ -169,6 +172,7 @@ describe("Dropdown classes and tokens", () => {
           <DropdownContent>
             <DropdownItem>Rename</DropdownItem>
             <DropdownItem tone="danger">Delete</DropdownItem>
+            <DropdownCheckboxItem checked>Show grid</DropdownCheckboxItem>
             <DropdownRadioGroup value="a">
               <DropdownRadioItem value="a">Option A</DropdownRadioItem>
             </DropdownRadioGroup>
@@ -191,6 +195,7 @@ describe("Dropdown classes and tokens", () => {
 
     const trigger = document.body.querySelector('[data-slot="dropdown-trigger"]')!;
     const items = document.body.querySelectorAll('[data-slot="dropdown-item"]');
+    const checkboxItem = document.body.querySelector('[data-slot="dropdown-checkbox-item"]')!;
     const radioItem = document.body.querySelector('[data-slot="dropdown-radio-item"]')!;
     const subTrigger = document.body.querySelector('[data-slot="dropdown-sub-trigger"]')!;
     const splitPrimary = document.body.querySelector('[data-slot="dropdown-split-primary"]')!;
@@ -199,6 +204,7 @@ describe("Dropdown classes and tokens", () => {
     assertPreviewParity(trigger, "DropdownTrigger");
     assertPreviewParity(items[0], "DropdownItem default");
     assertPreviewParity(items[1], "DropdownItem danger");
+    assertPreviewParity(checkboxItem, "DropdownCheckboxItem");
     assertPreviewParity(radioItem, "DropdownRadioItem");
     assertPreviewParity(subTrigger, "DropdownSubTrigger");
     assertPreviewParity(splitPrimary, "DropdownSplit primary");
@@ -539,5 +545,147 @@ describe("Dropdown behaviour", () => {
 
     act(() => button.click());
     expect(document.body.querySelector('[role="menu"]')).not.toBeNull();
+  });
+
+  it("supports DropdownCheckboxItem toggling while staying open by default", async () => {
+    function CheckboxDemo() {
+      const [grid, setGrid] = useState(true);
+      const [snap, setSnap] = useState(false);
+      return (
+        <Dropdown defaultOpen>
+          <DropdownTrigger>View</DropdownTrigger>
+          <DropdownContent>
+            <DropdownCheckboxItem checked={grid} onCheckedChange={setGrid}>
+              Show grid
+            </DropdownCheckboxItem>
+            <DropdownCheckboxItem checked={snap} onCheckedChange={setSnap} closeOnClick>
+              Snap to grid
+            </DropdownCheckboxItem>
+          </DropdownContent>
+        </Dropdown>
+      );
+    }
+
+    mountHost(<CheckboxDemo />);
+    const checkboxes = document.body.querySelectorAll<HTMLElement>('[role="menuitemcheckbox"]');
+    expect(checkboxes).toHaveLength(2);
+    expect(checkboxes[0].getAttribute("aria-checked")).toBe("true");
+    expect(checkboxes[1].getAttribute("aria-checked")).toBe("false");
+
+    act(() => checkboxes[0].click());
+    expect(checkboxes[0].getAttribute("aria-checked")).toBe("false");
+    expect(document.body.querySelector('[role="menu"]')).not.toBeNull();
+
+    act(() => checkboxes[1].click());
+    await flushAnimations();
+    expect(document.body.querySelector('[role="menu"]')).toBeNull();
+  });
+
+  it("shares a single popup across detached triggers via createDropdownHandle and typed payload", () => {
+    const handle = createDropdownHandle<{ id: string; label: string }>();
+    const onSelect = vi.fn();
+
+    const host = mountHost(
+      <>
+        <DropdownTrigger handle={handle} payload={{ id: "a", label: "Layer A" }}>
+          Open A
+        </DropdownTrigger>
+        <DropdownTrigger handle={handle} payload={{ id: "b", label: "Layer B" }}>
+          Open B
+        </DropdownTrigger>
+        <Dropdown handle={handle}>
+          {({ payload }) => (
+            <DropdownContent>
+              <DropdownItem onClick={() => payload && onSelect(payload.id)}>
+                Delete {payload?.label}
+              </DropdownItem>
+            </DropdownContent>
+          )}
+        </Dropdown>
+      </>,
+    );
+
+    const [triggerA, triggerB] = host.querySelectorAll<HTMLButtonElement>('[data-slot="dropdown-trigger"]');
+    act(() => triggerA.click());
+    expect(document.body.querySelector('[role="menuitem"]')?.textContent).toBe("Delete Layer A");
+
+    act(() => triggerB.click());
+    expect(document.body.querySelector('[role="menuitem"]')?.textContent).toBe("Delete Layer B");
+
+    act(() => document.body.querySelector<HTMLElement>('[role="menuitem"]')!.click());
+    expect(onSelect).toHaveBeenCalledExactlyOnceWith("b");
+  });
+
+  it("supports density='compact', inline portal={false}, and nested theme propagation", () => {
+    const host = mountHost(
+      <>
+        <div data-testid="inline-owner">
+          <Dropdown defaultOpen>
+            <DropdownTrigger>Compact</DropdownTrigger>
+            <DropdownContent density="compact" portal={false}>
+              <DropdownItem>Cut</DropdownItem>
+              <DropdownCheckboxItem checked>Snap</DropdownCheckboxItem>
+              <DropdownSub defaultOpen>
+                <DropdownSubTrigger>Nested</DropdownSubTrigger>
+                <DropdownContent portal={false}>
+                  <DropdownItem>Sub compact</DropdownItem>
+                </DropdownContent>
+              </DropdownSub>
+            </DropdownContent>
+          </Dropdown>
+        </div>
+        <section data-theme="dark">
+          <Dropdown defaultOpen>
+            <DropdownTrigger>Dark portal</DropdownTrigger>
+            <DropdownContent>
+              <DropdownItem>Dark item</DropdownItem>
+            </DropdownContent>
+          </Dropdown>
+        </section>
+      </>,
+    );
+
+    const inlineOwner = host.querySelector('[data-testid="inline-owner"]')!;
+    const inlinePopup = inlineOwner.querySelector('[data-slot="dropdown"]')!;
+    expect(inlinePopup).not.toBeNull();
+    expect(inlinePopup.getAttribute("data-density")).toBe("compact");
+    for (const row of inlineOwner.querySelectorAll(
+      '[data-slot="dropdown-item"], [data-slot="dropdown-checkbox-item"], [data-slot="dropdown-sub-trigger"]',
+    )) {
+      expect(row.classList).toContain("h-ctl-sm");
+    }
+
+    const darkPopup = Array.from(document.body.querySelectorAll('[data-slot="dropdown"]')).find(
+      (node) => node.textContent?.includes("Dark item"),
+    );
+    expect(darkPopup?.closest('[data-theme="dark"]')).toBeTruthy();
+  });
+
+  it("mounts zero extra sibling nodes when portal={true} and observes ancestor theme only while open", () => {
+    const observeSpy = vi.spyOn(MutationObserver.prototype, "observe");
+    const host = mountHost(
+      <section data-theme="dark">
+        <div data-testid="row" className="flex">
+          <Button>First</Button>
+          <Dropdown>
+            <DropdownTrigger>Actions</DropdownTrigger>
+            <DropdownContent>
+              <DropdownItem>Item</DropdownItem>
+            </DropdownContent>
+          </Dropdown>
+        </div>
+      </section>,
+    );
+
+    const row = host.querySelector('[data-testid="row"]')!;
+    const trigger = host.querySelector<HTMLButtonElement>('[data-slot="dropdown-trigger"]')!;
+    expect(row.children).toHaveLength(2);
+    expect(trigger.matches(":last-child")).toBe(true);
+    expect(observeSpy).not.toHaveBeenCalled();
+
+    act(() => trigger.click());
+    expect(observeSpy).toHaveBeenCalled();
+    expect(document.body.querySelector('[data-slot="dropdown"]')?.closest('[data-theme="dark"]')).toBeTruthy();
+    observeSpy.mockRestore();
   });
 });

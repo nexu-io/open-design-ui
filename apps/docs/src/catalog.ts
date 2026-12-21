@@ -39,6 +39,7 @@ export const CATALOG_GROUPS: readonly CatalogGroup[] = [
     items: [
       { id: 'breadcrumb', name: 'Breadcrumb', label: '面包屑' },
       { id: 'dropdown', name: 'Dropdown', label: '下拉菜单' },
+      { id: 'context-menu', name: 'ContextMenu', label: '右键菜单' },
       { id: 'menu', name: 'Menu', label: '菜单' },
       { id: 'pagination', name: 'Pagination', label: '分页' },
       { id: 'tabs', name: 'Tabs', label: '标签页' },

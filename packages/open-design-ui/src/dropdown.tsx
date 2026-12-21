@@ -1,23 +1,43 @@
 /**
  * Dropdown — action menu built on Base UI Menu with Open Design UI semantic tokens,
- * aligned with v33 pill triggers, split-button groups, radio selection items, and
- * click/hover trigger modes.
+ * aligned with v33 pill triggers, split-button groups, checkbox & radio selection items,
+ * shared detached handles (`createDropdownHandle`), and click/hover trigger modes.
  */
 
 import { Menu as BaseMenu } from "@base-ui/react/menu";
 import {
   createContext,
   forwardRef,
+  useCallback,
   useContext,
   useMemo,
+  useRef,
+  useState,
   type ComponentProps,
   type HTMLAttributes,
   type MouseEventHandler,
+  type MutableRefObject,
   type ReactElement,
   type ReactNode,
+  type Ref,
+  type RefAttributes,
 } from "react";
 import type { PreviewState } from "./button.js";
 import { cn } from "./cn.js";
+import {
+  assignAnchorRef,
+  INLINE_PORTAL_HOST_STYLE,
+  MenuCheckIcon,
+  MenuChevronRightIcon,
+  menuContentBase,
+  menuItemBase,
+  menuItemDensities,
+  menuItemTones,
+  mergeMenuClassName,
+  type MenuDensity,
+  type MenuItemTone,
+} from "./menu-shared.js";
+import { usePortalTheme } from "./use-portal-theme.js";
 
 export type DropdownPlacement =
   | "top"
@@ -33,15 +53,23 @@ export type DropdownPlacement =
   | "right-start"
   | "right-end";
 
-export type DropdownItemTone = "default" | "danger";
+export type DropdownItemTone = MenuItemTone;
 export type DropdownTriggerMode = "click" | "hover";
+export type DropdownDensity = MenuDensity;
+
+/** Detached menu handle for sharing one popup surface across many list/card triggers. */
+export type DropdownHandle<Payload = unknown> = BaseMenu.Handle<Payload>;
+
+/** Creates a typed handle shared by a single `<Dropdown handle={h}>` and multiple `<DropdownTrigger handle={h} payload={...}>`. */
+export const createDropdownHandle = BaseMenu.createHandle;
 
 export interface DropdownProps<Payload = unknown> extends BaseMenu.Root.Props<Payload> {
   /** Opens the menu on click (default) or on pointer hover via Base UI `openOnHover`. */
   triggerMode?: DropdownTriggerMode;
 }
 
-export interface DropdownTriggerProps extends Omit<BaseMenu.Trigger.Props, "ref"> {
+export interface DropdownTriggerProps<Payload = unknown>
+  extends Omit<BaseMenu.Trigger.Props<Payload>, "ref"> {
   /** Size of the built-in trigger. Custom render elements supply their own styles. */
   size?: "sm" | "md";
   "data-preview-state"?: PreviewState;
@@ -65,6 +93,12 @@ export interface DropdownSplitProps extends HTMLAttributes<HTMLDivElement> {
 export interface DropdownContentProps extends Omit<BaseMenu.Popup.Props, "ref"> {
   /** Shorthand placement mapped to Base UI `side` and `align`. */
   placement?: DropdownPlacement;
+  /** Vertical row density: `"default"` (36px option height) or `"compact"` (24px editor menus). */
+  density?: DropdownDensity;
+  /** Set `false` to mount the menu inline next to its owner (e.g. shadow DOM or scoped overlays) instead of `document.body`. */
+  portal?: boolean;
+  /** Explicit theme scope forwarded to the portal positioner; auto-detected from ancestor `[data-theme]` / `.dark` when omitted. */
+  "data-theme"?: string;
   side?: BaseMenu.Positioner.Props["side"];
   align?: BaseMenu.Positioner.Props["align"];
   sideOffset?: BaseMenu.Positioner.Props["sideOffset"];
@@ -82,6 +116,12 @@ export interface DropdownContentProps extends Omit<BaseMenu.Popup.Props, "ref"> 
 
 export interface DropdownItemProps extends Omit<BaseMenu.Item.Props, "ref"> {
   tone?: DropdownItemTone;
+  icon?: ReactNode;
+  shortcut?: ReactNode;
+  "data-preview-state"?: PreviewState;
+}
+
+export interface DropdownCheckboxItemProps extends Omit<BaseMenu.CheckboxItem.Props, "ref"> {
   icon?: ReactNode;
   shortcut?: ReactNode;
   "data-preview-state"?: PreviewState;
@@ -118,21 +158,23 @@ export function resolveDropdownPlacement(placement: DropdownPlacement): {
   return { side, align: align ?? "center" };
 }
 
+interface DropdownRootContextValue {
+  triggerMode: DropdownTriggerMode;
+  isOpen: boolean;
+  triggerAnchorRef: MutableRefObject<HTMLElement | null> | null;
+  triggerEpoch: number;
+}
+
 const DropdownSubContext = createContext(false);
-const DropdownRootContext = createContext<{ triggerMode: DropdownTriggerMode }>({
+const DropdownRootContext = createContext<DropdownRootContextValue>({
   triggerMode: "click",
+  isOpen: false,
+  triggerAnchorRef: null,
+  triggerEpoch: 0,
 });
 const DropdownSplitContext = createContext(false);
-
-function mergeClassName<State>(
-  base: string,
-  className?: string | ((state: State) => string | undefined),
-): string | ((state: State) => string | undefined) {
-  if (typeof className === "function") {
-    return (state) => cn(base, className(state));
-  }
-  return cn(base, className);
-}
+const DropdownDensityContext = createContext<DropdownDensity>("default");
+const DropdownThemeContext = createContext<string | undefined>(undefined);
 
 const dropdownTriggerFocus = cn(
   "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
@@ -153,73 +195,6 @@ const dropdownTriggerBase = cn(
   dropdownTriggerFocus,
 );
 
-const dropdownContentBase = cn(
-  "min-w-32 p-1 rounded-lg bg-raised border border-outline-border shadow-none text-text-0 font-sans text-step-14 font-medium outline-hidden",
-  "transition-[opacity,transform] ease-out-quint duration-open data-[ending-style]:duration-close",
-  "data-[starting-style]:opacity-0 data-[starting-style]:scale-[0.97]",
-  "data-[ending-style]:opacity-0 data-[ending-style]:scale-[0.97]",
-);
-
-const dropdownItemFocus = cn(
-  "focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
-  "data-[preview-state=focus]:outline-solid data-[preview-state=focus]:outline-2 data-[preview-state=focus]:-outline-offset-2 data-[preview-state=focus]:outline-ring",
-);
-
-const dropdownItemBase = cn(
-  "flex h-(--od-option-height) w-full shrink-0 items-center gap-2 px-2 rounded-md text-step-14 font-medium text-left whitespace-nowrap select-none cursor-pointer outline-hidden",
-  "transition-[background-color,color] ease-out-quint duration-press",
-  "data-[disabled]:bg-transparent data-[disabled]:text-foreground-disabled data-[disabled]:cursor-not-allowed data-[disabled]:pointer-events-none",
-  dropdownItemFocus,
-);
-
-const dropdownItemTones: Record<DropdownItemTone, string> = {
-  default: cn(
-    "text-text-0",
-    "data-[highlighted]:bg-hover data-[highlighted]:text-text-0",
-    "hover:bg-hover hover:text-text-0 data-[preview-state=hover]:bg-hover data-[preview-state=hover]:text-text-0",
-    "active:bg-press data-[preview-state=active]:bg-press",
-  ),
-  danger: cn(
-    "text-danger-ink",
-    "data-[highlighted]:bg-(--od-danger-soft) data-[highlighted]:text-danger-ink",
-    "hover:bg-(--od-danger-soft) hover:text-danger-ink data-[preview-state=hover]:bg-(--od-danger-soft) data-[preview-state=hover]:text-danger-ink",
-    "active:brightness-95 data-[preview-state=active]:brightness-95",
-  ),
-};
-
-function ChevronRightIcon() {
-  return (
-    <svg
-      className="ml-auto size-3.5 shrink-0 text-text-muted"
-      viewBox="0 0 16 16"
-      fill="none"
-      aria-hidden="true"
-    >
-      <path
-        d="M6 3.5L10.5 8L6 12.5"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-function CheckIcon() {
-  return (
-    <svg
-      className="size-4 shrink-0"
-      viewBox="0 0 24 24"
-      fill="currentColor"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <path d="M9.9997 15.1709L19.1921 5.97852L20.6063 7.39273L9.9997 17.9993L3.63574 11.6354L5.04996 10.2212L9.9997 15.1709Z" />
-    </svg>
-  );
-}
-
 function MoreLineIcon() {
   return (
     <svg
@@ -236,52 +211,97 @@ function MoreLineIcon() {
 
 export function Dropdown<Payload = unknown>({
   triggerMode = "click",
+  open,
+  defaultOpen,
+  onOpenChange,
   children,
   ...props
 }: DropdownProps<Payload>): ReactElement {
-  const rootContext = useMemo(() => ({ triggerMode }), [triggerMode]);
+  const [uncontrolledOpen, setUncontrolledOpen] = useState(Boolean(defaultOpen));
+  const [triggerEpoch, setTriggerEpoch] = useState(0);
+  const triggerAnchorRef = useRef<HTMLElement | null>(null);
+  const isOpen = open !== undefined ? open : uncontrolledOpen;
+
+  const handleOpenChange: DropdownProps<Payload>["onOpenChange"] = (next, details) => {
+    const triggerEl = (details as { trigger?: Element } | undefined)?.trigger;
+    if (triggerEl instanceof HTMLElement) {
+      triggerAnchorRef.current = triggerEl;
+      setTriggerEpoch((count) => count + 1);
+    }
+    if (open === undefined) setUncontrolledOpen(next);
+    onOpenChange?.(next, details);
+  };
+
+  const rootContext = useMemo(
+    () => ({ triggerMode, isOpen, triggerAnchorRef, triggerEpoch }),
+    [triggerMode, isOpen, triggerEpoch],
+  );
   return (
     <DropdownRootContext.Provider value={rootContext}>
-      <BaseMenu.Root {...props}>{children}</BaseMenu.Root>
+      <BaseMenu.Root
+        open={open}
+        defaultOpen={defaultOpen}
+        onOpenChange={handleOpenChange}
+        {...props}
+      >
+        {children}
+      </BaseMenu.Root>
     </DropdownRootContext.Provider>
   );
 }
 Dropdown.displayName = "Dropdown";
 
-export const DropdownTrigger = forwardRef<HTMLButtonElement, DropdownTriggerProps>(
-  ({ className, render, size = "md", openOnHover, closeDelay, disabled, ...props }, ref) => {
-    const { triggerMode } = useContext(DropdownRootContext);
-    const inSplit = useContext(DropdownSplitContext);
-    const resolvedOpenOnHover = openOnHover ?? (triggerMode === "hover" ? true : undefined);
-    const resolvedCloseDelay = closeDelay ?? (resolvedOpenOnHover ? 160 : undefined);
+function DropdownTriggerImpl<Payload = unknown>(
+  {
+    className,
+    render,
+    size = "md",
+    openOnHover,
+    closeDelay,
+    disabled,
+    ...props
+  }: DropdownTriggerProps<Payload>,
+  ref: Ref<HTMLButtonElement>,
+) {
+  const { triggerMode, triggerAnchorRef } = useContext(DropdownRootContext);
+  const inSplit = useContext(DropdownSplitContext);
+  const resolvedOpenOnHover = openOnHover ?? (triggerMode === "hover" ? true : undefined);
+  const resolvedCloseDelay = closeDelay ?? (resolvedOpenOnHover ? 160 : undefined);
+  const mergedRef = useCallback(
+    (node: HTMLButtonElement | null) => assignAnchorRef(triggerAnchorRef, ref, node),
+    [triggerAnchorRef, ref],
+  );
 
-    return (
-      <BaseMenu.Trigger
-        ref={ref as ComponentProps<typeof BaseMenu.Trigger>["ref"]}
-        render={render}
-        disabled={disabled}
-        aria-disabled={disabled || undefined}
-        openOnHover={resolvedOpenOnHover}
-        closeDelay={resolvedCloseDelay}
-        className={
-          render
-            ? className
-            : mergeClassName(
-                cn(
-                  dropdownTriggerBase,
-                  size === "sm" && "h-8 min-h-8 rounded-xl px-3 text-step-13",
-                  inSplit && "rounded-l-none border-l-0",
-                ),
-                className,
-              )
-        }
-        data-slot="dropdown-trigger"
-        {...props}
-        data-odui-component="dropdown"
-      />
-    );
-  },
-);
+  return (
+    <BaseMenu.Trigger
+      ref={mergedRef as ComponentProps<typeof BaseMenu.Trigger>["ref"]}
+      render={render}
+      disabled={disabled}
+      aria-disabled={disabled || undefined}
+      openOnHover={resolvedOpenOnHover}
+      closeDelay={resolvedCloseDelay}
+      className={
+        render
+          ? className
+          : mergeMenuClassName(
+              cn(
+                dropdownTriggerBase,
+                size === "sm" && "h-8 min-h-8 rounded-xl px-3 text-step-13",
+                inSplit && "rounded-l-none border-l-0",
+              ),
+              className,
+            )
+      }
+      data-slot="dropdown-trigger"
+      {...props}
+      data-odui-component="dropdown"
+    />
+  );
+}
+
+export const DropdownTrigger = forwardRef(DropdownTriggerImpl) as (<Payload = unknown>(
+  props: DropdownTriggerProps<Payload> & RefAttributes<HTMLButtonElement>,
+) => ReactElement) & { displayName?: string };
 DropdownTrigger.displayName = "DropdownTrigger";
 
 export const DropdownSplit = forwardRef<HTMLDivElement, DropdownSplitProps>(
@@ -345,6 +365,9 @@ export const DropdownContent = forwardRef<HTMLDivElement, DropdownContentProps>(
   (
     {
       placement,
+      density: densityProp,
+      portal = true,
+      "data-theme": explicitTheme,
       side,
       align,
       sideOffset,
@@ -364,77 +387,158 @@ export const DropdownContent = forwardRef<HTMLDivElement, DropdownContentProps>(
     },
     ref,
   ) => {
+    const { isOpen, triggerAnchorRef, triggerEpoch } = useContext(DropdownRootContext);
     const isSubmenu = useContext(DropdownSubContext);
+    const parentDensity = useContext(DropdownDensityContext);
+    const parentTheme = useContext(DropdownThemeContext);
+    const density = densityProp ?? parentDensity;
     const resolvedPlacement = placement ? resolveDropdownPlacement(placement) : undefined;
     const resolvedSide = side ?? resolvedPlacement?.side ?? (isSubmenu ? undefined : "bottom");
     const resolvedAlign = align ?? resolvedPlacement?.align ?? (isSubmenu ? undefined : "start");
     const resolvedSideOffset = sideOffset ?? 4;
     const resolvedAlignOffset = alignOffset ?? (isSubmenu ? -4 : 0);
 
+    const inlineHostRef = useRef<HTMLDivElement>(null);
+    const shouldObserveTheme =
+      portal && explicitTheme === undefined && !isSubmenu && isOpen && triggerAnchorRef !== null;
+    const { theme: inheritedTheme } = usePortalTheme<HTMLElement>(
+      shouldObserveTheme,
+      triggerAnchorRef ?? undefined,
+      triggerEpoch,
+    );
+    const resolvedTheme = explicitTheme ?? (portal ? (inheritedTheme ?? parentTheme) : undefined);
+    const resolvedContainer = portal ? container : inlineHostRef;
+
     return (
-      <BaseMenu.Portal container={container} keepMounted={keepMounted}>
-        <BaseMenu.Positioner
-          side={resolvedSide}
-          align={resolvedAlign}
-          sideOffset={resolvedSideOffset}
-          alignOffset={resolvedAlignOffset}
-          collisionBoundary={collisionBoundary}
-          collisionPadding={collisionPadding}
-          collisionAvoidance={collisionAvoidance}
-          sticky={sticky}
-          anchor={anchor}
-          positionMethod={positionMethod}
-          className={mergeClassName("z-50 outline-hidden", positionerClassName)}
-          data-slot="dropdown-positioner"
-        >
-          <BaseMenu.Popup
-            ref={ref}
-            className={mergeClassName(dropdownContentBase, className)}
-            data-slot="dropdown"
-            {...popupProps}
-            data-odui-component="dropdown"
+      <DropdownDensityContext.Provider value={density}>
+        <DropdownThemeContext.Provider value={resolvedTheme}>
+          {portal ? null : <div ref={inlineHostRef} style={INLINE_PORTAL_HOST_STYLE} />}
+          <BaseMenu.Portal
+            container={resolvedContainer}
+            keepMounted={keepMounted}
+            style={portal ? undefined : INLINE_PORTAL_HOST_STYLE}
           >
-            {children}
-          </BaseMenu.Popup>
-        </BaseMenu.Positioner>
-      </BaseMenu.Portal>
+            <BaseMenu.Positioner
+              data-theme={resolvedTheme}
+              side={resolvedSide}
+              align={resolvedAlign}
+              sideOffset={resolvedSideOffset}
+              alignOffset={resolvedAlignOffset}
+              collisionBoundary={collisionBoundary}
+              collisionPadding={collisionPadding}
+              collisionAvoidance={collisionAvoidance}
+              sticky={sticky}
+              anchor={anchor}
+              positionMethod={positionMethod}
+              className={mergeMenuClassName("z-50 outline-hidden", positionerClassName)}
+              data-slot="dropdown-positioner"
+            >
+              <BaseMenu.Popup
+                ref={ref}
+                data-theme={explicitTheme}
+                data-density={density}
+                className={mergeMenuClassName(
+                  cn(menuContentBase, density === "compact" && "text-step-12"),
+                  className,
+                )}
+                data-slot="dropdown"
+                {...popupProps}
+                data-odui-component="dropdown"
+              >
+                {children}
+              </BaseMenu.Popup>
+            </BaseMenu.Positioner>
+          </BaseMenu.Portal>
+        </DropdownThemeContext.Provider>
+      </DropdownDensityContext.Provider>
     );
   },
 );
 DropdownContent.displayName = "DropdownContent";
 
 export const DropdownItem = forwardRef<HTMLDivElement, DropdownItemProps>(
-  ({ tone = "default", icon, shortcut, children, className, ...props }, ref) => (
-    <BaseMenu.Item
-      ref={ref as ComponentProps<typeof BaseMenu.Item>["ref"]}
-      className={mergeClassName(cn(dropdownItemBase, dropdownItemTones[tone]), className)}
-      data-slot="dropdown-item"
-      data-tone={tone}
-      {...props}
-    >
-      {icon ? (
-        <span
-          data-slot="dropdown-item-icon"
-          className="inline-flex size-4 shrink-0 items-center justify-center [&>svg]:size-4"
-          aria-hidden="true"
-        >
-          {icon}
-        </span>
-      ) : null}
-      {children}
-      {shortcut !== undefined && shortcut !== null && shortcut !== false ? (
-        <DropdownShortcut>{shortcut}</DropdownShortcut>
-      ) : null}
-    </BaseMenu.Item>
-  ),
+  ({ tone = "default", icon, shortcut, children, className, ...props }, ref) => {
+    const density = useContext(DropdownDensityContext);
+    return (
+      <BaseMenu.Item
+        ref={ref as ComponentProps<typeof BaseMenu.Item>["ref"]}
+        className={mergeMenuClassName(
+          cn(menuItemBase, menuItemDensities[density], menuItemTones[tone]),
+          className,
+        )}
+        data-slot="dropdown-item"
+        data-tone={tone}
+        {...props}
+      >
+        {icon ? (
+          <span
+            data-slot="dropdown-item-icon"
+            className="inline-flex size-4 shrink-0 items-center justify-center [&>svg]:size-4"
+            aria-hidden="true"
+          >
+            {icon}
+          </span>
+        ) : null}
+        {children}
+        {shortcut !== undefined && shortcut !== null && shortcut !== false ? (
+          <DropdownShortcut>{shortcut}</DropdownShortcut>
+        ) : null}
+      </BaseMenu.Item>
+    );
+  },
 );
 DropdownItem.displayName = "DropdownItem";
+
+export const DropdownCheckboxItem = forwardRef<HTMLDivElement, DropdownCheckboxItemProps>(
+  ({ icon, shortcut, closeOnClick = false, children, className, ...props }, ref) => {
+    const density = useContext(DropdownDensityContext);
+    return (
+      <BaseMenu.CheckboxItem
+        ref={ref as ComponentProps<typeof BaseMenu.CheckboxItem>["ref"]}
+        closeOnClick={closeOnClick}
+        className={mergeMenuClassName(
+          cn(
+            menuItemBase,
+            menuItemDensities[density],
+            menuItemTones.default,
+            "data-[checked]:text-text-0",
+          ),
+          className,
+        )}
+        data-slot="dropdown-checkbox-item"
+        {...props}
+      >
+        {icon ? (
+          <span
+            data-slot="dropdown-item-icon"
+            className="inline-flex size-4 shrink-0 items-center justify-center [&>svg]:size-4"
+            aria-hidden="true"
+          >
+            {icon}
+          </span>
+        ) : null}
+        <span className="flex-1">{children}</span>
+        {shortcut !== undefined && shortcut !== null && shortcut !== false ? (
+          <DropdownShortcut>{shortcut}</DropdownShortcut>
+        ) : null}
+        <BaseMenu.CheckboxItemIndicator
+          keepMounted
+          data-slot="dropdown-checkbox-indicator"
+          className="ml-auto inline-flex size-4 shrink-0 items-center justify-center text-current data-[unchecked]:invisible"
+        >
+          <MenuCheckIcon />
+        </BaseMenu.CheckboxItemIndicator>
+      </BaseMenu.CheckboxItem>
+    );
+  },
+);
+DropdownCheckboxItem.displayName = "DropdownCheckboxItem";
 
 export const DropdownRadioGroup = forwardRef<HTMLDivElement, DropdownRadioGroupProps>(
   ({ className, ...props }, ref) => (
     <BaseMenu.RadioGroup
       ref={ref}
-      className={mergeClassName("flex flex-col gap-px", className)}
+      className={mergeMenuClassName("flex flex-col gap-px", className)}
       data-slot="dropdown-radio-group"
       {...props}
     />
@@ -443,36 +547,44 @@ export const DropdownRadioGroup = forwardRef<HTMLDivElement, DropdownRadioGroupP
 DropdownRadioGroup.displayName = "DropdownRadioGroup";
 
 export const DropdownRadioItem = forwardRef<HTMLDivElement, DropdownRadioItemProps>(
-  ({ icon, closeOnClick = true, children, className, ...props }, ref) => (
-    <BaseMenu.RadioItem
-      ref={ref as ComponentProps<typeof BaseMenu.RadioItem>["ref"]}
-      closeOnClick={closeOnClick}
-      className={mergeClassName(
-        cn(dropdownItemBase, dropdownItemTones.default, "data-[checked]:bg-hover data-[checked]:text-text-0"),
-        className,
-      )}
-      data-slot="dropdown-radio-item"
-      {...props}
-    >
-      {icon ? (
-        <span
-          data-slot="dropdown-item-icon"
-          className="inline-flex size-4 shrink-0 items-center justify-center [&>svg]:size-4"
-          aria-hidden="true"
-        >
-          {icon}
-        </span>
-      ) : null}
-      <span className="flex-1">{children}</span>
-      <BaseMenu.RadioItemIndicator
-        keepMounted
-        data-slot="dropdown-radio-indicator"
-        className="ml-auto inline-flex size-4 shrink-0 items-center justify-center text-current data-[unchecked]:invisible"
+  ({ icon, closeOnClick = true, children, className, ...props }, ref) => {
+    const density = useContext(DropdownDensityContext);
+    return (
+      <BaseMenu.RadioItem
+        ref={ref as ComponentProps<typeof BaseMenu.RadioItem>["ref"]}
+        closeOnClick={closeOnClick}
+        className={mergeMenuClassName(
+          cn(
+            menuItemBase,
+            menuItemDensities[density],
+            menuItemTones.default,
+            "data-[checked]:bg-hover data-[checked]:text-text-0",
+          ),
+          className,
+        )}
+        data-slot="dropdown-radio-item"
+        {...props}
       >
-        <CheckIcon />
-      </BaseMenu.RadioItemIndicator>
-    </BaseMenu.RadioItem>
-  ),
+        {icon ? (
+          <span
+            data-slot="dropdown-item-icon"
+            className="inline-flex size-4 shrink-0 items-center justify-center [&>svg]:size-4"
+            aria-hidden="true"
+          >
+            {icon}
+          </span>
+        ) : null}
+        <span className="flex-1">{children}</span>
+        <BaseMenu.RadioItemIndicator
+          keepMounted
+          data-slot="dropdown-radio-indicator"
+          className="ml-auto inline-flex size-4 shrink-0 items-center justify-center text-current data-[unchecked]:invisible"
+        >
+          <MenuCheckIcon />
+        </BaseMenu.RadioItemIndicator>
+      </BaseMenu.RadioItem>
+    );
+  },
 );
 DropdownRadioItem.displayName = "DropdownRadioItem";
 
@@ -480,7 +592,7 @@ export const DropdownGroup = forwardRef<HTMLDivElement, DropdownGroupProps>(
   ({ className, ...props }, ref) => (
     <BaseMenu.Group
       ref={ref}
-      className={mergeClassName("flex flex-col", className)}
+      className={mergeMenuClassName("flex flex-col", className)}
       data-slot="dropdown-group"
       {...props}
     />
@@ -492,7 +604,7 @@ export const DropdownGroupLabel = forwardRef<HTMLDivElement, DropdownGroupLabelP
   ({ className, ...props }, ref) => (
     <BaseMenu.GroupLabel
       ref={ref}
-      className={mergeClassName(
+      className={mergeMenuClassName(
         "px-2 py-1 text-step-11 font-medium text-text-muted select-none",
         className,
       )}
@@ -507,7 +619,7 @@ export const DropdownSeparator = forwardRef<HTMLDivElement, DropdownSeparatorPro
   ({ className, ...props }, ref) => (
     <BaseMenu.Separator
       ref={ref}
-      className={mergeClassName("my-1 h-px bg-outline-border", className)}
+      className={mergeMenuClassName("my-1 h-px bg-outline-border", className)}
       data-slot="dropdown-separator"
       {...props}
     />
@@ -525,33 +637,37 @@ export function DropdownSub({ children, ...props }: DropdownSubProps): ReactElem
 DropdownSub.displayName = "DropdownSub";
 
 export const DropdownSubTrigger = forwardRef<HTMLDivElement, DropdownSubTriggerProps>(
-  ({ icon, children, className, ...props }, ref) => (
-    <BaseMenu.SubmenuTrigger
-      ref={ref as ComponentProps<typeof BaseMenu.SubmenuTrigger>["ref"]}
-      className={mergeClassName(
-        cn(
-          dropdownItemBase,
-          dropdownItemTones.default,
-          "data-[popup-open]:bg-hover data-[popup-open]:text-text-0",
-        ),
-        className,
-      )}
-      data-slot="dropdown-sub-trigger"
-      {...props}
-    >
-      {icon ? (
-        <span
-          data-slot="dropdown-item-icon"
-          className="inline-flex size-4 shrink-0 items-center justify-center [&>svg]:size-4"
-          aria-hidden="true"
-        >
-          {icon}
-        </span>
-      ) : null}
-      {children}
-      <ChevronRightIcon />
-    </BaseMenu.SubmenuTrigger>
-  ),
+  ({ icon, children, className, ...props }, ref) => {
+    const density = useContext(DropdownDensityContext);
+    return (
+      <BaseMenu.SubmenuTrigger
+        ref={ref as ComponentProps<typeof BaseMenu.SubmenuTrigger>["ref"]}
+        className={mergeMenuClassName(
+          cn(
+            menuItemBase,
+            menuItemDensities[density],
+            menuItemTones.default,
+            "data-[popup-open]:bg-hover data-[popup-open]:text-text-0",
+          ),
+          className,
+        )}
+        data-slot="dropdown-sub-trigger"
+        {...props}
+      >
+        {icon ? (
+          <span
+            data-slot="dropdown-item-icon"
+            className="inline-flex size-4 shrink-0 items-center justify-center [&>svg]:size-4"
+            aria-hidden="true"
+          >
+            {icon}
+          </span>
+        ) : null}
+        {children}
+        <MenuChevronRightIcon />
+      </BaseMenu.SubmenuTrigger>
+    );
+  },
 );
 DropdownSubTrigger.displayName = "DropdownSubTrigger";
 
@@ -559,7 +675,10 @@ export const DropdownShortcut = forwardRef<HTMLSpanElement, DropdownShortcutProp
   ({ className, ...props }, ref) => (
     <span
       ref={ref}
-      className={cn("ml-auto pl-4 font-mono text-step-11 text-text-muted tracking-wide shrink-0", className)}
+      className={cn(
+        "ml-auto pl-4 font-mono text-step-11 text-text-muted tracking-wide shrink-0",
+        className,
+      )}
       data-slot="dropdown-shortcut"
       {...props}
     />

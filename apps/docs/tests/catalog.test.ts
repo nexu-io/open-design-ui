@@ -62,7 +62,7 @@ describe('component catalogue', () => {
     }
     expect(componentDocs.input.examples).toHaveLength(5);
     expect(componentDocs['prompt-input'].examples).toHaveLength(3);
-    expect(componentDocs['input-number'].examples).toHaveLength(6);
+    expect(componentDocs['input-number'].examples).toHaveLength(7);
     expect(componentDocs.form.examples).toHaveLength(2);
     expect(componentDocs.mentions.examples).toHaveLength(1);
   });

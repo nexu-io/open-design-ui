@@ -1,4 +1,4 @@
-import { act } from "react";
+import { act, createRef, useState } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 import { Checkbox } from "../src/checkbox.js";
 import { Cascader } from "../src/cascader.js";
@@ -52,6 +52,92 @@ it("checks a labelled native option and respects disabled", () => {
   expect(b.checked).toBe(false);
   expect(a.dataset.previewState).toBe("focus");
   expect(a.labels?.[0].textContent).toBe("Apple");
+});
+
+it("supports indeterminate checkbox state with mixed aria-checked, dash glyph, and forwarded refs", () => {
+  const objRef = createRef<HTMLInputElement>();
+  let callbackNode: HTMLInputElement | null = null;
+
+  function Group() {
+    const [indeterminate, setIndeterminate] = useState(true);
+    return (
+      <>
+        <Checkbox
+          ref={objRef}
+          indeterminate={indeterminate}
+          checked={false}
+          onChange={() => setIndeterminate(false)}
+        >
+          Select all
+        </Checkbox>
+        <Checkbox ref={(node) => { callbackNode = node; }} indeterminate checked onChange={() => {}}>
+          Mixed checked
+        </Checkbox>
+      </>
+    );
+  }
+
+  const host = mountHost(<Group />);
+  const [first, second] = host.querySelectorAll<HTMLInputElement>("input");
+  expect(objRef.current).toBe(first);
+  expect(callbackNode).toBe(second);
+
+  expect(first.indeterminate).toBe(true);
+  expect(first.getAttribute("aria-checked")).toBe("mixed");
+  expect(first.closest('[data-slot="checkbox"]')?.getAttribute("data-indeterminate")).toBe("true");
+  expect(first.parentElement?.querySelector("svg path")?.getAttribute("d")).toBe("M3.5 8h9");
+
+  expect(second.indeterminate).toBe(true);
+  expect(second.getAttribute("aria-checked")).toBe("mixed");
+  expect(second.parentElement?.querySelector("svg path")?.getAttribute("d")).toBe("M3.5 8h9");
+
+  act(() => first.click());
+  expect(first.indeterminate).toBe(false);
+  expect(first.getAttribute("aria-checked")).toBeNull();
+  expect(first.closest('[data-slot="checkbox"]')?.getAttribute("data-indeterminate")).toBeNull();
+  expect(first.parentElement?.querySelector("svg path")?.getAttribute("d")).toBe("m2 8 4 4 8-8");
+});
+
+it("keeps callback ref identity stable across indeterminate toggles and preserves DOM indeterminate on vetoed controlled clicks", () => {
+  const refCalls: Array<string> = [];
+  const stableRef = (node: HTMLInputElement | null) => {
+    refCalls.push(node ? "MOUNT" : "NULL");
+  };
+
+  function Demo() {
+    const [indeterminate, setIndeterminate] = useState(true);
+    return (
+      <>
+        <Checkbox
+          ref={stableRef}
+          indeterminate={indeterminate}
+          checked={false}
+          onChange={() => {}}
+        >
+          Controlled mixed
+        </Checkbox>
+        <button type="button" onClick={() => setIndeterminate((v) => !v)}>
+          Toggle prop
+        </button>
+      </>
+    );
+  }
+
+  const host = mountHost(<Demo />);
+  const input = host.querySelector<HTMLInputElement>("input")!;
+  const toggleBtn = host.querySelector<HTMLButtonElement>("button")!;
+
+  expect(refCalls).toEqual(["MOUNT"]);
+  expect(input.indeterminate).toBe(true);
+
+  // Vetoed click (parent doesn't clear indeterminate) must keep DOM indeterminate in sync.
+  act(() => input.click());
+  expect(input.indeterminate).toBe(true);
+
+  // Toggling indeterminate prop must not re-invoke callback ref.
+  act(() => toggleBtn.click());
+  expect(input.indeterminate).toBe(false);
+  expect(refCalls).toEqual(["MOUNT"]);
 });
 
 it("pairs cascader action previews with enabled hover and press feedback", () => {

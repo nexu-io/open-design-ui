@@ -10,7 +10,7 @@ import { IconButton, iconSizes, iconSizeStyles } from "../src/icon-button.js";
 import { cleanupMounted, mountHost } from "./mountHost.js";
 
 const STYLED_VARIANTS: ButtonVariant[] = ["primary", "secondary", "outline", "danger", "ghost"];
-const SIZES: ButtonSize[] = ["xs", "sm", "md", "lg"];
+const SIZES: ButtonSize[] = ["xxs", "xs", "sm", "md", "lg"];
 
 afterEach(cleanupMounted);
 
@@ -256,6 +256,7 @@ describe("Button and IconButton v33 alignment and behaviour", () => {
 
     const host = mountHost(
       <>
+        <Button size="xxs">XXS</Button>
         <Button size="xs">XS</Button>
         <Button size="sm">SM</Button>
         <Button size="md">MD</Button>
@@ -263,16 +264,18 @@ describe("Button and IconButton v33 alignment and behaviour", () => {
         <Button variant="primary" wide icon={<svg />}>
           Continue with Google
         </Button>
+        <IconButton size="xxs" aria-label="XXS icon" icon={<svg />} />
         <IconButton size="xs" aria-label="XS icon" icon={<svg />} />
         <IconButton size="sm" aria-label="SM icon" icon={<svg />} />
         <IconButton size="md" aria-label="MD icon" icon={<svg />} />
         <IconButton size="lg" aria-label="LG icon" icon={<svg />} />
       </>,
     );
-    const [xs, sm, md, lg, wide, iconXs, iconSm, iconMd, iconLg] =
+    const [xxs, xs, sm, md, lg, wide, iconXxs, iconXs, iconSm, iconMd, iconLg] =
       host.querySelectorAll("button");
 
     for (const [button, height, padding] of [
+      [xxs, "h-ctl-sm", "px-1.5"],
       [xs, "h-ctl-sm", "px-2"],
       [sm, "h-ctl", "px-2"],
       [md, "h-ctl-lg", "px-3"],
@@ -291,6 +294,7 @@ describe("Button and IconButton v33 alignment and behaviour", () => {
     expect(wide.classList.contains("text-step-16")).toBe(true);
 
     for (const [el, sizeClass] of [
+      [iconXxs, "size-ctl-sm"],
       [iconXs, "size-ctl"],
       [iconSm, "size-8"],
       [iconMd, "size-9"],
@@ -300,6 +304,7 @@ describe("Button and IconButton v33 alignment and behaviour", () => {
       expect(el.classList.contains("p-0")).toBe(true);
       expect(el.classList.contains(sizeClass)).toBe(true);
     }
+    expect(iconXxs.classList.contains("[&>svg]:size-3.5")).toBe(true);
   });
 
   it("keeps keyboard focus without imposing dimensions on variant=plain", () => {
@@ -421,10 +426,12 @@ describe("Button and IconButton v33 alignment and behaviour", () => {
   });
 
   it("renders circular icon-only geometry on Button when icon/loading is provided without children", () => {
+    expect(buttonIconSizes.xxs).toBe("size-ctl-sm p-0 [&>svg]:size-3.5");
     expect(buttonIconSizes.md).toBe("size-10 md:size-9 p-0");
 
     const host = mountHost(
       <>
+        <Button variant="outline" size="xxs" aria-label="XXS" icon={<svg />} />
         <Button variant="outline" size="xs" aria-label="XS" icon={<svg />} />
         <Button variant="outline" size="sm" aria-label="SM" icon={<svg />} />
         <Button variant="outline" size="md" aria-label="MD" icon={<svg />} />
@@ -435,7 +442,12 @@ describe("Button and IconButton v33 alignment and behaviour", () => {
         </Button>
       </>,
     );
-    const [xs, sm, md, lg, loadingOnly, withText] = host.querySelectorAll("button");
+    const [xxs, xs, sm, md, lg, loadingOnly, withText] = host.querySelectorAll("button");
+
+    expect(xxs.getAttribute("data-icon-only")).toBe("true");
+    expect(xxs.classList.contains("size-ctl-sm")).toBe(true);
+    expect(xxs.classList.contains("p-0")).toBe(true);
+    expect(xxs.querySelector("span")?.classList.contains("[&>svg]:size-3.5")).toBe(true);
 
     expect(xs.getAttribute("data-icon-only")).toBe("true");
     expect(xs.classList.contains("size-ctl")).toBe(true);

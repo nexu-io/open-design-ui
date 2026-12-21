@@ -5,7 +5,18 @@ import ts from "typescript";
 import { expect, it } from "vitest";
 import registry from "../registry.json";
 
-it.each(["color-picker", "prompt-input", "input", "input-number", "form", "mentions"])(
+it.each([
+  "color-picker",
+  "prompt-input",
+  "input",
+  "input-number",
+  "form",
+  "mentions",
+  "dropdown",
+  "context-menu",
+  "pagination",
+  "rail-recent-menu",
+])(
   "includes every local import in the standalone %s copy",
   (name) => {
     const item = registry.items.find((entry) => entry.name === name)!;

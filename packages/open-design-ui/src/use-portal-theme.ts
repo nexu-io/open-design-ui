@@ -1,22 +1,27 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 
 const useClientLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 // A body portal inherits the document theme but leaves any nested theme scope.
-export function usePortalTheme<T extends HTMLElement>(open: boolean) {
-  const ref = useRef<T>(null);
+export function usePortalTheme<T extends HTMLElement>(
+  open: boolean,
+  externalRef?: RefObject<T | null>,
+  revision = 0,
+) {
+  const internalRef = useRef<T>(null);
+  const anchorRef = externalRef ?? internalRef;
   const [theme, setTheme] = useState<string>();
 
   useClientLayoutEffect(() => {
-    const anchor = ref.current;
+    const anchor = anchorRef.current;
     if (!anchor || !open) return;
     const body = anchor.ownerDocument.body;
     const sync = () => {
       const scope = anchor.closest<HTMLElement>(
-        '[data-theme="light"], [data-theme="dark"], [data-theme="paper"], .dark'
+        '[data-theme="light"], [data-theme="dark"], [data-theme="paper"], .dark',
       );
       setTheme(
-        scope && body.contains(scope) && scope !== body ? scope.dataset.theme ?? "dark" : undefined
+        scope && body.contains(scope) && scope !== body ? (scope.dataset.theme ?? "dark") : undefined,
       );
     };
     sync();
@@ -25,7 +30,7 @@ export function usePortalTheme<T extends HTMLElement>(open: boolean) {
       observer.observe(node, { attributes: true, attributeFilter: ["class", "data-theme"] });
     }
     return () => observer.disconnect();
-  }, [open]);
+  }, [open, anchorRef, revision]);
 
-  return { ref, theme };
+  return { ref: anchorRef, theme };
 }

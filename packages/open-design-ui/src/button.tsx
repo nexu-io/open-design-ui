@@ -20,7 +20,7 @@ import { cn } from "./cn.js";
  * downstream consumers; `plain` keeps only the shared focus ring.
  */
 export type ButtonVariant = "primary" | "secondary" | "outline" | "danger" | "ghost" | "plain";
-export type ButtonSize = "xs" | "sm" | "md" | "lg";
+export type ButtonSize = "xxs" | "xs" | "sm" | "md" | "lg";
 
 /** Forces one interactive look for visual inspection. CSS-only; see header. */
 export type PreviewState = "hover" | "active" | "focus";
@@ -127,18 +127,20 @@ export const buttonVariants: Record<ButtonVariant, string> = {
 };
 
 /**
- * Text buttons are 24px (xs), 28px (sm), 32px (md) and 38px (lg) at all breakpoints.
+ * Text buttons are 24px (xxs / xs), 28px (sm), 32px (md) and 38px (lg) at all breakpoints.
  * Exported so link controls (`<a href>`) can wear the same recipe as a Button.
  */
 export const buttonSizes: Record<ButtonSize, string> = {
+  xxs: "h-ctl-sm px-1.5 gap-1 text-step-11 [&>svg]:size-3.5",
   xs: "h-ctl-sm px-2 gap-1.5 text-step-12",
   sm: "h-ctl px-2 gap-(--Spacing-4) text-step-12",
   md: "h-ctl-lg px-3 gap-(--Spacing-4) text-step-14",
   lg: "h-[38px] px-4 gap-(--Spacing-4) text-step-16",
 };
 
-/** Circular icon-only button dimensions aligned with Open Design v33 (28 / 32 / 36 / 40 px md+). */
+/** Circular icon-only button dimensions (24 / 28 / 32 / 36 / 40 px md+). */
 export const buttonIconSizes: Record<ButtonSize, string> = {
+  xxs: "size-ctl-sm p-0 [&>svg]:size-3.5",
   xs: "size-ctl p-0",
   sm: "size-9 md:size-8 p-0",
   md: "size-10 md:size-9 p-0",
@@ -155,12 +157,15 @@ export function buttonClasses(variant: ButtonVariant, sizeClasses: string, class
     : cn(buttonBase, buttonVariants[variant], sizeClasses, className);
 }
 
-function Spinner() {
+function Spinner({ compact }: { compact?: boolean }) {
   return (
     <span
       aria-hidden="true"
       data-slot="button-spinner"
-      className="inline-block size-3.5 shrink-0 rounded-full border-2 border-current border-r-transparent animate-spin motion-reduce:animate-none"
+      className={cn(
+        "inline-block shrink-0 rounded-full border-2 border-current border-r-transparent animate-spin motion-reduce:animate-none",
+        compact ? "size-3" : "size-3.5",
+      )}
     />
   );
 }
@@ -189,13 +194,17 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       children !== "";
     const isIconOnly = Boolean((icon || loading) && !hasChildren && !wide);
     let leading: ReactNode = null;
-    if (loading) leading = <Spinner />;
+    if (loading) leading = <Spinner compact={size === "xxs" && !wide} />;
     else if (icon) {
       leading = (
         <span
           className={cn(
             "inline-flex shrink-0 items-center justify-center",
-            wide || (isIconOnly && size === "lg") ? "[&>svg]:size-(--T4)" : "[&>svg]:size-4",
+            wide || (isIconOnly && size === "lg")
+              ? "[&>svg]:size-(--T4)"
+              : size === "xxs"
+                ? "[&>svg]:size-3.5"
+                : "[&>svg]:size-4",
           )}
         >
           {icon}

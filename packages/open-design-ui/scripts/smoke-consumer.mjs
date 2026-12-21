@@ -130,6 +130,8 @@ try {
     'dist/breadcrumb.js',
     'dist/pagination.js',
     'dist/dropdown.js',
+    'dist/context-menu.js',
+    'dist/context-menu.d.ts',
     'dist/popover.js',
     'dist/flex.js',
     'dist/grid.js',
@@ -217,6 +219,7 @@ import { Tabs, TabsList, TabsPanel, TabsTrigger } from 'open-design-ui/tabs';
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from 'open-design-ui/breadcrumb';
 import { Pagination } from 'open-design-ui/pagination';
 import { Dropdown, DropdownContent, DropdownItem, DropdownTrigger } from 'open-design-ui/dropdown';
+import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuTrigger } from 'open-design-ui/context-menu';
 import { Popover, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger } from 'open-design-ui/popover';
 import { Flex } from 'open-design-ui/flex';
 import { Col, Grid } from 'open-design-ui/grid';
@@ -292,6 +295,7 @@ export function App(
       <Breadcrumb><BreadcrumbList><BreadcrumbItem><BreadcrumbLink href="/">Home</BreadcrumbLink></BreadcrumbItem><BreadcrumbSeparator /><BreadcrumbItem><BreadcrumbPage>UI</BreadcrumbPage></BreadcrumbItem></BreadcrumbList></Breadcrumb>
       <Pagination total={40} defaultPage={1} />
       <Dropdown><DropdownTrigger>Menu</DropdownTrigger><DropdownContent><DropdownItem>Item</DropdownItem></DropdownContent></Dropdown>
+      <ContextMenu><ContextMenuTrigger>Canvas</ContextMenuTrigger><ContextMenuContent><ContextMenuItem>Rename</ContextMenuItem></ContextMenuContent></ContextMenu>
       <Popover><PopoverTrigger>Info</PopoverTrigger><PopoverContent><PopoverTitle>Tip</PopoverTitle><PopoverDescription>Details</PopoverDescription></PopoverContent></Popover>
       <Flex gap="sm"><span /><span /></Flex>
       <Grid gutter="sm"><Col span={12}>A</Col><Col span={12}>B</Col></Grid>
@@ -484,6 +488,7 @@ import { Tabs, TabsList, TabsPanel, TabsTrigger } from 'open-design-ui/tabs';
 import { Breadcrumb, BreadcrumbItem, BreadcrumbList, BreadcrumbPage } from 'open-design-ui/breadcrumb';
 import { Pagination } from 'open-design-ui/pagination';
 import { Dropdown, DropdownTrigger } from 'open-design-ui/dropdown';
+import { ContextMenu, ContextMenuTrigger } from 'open-design-ui/context-menu';
 import { Popover, PopoverTrigger } from 'open-design-ui/popover';
 import { Flex } from 'open-design-ui/flex';
 import { Col, Grid } from 'open-design-ui/grid';
@@ -542,6 +547,7 @@ const html = renderToStaticMarkup(
     ),
     React.createElement(Pagination, { total: 30, defaultPage: 1 }),
     React.createElement(Dropdown, null, React.createElement(DropdownTrigger, null, 'Actions')),
+    React.createElement(ContextMenu, null, React.createElement(ContextMenuTrigger, null, 'Canvas')),
     React.createElement(Popover, null, React.createElement(PopoverTrigger, null, 'Info')),
     React.createElement(Flex, { gap: 'sm' }, React.createElement('span', null, 'F')),
     React.createElement(Grid, { gutter: 'sm' }, React.createElement(Col, { span: 12 }, 'G')),
@@ -577,6 +583,7 @@ assert.ok(html.includes('data-odui-component="tabs"'));
 assert.ok(html.includes('data-odui-component="breadcrumb"'));
 assert.ok(html.includes('data-odui-component="pagination"'));
 assert.ok(html.includes('data-odui-component="dropdown"'));
+assert.ok(html.includes('data-odui-component="context-menu"'));
 assert.ok(html.includes('data-odui-component="popover"'));
 assert.ok(html.includes('data-odui-component="flex"'));
 assert.ok(html.includes('data-odui-component="grid"'));

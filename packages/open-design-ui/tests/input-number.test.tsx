@@ -285,3 +285,89 @@ it("restores the initial value of an uncontrolled field on form reset", async ()
   expect(host.querySelector("input")?.value).toBe("5");
   expect(new FormData(form).get("qty")).toBe("5");
 });
+
+it("hides steppers and tightens padding when controls={false} while keeping keyboard editing", () => {
+  const change = vi.fn();
+  const host = mountHost(
+    <InputNumber
+      aria-label="X"
+      size="mini"
+      controls={false}
+      separateControls
+      defaultValue={12}
+      onValueChange={change}
+    />
+  );
+  const group = host.querySelector('[data-slot="input-number-group"]')!;
+  expect(group.getAttribute("data-controls")).toBe("false");
+  expect(group.classList).toContain("px-2");
+  expect(group.classList).toContain("gap-1");
+  expect(group.querySelector("button")).toBeNull();
+  expect(group.querySelector('[data-slot="input-number-divider"]')).toBeNull();
+
+  const input = host.querySelector<HTMLInputElement>('input[aria-label="X"]')!;
+  key(input, "ArrowUp");
+  expect(input.value).toBe("13");
+  expect(change).toHaveBeenLastCalledWith(13);
+});
+
+it("respects an explicit locale instead of hardcoding zh-CN formatting", () => {
+  const change = vi.fn();
+  const host = mountHost(
+    <InputNumber
+      aria-label="Amount"
+      locale="de-DE"
+      grouping="live"
+      precision={2}
+      defaultValue={1234.5}
+      onValueChange={change}
+    />
+  );
+  const input = host.querySelector<HTMLInputElement>('input[aria-label="Amount"]')!;
+  expect(input.value).toBe("1.234,5");
+  act(() => input.focus());
+  typeValue(input, "12345,6", 4);
+  expect(input.value).toBe("12.345,6");
+  expect(change).toHaveBeenLastCalledWith(12345.6);
+});
+
+it("forwards onValueCommitted on blur, keyboard step, and stepper click", () => {
+  const committed = vi.fn();
+  const host = mountHost(
+    <InputNumber
+      aria-label="Opacity"
+      defaultValue={50}
+      min={0}
+      max={100}
+      onValueCommitted={(value) => committed(value)}
+    />
+  );
+  const input = host.querySelector<HTMLInputElement>('input[aria-label="Opacity"]')!;
+  act(() => input.focus());
+  typeValue(input, "75");
+  expect(committed).not.toHaveBeenCalled();
+  act(() => input.blur());
+  expect(committed).toHaveBeenLastCalledWith(75);
+
+  key(input, "ArrowUp");
+  expect(committed).toHaveBeenLastCalledWith(76);
+
+  act(() => host.querySelector<HTMLButtonElement>('[aria-label="增加"]')!.click());
+  expect(committed).toHaveBeenLastCalledWith(77);
+});
+
+it("does not corrupt min2-grouping locales such as es-ES during live grouping", () => {
+  const change = vi.fn();
+  const host = mountHost(
+    <InputNumber aria-label="Importe" locale="es-ES" grouping="live" precision={2} onValueChange={change} />
+  );
+  const input = host.querySelector<HTMLInputElement>('input[aria-label="Importe"]')!;
+  act(() => input.focus());
+  typeValue(input, "1234,5");
+  expect(input.value).toBe("1.234,5");
+  expect(change).toHaveBeenLastCalledWith(1234.5);
+
+  typeValue(input, "12345,6");
+  expect(input.value).toBe("12.345,6");
+  expect(change).toHaveBeenLastCalledWith(12345.6);
+});

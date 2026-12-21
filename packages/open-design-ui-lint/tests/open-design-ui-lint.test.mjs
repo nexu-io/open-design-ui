@@ -1088,3 +1088,98 @@ test('review regression: overlapping domain prefix does not false-positive built
   );
   assert.deepEqual(okTsx.messages, []);
 });
+
+test('no-native-control routes <input type="number"> to input-number instead of input and supports <hr> for divider', async (t) => {
+  const dir = createTempProject(t);
+  const inputOnlyRegistry = path.join(dir, 'input-only-registry.json');
+  writeFileSync(
+    inputOnlyRegistry,
+    JSON.stringify({
+      name: 'open-design-ui',
+      items: [
+        {
+          name: 'input',
+          export: 'Input',
+          import: 'open-design-ui/input',
+          example: '<Input />',
+          source: 'src/input.tsx',
+          adoption: { mode: 'enforced' },
+        },
+      ],
+    }),
+  );
+
+  clearTokenCatalogCache();
+  const inputOnlyEslint = new ESLint({
+    cwd: dir,
+    overrideConfigFile: true,
+    overrideConfig: createEslintConfig({
+      rootDir: dir,
+      registryFile: inputOnlyRegistry,
+      tailwindcss: false,
+    }),
+  });
+
+  const [inputOnlyRes] = await inputOnlyEslint.lintText(
+    `export const Fields = () => <div><input type="text" /><input type="number" /><hr /></div>;\n`,
+    { filePath: path.join(dir, 'src/features/Fields.tsx') },
+  );
+  const inputViolations = inputOnlyRes.messages.filter((m) => m.ruleId === 'odui/no-native-control');
+  assert.equal(inputViolations.length, 1);
+  assert.match(inputViolations[0].message, /open-design-ui\/input/);
+
+  const fullRegistry = path.join(dir, 'number-and-divider-registry.json');
+  writeFileSync(
+    fullRegistry,
+    JSON.stringify({
+      name: 'open-design-ui',
+      items: [
+        {
+          name: 'input',
+          export: 'Input',
+          import: 'open-design-ui/input',
+          example: '<Input />',
+          source: 'src/input.tsx',
+          adoption: { mode: 'enforced' },
+        },
+        {
+          name: 'input-number',
+          export: 'InputNumber',
+          import: 'open-design-ui/input-number',
+          example: '<InputNumber />',
+          source: 'src/input-number.tsx',
+          adoption: { mode: 'enforced' },
+        },
+        {
+          name: 'divider',
+          export: 'Divider',
+          import: 'open-design-ui/divider',
+          example: '<Divider />',
+          source: 'src/divider.tsx',
+          adoption: { mode: 'enforced' },
+        },
+      ],
+    }),
+  );
+
+  clearTokenCatalogCache();
+  const fullEslint = new ESLint({
+    cwd: dir,
+    overrideConfigFile: true,
+    overrideConfig: createEslintConfig({
+      rootDir: dir,
+      registryFile: fullRegistry,
+      tailwindcss: false,
+    }),
+  });
+
+  const [fullRes] = await fullEslint.lintText(
+    `export const Fields = () => <div><input type="text" /><input type="number" /><hr /></div>;\n`,
+    { filePath: path.join(dir, 'src/features/Fields.tsx') },
+  );
+  const fullViolations = fullRes.messages.filter((m) => m.ruleId === 'odui/no-native-control');
+  assert.equal(fullViolations.length, 3);
+  assert.ok(fullViolations.some((m) => m.message.includes('open-design-ui/input') && !m.message.includes('input-number')));
+  assert.ok(fullViolations.some((m) => m.message.includes('open-design-ui/input-number')));
+  assert.ok(fullViolations.some((m) => m.message.includes('open-design-ui/divider')));
+});

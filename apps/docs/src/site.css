@@ -1276,7 +1276,7 @@ html[data-theme="dark"] .library-mark {
 [data-component="tabs"] { --preview-gutter: var(--Spacing-9); }
 [data-component="button"] { --preview-gutter: 0px; }
 :is([data-component="menu"], [data-component="breadcrumb"], [data-component="dropdown"],
-    [data-component="pagination"], [data-component="date-picker"]) { --preview-gutter: var(--Spacing-6); }
+    [data-component="context-menu"], [data-component="pagination"], [data-component="date-picker"]) { --preview-gutter: var(--Spacing-6); }
 :is([data-component="input"], [data-component="prompt-input"], [data-component="cascader"], [data-component="color-picker"],
     [data-component="checkbox"]) .sample-stage {
   --preview-gutter: var(--od-space-24);

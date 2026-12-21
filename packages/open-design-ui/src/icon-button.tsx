@@ -18,11 +18,12 @@ export interface IconButtonProps extends ButtonBaseProps {
 }
 
 /**
- * Circular icon-only dimensions aligned with Open Design v33 (28 / 32 / 36 / 40 px).
+ * Circular icon-only dimensions (24 / 28 / 32 / 36 / 40 px).
  *
  * @deprecated Use `buttonIconSizes` from `"open-design-ui/button"` instead.
  */
 export const iconSizeStyles: Record<ButtonSize, string> = {
+  xxs: "size-ctl-sm p-0 [&>svg]:size-3.5",
   xs: "size-ctl p-0",
   sm: "size-8 p-0",
   md: "size-9 p-0",

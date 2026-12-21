@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { type ButtonSize, Button } from 'open-design-ui/button';
 
 const BUTTON_SIZE_ITEMS: readonly { size: ButtonSize; label: string }[] = [
+  { size: 'xxs', label: '紧凑按钮' },
   { size: 'xs', label: '迷你按钮' },
   { size: 'sm', label: '小按钮' },
   { size: 'md', label: '默认按钮' },
