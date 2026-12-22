@@ -56,19 +56,11 @@ function normalizeWidth(value: SkeletonWidth | undefined): string | undefined {
 
 function resolveRowWidths(rows: number, width?: SkeletonWidth | readonly SkeletonWidth[]): string[] {
   const count = Math.max(0, Math.trunc(rows));
-  if (count === 0) return [];
-  if (Array.isArray(width)) {
-    return Array.from({ length: count }, (_, index) => {
-      const explicit = width[index];
-      if (explicit !== undefined) return normalizeWidth(explicit) ?? "100%";
-      return index === count - 1 && count > 1 ? "60%" : "100%";
-    });
-  }
-  const lastWidth =
-    typeof width === "number" || typeof width === "string" ? (normalizeWidth(width) ?? "60%") : "60%";
-  return Array.from({ length: count }, (_, index) =>
-    index === count - 1 && count > 1 ? lastWidth : "100%",
-  );
+  return Array.from({ length: count }, (_, index) => {
+    const last = index === count - 1;
+    const explicit = typeof width === "object" ? width[index] : last ? width : undefined;
+    return normalizeWidth(explicit) ?? (last && count > 1 ? "60%" : "100%");
+  });
 }
 
 export const Skeleton = forwardRef<HTMLDivElement, SkeletonProps>(

@@ -76,6 +76,18 @@ describe("Skeleton", () => {
     expect(shimmerCss).toContain("prefers-reduced-motion: reduce");
   });
 
+  it("honors explicit single-row widths and defaults to a full row", () => {
+    const host = mountHost(
+      <div>
+        <Skeleton text={{ rows: 1 }} />
+        <Skeleton text={{ rows: 1, width: 80 }} />
+        <Skeleton text={{ rows: 1, width: "50%" }} />
+      </div>,
+    );
+    const rows = [...host.querySelectorAll<HTMLElement>('[data-slot="skeleton-row"]')];
+    expect(rows.map((row) => row.style.width)).toEqual(["100%", "80px", "50%"]);
+  });
+
   it("supports disabling animation, custom row counts, explicit widths, and image placement", () => {
     const host = mountHost(
       <Skeleton

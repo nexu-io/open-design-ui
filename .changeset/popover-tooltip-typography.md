@@ -1,5 +1,5 @@
 ---
-"open-design-ui": patch
+"open-design-ui": minor
 ---
 
-Use medium weight (500) for Popover titles and regular weight (400) for Tooltip text. Tooltip now uses the standard 30px size by default and offers a large 38px size. Explicit `mini` and `default` values keep their previous dimensions.
+Add `Tooltip` for single-line hints with regular text (400) and 12 placements. The standard size is 30px and the large size is 38px. The `mini` and `default` aliases map to 30px and 38px respectively. Popover titles now use medium weight (500).

@@ -213,6 +213,7 @@ export interface BreadcrumbDropdownItem {
   label: ReactNode;
   onSelect?: () => void;
   disabled?: boolean;
+  "data-preview-state"?: PreviewState;
 }
 
 export interface BreadcrumbDropdownProps extends Omit<HTMLAttributes<HTMLDivElement>, "onSelect"> {
@@ -373,10 +374,14 @@ export const BreadcrumbDropdown = forwardRef<HTMLDivElement, BreadcrumbDropdownP
                     triggerRef.current?.focus();
                   }}
                   data-slot="breadcrumb-dropdown-item"
+                  data-preview-state={item.disabled ? undefined : item["data-preview-state"]}
                   className={cn(
                     "flex h-(--od-option-height) w-full items-center gap-2 rounded-md border-0 bg-transparent px-2 text-left font-sans text-step-14 font-medium text-text-0 whitespace-nowrap select-none cursor-pointer outline-hidden",
                     "transition-[background-color,color] ease-out-quint duration-press",
-                    "enabled:hover:bg-hover enabled:hover:text-text-0 enabled:active:bg-press focus-visible:bg-hover focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
+                    "enabled:hover:bg-hover enabled:hover:text-text-0 data-[preview-state=hover]:bg-hover data-[preview-state=hover]:text-text-0",
+                    "enabled:active:bg-press data-[preview-state=active]:bg-press",
+                    "focus-visible:bg-hover focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
+                    "data-[preview-state=focus]:bg-hover data-[preview-state=focus]:outline-solid data-[preview-state=focus]:outline-2 data-[preview-state=focus]:-outline-offset-2 data-[preview-state=focus]:outline-ring",
                     "disabled:cursor-not-allowed disabled:text-foreground-disabled",
                   )}
                 >

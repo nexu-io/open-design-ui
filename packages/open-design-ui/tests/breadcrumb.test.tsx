@@ -137,7 +137,10 @@ describe("Breadcrumb classes", () => {
           </BreadcrumbItem>
           <BreadcrumbSeparator />
           <BreadcrumbItem>
-            <BreadcrumbDropdown label="Channel" items={[{ value: "news", label: "News" }]} />
+            <BreadcrumbDropdown
+              label="Channel"
+              items={[{ value: "news", label: "News", "data-preview-state": "hover" }]}
+            />
           </BreadcrumbItem>
         </BreadcrumbList>
       </Breadcrumb>,
@@ -145,11 +148,15 @@ describe("Breadcrumb classes", () => {
 
     const link = host.querySelector("a")!;
     const ellipsisTrigger = host.querySelector('[data-slot="breadcrumb-ellipsis-trigger"]')!;
-    const dropdownTrigger = host.querySelector('[data-slot="breadcrumb-dropdown-trigger"]')!;
+    const dropdownTrigger = host.querySelector<HTMLButtonElement>('[data-slot="breadcrumb-dropdown-trigger"]')!;
 
     assertPreviewParity(link, "BreadcrumbLink");
     assertPreviewParity(ellipsisTrigger, "BreadcrumbEllipsis trigger");
     assertPreviewParity(dropdownTrigger, "BreadcrumbDropdown trigger");
+    act(() => dropdownTrigger.click());
+    const menuItem = host.querySelector('[data-slot="breadcrumb-dropdown-item"]')!;
+    expect(menuItem.getAttribute("data-preview-state")).toBe("hover");
+    assertPreviewParity(menuItem, "BreadcrumbDropdown item");
     expect(link.classList.contains("focus-visible:outline-ring")).toBe(true);
     expect(dropdownTrigger.classList.contains("focus-visible:outline-ring")).toBe(true);
     expect(ellipsisTrigger.classList.contains("focus-visible:outline-ring")).toBe(true);
