@@ -154,7 +154,7 @@ const dropdownTriggerBase = cn(
 );
 
 const dropdownContentBase = cn(
-  "min-w-32 p-1 rounded-lg bg-raised border border-outline-border shadow-none text-text-0 font-sans text-step-14 font-medium outline-hidden",
+  "min-w-32 p-1 rounded-(--r4) bg-raised border border-outline-border shadow-none text-text-0 font-sans text-step-14 font-medium outline-hidden",
   "transition-[opacity,transform] ease-out-quint duration-open data-[ending-style]:duration-close",
   "data-[starting-style]:opacity-0 data-[starting-style]:scale-[0.97]",
   "data-[ending-style]:opacity-0 data-[ending-style]:scale-[0.97]",
@@ -166,7 +166,7 @@ const dropdownItemFocus = cn(
 );
 
 const dropdownItemBase = cn(
-  "flex h-(--od-option-height) w-full shrink-0 items-center gap-2 px-2 rounded-md text-step-14 font-medium text-left whitespace-nowrap select-none cursor-pointer outline-hidden",
+  "flex h-(--od-option-height) w-full shrink-0 items-center gap-1 px-2 rounded-(--r3) text-step-13 font-normal text-left whitespace-nowrap select-none cursor-pointer outline-hidden",
   "transition-[background-color,color] ease-out-quint duration-press",
   "data-[disabled]:bg-transparent data-[disabled]:text-foreground-disabled data-[disabled]:cursor-not-allowed data-[disabled]:pointer-events-none",
   dropdownItemFocus,

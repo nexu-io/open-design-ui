@@ -12,21 +12,21 @@ export function LayoutCustomTriggerDemo() {
       >
         {collapsed ? '展开侧栏' : '折叠侧栏'}
       </button>
-      <Layout>
-        <Layout.Header className="grid place-items-center rounded-lg bg-(--N2) p-4">
+      <Layout className="gap-2 bg-transparent">
+        <Layout.Header className="grid place-items-center rounded-lg border-0 bg-(--N2) p-4">
           Header 页头
         </Layout.Header>
-        <Layout hasSider className="gap-2">
+        <Layout hasSider className="gap-2 bg-transparent">
           <Layout.Sider
             width={168}
             collapsible
             collapsed={collapsed}
             trigger={null}
-            className="grid place-items-center bg-(--N2)"
+            className="grid place-items-center rounded-lg border-0 bg-(--N2)"
           >
             Sider 侧栏
           </Layout.Sider>
-          <Layout.Content as="div" className="grid min-h-44 rounded-lg place-items-center bg-(--N1)">
+          <Layout.Content as="div" className="grid min-h-44 place-items-center rounded-lg bg-(--N1)">
             Content 内容
           </Layout.Content>
         </Layout>

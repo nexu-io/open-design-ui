@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { act, useState } from "react";
 import { compile } from "tailwindcss";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
-import { Button } from "../src/button.js";
+import { Button, buttonSizes } from "../src/button.js";
 import {
   Popover,
   PopoverArrow,
@@ -146,15 +146,22 @@ describe("Popover classes and tokens", () => {
     const trigger = document.body.querySelector('[data-slot="popover-trigger"]')!;
     const close = document.body.querySelector('[data-slot="popover-close"]')!;
     const popup = document.body.querySelector('[data-slot="popover"]')!;
+    const title = popup.querySelector('[data-slot="popover-title"]')!;
     const arrow = document.body.querySelector('[data-slot="popover-arrow"]')!;
 
     assertPreviewParity(trigger, "PopoverTrigger");
     assertPreviewParity(close, "PopoverClose");
     expect(trigger.classList.contains("bg-hover")).toBe(true);
     expect(trigger.classList.contains("min-h-9")).toBe(true);
+    expect(trigger.classList.contains("rounded-full")).toBe(true);
+    expect(close.classList.contains("rounded-full")).toBe(true);
     expect(trigger.classList.contains("focus-visible:outline-ring")).toBe(true);
+    expect([...close.classList]).toEqual(expect.arrayContaining([...buttonSizes.xs.split(" "), "border", "border-transparent"]));
+    expect(close.classList.contains("font-normal")).toBe(true);
     expect(close.classList.contains("focus-visible:outline-ring")).toBe(true);
-    expect(popup.classList.contains("p-2")).toBe(true);
+    expect(title.classList).toContain("font-medium");
+    expect([...popup.classList]).toEqual(expect.arrayContaining(["px-2", "py-2"]));
+    expect(popup.classList.contains("rounded-(--r4)")).toBe(true);
     expect(popup.classList.contains("shadow-popover-v33")).toBe(true);
     expect(popup.classList.contains("border")).toBe(false);
     expect(arrow.classList.contains("bg-raised")).toBe(true);
@@ -177,7 +184,8 @@ describe("Popover classes and tokens", () => {
     expect(defaultPopup.getAttribute("data-size")).toBe("default");
     expect(defaultPopup.classList.contains("bg-(--od-hint-bg)")).toBe(true);
     expect(defaultPopup.classList.contains("text-(--od-hint-ink)")).toBe(true);
-    expect(defaultPopup.classList.contains("py-2")).toBe(true);
+    expect([...defaultPopup.classList]).toEqual(expect.arrayContaining(["px-2", "py-0.5", "min-h-[38px]", "content-center"]));
+    expect(defaultPopup.classList.contains("rounded-full")).toBe(true);
     expect(defaultPopup.classList.contains("leading-[22px]")).toBe(true);
     expect(defaultArrow.classList.contains("bg-(--od-hint-bg)")).toBe(true);
     cleanupMounted();
@@ -193,7 +201,39 @@ describe("Popover classes and tokens", () => {
 
     const miniPopup = document.body.querySelector('[data-slot="popover"]')!;
     expect(miniPopup.getAttribute("data-size")).toBe("mini");
-    expect(miniPopup.classList.contains("py-1")).toBe(true);
+    expect([...miniPopup.classList]).toEqual(expect.arrayContaining(["px-2", "py-0.5", "min-h-[30px]", "content-center"]));
+    expect(miniPopup.classList.contains("rounded-full")).toBe(true);
+  });
+
+  it("falls back to 16px radius when a hint popover wraps onto multiple lines", () => {
+    const originalClientHeight = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "clientHeight");
+    Object.defineProperty(HTMLElement.prototype, "clientHeight", {
+      configurable: true,
+      get() {
+        return this.getAttribute?.("data-slot") === "popover" ? 60 : 0;
+      },
+    });
+    try {
+      mountHost(
+        <Popover defaultOpen>
+          <PopoverTrigger>Long hint</PopoverTrigger>
+          <PopoverContent variant="hint" size="default" placement="top">
+            A longer hint message that wraps across multiple lines
+          </PopoverContent>
+        </Popover>,
+      );
+
+      const popup = document.body.querySelector('[data-slot="popover"]')!;
+      expect([...popup.classList]).toEqual(expect.arrayContaining(["px-2", "py-0.5"]));
+      expect(popup.classList.contains("rounded-(--r4)")).toBe(true);
+      expect(popup.classList.contains("rounded-full")).toBe(false);
+    } finally {
+      if (originalClientHeight) {
+        Object.defineProperty(HTMLElement.prototype, "clientHeight", originalClientHeight);
+      } else {
+        delete (HTMLElement.prototype as { clientHeight?: number }).clientHeight;
+      }
+    }
   });
 
   it("uses reduced-motion duration tokens on popup and controls", () => {

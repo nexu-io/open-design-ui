@@ -8,6 +8,7 @@
 import {
   createContext,
   forwardRef,
+  isValidElement,
   useContext,
   useEffect,
   useId,
@@ -356,7 +357,7 @@ export const BreadcrumbDropdown = forwardRef<HTMLDivElement, BreadcrumbDropdownP
             role="menu"
             onKeyDown={handleMenuKeyDown}
             data-slot="breadcrumb-dropdown-menu"
-            className="absolute left-0 top-full z-20 mt-1 min-w-28 m-0 list-none rounded-xl border border-outline-border bg-raised p-1 text-text-0 shadow-none"
+            className="absolute left-0 top-full z-20 mt-1 min-w-32 m-0 list-none rounded-lg border border-outline-border bg-raised p-1 font-sans text-step-14 font-medium text-text-0 shadow-none"
           >
             {items.map((item) => (
               <li key={item.value} role="none">
@@ -373,9 +374,9 @@ export const BreadcrumbDropdown = forwardRef<HTMLDivElement, BreadcrumbDropdownP
                   }}
                   data-slot="breadcrumb-dropdown-item"
                   className={cn(
-                    "flex h-(--od-option-height) w-full items-center rounded-md border-0 bg-transparent px-2 text-left font-sans text-step-14 font-medium text-text-0 whitespace-nowrap cursor-pointer outline-hidden",
-                    "transition-colors ease-out-quint duration-press",
-                    "enabled:hover:bg-hover focus-visible:bg-hover focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
+                    "flex h-(--od-option-height) w-full items-center gap-2 rounded-md border-0 bg-transparent px-2 text-left font-sans text-step-14 font-medium text-text-0 whitespace-nowrap select-none cursor-pointer outline-hidden",
+                    "transition-[background-color,color] ease-out-quint duration-press",
+                    "enabled:hover:bg-hover enabled:hover:text-text-0 enabled:active:bg-press focus-visible:bg-hover focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
                     "disabled:cursor-not-allowed disabled:text-foreground-disabled",
                   )}
                 >
@@ -511,14 +512,23 @@ export const BreadcrumbEllipsis = forwardRef<HTMLSpanElement, BreadcrumbEllipsis
           <div
             id={popoverId}
             data-slot="breadcrumb-ellipsis-menu"
-            className="absolute left-0 top-full z-20 mt-1 min-w-28 rounded-md border border-outline-border bg-raised p-1 text-text-0 shadow-none"
+            onClick={(event) => {
+              if (event.target instanceof Element && event.target.closest("a,button:not(:disabled)")) {
+                setOpen(false);
+                buttonRef.current?.focus();
+              }
+            }}
+            className="absolute left-0 top-full z-20 mt-1 min-w-32 rounded-lg border border-outline-border bg-raised p-1 font-sans text-step-14 font-medium text-text-0 shadow-none"
           >
             {items && items.length > 0 ? (
               <ul className="m-0 list-none p-0">
                 {items.map((item, index) => (
                   <li
                     key={index}
-                    className="flex h-(--od-option-height) items-center rounded-sm px-2 text-step-14 font-medium text-text-0 whitespace-nowrap"
+                    className={cn(
+                      "flex h-(--od-option-height) items-center rounded-md text-step-14 font-medium text-text-0 whitespace-nowrap",
+                      !isValidElement(item) && "px-2",
+                    )}
                   >
                     {item}
                   </li>

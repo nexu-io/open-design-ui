@@ -8,13 +8,19 @@ import { Popover as BasePopover } from "@base-ui/react/popover";
 import {
   createContext,
   forwardRef,
+  useCallback,
   useContext,
+  useEffect,
+  useLayoutEffect,
   useMemo,
+  useState,
   type ComponentProps,
   type ReactElement,
 } from "react";
-import type { PreviewState } from "./button.js";
+import { buttonSizes, type PreviewState } from "./button.js";
 import { cn } from "./cn.js";
+
+const useClientLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 export type PopoverPlacement =
   | "top"
@@ -48,7 +54,7 @@ export interface PopoverTriggerProps extends Omit<BasePopover.Trigger.Props, "re
 export interface PopoverContentProps extends Omit<BasePopover.Popup.Props, "ref"> {
   /** Surface variant: soft-shadow `"card"` (default) or dark tooltip-style `"hint"`. */
   variant?: PopoverVariant;
-  /** Vertical padding scale for `"hint"` popovers (`"default"` 38px or `"mini"` 30px). */
+  /** Minimum height for `"hint"` popovers (`"default"` 38px or `"mini"` 30px). */
   size?: PopoverSize;
   /** Shorthand placement across all 12 positions, mapped to Base UI `side` and `align`. */
   placement?: PopoverPlacement;
@@ -93,12 +99,19 @@ export function resolvePopoverPlacement(placement: PopoverPlacement): {
   return { side, align: align ?? "center" };
 }
 
-const PopoverRootContext = createContext<{ triggerMode: PopoverTriggerMode }>({
+interface PopoverRootContextValue {
+  triggerMode: PopoverTriggerMode;
+  componentName: "popover" | "tooltip";
+}
+
+const PopoverRootContext = createContext<PopoverRootContextValue>({
   triggerMode: "click",
+  componentName: "popover",
 });
 
-const PopoverContentContext = createContext<{ variant: PopoverVariant }>({
+const PopoverContentContext = createContext<{ variant: PopoverVariant; pill: boolean }>({
   variant: "card",
+  pill: false,
 });
 
 function mergeClassName<State>(
@@ -117,7 +130,7 @@ const popoverInteractiveFocus = cn(
 );
 
 const popoverTriggerBase = cn(
-  "font-sans inline-flex items-center justify-center gap-1.5 min-h-9 px-3 py-2 rounded-sm text-step-12 font-medium whitespace-nowrap select-none cursor-pointer",
+  "font-sans inline-flex items-center justify-center gap-1.5 min-h-9 px-3 py-2 rounded-full text-step-12 font-medium whitespace-nowrap select-none cursor-pointer",
   "bg-hover text-text-2 border border-transparent",
   "transition-[background-color,border-color,color,transform] ease-out-quint duration-press",
   "disabled:bg-disabled disabled:text-foreground-disabled disabled:cursor-not-allowed",
@@ -129,7 +142,8 @@ const popoverTriggerBase = cn(
 );
 
 const popoverCloseBase = cn(
-  "font-sans m-0 border-0 appearance-none inline-flex items-center justify-center gap-1 h-ctl-sm px-2 rounded-sm text-step-11 font-medium whitespace-nowrap select-none cursor-pointer",
+  "font-sans m-0 border border-transparent appearance-none inline-flex items-center justify-center rounded-full font-normal whitespace-nowrap select-none cursor-pointer",
+  buttonSizes.xs,
   "bg-transparent text-text-2",
   "transition-[background-color,color,transform] ease-out-quint duration-press",
   "disabled:opacity-40 disabled:cursor-not-allowed",
@@ -140,7 +154,7 @@ const popoverCloseBase = cn(
 );
 
 const popoverCloseHint = cn(
-  "font-sans m-0 border-0 appearance-none inline-flex items-center justify-center gap-1 h-ctl-sm px-2 rounded-sm text-step-11 font-medium whitespace-nowrap select-none cursor-pointer",
+  "font-sans m-0 border-0 appearance-none inline-flex items-center justify-center gap-1 h-ctl-sm px-2 rounded-full text-step-11 font-normal whitespace-nowrap select-none cursor-pointer",
   "bg-transparent text-(--od-hint-ink)",
   "transition-[background-color,color,transform] ease-out-quint duration-press",
   "disabled:opacity-40 disabled:cursor-not-allowed",
@@ -151,29 +165,30 @@ const popoverCloseHint = cn(
   "data-[preview-state=focus]:outline-solid data-[preview-state=focus]:outline-2 data-[preview-state=focus]:outline-offset-2 data-[preview-state=focus]:outline-current",
 );
 
-const popoverMotionClasses = cn(
+const popoverSurfaceBase = cn(
+  "relative isolate max-w-[calc(100vw-16px)] px-2 shadow-popover-v33 font-sans text-step-12 outline-hidden",
   "transition-[opacity,transform] ease-out-quint duration-open data-[ending-style]:duration-close",
   "data-[starting-style]:opacity-0 data-[starting-style]:scale-[0.97]",
   "data-[ending-style]:opacity-0 data-[ending-style]:scale-[0.97]",
 );
 
 const popoverCardBase = cn(
-  "relative max-w-[calc(100vw-16px)] p-2 rounded-md bg-raised shadow-popover-v33 text-text-0 font-sans text-step-12 font-medium leading-relaxed outline-hidden",
-  popoverMotionClasses,
+  popoverSurfaceBase,
+  "py-2 rounded-(--r4) bg-raised text-text-0 font-normal leading-relaxed",
 );
 
 const popoverHintBase = cn(
-  "relative max-w-[calc(100vw-16px)] px-3 rounded-md bg-(--od-hint-bg) text-(--od-hint-ink) shadow-popover-v33 font-sans text-step-12 font-medium leading-[22px] outline-hidden",
-  popoverMotionClasses,
+  popoverSurfaceBase,
+  "py-0.5 content-center bg-(--od-hint-bg) text-(--od-hint-ink) font-medium leading-[22px]",
 );
 
 const popoverHintSizes: Record<PopoverSize, string> = {
-  default: "py-2",
-  mini: "py-1",
+  default: "min-h-[38px]",
+  mini: "min-h-[30px]",
 };
 
 const popoverArrowBase = cn(
-  "pointer-events-none size-2 rotate-45",
+  "pointer-events-none -z-10 size-2 rotate-45",
   "data-[side=bottom]:-top-1",
   "data-[side=top]:-bottom-1",
   "data-[side=left]:-right-1",
@@ -182,23 +197,47 @@ const popoverArrowBase = cn(
   "data-[side=inline-end]:-left-1",
 );
 
-export function Popover<Payload = unknown>({
+const popoverPillHorizontalArrow = cn(
+  "data-[side=left]:right-0 data-[side=left]:scale-150",
+  "data-[side=right]:left-0 data-[side=right]:scale-150",
+  "data-[side=inline-start]:right-0 data-[side=inline-start]:scale-150",
+  "data-[side=inline-end]:left-0 data-[side=inline-end]:scale-150",
+);
+
+/** @internal Shared root provider for Popover-backed overlay primitives such as Tooltip. */
+export function PopoverRootProvider<Payload = unknown>({
   triggerMode = "click",
+  componentName = "popover",
   children,
   ...props
-}: PopoverProps<Payload>): ReactElement {
-  const rootContext = useMemo(() => ({ triggerMode }), [triggerMode]);
+}: PopoverProps<Payload> & { componentName?: "popover" | "tooltip" }): ReactElement {
+  const rootContext = useMemo(
+    () => ({ triggerMode, componentName }),
+    [triggerMode, componentName],
+  );
   return (
     <PopoverRootContext.Provider value={rootContext}>
       <BasePopover.Root {...props}>{children}</BasePopover.Root>
     </PopoverRootContext.Provider>
   );
 }
+
+export function Popover<Payload = unknown>({
+  triggerMode = "click",
+  children,
+  ...props
+}: PopoverProps<Payload>): ReactElement {
+  return (
+    <PopoverRootProvider triggerMode={triggerMode} componentName="popover" {...props}>
+      {children}
+    </PopoverRootProvider>
+  );
+}
 Popover.displayName = "Popover";
 
 export const PopoverTrigger = forwardRef<HTMLButtonElement, PopoverTriggerProps>(
   ({ className, render, triggerMode: triggerModeProp, openOnHover, delay, closeDelay, ...props }, ref) => {
-    const { triggerMode: rootTriggerMode } = useContext(PopoverRootContext);
+    const { triggerMode: rootTriggerMode, componentName } = useContext(PopoverRootContext);
     const resolvedTriggerMode = triggerModeProp ?? rootTriggerMode;
     const resolvedOpenOnHover = openOnHover ?? (resolvedTriggerMode === "hover" ? true : undefined);
     const resolvedDelay = delay ?? (resolvedOpenOnHover ? 0 : undefined);
@@ -212,9 +251,9 @@ export const PopoverTrigger = forwardRef<HTMLButtonElement, PopoverTriggerProps>
         delay={resolvedDelay}
         closeDelay={resolvedCloseDelay}
         className={render ? className : mergeClassName(popoverTriggerBase, className)}
-        data-slot="popover-trigger"
+        data-slot={`${componentName}-trigger`}
         {...props}
-        data-odui-component="popover"
+        data-odui-component={componentName}
       />
     );
   },
@@ -223,6 +262,7 @@ PopoverTrigger.displayName = "PopoverTrigger";
 
 export const PopoverArrow = forwardRef<HTMLDivElement, PopoverArrowProps>(
   ({ variant: variantProp, className, ...props }, ref) => {
+    const { componentName } = useContext(PopoverRootContext);
     const content = useContext(PopoverContentContext);
     const variant = variantProp ?? content.variant;
     const surfaceClass = variant === "hint" ? "bg-(--od-hint-bg)" : "bg-raised";
@@ -230,9 +270,12 @@ export const PopoverArrow = forwardRef<HTMLDivElement, PopoverArrowProps>(
     return (
       <BasePopover.Arrow
         ref={ref}
-        className={mergeClassName(cn(popoverArrowBase, surfaceClass), className)}
+        className={mergeClassName(
+          cn(popoverArrowBase, content.pill && popoverPillHorizontalArrow, surfaceClass),
+          className,
+        )}
         data-variant={variant}
-        data-slot="popover-arrow"
+        data-slot={`${componentName}-arrow`}
         {...props}
       />
     );
@@ -251,7 +294,7 @@ export const PopoverContent = forwardRef<HTMLDivElement, PopoverContentProps>(
       sideOffset,
       alignOffset = 0,
       arrow = true,
-      arrowPadding = 12,
+      arrowPadding,
       collisionBoundary,
       collisionPadding,
       collisionAvoidance,
@@ -267,14 +310,60 @@ export const PopoverContent = forwardRef<HTMLDivElement, PopoverContentProps>(
     },
     ref,
   ) => {
+    const [popupElement, setPopupElement] = useState<HTMLDivElement | null>(null);
+    const [isMultilineHint, setIsMultilineHint] = useState(false);
+
+    const handlePopupRef = useCallback(
+      (node: HTMLDivElement | null) => {
+        setPopupElement(node);
+        if (typeof ref === "function") ref(node);
+        else if (ref) ref.current = node;
+      },
+      [ref],
+    );
+
+    useClientLayoutEffect(() => {
+      if (variant !== "hint" || !popupElement) {
+        setIsMultilineHint(false);
+        return;
+      }
+
+      const measure = () => {
+        const height = popupElement.clientHeight;
+        if (!height) {
+          setIsMultilineHint(false);
+          return;
+        }
+        const style = getComputedStyle(popupElement);
+        const lineHeight = parseFloat(style.lineHeight) || 22;
+        const minHeight = parseFloat(style.minHeight) || 0;
+        const paddingY =
+          (parseFloat(style.paddingTop) || 0) + (parseFloat(style.paddingBottom) || 0);
+        setIsMultilineHint(height > Math.max(minHeight, paddingY + lineHeight * 1.45));
+      };
+
+      measure();
+      if (typeof ResizeObserver === "undefined") return;
+      const observer = new ResizeObserver(measure);
+      observer.observe(popupElement);
+      return () => observer.disconnect();
+    }, [variant, size, popupElement, children]);
+
+    const { componentName } = useContext(PopoverRootContext);
     const resolvedPlacement = placement ? resolvePopoverPlacement(placement) : undefined;
     const resolvedSide = side ?? resolvedPlacement?.side ?? "bottom";
     const resolvedAlign = align ?? resolvedPlacement?.align ?? "center";
-    const resolvedSideOffset = sideOffset ?? (arrow ? (variant === "hint" ? 12 : 8) : 4);
-    const contentContext = useMemo(() => ({ variant }), [variant]);
+    const isPillHint = variant === "hint" && !isMultilineHint;
+    const isHorizontalSide = resolvedSide === "left" || resolvedSide === "right";
+    const resolvedSideOffset =
+      sideOffset ?? (arrow ? (variant === "hint" ? (isPillHint && isHorizontalSide ? 8.5 : 9.5) : 8) : 4);
+    const resolvedArrowPadding =
+      arrowPadding ?? (isPillHint ? (size === "mini" ? 17 : 21) : 18);
+    const contentContext = useMemo(() => ({ variant, pill: isPillHint }), [variant, isPillHint]);
 
-    const surfaceClasses =
-      variant === "hint" ? cn(popoverHintBase, popoverHintSizes[size]) : popoverCardBase;
+    const surfaceClasses = variant === "hint"
+      ? cn(popoverHintBase, popoverHintSizes[size], isPillHint ? "rounded-full" : "rounded-(--r4)")
+      : popoverCardBase;
 
     return (
       <PopoverContentContext.Provider value={contentContext}>
@@ -284,7 +373,7 @@ export const PopoverContent = forwardRef<HTMLDivElement, PopoverContentProps>(
             align={resolvedAlign}
             sideOffset={resolvedSideOffset}
             alignOffset={alignOffset}
-            arrowPadding={arrowPadding}
+            arrowPadding={resolvedArrowPadding}
             collisionBoundary={collisionBoundary}
             collisionPadding={collisionPadding}
             collisionAvoidance={collisionAvoidance}
@@ -292,16 +381,16 @@ export const PopoverContent = forwardRef<HTMLDivElement, PopoverContentProps>(
             anchor={anchor}
             positionMethod={positionMethod}
             className={mergeClassName("z-50 outline-hidden", positionerClassName)}
-            data-slot="popover-positioner"
+            data-slot={`${componentName}-positioner`}
           >
             <BasePopover.Popup
-              ref={ref}
+              ref={handlePopupRef}
               className={mergeClassName(surfaceClasses, className)}
               data-variant={variant}
               data-size={size}
-              data-slot="popover"
+              data-slot={componentName}
               {...popupProps}
-              data-odui-component="popover"
+              data-odui-component={componentName}
             >
               {arrow ? <PopoverArrow variant={variant} /> : null}
               {children}
@@ -322,7 +411,7 @@ export const PopoverTitle = forwardRef<HTMLHeadingElement, PopoverTitleProps>(
         ref={ref}
         className={mergeClassName(
           cn(
-            "m-0 text-step-12 font-semibold leading-relaxed",
+            "m-0 text-step-12 font-medium leading-relaxed",
             variant === "hint" ? "text-(--od-hint-ink)" : "text-text-0",
           ),
           className,
@@ -343,7 +432,7 @@ export const PopoverDescription = forwardRef<HTMLParagraphElement, PopoverDescri
         ref={ref}
         className={mergeClassName(
           cn(
-            "m-0 mt-1 text-step-12 font-medium leading-relaxed",
+            "m-0 mt-0.5 text-step-12 font-normal leading-relaxed",
             variant === "hint" ? "text-(--od-hint-ink)" : "text-text-1",
           ),
           className,

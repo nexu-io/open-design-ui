@@ -13,8 +13,9 @@ export interface PromptInputProps {
   footer?: ReactNode;
   className?: string;
   disabled?: boolean;
-  /** Optional localized button labels for collapse and send controls. */
+  /** Optional localized button labels for prompt controls. */
   labels?: {
+    /** @deprecated No longer rendered; PromptInput collapses via Escape. */
     collapse?: string;
     send?: string;
   };
@@ -55,8 +56,9 @@ export function PromptInput({
   labels,
   "data-preview-state": preview,
 }: PromptInputProps) {
-  const collapseLabel = labels?.collapse ?? "收起";
   const sendLabel = labels?.send ?? "发送";
+  const hasFooter = footer !== undefined && footer !== null && footer !== false;
+  const isPlainPage = mode === "page" && !hasFooter;
   const [expanded, setExpanded] = useState(mode !== "compact");
   const [message, setMessage] = useState(defaultValue);
   const opener = useRef<HTMLButtonElement>(null);
@@ -125,7 +127,11 @@ export function PromptInput({
         "w-full min-w-0 font-sans",
         expanded
           ? [
-              "@container rounded-(--r6) border-4 border-outline-border bg-outline-border",
+              "@container",
+              isPlainPage ? "rounded-(--r4)" : "rounded-(--r6)",
+              hasFooter
+                ? "border-4 border-outline-border bg-outline-border"
+                : "border border-outline-border bg-(--od-bg)",
               "ring-outline-border focus-within:ring-1 data-[preview-state=focus]:ring-1",
               mode === "page" ? "max-w-[820px]" : "max-w-[600px]",
             ]
@@ -139,7 +145,14 @@ export function PromptInput({
     >
       {expanded ? (
         <>
-          <div ref={editor} className="rounded-(--r5) bg-(--od-bg) p-4">
+          <div
+            ref={editor}
+            className={cn(
+              "p-3",
+              isPlainPage ? "rounded-[inherit]" : "rounded-(--r5)",
+              hasFooter ? "bg-(--od-bg)" : "bg-transparent",
+            )}
+          >
             <textarea
               ref={field}
               data-preview-state={preview}
@@ -157,25 +170,13 @@ export function PromptInput({
               }}
               className={cn(
                 promptText,
-                "mb-3 block w-full min-h-14 max-h-[180px] field-sizing-content resize-none bg-transparent p-1 font-sans outline-none",
+                "mb-1 block w-full min-h-14 max-h-[180px] field-sizing-content resize-none bg-transparent p-1 font-sans outline-none",
                 "[scrollbar-width:thin] [scrollbar-color:var(--od-muted)_transparent]"
               )}
             />
             <div className="flex flex-wrap items-center gap-2">
               {tools}
               <div className="ml-auto flex items-center gap-2">
-                {mode !== "page" && (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    data-preview-state={preview}
-                    disabled={disabled}
-                    onClick={collapse}
-                  >
-                    {collapseLabel}
-                  </Button>
-                )}
                 <Button
                   type="button"
                   variant="plain"
@@ -205,7 +206,7 @@ export function PromptInput({
           data-preview-state={preview}
           className={cn(
             promptText,
-            "flex w-full cursor-pointer items-center gap-3 rounded-full border border-outline-border bg-(--od-bg) p-1 pl-4 disabled:cursor-not-allowed",
+            "flex w-full cursor-pointer items-center gap-3 rounded-full border border-outline-border bg-(--od-bg) p-1 pl-3 disabled:cursor-not-allowed",
             "enabled:active:bg-hover data-[preview-state=active]:bg-hover"
           )}
           disabled={disabled}

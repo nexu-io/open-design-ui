@@ -12,12 +12,27 @@ import { AvatarAutoFitDemo } from '../demos/avatar-auto-fit-demo';
 import AvatarAutoFitDemoCode from '../demos/avatar-auto-fit-demo.tsx?raw';
 import { BadgeInteractiveDemo } from '../demos/badge-interactive-demo';
 import BadgeInteractiveDemoCode from '../demos/badge-interactive-demo.tsx?raw';
+import { PopoverBasicDemo } from '../demos/popover-basic-demo';
+import PopoverBasicDemoCode from '../demos/popover-basic-demo.tsx?raw';
 import { PopoverPlacementsDemo } from '../demos/popover-placements-demo';
 import PopoverPlacementsDemoCode from '../demos/popover-placements-demo.tsx?raw';
 import { PopoverTriggersAndSizeDemo } from '../demos/popover-triggers-and-size-demo';
 import PopoverTriggersAndSizeDemoCode from '../demos/popover-triggers-and-size-demo.tsx?raw';
 import { PopoverContentReferenceDemo } from '../demos/popover-content-reference-demo';
 import PopoverContentReferenceDemoCode from '../demos/popover-content-reference-demo.tsx?raw';
+import { TooltipBasicDemo } from '../demos/tooltip-basic-demo';
+import TooltipBasicDemoCode from '../demos/tooltip-basic-demo.tsx?raw';
+import { TooltipPlacementsDemo } from '../demos/tooltip-placements-demo';
+import TooltipPlacementsDemoCode from '../demos/tooltip-placements-demo.tsx?raw';
+import { TooltipTriggersAndSizeDemo } from '../demos/tooltip-triggers-and-size-demo';
+import TooltipTriggersAndSizeDemoCode from '../demos/tooltip-triggers-and-size-demo.tsx?raw';
+import TreeViewDemo from '../demos/animated-file-tree-demo';
+import TreeViewDemoCode from '../demos/animated-file-tree-demo.tsx?raw';
+import AnimatedTreeCode from '@/components/ui/animated-file-tree.tsx?raw';
+import { AnchorBasicDemo } from '../demos/anchor-basic-demo';
+import AnchorBasicDemoCode from '../demos/anchor-basic-demo.tsx?raw';
+import { AnchorClickDemo } from '../demos/anchor-click-demo';
+import AnchorClickDemoCode from '../demos/anchor-click-demo.tsx?raw';
 import { BreadcrumbBasicDemo } from '../demos/breadcrumb-basic-demo';
 import BreadcrumbBasicDemoCode from '../demos/breadcrumb-basic-demo.tsx?raw';
 import { BreadcrumbDropdownDemo } from '../demos/breadcrumb-dropdown-demo';
@@ -72,7 +87,7 @@ import { OffsetTabs } from '../demos/offset-tabs';
 import OffsetTabsCode from '../demos/offset-tabs.tsx?raw';
 
 export const dataAndNavigationDocs: Record<
-  'avatar' | 'badge' | 'popover' | 'breadcrumb' | 'dropdown' | 'menu' | 'pagination' | 'tabs',
+  'avatar' | 'badge' | 'popover' | 'tooltip' | 'tree' | 'anchor' | 'breadcrumb' | 'dropdown' | 'menu' | 'pagination' | 'tabs',
   ComponentDocs
 > = {
   avatar: {
@@ -180,11 +195,18 @@ export const dataAndNavigationDocs: Record<
     tag: '基础组件',
     summary: '',
     usage: ['在不离开当前页面的情况下查看补充信息。', '根据触发元素的位置选择合适的气泡方向。'],
-    Preview: PopoverPlacementsDemo,
-    code: PopoverPlacementsDemoCode.trim(),
+    Preview: PopoverBasicDemo,
+    code: PopoverBasicDemoCode.trim(),
     migration:
       '使用 Popover、PopoverTrigger、PopoverContent 与 PopoverTitle / PopoverDescription 替换自定义浮层，以自动接入碰撞翻转与焦点恢复。',
     examples: [
+      {
+        id: 'popover-basic',
+        title: '基础用法',
+        description: '最简单的用法，悬停触发元素展示浮层，浮层的大小由内容区域决定。',
+        Demo: PopoverBasicDemo,
+        code: PopoverBasicDemoCode.trim(),
+      },
       {
         id: 'popover-placements',
         title: '位置',
@@ -212,8 +234,8 @@ export const dataAndNavigationDocs: Record<
       ['open / defaultOpen', 'boolean', 'false', '受控或非受控的展开状态。'],
       ['onOpenChange', '(open: boolean, details) => void', '—', '气泡展开或关闭时触发的回调。'],
       ['placement', 'PopoverPlacement', '"bottom"', '12 方向快捷定位，自动映射为底层 side 与 align。'],
-      ['variant', '"card" | "hint"', '"card"', '无描边柔和阴影内容卡片（card）或高对比度深色提示气泡（hint）。'],
-      ['size', '"default" | "mini"', '"default"', '深色提示气泡高度：默认 38px 或迷你 30px。'],
+      ['variant', '"card" | "hint"', '"card"', '内容卡片（card）无描边，带柔和阴影，四周内边距均为 8px。深色提示气泡（hint）的内边距为上下 2px、左右 8px。'],
+      ['size', '"default" | "mini"', '"default"', '仅用于深色提示气泡，默认尺寸的最小高度为 38px，迷你尺寸为 30px。'],
       ['arrow', 'boolean', 'true', '是否显示与浮层表面同色的指向箭头。'],
       ['side / align / sideOffset', 'Side / Align / number', '"bottom" / "center" / 8', '精细控制锚定边、对齐方式与像素偏移。'],
       ['modal', 'boolean | "trap-focus"', 'false', '控制外部交互拦截与焦点锁定策略。'],
@@ -222,6 +244,135 @@ export const dataAndNavigationDocs: Record<
       '内容卡片应搭配 PopoverTitle 与 PopoverDescription，确保辅助技术自动关联弹窗标题与说明。',
       '当卡片内包含表单或确认操作时，请提供清晰的 PopoverClose 关闭入口。',
       '按下 Escape 或点击外部区域可关闭浮层，并将键盘焦点自动还原至触发元素。',
+    ],
+  },
+
+  tooltip: {
+    icon: 'book-open-line',
+    label: '文字提示',
+    tag: '基础组件',
+    summary: '',
+    usage: ['鼠标移入或聚焦元素时展示简洁的单行补充说明。', '复用气泡卡片的定位与浮层机制，仅承载单行文本提示。'],
+    Preview: TooltipBasicDemo,
+    code: TooltipBasicDemoCode.trim(),
+    migration:
+      '使用 Tooltip、TooltipTrigger 与 TooltipContent 替换浏览器原生 title 属性或自定义单行文字浮层，自动继承气泡卡片的 12 方向定位与防遮挡逻辑。',
+    examples: [
+      {
+        id: 'tooltip-basic',
+        title: '基础用法',
+        description: '悬停触发元素展示单行文字提示气泡。',
+        Demo: TooltipBasicDemo,
+        code: TooltipBasicDemoCode.trim(),
+      },
+      {
+        id: 'tooltip-placements',
+        title: '位置',
+        description: '支持上左、上、上右、下左、下、下右、左上、左、左下、右上、右、右下 12 个方位。悬停查看，点击固定，按 Esc 关闭。',
+        Demo: TooltipPlacementsDemo,
+        code: TooltipPlacementsDemoCode.trim(),
+      },
+      {
+        id: 'tooltip-triggers',
+        title: '触发元素与尺寸',
+        description: '切换悬停或点击触发，在按钮、文本或图标上查看大号和标准两种尺寸的单行提示。',
+        Demo: TooltipTriggersAndSizeDemo,
+        code: TooltipTriggersAndSizeDemoCode.trim(),
+      },
+    ],
+    props: [
+      ['triggerMode', '"hover" | "click"', '"hover"', '控制悬停预览（同时支持点击固定）或仅点击展开。'],
+      ['open / defaultOpen', 'boolean', 'false', '受控或非受控的展开状态。'],
+      ['onOpenChange', '(open: boolean, details) => void', '—', '提示气泡展开或关闭时触发的回调。'],
+      ['placement', 'TooltipPlacement', '"top"', '12 方向快捷定位，自动映射为底层 side 与 align。'],
+      ['size', '"standard" | "large"', '"standard"', '标准气泡最小高度为 30px，大号为 38px。两种尺寸的内边距均为上下 2px、左右 8px。'],
+      ['arrow', 'boolean', 'true', '是否显示与浮层表面同色的指向箭头。'],
+      ['side / align / sideOffset', 'Side / Align / number', '"top" / "center" / 自动（距触发元素 4px）', '精细控制锚定边、对齐方式与像素偏移；默认与触发元素上下左右保持 4px 间距。'],
+    ],
+    guidance: [
+      '文字提示仅用于展示简短的单行说明；若需要标题、多行正文或操作按钮，请改用 Popover 气泡卡片。',
+      '图标类触发器请提供 aria-label，确保键盘聚焦与屏幕阅读器可读。',
+      '悬停触发时可点击固定提示，按下 Escape 或移出即可关闭。',
+    ],
+  },
+
+  tree: {
+    icon: 'stack-line',
+    label: '树形控件',
+    tag: '组合组件',
+    summary: '按分组和文件夹浏览目录，沿高亮连线找到当前选中的条目。',
+    Preview: TreeViewDemo,
+    code: TreeViewDemoCode.trim(),
+    exampleImport: {
+      path: '@/components/ui/animated-file-tree',
+      names: 'TreeFolder, TreeItem, TreeSection, TreeView',
+      install: 'npm install lucide-react framer-motion',
+    },
+    migration: '将 animated-file-tree.tsx 放入 src/components/ui，按示例组合 TreeSection、TreeFolder 和 TreeItem。',
+    examples: [
+      {
+        id: 'animated-file-tree',
+        title: '动画文件树',
+        description: '点击分组或文件夹展开和收起目录。选择条目时，高亮连线会跟随移动。',
+        Demo: TreeViewDemo,
+        code: TreeViewDemoCode.trim(),
+        files: [{ name: 'animated-file-tree.tsx', code: AnimatedTreeCode.trim() }],
+      },
+    ],
+    props: [
+      ['TreeView.variant', '"line" | "pill"', '"line"', '用动态连线或滑动背景标记选中项。'],
+      ['TreeView.activeColor', 'string', '蓝色', '高亮连线和条目图标的 Tailwind 文字颜色类。'],
+      ['selectedId / defaultSelectedId', 'string', '—', '受控选中项或默认选中项的 id。'],
+      ['onSelect', '(id: string) => void', '—', '选择条目时返回对应的 id。'],
+      ['TreeSection.title', 'string', '必填', '分组标题。'],
+      ['defaultExpanded', 'boolean', '分组展开，文件夹收起', '指定分组或文件夹的初始展开状态。'],
+      ['id / label', 'string', '必填', 'TreeFolder 与 TreeItem 的唯一标识和显示名称。'],
+      ['icon / badge', '图标组件 / string', '—', '条目的图标和右侧徽标。文件夹默认随展开状态切换图标。'],
+      ['disabled', 'boolean', 'false', '禁用条目或文件夹。'],
+    ],
+    guidance: [
+      '将 animated-file-tree.tsx 保存到 src/components/ui。这里是 shadcn 的组件目录，@/ 指向 src，示例可以直接按路径导入。',
+      '在 src/site.css 中加载 Tailwind CSS 和 Open Design UI 主题，确保扫描 src/components/ui。在 src/lib/utils.ts 中从 open-design-ui/cn 导出 cn。',
+      '用 aria-label 为目录命名。上下方向键移动焦点，左右方向键展开、收起或切换层级，回车或空格键激活当前行。',
+      '动画示例使用本地 TreeView。基础树可从 open-design-ui/tree 引入 Tree，使用 items 提供节点数据。',
+    ],
+  },
+
+  anchor: {
+    icon: 'menu-line',
+    label: '锚点',
+    summary: '通过目录跳转到指定章节，滚动时高亮当前章节。',
+    Preview: AnchorBasicDemo,
+    code: AnchorBasicDemoCode.trim(),
+    migration: '将目录链接的 href 设为对应章节的 #id。内容在独立面板内滚动时，传入面板的 containerRef。',
+    examples: [
+      {
+        id: 'anchor-basic',
+        title: '基本用法',
+        description: '点击右侧锚点切换章节，或在左侧滚动查看高亮变化。',
+        Demo: AnchorBasicDemo,
+        code: AnchorBasicDemoCode.trim(),
+        stage: 'block',
+      },
+      {
+        id: 'anchor-click',
+        title: '自定义 onClick 事件',
+        description: '点击锚点只切换高亮，不记录浏览历史。',
+        Demo: AnchorClickDemo,
+        code: AnchorClickDemoCode.trim(),
+        stage: 'block',
+      },
+    ],
+    props: [
+      ['items', 'readonly AnchorItem[]', '必填', '按章节顺序排列的目录。每项包含 href 和 title，可用 children 嵌套子目录。'],
+      ['defaultActiveHref', 'string', '—', '初始高亮的链接，例如 #part-3。滚动后以当前章节为准。'],
+      ['containerRef', 'RefObject<HTMLElement | null>', '—', '指定滚动面板。省略时跟随页面滚动。'],
+      ['onClick', '(event, item) => void', '—', '点击链接时触发。调用 event.preventDefault() 可保留高亮并阻止跳转。'],
+      ['aria-label', 'string', '"On this page"', '为目录提供可访问名称。'],
+    ],
+    guidance: [
+      '每个链接对应一个唯一的章节 ID，子目录顺序应与正文一致。',
+      '用 Tab 键在链接间切换，按 Enter 跳转。当前链接通过 aria-current="location" 标记。',
     ],
   },
 

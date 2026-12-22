@@ -205,16 +205,23 @@ describe("Dropdown classes and tokens", () => {
 
     expect(trigger.classList.contains("rounded-full")).toBe(true);
     expect(trigger.classList.contains("min-h-[38px]")).toBe(true);
+    expect([...trigger.classList]).toEqual(expect.arrayContaining(["text-step-14", "font-medium"]));
     expect(trigger.classList.contains("border-outline-border")).toBe(true);
     expect(trigger.classList.contains("enabled:active:scale-[0.98]")).toBe(true);
     expect(trigger.classList.contains("focus-visible:outline-ring")).toBe(true);
     expect(trigger.classList.contains("data-[popup-open]:border-transparent")).toBe(true);
     expect(popup.classList.contains("border-outline-border")).toBe(true);
     expect(popup.classList.contains("shadow-none")).toBe(true);
+    expect([...popup.classList]).toEqual(expect.arrayContaining(["rounded-(--r4)", "border", "p-1"]));
     for (const row of [...items, radioItem, subTrigger]) {
       expect(row.classList).toContain("h-(--od-option-height)");
+      expect([...row.classList]).toEqual(
+        expect.arrayContaining(["rounded-(--r3)", "gap-1", "px-2", "text-step-13", "font-normal"]),
+      );
     }
-    const css = compileLibraryCss(["h-(--od-option-height)"]);
+    const css = compileLibraryCss(["h-(--od-option-height)", "rounded-(--r4)", "rounded-(--r3)"]);
+    expect(css).toContain("--r4: 16px;");
+    expect(css).toContain("--r3: 12px;");
     expect(css).toContain("--od-option-height: 36px;");
     expect(css).toContain("height: var(--od-option-height);");
   });

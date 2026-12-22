@@ -274,7 +274,8 @@ describe("Breadcrumb behaviour and accessibility", () => {
     });
     const menu = host.querySelector<HTMLUListElement>('[data-slot="breadcrumb-dropdown-menu"]')!;
     expect(menu).not.toBeNull();
-    expect(menu.classList.contains("rounded-xl")).toBe(true);
+    expect(menu.classList.contains("rounded-lg")).toBe(true);
+    expect(menu.classList.contains("min-w-32")).toBe(true);
     const items = menu.querySelectorAll<HTMLButtonElement>('[role="menuitem"]');
     expect(items).toHaveLength(3);
     for (const item of items) expect(item.classList).toContain("h-(--od-option-height)");
@@ -348,6 +349,8 @@ describe("Breadcrumb behaviour and accessibility", () => {
     const menu = host.querySelector('[data-slot="breadcrumb-ellipsis-menu"]')!;
     expect(menu).not.toBeNull();
     expect(menu.classList.contains("border-outline-border")).toBe(true);
+    expect(menu.classList.contains("rounded-lg")).toBe(true);
+    expect(menu.classList.contains("min-w-32")).toBe(true);
     for (const row of menu.querySelectorAll("li")) expect(row.classList).toContain("h-(--od-option-height)");
     expect([...menu.querySelectorAll("li")].map((li) => li.textContent)).toEqual([
       "Explore",

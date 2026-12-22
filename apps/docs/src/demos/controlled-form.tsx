@@ -92,6 +92,7 @@ export function ControlledForm({ assetBase = '' }: { assetBase?: string } = {}) 
     control +
     ' block px-3 ' +
     { mini: 'text-step-12', small: 'text-step-12', default: 'text-step-13', large: 'text-step-14' }[size];
+  const errorOffset = { mini: '-mb-3.5', small: '-mb-3.5', default: '-mb-4', large: '-mb-4.5' }[size];
   const chipInset = (sizes[size] - 20) / 2 - 1;
   const choices = values['Multiple Choice'];
   function touch(key: Key) {
@@ -124,7 +125,7 @@ export function ControlledForm({ assetBase = '' }: { assetBase?: string } = {}) 
         label={name}
         required={name in errors && name !== 'Slide'}
         error={invalid(name) && errors[name]}
-        errorClassName="-mb-4"
+        errorClassName={'mt-0.5 ' + errorOffset}
         onBlur={(event) => {
           if (!event.currentTarget.contains(event.relatedTarget)) touch(name);
         }}

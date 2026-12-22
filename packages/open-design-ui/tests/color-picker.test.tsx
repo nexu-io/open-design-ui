@@ -5,6 +5,8 @@ import { afterEach, expect, it, vi } from "vitest";
 import { ColorPicker } from "../src/color-picker.js";
 import { cleanupMounted, mountHost, trackedRoot } from "./mountHost.js";
 
+const css = readFileSync(path.join(import.meta.dirname, "../src/color-picker.css"), "utf8");
+
 afterEach(() => {
   cleanupMounted();
   document.querySelectorAll("[data-picker-fixture]").forEach((node) => node.remove());
@@ -39,6 +41,21 @@ it.each([false, true])(
     expect(swatch.getAttribute("aria-pressed")).toBe("true");
   }
 );
+
+it("keeps the panel and the four rows of swatches free of scroll containers", () => {
+  const style = document.createElement("style");
+  style.textContent = css;
+  fixture().append(style);
+  mountHost(<ColorPicker defaultOpen defaultValue="#00FF08" />);
+  const panel = document.querySelector(".odui-cp-panel")!;
+  const swatches = panel.querySelector(".odui-cp-swatches")!;
+  expect(getComputedStyle(panel).width).toBe("264px");
+  expect(getComputedStyle(swatches).gridTemplateColumns).toMatch(/^repeat\(9,/);
+  for (const element of [panel, swatches]) {
+    const { overflow, overflowX, overflowY } = getComputedStyle(element);
+    expect([overflow, overflowX, overflowY].join(" ")).not.toMatch(/auto|scroll|hidden/);
+  }
+});
 
 it("switches formats without closing the picker or changing its value", async () => {
   const change = vi.fn();
@@ -96,7 +113,6 @@ it.each([{ className: "dark" }, { "data-theme": "dark" }])(
 );
 
 it("uses theme colors and pairs every interactive selector with its preview state", () => {
-  const css = readFileSync(path.join(import.meta.dirname, "../src/color-picker.css"), "utf8");
   expect(css).not.toMatch(/#[\da-f]{3,8}\b|\b(?:rgba?|hsla?)\(|\[data-theme/i);
   expect(css).toContain("background: var(--od-raised)");
   expect(css).toContain("outline-color: var(--od-outline-border)");

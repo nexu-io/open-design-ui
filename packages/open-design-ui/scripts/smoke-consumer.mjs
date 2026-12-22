@@ -100,6 +100,7 @@ try {
     'dist/theme.css',
     'dist/color-picker.css',
     'dist/date-picker.css',
+    'dist/skeleton.css',
     'dist/fonts.css',
     'dist/fonts/AlbertSans-VariableFont_wght.woff2',
     'dist/fonts/JetBrainsMono-Medium.ttf',
@@ -121,16 +122,26 @@ try {
     'dist/slider.js',
     'dist/alert.js',
     'dist/alert.d.ts',
+    'dist/modal.js',
+    'dist/modal.d.ts',
+    'dist/skeleton.js',
+    'dist/skeleton.d.ts',
     'dist/avatar.js',
     'dist/badge.js',
     'dist/divider.js',
     'dist/space.js',
     'dist/typography.js',
     'dist/tabs.js',
+    'dist/anchor.js',
+    'dist/anchor.d.ts',
     'dist/breadcrumb.js',
     'dist/pagination.js',
     'dist/dropdown.js',
     'dist/popover.js',
+    'dist/tooltip.js',
+    'dist/tooltip.d.ts',
+    'dist/tree.js',
+    'dist/tree.d.ts',
     'dist/flex.js',
     'dist/grid.js',
     'dist/layout.js',
@@ -208,16 +219,21 @@ import { Mentions, type MentionsProps } from 'open-design-ui/mentions';
 import { IconButton } from 'open-design-ui/icon-button';
 import { Slider } from 'open-design-ui/slider';
 import { Alert } from 'open-design-ui/alert';
+import { Modal, type ModalProps } from 'open-design-ui/modal';
+import { Skeleton } from 'open-design-ui/skeleton';
 import { Avatar, AvatarGroup } from 'open-design-ui/avatar';
 import { Badge } from 'open-design-ui/badge';
 import { Divider } from 'open-design-ui/divider';
 import { Space } from 'open-design-ui/space';
 import { Typography } from 'open-design-ui/typography';
 import { Tabs, TabsList, TabsPanel, TabsTrigger } from 'open-design-ui/tabs';
+import { Anchor, type AnchorItem } from 'open-design-ui/anchor';
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from 'open-design-ui/breadcrumb';
 import { Pagination } from 'open-design-ui/pagination';
 import { Dropdown, DropdownContent, DropdownItem, DropdownTrigger } from 'open-design-ui/dropdown';
 import { Popover, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger } from 'open-design-ui/popover';
+import { Tooltip, TooltipContent, TooltipTrigger } from 'open-design-ui/tooltip';
+import { Tree, type TreeNode, type TreeProps } from 'open-design-ui/tree';
 import { Flex } from 'open-design-ui/flex';
 import { Col, Grid } from 'open-design-ui/grid';
 import { Layout } from 'open-design-ui/layout';
@@ -255,6 +271,9 @@ export function App(
   const input: InputProps = { showCount: true, maxLength: 20, prefix: <span>@</span> };
   const number: InputNumberProps = { mode: 'buttons', step: 1, min: 0, grouping: 'blur' };
   const mentions: MentionsProps = { options: ['Alex'], renderOption: (name) => <b>{name}</b> };
+  const modal: ModalProps = { title: 'Title', trigger: <Button type="button">Open dialog</Button>, children: 'Content of the modal' };
+  const folders: TreeNode[] = [{ value: 'root', label: 'Root', children: [{ value: 'child', label: 'Child' }] }];
+  const tree: TreeProps = { 'aria-label': 'Folders', items: folders, defaultExpandedValues: ['root'], defaultValue: 'child', showLine: true };
   const lightPrimitiveCount = Object.keys(tokens.primitives.themes.light).length;
   const darkPrimitiveCount = Object.keys(tokens.primitives.themes.dark).length;
   const primitiveCount = Object.keys(tokens.primitives.shared).length + lightPrimitiveCount;
@@ -284,15 +303,20 @@ export function App(
       <RiSunLineDirect size="sm" />
       <Slider label="Opacity" min={0} max={100} value={value} onCommit={setValue} />
       <Alert variant="info" title="Synced" description="Ready" />
+      <Modal {...modal} />
+      <Skeleton />
       <AvatarGroup max={2}><Avatar alt="A" fallback="A" /><Avatar alt="B" fallback="B" /><Avatar alt="C" fallback="C" /></AvatarGroup>
       <Badge count={5} label="5 unread"><span /></Badge>
       <Divider>Section</Divider>
       <Space size="sm"><Typography.Title level={3}>Title</Typography.Title><Typography.Text>Body</Typography.Text></Space>
       <Tabs defaultValue="a"><TabsList><TabsTrigger value="a">A</TabsTrigger></TabsList><TabsPanel value="a">A</TabsPanel></Tabs>
+      <Anchor items={[{ href: '#start', title: 'Start' } satisfies AnchorItem]} />
       <Breadcrumb><BreadcrumbList><BreadcrumbItem><BreadcrumbLink href="/">Home</BreadcrumbLink></BreadcrumbItem><BreadcrumbSeparator /><BreadcrumbItem><BreadcrumbPage>UI</BreadcrumbPage></BreadcrumbItem></BreadcrumbList></Breadcrumb>
       <Pagination total={40} defaultPage={1} />
       <Dropdown><DropdownTrigger>Menu</DropdownTrigger><DropdownContent><DropdownItem>Item</DropdownItem></DropdownContent></Dropdown>
       <Popover><PopoverTrigger>Info</PopoverTrigger><PopoverContent><PopoverTitle>Tip</PopoverTitle><PopoverDescription>Details</PopoverDescription></PopoverContent></Popover>
+      <Tooltip><TooltipTrigger>Hint</TooltipTrigger><TooltipContent placement="top">Single line</TooltipContent></Tooltip>
+      <Tree {...tree} />
       <Flex gap="sm"><span /><span /></Flex>
       <Grid gutter="sm"><Col span={12}>A</Col><Col span={12}>B</Col></Grid>
       <Layout><Layout.Header>H</Layout.Header><Layout.Content as="div">C</Layout.Content></Layout>
@@ -475,16 +499,21 @@ import * as UI from 'open-design-ui';
 import { IconButton } from 'open-design-ui/icon-button';
 import { Slider } from 'open-design-ui/slider';
 import { Alert } from 'open-design-ui/alert';
+import { Modal } from 'open-design-ui/modal';
+import { Skeleton } from 'open-design-ui/skeleton';
 import { Avatar } from 'open-design-ui/avatar';
 import { Badge } from 'open-design-ui/badge';
 import { Divider } from 'open-design-ui/divider';
 import { Space } from 'open-design-ui/space';
 import { Typography } from 'open-design-ui/typography';
 import { Tabs, TabsList, TabsPanel, TabsTrigger } from 'open-design-ui/tabs';
+import { Anchor } from 'open-design-ui/anchor';
 import { Breadcrumb, BreadcrumbItem, BreadcrumbList, BreadcrumbPage } from 'open-design-ui/breadcrumb';
 import { Pagination } from 'open-design-ui/pagination';
 import { Dropdown, DropdownTrigger } from 'open-design-ui/dropdown';
 import { Popover, PopoverTrigger } from 'open-design-ui/popover';
+import { Tooltip, TooltipTrigger } from 'open-design-ui/tooltip';
+import { Tree } from 'open-design-ui/tree';
 import { Flex } from 'open-design-ui/flex';
 import { Col, Grid } from 'open-design-ui/grid';
 import { Layout } from 'open-design-ui/layout';
@@ -497,7 +526,7 @@ import { BendSlider } from 'open-design-ui/bend-slider';
 import ComponentInspector from 'open-design-ui/inspector';
 import { RiVolumeMuteLine } from 'open-design-ui/icons';
 
-for (const [name, control] of Object.entries({ PromptInput, Input, InputNumber, Form, FormItem, Mentions })) {
+for (const [name, control] of Object.entries({ PromptInput, Input, InputNumber, Form, FormItem, Mentions, Modal, Anchor, Tree })) {
   assert.equal(control, UI[name], 'Inconsistent subpath export for ' + name);
 }
 assert.notEqual(Input, PromptInput);
@@ -525,6 +554,8 @@ const html = renderToStaticMarkup(
     React.createElement(IconButton, { type: 'button', 'aria-label': 'Mute', icon: React.createElement(RiVolumeMuteLine) }),
     React.createElement(Slider, { label: 'Opacity', min: 0, max: 100, value: 40, onCommit: () => {} }),
     React.createElement(Alert, { variant: 'info', description: 'Ready' }),
+    React.createElement(Modal, { title: 'Title', trigger: React.createElement('button', { type: 'button' }, 'Open dialog') }, 'Content of the modal'),
+    React.createElement(Skeleton, null),
     React.createElement(Avatar, { alt: 'User', fallback: 'U' }),
     React.createElement(Badge, { count: 3 }),
     React.createElement(Divider, null),
@@ -535,6 +566,7 @@ const html = renderToStaticMarkup(
       React.createElement(TabsList, null, React.createElement(TabsTrigger, { value: 'a' }, 'A')),
       React.createElement(TabsPanel, { value: 'a' }, 'Panel A'),
     ),
+    React.createElement(Anchor, { items: [{ href: '#start', title: 'Start' }], defaultActiveHref: '#start' }),
     React.createElement(
       Breadcrumb,
       null,
@@ -543,6 +575,14 @@ const html = renderToStaticMarkup(
     React.createElement(Pagination, { total: 30, defaultPage: 1 }),
     React.createElement(Dropdown, null, React.createElement(DropdownTrigger, null, 'Actions')),
     React.createElement(Popover, null, React.createElement(PopoverTrigger, null, 'Info')),
+    React.createElement(Tooltip, null, React.createElement(TooltipTrigger, null, 'Hint')),
+    React.createElement(Tree, {
+      'aria-label': 'Folders',
+      items: [{ value: 'root', label: 'Root', children: [{ value: 'child', label: 'Child' }] }],
+      defaultExpandedValues: ['root'],
+      defaultValue: 'child',
+      showLine: true,
+    }),
     React.createElement(Flex, { gap: 'sm' }, React.createElement('span', null, 'F')),
     React.createElement(Grid, { gutter: 'sm' }, React.createElement(Col, { span: 12 }, 'G')),
     React.createElement(Layout, null, React.createElement(Layout.Content, { as: 'div' }, 'L')),
@@ -568,16 +608,27 @@ assert.ok(html.includes('data-odui-component="prompt-input"'));
 assert.ok(html.includes('data-odui-component="icon-button"'));
 assert.ok(html.includes('data-odui-component="slider"'));
 assert.ok(html.includes('data-odui-component="alert"'));
+assert.ok(html.includes('data-odui-component="modal"'));
+assert.ok(html.includes('Open dialog'));
+assert.ok(!html.includes('Content of the modal'));
+assert.ok(html.includes('data-odui-component="skeleton"'));
 assert.ok(html.includes('data-odui-component="avatar"'));
 assert.ok(html.includes('data-odui-component="badge"'));
 assert.ok(html.includes('data-odui-component="divider"'));
 assert.ok(html.includes('data-odui-component="space"'));
 assert.ok(html.includes('data-odui-component="typography"'));
 assert.ok(html.includes('data-odui-component="tabs"'));
+assert.ok(html.includes('data-odui-component="anchor"'));
+assert.ok(html.includes('aria-current="location"'));
 assert.ok(html.includes('data-odui-component="breadcrumb"'));
 assert.ok(html.includes('data-odui-component="pagination"'));
 assert.ok(html.includes('data-odui-component="dropdown"'));
 assert.ok(html.includes('data-odui-component="popover"'));
+assert.ok(html.includes('data-odui-component="tooltip"'));
+assert.ok(html.includes('data-odui-component="tree"'));
+assert.ok(html.includes('role="tree"'));
+assert.ok(html.includes('role="treeitem"'));
+assert.ok(html.includes('Child'));
 assert.ok(html.includes('data-odui-component="flex"'));
 assert.ok(html.includes('data-odui-component="grid"'));
 assert.ok(html.includes('data-odui-component="layout"'));
