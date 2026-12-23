@@ -50,19 +50,29 @@ export function DockInput() {
               <Button
                 type="button"
                 variant="ghost"
-                className="border border-current/3 bg-current/5 bg-clip-padding px-3.5 text-(--od-accent) enabled:hover:bg-current/5 data-[preview-state=hover]:bg-current/5"
+                className="group/tag h-9 border-0 gap-1 px-2 text-(--od-accent)"
                 aria-label="清除幻灯片"
                 onClick={() => setSlides(false)}
               >
-                <RiSlideshowLine />
+                <span className="relative inline-grid size-4 shrink-0 place-items-center [&>svg]:col-start-1 [&>svg]:row-start-1 [&>svg]:size-4">
+                  <RiSlideshowLine
+                    className="motion-safe:transition-opacity duration-hover
+                      group-hover/tag:opacity-0 group-focus-visible/tag:opacity-0
+                      group-data-[preview-state=hover]/tag:opacity-0 group-data-[preview-state=focus]/tag:opacity-0"
+                  />
+                  <RiCloseLine
+                    className="opacity-0 motion-safe:transition-opacity duration-hover
+                      group-hover/tag:opacity-100 group-focus-visible/tag:opacity-100
+                      group-data-[preview-state=hover]/tag:opacity-100 group-data-[preview-state=focus]/tag:opacity-100"
+                  />
+                </span>
                 幻灯片
-                <RiCloseLine />
               </Button>
             )}
             <span className="ml-auto flex w-36 max-w-full justify-end">
               <Button
                 type="button"
-                className="group/model max-w-full border-0 px-[15px]"
+                className="group/model h-9 max-w-full border-0 px-[15px]"
                 variant="ghost"
                 aria-label={model}
                 onClick={() => setStatus(model)}
@@ -85,7 +95,12 @@ export function DockInput() {
           </div>
         }
         footer={
-          <Button type="button" variant="ghost" className="mt-1" onClick={() => setStatus('工作目录')}>
+          <Button
+            type="button"
+            variant="ghost"
+            className="ms-3 mt-1 ps-[9px] pe-[15px]"
+            onClick={() => setStatus('工作目录')}
+          >
             <RiFolderLine />
             工作目录
             <RiArrowDownSLine />

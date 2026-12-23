@@ -181,14 +181,41 @@ it("synchronizes the color panel, hue plane and alpha", async () => {
   key(dialog.querySelector('[role="group"]')!, "ArrowDown");
   expect(change).toHaveBeenLastCalledWith("#FC000080");
 });
-it("expands the compact prompt from a pill to the standard panel radius", () => {
+it.each([
+  ["page", false],
+  ["page", true],
+  ["dock", false],
+  ["dock", true],
+  ["compact", false],
+  ["compact", true],
+] as const)("applies prompt spacing and panel radii in %s mode (footer=%s)", (mode, withFooter) => {
+  const host = mountHost(<PromptInput mode={mode} footer={withFooter && <span>工作目录</span>} />);
+  if (mode === "compact") act(() => host.querySelector("button")!.click());
+  const field = host.querySelector("textarea")!;
+  const plain = mode === "page" && !withFooter;
+  const panel = host.querySelector('[data-slot="prompt-input"]')!;
+  expect(panel.classList).toContain(plain ? "rounded-(--r4)" : "rounded-(--r6)");
+  expect(field.parentElement!.classList).toContain(plain ? "rounded-[inherit]" : "rounded-(--r5)");
+  expect(field.parentElement!.classList).toContain("p-3");
+  expect(field.classList).toContain("mb-1");
+});
+it("expands the compact prompt from a pill to a single bordered panel without a footer", () => {
   const host = mountHost(<PromptInput mode="compact" />);
   const opener = host.querySelector("button")!;
   expect(opener.classList).toContain("rounded-full");
+  expect(opener.classList).toContain("pl-3");
   act(() => opener.click());
   const panel = host.querySelector('[data-slot="prompt-input"]')!;
-  expect(panel.classList).toContain("rounded-(--r6)");
-  expect(host.querySelector("textarea")!.parentElement!.classList).toContain("rounded-(--r5)");
+  expect(panel.classList).toContain("border");
+  expect(panel.classList).toContain("bg-(--od-bg)");
+  expect(panel.classList).not.toContain("border-4");
+  expect(panel.classList).not.toContain("bg-outline-border");
+});
+it("renders the outer tray only when footer is provided", () => {
+  const host = mountHost(<PromptInput mode="page" footer={<span>工作目录</span>} />);
+  const panel = host.querySelector('[data-slot="prompt-input"]')!;
+  expect(panel.classList).toContain("border-4");
+  expect(panel.classList).toContain("bg-outline-border");
 });
 it("keeps a draft across collapse and sends only once", () => {
   const send = vi.fn();
@@ -228,12 +255,26 @@ it("requires confirmation before removing a project", async () => {
   await act(async () => find("确认删除").click());
   expect(action).toHaveBeenCalledWith("delete");
 });
-it("renders a named sliding tablist", () => {
+it("renders a named sliding tablist with regular 13px labels in both states", () => {
   const host = mountHost(
-    <TabsSliding label="导航" items={[{ value: "one", label: "示例", content: "内容" }]} />
+    <TabsSliding
+      label="导航"
+      items={[
+        { value: "one", label: "设计变量", content: "内容" },
+        { value: "two", label: "使用说明", content: "说明" },
+      ]}
+    />
   );
   expect(host.querySelector('[role="tablist"]')?.getAttribute("aria-label")).toBe("导航");
   expect(host.querySelector('[role="tabpanel"]')?.textContent).toBe("内容");
+  const tabs = host.querySelectorAll('[role="tab"]');
+  expect(tabs).toHaveLength(2);
+  for (const tab of tabs) {
+    expect(tab.classList).toContain("text-step-13");
+    expect(tab.classList).not.toContain("text-step-14");
+    expect(tab.classList).toContain("font-normal");
+    expect(tab.classList).not.toContain("data-[active]:font-medium");
+  }
 });
 it("renders collapsible status and task details", () => {
   const host = mountHost(
@@ -291,7 +332,8 @@ it.each(["page", "dock", "compact"] as const)("never submits the host form in %s
   }
   if (mode === "compact") click(host.querySelector("button")!);
   if (mode !== "page") {
-    click(host.querySelector("button")!);
+    expect(host.textContent).not.toContain("收起");
+    key(host.querySelector("textarea")!, "Escape");
     expect(host.querySelector("textarea")).toBeNull();
     expect(host.textContent).not.toContain("工作目录");
     click(host.querySelector("button")!);
@@ -322,7 +364,7 @@ it("locks the input and its internal actions when disabled", () => {
       <PromptInput mode="dock" disabled defaultValue="Draft" onSend={vi.fn()} />
     </>
   );
-  expect(host.querySelectorAll("button:disabled")).toHaveLength(3);
+  expect(host.querySelectorAll("button:disabled")).toHaveLength(2);
   expect(host.querySelector("textarea")?.disabled).toBe(true);
 });
 
@@ -332,7 +374,7 @@ it("supports localized labels on PromptInput, TaskProgress, and RailRecentMenu",
       <PromptInput
         mode="dock"
         defaultValue="Hello"
-        labels={{ collapse: "Collapse", send: "Send" }}
+        labels={{ send: "Send" }}
         onSend={vi.fn()}
       />
       <TaskProgress
@@ -345,7 +387,7 @@ it("supports localized labels on PromptInput, TaskProgress, and RailRecentMenu",
       <RailRecentMenu labels={{ trigger: "Project actions" }} onAction={vi.fn()} />
     </>
   );
-  expect(host.textContent).toContain("Collapse");
+  expect(host.textContent).not.toContain("收起");
   expect(host.querySelector('[aria-label="Send"]')).not.toBeNull();
   expect(host.textContent).toContain("Running · 1/2");
   expect(host.textContent).toContain("✓ Done");

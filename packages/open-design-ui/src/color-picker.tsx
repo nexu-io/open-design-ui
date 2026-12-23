@@ -506,7 +506,8 @@ export function ColorPicker({
           align={align}
           sideOffset={sideOffset}
           collisionPadding={12}
-          className="z-50"
+          sticky
+          className="z-50 data-[anchor-hidden]:invisible"
         >
           <Popover.Popup
             aria-label={panelLabel}
@@ -584,7 +585,9 @@ export function ColorPicker({
               />
               <span
                 className="odui-cp-cursor"
-                style={{ left: s * 100 + "%", top: (1 - v) * 100 + "%" }}
+                style={
+                  { "--cursor-x": s * 100 + "%", "--cursor-y": (1 - v) * 100 + "%" } as CSSProperties
+                }
               />
             </div>
             <div className="odui-cp-tools" data-opaque={opaque ? "true" : undefined}>

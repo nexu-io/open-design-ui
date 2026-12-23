@@ -42,6 +42,7 @@
     "./dist/theme.css",
     "./dist/color-picker.css",
     "./dist/date-picker.css",
+    "./dist/skeleton.css",
     "./dist/fonts.css"
   ],
   "exports": {
@@ -121,6 +122,14 @@
       "types": "./dist/alert.d.ts",
       "import": "./dist/alert.js"
     },
+    "./modal": {
+      "types": "./dist/modal.d.ts",
+      "import": "./dist/modal.js"
+    },
+    "./skeleton": {
+      "types": "./dist/skeleton.d.ts",
+      "import": "./dist/skeleton.js"
+    },
     "./avatar": {
       "types": "./dist/avatar.d.ts",
       "import": "./dist/avatar.js"
@@ -145,6 +154,10 @@
       "types": "./dist/tabs.d.ts",
       "import": "./dist/tabs.js"
     },
+    "./anchor": {
+      "types": "./dist/anchor.d.ts",
+      "import": "./dist/anchor.js"
+    },
     "./breadcrumb": {
       "types": "./dist/breadcrumb.d.ts",
       "import": "./dist/breadcrumb.js"
@@ -164,6 +177,14 @@
     "./popover": {
       "types": "./dist/popover.d.ts",
       "import": "./dist/popover.js"
+    },
+    "./tooltip": {
+      "types": "./dist/tooltip.d.ts",
+      "import": "./dist/tooltip.js"
+    },
+    "./tree": {
+      "types": "./dist/tree.d.ts",
+      "import": "./dist/tree.js"
     },
     "./flex": {
       "types": "./dist/flex.d.ts",

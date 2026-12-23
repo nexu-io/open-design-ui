@@ -76,7 +76,7 @@ export function PopoverTriggersAndSizeDemo() {
             规范版本
           </PopoverTrigger>
           <PopoverContent variant="hint" size={hintSize} placement="top">
-            OpenDesign v33
+            OpenDesign
           </PopoverContent>
         </Popover>
 

@@ -60,8 +60,9 @@ describe('component catalogue', () => {
     for (const id of inputs) {
       expect(references.some((entry) => entry.id === id)).toBe(false);
     }
-    expect(componentDocs.input.examples).toHaveLength(5);
-    expect(componentDocs['prompt-input'].examples).toHaveLength(3);
+    expect(componentDocs.input.examples).toHaveLength(6);
+    expect(componentDocs.input.examples.slice(-2).map(({ title }) => title)).toEqual(['字数统计', '适应文本高度文本域']);
+    expect(componentDocs['prompt-input'].examples).toHaveLength(4);
     expect(componentDocs['input-number'].examples).toHaveLength(7);
     expect(componentDocs.form.examples).toHaveLength(2);
     expect(componentDocs.mentions.examples).toHaveLength(1);
@@ -73,11 +74,23 @@ describe('component catalogue', () => {
     ['form', 'Form'],
     ['input-number', 'InputNumber'],
     ['mentions', 'Mentions'],
+    ['anchor', 'Anchor'],
+    ['modal', 'Modal'],
   ])('documents and renders the exported %s control', (id, component) => {
     const path = `open-design-ui/${id}`;
     expect(registry.items.find((item) => item.name === id)).toMatchObject({ import: path, export: component });
     const docs = componentDocs[id];
     for (const example of docs.examples) {
+      if (id === 'input' && example.id === 'auto-size-textarea') {
+        const html = renderToStaticMarkup(createElement(example.Demo));
+        expect(example.code).toContain('<textarea');
+        expect(html.match(/<textarea\b/g)).toHaveLength(2);
+        expect(html.match(/field-sizing-content/g)).toHaveLength(2);
+        expect(html.match(/resize-y/g)).toHaveLength(2);
+        expect(html).not.toContain('0/50');
+        expect(html).not.toMatch(/maxLength=/i);
+        continue;
+      }
       expect(example.code).toContain(`from '${path}'`);
       expect(example.code).toContain(`<${component}`);
     }
@@ -89,6 +102,44 @@ describe('component catalogue', () => {
     expect(html).toContain('API 参考');
     expect(html).not.toContain('coming-soon-card');
     expect(html).not.toContain('ant.design');
+  });
+
+  it('keeps the default and focused text weights in the PromptInput demos', () => {
+    for (const { Demo, code } of componentDocs['prompt-input'].examples) {
+      const html = renderToStaticMarkup(createElement(Demo));
+      expect(html).toContain('font-normal');
+      expect(html).toContain('focus:font-medium');
+      expect(code).not.toContain('textarea:focus]:font-normal');
+    }
+  });
+
+  it('shows the animated directory with the component source beside its matching demo', () => {
+    const { Preview, examples, exampleImport } = componentDocs.tree;
+    const source = readFileSync(new URL('../src/components/ui/animated-file-tree.tsx', import.meta.url), 'utf8').trim();
+    expect(examples[0].Demo).toBe(Preview);
+    expect(examples[0].files).toEqual([{ name: 'animated-file-tree.tsx', code: source }]);
+    expect(examples[0].code).toContain("from '@/components/ui/animated-file-tree'");
+    expect(exampleImport?.path).toBe('@/components/ui/animated-file-tree');
+    const html = renderToStaticMarkup(createElement(Preview));
+    expect(html).toContain('aria-label="组件目录"');
+    expect(html.match(/aria-expanded="true"/g)).toHaveLength(3);
+    expect(html.match(/aria-expanded="false"/g)).toHaveLength(2);
+    expect(html.match(/>NEW</g)).toHaveLength(4);
+    expect(html.match(/aria-selected="true"/g)).toHaveLength(1);
+    expect(html).toMatch(/<button [^>]*data-tree-id="announcement"[^>]*aria-selected="true"/);
+    const page = renderToStaticMarkup(createElement(App, { initialPath: '/components/tree' }));
+    expect(page).toContain('data-component="tree"');
+    expect(page).toContain('data-slot="animated-file-tree"');
+    expect(page).toContain('<code>@/components/ui/animated-file-tree</code>');
+    expect(page).toContain('demo.tsx');
+    expect(page).toContain('animated-file-tree.tsx');
+    expect(page).toContain('API 参考');
+    expect(page).not.toContain('coming-soon-card');
+    expect(page).not.toContain('parent 1-0');
+    const entry = registry.items.find(item => item.name === 'tree')!;
+    expect(entry).toMatchObject({ import: 'open-design-ui/tree', export: 'Tree' });
+    expect(componentMarkdown(entry)).toContain("from '@/components/ui/animated-file-tree';");
+    expect(componentMarkdown(entry)).toContain(source);
   });
 
   it('renders unimplemented components as Coming Soon without external Ant Design links', () => {
@@ -288,7 +339,7 @@ describe('bilingual locale support', () => {
     expect(html).toContain('Selected 2027-06-21');
     expect(html).toContain('Creative Asset Library');
     expect(html).toContain('Release Review');
-    expect(html).toContain('Collapse');
+    expect(html).toContain('aria-label="Send"');
     expect(html).toContain('Running · 1/4');
     expect(html).toContain('Copy Agent Prompt');
     expect(html).not.toContain('已完成 ·');

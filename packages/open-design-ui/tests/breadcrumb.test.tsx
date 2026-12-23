@@ -137,7 +137,10 @@ describe("Breadcrumb classes", () => {
           </BreadcrumbItem>
           <BreadcrumbSeparator />
           <BreadcrumbItem>
-            <BreadcrumbDropdown label="Channel" items={[{ value: "news", label: "News" }]} />
+            <BreadcrumbDropdown
+              label="Channel"
+              items={[{ value: "news", label: "News", "data-preview-state": "hover" }]}
+            />
           </BreadcrumbItem>
         </BreadcrumbList>
       </Breadcrumb>,
@@ -145,11 +148,15 @@ describe("Breadcrumb classes", () => {
 
     const link = host.querySelector("a")!;
     const ellipsisTrigger = host.querySelector('[data-slot="breadcrumb-ellipsis-trigger"]')!;
-    const dropdownTrigger = host.querySelector('[data-slot="breadcrumb-dropdown-trigger"]')!;
+    const dropdownTrigger = host.querySelector<HTMLButtonElement>('[data-slot="breadcrumb-dropdown-trigger"]')!;
 
     assertPreviewParity(link, "BreadcrumbLink");
     assertPreviewParity(ellipsisTrigger, "BreadcrumbEllipsis trigger");
     assertPreviewParity(dropdownTrigger, "BreadcrumbDropdown trigger");
+    act(() => dropdownTrigger.click());
+    const menuItem = host.querySelector('[data-slot="breadcrumb-dropdown-item"]')!;
+    expect(menuItem.getAttribute("data-preview-state")).toBe("hover");
+    assertPreviewParity(menuItem, "BreadcrumbDropdown item");
     expect(link.classList.contains("focus-visible:outline-ring")).toBe(true);
     expect(dropdownTrigger.classList.contains("focus-visible:outline-ring")).toBe(true);
     expect(ellipsisTrigger.classList.contains("focus-visible:outline-ring")).toBe(true);
@@ -274,7 +281,8 @@ describe("Breadcrumb behaviour and accessibility", () => {
     });
     const menu = host.querySelector<HTMLUListElement>('[data-slot="breadcrumb-dropdown-menu"]')!;
     expect(menu).not.toBeNull();
-    expect(menu.classList.contains("rounded-xl")).toBe(true);
+    expect(menu.classList.contains("rounded-lg")).toBe(true);
+    expect(menu.classList.contains("min-w-32")).toBe(true);
     const items = menu.querySelectorAll<HTMLButtonElement>('[role="menuitem"]');
     expect(items).toHaveLength(3);
     for (const item of items) expect(item.classList).toContain("h-(--od-option-height)");
@@ -348,6 +356,8 @@ describe("Breadcrumb behaviour and accessibility", () => {
     const menu = host.querySelector('[data-slot="breadcrumb-ellipsis-menu"]')!;
     expect(menu).not.toBeNull();
     expect(menu.classList.contains("border-outline-border")).toBe(true);
+    expect(menu.classList.contains("rounded-lg")).toBe(true);
+    expect(menu.classList.contains("min-w-32")).toBe(true);
     for (const row of menu.querySelectorAll("li")) expect(row.classList).toContain("h-(--od-option-height)");
     expect([...menu.querySelectorAll("li")].map((li) => li.textContent)).toEqual([
       "Explore",

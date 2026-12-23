@@ -47,7 +47,11 @@ export function DropdownPlacementsDemo() {
             <RiArrowDownSLine />
           </DropdownTrigger>
           <DropdownContent>
-            <DropdownRadioGroup value={placement} onValueChange={(v) => setPlacement(v as typeof placement)}>
+            <DropdownRadioGroup
+              className="gap-0"
+              value={placement}
+              onValueChange={(v) => setPlacement(v as typeof placement)}
+            >
               {placementOptions.map(([value, text]) => (
                 <DropdownRadioItem key={value} value={value}>
                   {text}

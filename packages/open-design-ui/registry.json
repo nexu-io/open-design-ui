@@ -485,6 +485,47 @@
       }
     },
     {
+      "name": "modal",
+      "type": "registry:ui",
+      "title": "Modal",
+      "description": "打开对话框展示内容，供用户确认或取消操作。",
+      "source": "src/modal.tsx",
+      "export": "Modal",
+      "import": "open-design-ui/modal",
+      "example": "<Modal title=\"Title\" trigger={<button type=\"button\">打开对话框</button>}>Content of the modal</Modal>",
+      "dependencies": ["@base-ui/react", "cn"],
+      "files": [
+        { "path": "src/modal.tsx", "type": "registry:ui" },
+        { "path": "src/button.tsx", "type": "registry:ui" },
+        { "path": "src/cn.ts", "type": "registry:lib" },
+        { "path": "src/use-portal-theme.ts", "type": "registry:lib" }
+      ],
+      "adoption": {
+        "mode": "opt-in",
+        "review": "检查对话框标题和操作名称，确认按 Esc 可关闭并将焦点返回触发按钮。"
+      }
+    },
+    {
+      "name": "skeleton",
+      "type": "registry:ui",
+      "title": "Skeleton",
+      "description": "Display placeholder rows and optional media blocks while page content is loading.",
+      "source": "src/skeleton.tsx",
+      "export": "Skeleton",
+      "import": "open-design-ui/skeleton",
+      "example": "<Skeleton />",
+      "dependencies": ["cn"],
+      "files": [
+        { "path": "src/skeleton.tsx", "type": "registry:ui" },
+        { "path": "src/skeleton.css", "type": "registry:lib" },
+        { "path": "src/cn.ts", "type": "registry:lib" }
+      ],
+      "adoption": {
+        "mode": "opt-in",
+        "review": "Match row count and block geometry to the real content layout so loading-to-loaded transitions avoid layout shift."
+      }
+    },
+    {
       "name": "avatar",
       "type": "registry:ui",
       "title": "Avatar",
@@ -600,6 +641,26 @@
       }
     },
     {
+      "name": "anchor",
+      "type": "registry:ui",
+      "title": "Anchor",
+      "description": "Navigate document sections or a scrollable panel with nested links and a current location indicator.",
+      "source": "src/anchor.tsx",
+      "export": "Anchor",
+      "import": "open-design-ui/anchor",
+      "example": "<Anchor aria-label=\"Contents\" items={[{ href: '#overview', title: 'Overview' }, { href: '#api', title: 'API' }]} />",
+      "dependencies": ["cn"],
+      "files": [
+        { "path": "src/anchor.tsx", "type": "registry:ui" },
+        { "path": "src/cn.ts", "type": "registry:lib" },
+        { "path": "src/button.tsx", "type": "registry:ui" }
+      ],
+      "adoption": {
+        "mode": "opt-in",
+        "review": "Match links to unique section IDs in reading order and verify that navigation scrolls the intended container."
+      }
+    },
+    {
       "name": "breadcrumb",
       "type": "registry:ui",
       "title": "Breadcrumb",
@@ -697,11 +758,53 @@
       "dependencies": ["@base-ui/react", "cn"],
       "files": [
         { "path": "src/popover.tsx", "type": "registry:ui" },
+        { "path": "src/button.tsx", "type": "registry:ui" },
         { "path": "src/cn.ts", "type": "registry:lib" }
       ],
       "adoption": {
         "mode": "opt-in",
         "review": "Check placement collisions, arrow clearance, and non-modal vs modal focus rules before enforcing Popover globally."
+      }
+    },
+    {
+      "name": "tooltip",
+      "type": "registry:ui",
+      "title": "Tooltip",
+      "description": "Display a single-line hint bubble built on Base UI Tooltip with shared-delay TooltipProvider, 12-way placement, directional arrow, and portal theme sync.",
+      "source": "src/tooltip.tsx",
+      "export": "Tooltip",
+      "import": "open-design-ui/tooltip",
+      "example": "<TooltipProvider><Tooltip><TooltipTrigger>Details</TooltipTrigger><TooltipContent placement=\"top\">Single-line hint</TooltipContent></Tooltip></TooltipProvider>",
+      "dependencies": ["@base-ui/react", "cn"],
+      "files": [
+        { "path": "src/tooltip.tsx", "type": "registry:ui" },
+        { "path": "src/button.tsx", "type": "registry:ui" },
+        { "path": "src/use-portal-theme.ts", "type": "registry:lib" },
+        { "path": "src/cn.ts", "type": "registry:lib" }
+      ],
+      "adoption": {
+        "mode": "opt-in",
+        "review": "Keep Tooltip copy to a single concise line and wrap sibling triggers in TooltipProvider; switch to Popover for multi-line cards or interactive actions."
+      }
+    },
+    {
+      "name": "tree",
+      "type": "registry:ui",
+      "title": "Tree",
+      "description": "Browse hierarchical data with expandable branches, single selection, keyboard navigation, and optional connector lines.",
+      "source": "src/tree.tsx",
+      "export": "Tree",
+      "import": "open-design-ui/tree",
+      "example": "<Tree aria-label=\"Folders\" items={[{ value: 'root', label: 'Root', children: [{ value: 'child', label: 'Child' }] }]} defaultExpandedValues={['root']} defaultValue=\"child\" showLine />",
+      "dependencies": ["cn"],
+      "files": [
+        { "path": "src/tree.tsx", "type": "registry:ui" },
+        { "path": "src/cn.ts", "type": "registry:lib" },
+        { "path": "src/button.tsx", "type": "registry:ui" }
+      ],
+      "adoption": {
+        "mode": "opt-in",
+        "review": "Use a unique value for every node and verify keyboard navigation and focus when a branch collapses."
       }
     },
     {

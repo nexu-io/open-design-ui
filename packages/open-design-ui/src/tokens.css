@@ -384,6 +384,7 @@
   --od-tab-disabled: var(--N4);
   --od-tab-selected-fill: color-mix(in srgb, var(--N11) 12%, var(--N0));
   --od-pagination-current-bg: var(--N3);
+  --od-tree-selected-bg: var(--N3);
   --od-grid-annotation: #125cd3;
   --od-grid-column-fill: #d7dce5;
   --od-shadow-dropdown: 0 4px 16px rgb(18 18 18 / 12%);
@@ -477,6 +478,7 @@
   --motion-tab-disabled: var(--od-tab-disabled);
   --motion-tab-selected-fill: var(--od-tab-selected-fill);
   --motion-pagination-current-bg: var(--od-pagination-current-bg);
+  --motion-tree-selected-bg: var(--od-tree-selected-bg);
   --motion-grid-annotation: var(--od-grid-annotation);
   --motion-grid-column-fill: var(--od-grid-column-fill);
   --motion-shadow-dropdown: var(--od-shadow-dropdown);
@@ -597,6 +599,7 @@
   --od-tab-disabled: var(--N3);
   --od-tab-selected-fill: var(--N1);
   --od-pagination-current-bg: var(--N1);
+  --od-tree-selected-bg: var(--N2);
   --od-grid-annotation: #82b2ff;
   --od-grid-column-fill: #424958;
   --od-shadow-dropdown: 0 4px 16px rgb(0 0 0 / 40%);
@@ -690,6 +693,7 @@
   --motion-tab-disabled: var(--od-tab-disabled);
   --motion-tab-selected-fill: var(--od-tab-selected-fill);
   --motion-pagination-current-bg: var(--od-pagination-current-bg);
+  --motion-tree-selected-bg: var(--od-tree-selected-bg);
   --motion-grid-annotation: var(--od-grid-annotation);
   --motion-grid-column-fill: var(--od-grid-column-fill);
   --motion-shadow-dropdown: var(--od-shadow-dropdown);
@@ -810,6 +814,7 @@
   --od-tab-disabled: var(--N4);
   --od-tab-selected-fill: color-mix(in srgb, var(--N11) 12%, var(--N0));
   --od-pagination-current-bg: var(--N3);
+  --od-tree-selected-bg: var(--N3);
   --od-grid-annotation: #125cd3;
   --od-grid-column-fill: #d7dce5;
   --od-shadow-dropdown: 0 4px 16px rgb(18 18 18 / 12%);
@@ -903,6 +908,7 @@
   --motion-tab-disabled: var(--od-tab-disabled);
   --motion-tab-selected-fill: var(--od-tab-selected-fill);
   --motion-pagination-current-bg: var(--od-pagination-current-bg);
+  --motion-tree-selected-bg: var(--od-tree-selected-bg);
   --motion-grid-annotation: var(--od-grid-annotation);
   --motion-grid-column-fill: var(--od-grid-column-fill);
   --motion-shadow-dropdown: var(--od-shadow-dropdown);
@@ -1024,6 +1030,7 @@
     --od-tab-disabled: var(--N3);
     --od-tab-selected-fill: var(--N1);
     --od-pagination-current-bg: var(--N1);
+    --od-tree-selected-bg: var(--N2);
     --od-grid-annotation: #82b2ff;
     --od-grid-column-fill: #424958;
     --od-shadow-dropdown: 0 4px 16px rgb(0 0 0 / 40%);
@@ -1117,6 +1124,7 @@
     --motion-tab-disabled: var(--od-tab-disabled);
     --motion-tab-selected-fill: var(--od-tab-selected-fill);
     --motion-pagination-current-bg: var(--od-pagination-current-bg);
+    --motion-tree-selected-bg: var(--od-tree-selected-bg);
     --motion-grid-annotation: var(--od-grid-annotation);
     --motion-grid-column-fill: var(--od-grid-column-fill);
     --motion-shadow-dropdown: var(--od-shadow-dropdown);

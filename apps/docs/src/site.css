@@ -3,9 +3,12 @@
 
 @source "../../../packages/open-design-ui/src/*.{ts,tsx}";
 @source "../../../packages/open-design-ui/src/icons/icon-base.tsx";
+@source "./components/ui/**/*.tsx";
 @source "./demos/*.tsx";
 @source "./examples/*.tsx";
 @source "./*.tsx";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *, .dark, .dark *));
 
 @font-face {
   font-family: 'Albert Sans';
@@ -1283,6 +1286,23 @@ html[data-theme="dark"] .library-mark {
   justify-content: flex-start;
 }
 .sample-code { position: relative; padding: var(--Spacing-6); min-width: 0; }
+.sample-files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--Spacing-2);
+  padding-inline-end: var(--Spacing-11);
+  margin-bottom: var(--Spacing-5);
+}
+.sample-files button {
+  border-radius: var(--r2);
+  padding: var(--Spacing-2) var(--Spacing-4);
+  color: var(--foreground-secondary);
+  font: var(--T0)/1.5 var(--od-font-mono);
+  cursor: pointer;
+}
+.sample-files button:hover { background: var(--component-hover); }
+.sample-files button[aria-pressed="true"] { color: var(--foreground); background: var(--page); }
+.sample-files button:focus-visible { outline: 2px solid var(--focus-ring); }
 .sample-code pre {
   margin: 0;
   padding-inline-end: var(--Spacing-11);

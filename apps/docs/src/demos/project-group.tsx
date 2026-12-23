@@ -20,8 +20,22 @@ export function ProjectGroup() {
     i === 0 ? 'Design World 玻璃首屏' : i === 3 ? 'VHS 电影作品架' : '未命名对话'
   );
   return (
-    <details open className="w-52 max-w-full text-sm">
-      <summary className="cursor-pointer py-2">项目</summary>
+    <details open className="group/project w-52 max-w-full text-sm">
+      <summary className="flex cursor-pointer list-none items-center justify-between py-2 ps-4 [&::-webkit-details-marker]:hidden">
+        项目
+        <svg
+          aria-hidden="true"
+          width="14"
+          height="14"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          className="shrink-0 -rotate-90 group-open/project:rotate-0"
+        >
+          <path d="m3 6 5 5 5-5" />
+        </svg>
+      </summary>
       <div className="group flex items-center rounded-xl hover:bg-hover">
         <Button
           variant="ghost"
@@ -63,7 +77,7 @@ export function ProjectGroup() {
         </Dropdown>
       </div>
       {expanded && (
-        <div className="flex flex-col gap-px pl-7 [--conversation-bg:light-dark(var(--od-hover),var(--od-nav-hover))]">
+        <div className="mt-px flex flex-col gap-px pl-7 [--conversation-bg:light-dark(var(--od-hover),var(--od-nav-hover))]">
           {conversations.map((name, index) => (
             <Button
               type="button"

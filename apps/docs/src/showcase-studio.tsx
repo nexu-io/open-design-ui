@@ -167,7 +167,7 @@ export function Studio({ mode, onTheme }: StudioProps) {
               'Swap to a summer backdrop and add flowing ripples to the poster',
             )}
             placeholder={t('描述下一版海报', 'Describe the next poster iteration')}
-            labels={isEn ? { collapse: 'Collapse', send: 'Send' } : undefined}
+            labels={isEn ? { send: 'Send' } : undefined}
             disabled={!!request}
             onSend={setRequest}
             tools={

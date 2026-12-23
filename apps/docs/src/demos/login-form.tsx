@@ -52,11 +52,7 @@ export function LoginForm() {
       </Checkbox>
 
       <div className="flex items-center gap-3 sm:col-start-2">
-        <Button
-          type="submit"
-          variant="plain"
-          className="h-8 cursor-pointer rounded-[26px] bg-(--od-neutral-n0) px-2 text-(--od-neutral-n11) transition-colors hover:bg-(--od-neutral-n2) active:bg-(--od-neutral-n3)"
-        >
+        <Button type="submit" variant="primary" className="border-0 font-medium">
           Submit
         </Button>
         <span role="status" className="text-step-13 text-success">{submitted && '表单校验通过'}</span>

@@ -27,6 +27,20 @@ export {
   type AlertProps,
   type AlertVariant,
 } from "./alert.js";
+export { Modal, type ModalProps, type ModalSize } from "./modal.js";
+export {
+  Skeleton,
+  SkeletonBlock,
+  type SkeletonBlockProps,
+  type SkeletonBlockShape,
+  type SkeletonImagePosition,
+  type SkeletonImageProps,
+  type SkeletonImageShape,
+  type SkeletonImageSize,
+  type SkeletonProps,
+  type SkeletonTextProps,
+  type SkeletonWidth,
+} from "./skeleton.js";
 export {
   Avatar,
   AvatarGroup,
@@ -111,6 +125,7 @@ export {
   type TabsTriggerProps,
   type TabsVariant,
 } from "./tabs.js";
+export { Anchor, type AnchorItem, type AnchorProps } from "./anchor.js";
 export {
   Breadcrumb,
   BreadcrumbDropdown,
@@ -225,6 +240,22 @@ export {
   type PopoverTriggerProps,
   type PopoverVariant,
 } from "./popover.js";
+export {
+  Tooltip,
+  TooltipArrow,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+  resolveTooltipPlacement,
+  type TooltipArrowProps,
+  type TooltipContentProps,
+  type TooltipPlacement,
+  type TooltipProps,
+  type TooltipProviderProps,
+  type TooltipSize,
+  type TooltipTriggerProps,
+} from "./tooltip.js";
+export { Tree, type TreeNode, type TreeProps } from "./tree.js";
 export {
   Flex,
   FLEX_SPACING_STEPS,

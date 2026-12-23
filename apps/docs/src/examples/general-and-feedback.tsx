@@ -53,9 +53,13 @@ import { SliderBasicExample } from '../demos/slider-basic-example';
 import SliderBasicExampleCode from '../demos/slider-basic-example.tsx?raw';
 import { SliderStepAndDisabledExample } from '../demos/slider-step-and-disabled-example';
 import SliderStepAndDisabledExampleCode from '../demos/slider-step-and-disabled-example.tsx?raw';
+import { ModalBasicDemo } from '../demos/modal-basic-demo';
+import ModalBasicDemoCode from '../demos/modal-basic-demo.tsx?raw';
+import { SkeletonBasicDemo } from '../demos/skeleton-basic-demo';
+import SkeletonBasicDemoCode from '../demos/skeleton-basic-demo.tsx?raw';
 
 export const generalAndFeedbackDocs: Record<
-  'button' | 'icon-button' | 'typography' | 'blur' | 'alert' | 'slider',
+  'button' | 'icon-button' | 'typography' | 'blur' | 'alert' | 'modal' | 'skeleton' | 'slider',
   ComponentDocs
 > = {
   blur: {
@@ -340,6 +344,81 @@ export const generalAndFeedbackDocs: Record<
       'warning 与 error 默认使用 role="alert" 传达紧急提示；info、success 与 neutral 默认使用 role="status"，避免过度打断读屏。',
       '同一页面存在多条可关闭提示时，请通过 closeLabel 区分对应的提示主题。',
       '提示文案建议控制在简短一两句内，确保在窄屏下依然清晰易读。',
+    ],
+  },
+
+  modal: {
+    icon: 'stack-line',
+    label: '对话框',
+    tag: '基础组件',
+    summary: '在当前页面上方展示需要用户确认或取消的操作。',
+    usage: ['在提交更改或删除内容前，说明操作的影响并请用户确认。'],
+    Preview: ModalBasicDemo,
+    code: ModalBasicDemoCode.trim(),
+    migration: '将原有触发按钮传给 trigger，用 onConfirm 执行操作，用 onCancel 处理取消。',
+    examples: [
+      {
+        id: 'modal-basic',
+        title: '基础用法',
+        description: '点击「打开对话框」查看内容，按 Esc 可取消并返回。',
+        Demo: ModalBasicDemo,
+        code: ModalBasicDemoCode.trim(),
+      },
+    ],
+    props: [
+      ['trigger', 'ReactElement', '—', '打开对话框的触发元素。省略时可通过 open 控制显示。'],
+      ['title', 'ReactNode', '必填', '对话框标题，同时为辅助技术提供名称。'],
+      ['children', 'ReactNode', '—', '对话框正文。'],
+      ['open', 'boolean', '—', '受控模式下是否打开对话框。'],
+      ['defaultOpen', 'boolean', 'false', '非受控模式下是否默认打开。'],
+      ['onOpenChange', '(open: boolean) => void', '—', '请求打开或关闭时接收新的显示状态。'],
+      ['onConfirm', '() => void | boolean | Promise<void | boolean>', '—', '点击确认按钮时触发；返回 false、Promise 解析为 false 或抛错时保持弹窗打开，异步期间自动展示确认按钮加载态。'],
+      ['onCancel', '() => void', '—', '点击取消、右上角关闭按钮或遮罩，或按 Esc 时触发。'],
+      ['footer', 'ReactNode | null', '默认取消+确认按钮', '自定义底部操作区，传 null 隐藏底部区域。'],
+      ['size', '"sm" | "md" | "lg"', '"md"', '弹窗宽度预设：360px（sm）、420px（md）或 560px（lg）。'],
+      ['confirmVariant', 'ButtonVariant', '"primary"', '默认确认按钮样式变体（如危险操作可传 danger）。'],
+      ['confirmLoading', 'boolean', 'false', '受控确认按钮加载状态，加载期间自动禁用重复点击与关闭。'],
+      ['labels', '{ cancel?: string; confirm?: string; close?: string }', '内置中文文案', '分别设置取消、确认按钮的文字和关闭按钮的无障碍名称。'],
+      ['className', 'string', '—', '自定义对话框面板的样式。'],
+      ['data-preview-state', '"hover" | "active" | "focus"', '—', '预览悬停、按下或聚焦样式。'],
+    ],
+    guidance: [
+      '对话框默认宽 420px，四周内边距为 16px。窄屏下自动收窄，左右各保留至少 16px。',
+      '受控模式下请在 onOpenChange 中更新 open。将提交逻辑放在 onConfirm 中，避免取消时误提交。',
+    ],
+  },
+
+  skeleton: {
+    icon: 'stack-line',
+    label: '骨架屏',
+    tag: '基础组件',
+    summary: '在需要等待加载内容的位置提供一个占位图形组合。',
+    usage: ['页面或卡片数据加载期间用于占位，减少内容到达时的布局跳动。'],
+    Preview: SkeletonBasicDemo,
+    code: SkeletonBasicDemoCode.trim(),
+    migration: '使用 Skeleton 替代手写灰色占位块，直接复用语义令牌 --od-skeleton-base 与加载态无障碍属性。',
+    examples: [
+      {
+        id: 'skeleton-basic',
+        title: '基础用法',
+        description: '骨架屏的基本使用。',
+        stage: 'block',
+        Demo: SkeletonBasicDemo,
+        code: SkeletonBasicDemoCode.trim(),
+      },
+    ],
+    props: [
+      ['loading', 'boolean', 'true', '是否处于加载态；为 false 时直接渲染 children。'],
+      ['animation', 'boolean', 'true', '是否开启持续扫光（shimmer）动画（自动尊重 prefers-reduced-motion）。'],
+      ['text', 'boolean | { rows?: number; width?: number | string | (number | string)[] }', 'true', '是否显示文本占位行，默认 3 行且末行宽度为 60%。'],
+      ['image', 'boolean | { shape?: "circle" | "square"; size?: "small" | "default" | "large"; position?: "left" | "right" }', 'false', '是否显示左侧或右侧图片/头像占位块。'],
+      ['label', 'string', '"加载中"', '加载态下通过 aria-label 提供给读屏的无障碍状态描述。'],
+      ['SkeletonBlock (width / height / shape / animation)', 'number | string / "rect" | "circle" | "pill" / boolean', '— / "rect" / true', '轻量单块占位原语（无 role="status"），适合编辑器或列表页按需拼装。'],
+    ],
+    guidance: [
+      '骨架屏的行数与宽度应尽量贴近真实内容排布，避免数据返回后出现明显高度跳变。',
+      '编辑器或复杂列表按需拼装多块占位时，请使用 SkeletonBlock 并仅在外层容器声明一次 role="status" 与 aria-busy="true"。',
+      '默认开启平滑扫光动效，在系统偏好减少动态效果时会自动静止；如需静态骨架可传入 animation={false}。',
     ],
   },
 

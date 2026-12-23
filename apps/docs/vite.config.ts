@@ -24,6 +24,7 @@ const assets = Object.entries(endpoints).map(([fileName, title]) => ({
 export default defineConfig(({ isSsrBuild }) => ({
   base: normalizedBase,
   root: docsRoot,
+  optimizeDeps: { include: ['framer-motion', 'lucide-react'] },
   plugins: [
     react(),
     tailwindcss(),
@@ -68,6 +69,7 @@ export default defineConfig(({ isSsrBuild }) => ({
   ],
   resolve: {
     alias: [
+      { find: '@', replacement: path.join(docsRoot, 'src') },
       { find: /^open-design-ui\/registry\.json(\?.*)?$/, replacement: `${path.join(pkgRoot, 'registry.json')}$1` },
       { find: /^open-design-ui\/tokens\.json(\?.*)?$/, replacement: `${path.join(pkgRoot, 'tokens/tokens.json')}$1` },
       { find: /^open-design-ui\/icons\/manifest\.json(\?.*)?$/, replacement: `${path.join(pkgRoot, 'icons-manifest.json')}$1` },

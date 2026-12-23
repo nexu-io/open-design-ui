@@ -23,12 +23,16 @@ import BasicInputCode from '../demos/basic-input.tsx?raw';
 import InputStatusCode from '../demos/input-status.tsx?raw';
 import { InputAffixes } from '../demos/input-affixes';
 import { InputWordCount } from '../demos/input-word-count';
+import { InputAutoSizeTextarea } from '../demos/input-auto-size-textarea';
 import InputAffixesCode from '../demos/input-affixes.tsx?raw';
 import InputWordCountCode from '../demos/input-word-count.tsx?raw';
+import InputAutoSizeTextareaCode from '../demos/input-auto-size-textarea.tsx?raw';
 import { InputSizes } from '../demos/input-sizes';
 import InputSizesCode from '../demos/input-sizes.tsx?raw';
 import { PageInput } from '../demos/page-input';
 import PageInputCode from '../demos/page-input.tsx?raw';
+import { PlainPromptInput } from '../demos/plain-prompt-input';
+import PlainPromptInputCode from '../demos/plain-prompt-input.tsx?raw';
 import { DockInput } from '../demos/dock-input';
 import DockInputCode from '../demos/dock-input.tsx?raw';
 import { CompactInput } from '../demos/compact-input';
@@ -279,9 +283,16 @@ export const extendedDocs: Record<string, ComponentDocs> = {
       { title: '前后缀', Demo: InputAffixes, code: InputAffixesCode.trim() },
       {
         title: '字数统计',
-        description: '单行上限为 10 字，多行上限为 50 字。前两个示例限制输入，接下来的两个允许超限并以红色提示。',
+        description: '第一个输入框最多输入 10 字，第二个允许超过 10 字并标红提示。固定高度的文本域在下方显示字数，最多输入 50 字。',
         Demo: InputWordCount,
         code: InputWordCountCode.trim(),
+      },
+      {
+        id: 'auto-size-textarea',
+        title: '适应文本高度文本域',
+        description: '文本域随内容增减自动调整高度，也可拖动右下角手动调节。第一个自由增高，第二个限制在 2 到 6 行之间。',
+        Demo: InputAutoSizeTextarea,
+        code: InputAutoSizeTextareaCode.trim(),
       },
     ],
     props: [
@@ -300,19 +311,20 @@ export const extendedDocs: Record<string, ComponentDocs> = {
     ],
     guidance: [
       '用 FormItem 的 label 或 aria-label 标明字段用途。支持原生输入属性和 onChange 事件。',
-      '多行字数统计示例使用原生 textarea。编辑提示词并发送消息请使用 PromptInput。',
+      '固定高度和自适应高度的多行示例均使用原生 textarea。编辑提示词并发送消息请使用 PromptInput。',
     ],
   },
   'prompt-input': {
     icon: 'font-size',
     label: '提示词输入框',
     tag: '基础组件',
-    summary: '支持首页完整、悬浮展开和缩小三种状态。点击缩小的输入框可展开，按 Esc 收起。',
+    summary: '支持首页完整、纯输入框、悬浮展开和缩小状态。不传 footer 时自动去掉外层灰底，点击缩小的输入框可展开，按 Esc 收起。',
     Preview: PageInput,
     code: PageInputCode.trim(),
     migration: '在首页或浮动面板中输入设计需求，收起时保留草稿。',
     examples: [
       { title: '首页完整状态', Demo: PageInput, code: PageInputCode.trim(), stage: 'center' },
+      { title: '纯输入框状态', Demo: PlainPromptInput, code: PlainPromptInputCode.trim(), stage: 'center' },
       { title: '悬浮展开状态', Demo: DockInput, code: DockInputCode.trim(), stage: 'center' },
       { title: '缩小状态', Demo: CompactInput, code: CompactInputCode.trim(), stage: 'center' },
     ],
@@ -320,7 +332,7 @@ export const extendedDocs: Record<string, ComponentDocs> = {
       ['mode', 'page | dock | compact', 'page', '展示形式'],
       ['onSend', '(message: string) => void', '—', '提交非空文本'],
       ['tools', 'ReactNode', '—', '附加工具'],
-      ['footer', 'ReactNode', '—', '展开时在输入区域下方显示的内容'],
+      ['footer', 'ReactNode', '—', '展开时在输入区域下方显示的内容；省略时不显示外层灰底'],
     ],
     guidance: ['Enter 提交，Shift + Enter 换行，Esc 收起浮动输入框。'],
   },
