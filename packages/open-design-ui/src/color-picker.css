@@ -41,10 +41,11 @@ button.odui-cp-trigger:enabled:is(:hover, [data-preview-state="hover"], [data-po
   --track-shadow: inset 0 0 0 1px var(--od-outline-border);
   border: 0;
   box-sizing: border-box;
-  max-height: min(var(--available-height), calc(100dvh - 24px));
-  overflow: auto;
-  width: min(100vw - 24px, 264px);
+  display: flex;
+  flex-direction: column;
+  width: 264px;
   max-width: var(--available-width);
+  max-height: min(var(--available-height), calc(100dvh - 24px));
   margin: 0;
   padding: 4px 4px 16px;
   border-radius: 16px;
@@ -52,12 +53,6 @@ button.odui-cp-trigger:enabled:is(:hover, [data-preview-state="hover"], [data-po
   background: var(--od-raised);
   box-shadow: 0 0 0 1px var(--od-outline-border), var(--od-shadow-popover-v33);
   font: 13px/1.4 system-ui, sans-serif;
-}
-@media (max-height: 560px) {
-  .odui-cp-panel {
-    overflow: auto;
-    overscroll-behavior: contain;
-  }
 }
 .odui-cp-panel * {
   box-sizing: border-box;
@@ -67,6 +62,9 @@ button.odui-cp-trigger:enabled:is(:hover, [data-preview-state="hover"], [data-po
 }
 .odui-cp-panel .odui-cp-pad {
   position: relative;
+  /* Let only the color plane shrink on short screens, keeping all controls visible. */
+  width: 100%;
+  min-height: 0;
   aspect-ratio: 1;
   cursor: crosshair;
   touch-action: none;
@@ -94,10 +92,18 @@ button.odui-cp-trigger:enabled:is(:hover, [data-preview-state="hover"], [data-po
     2px 2px/6px 6px;
 }
 .odui-cp-cursor {
+  --cursor-radius: 9px;
   position: absolute;
+  left: clamp(var(--cursor-radius), var(--cursor-x), 100% - var(--cursor-radius));
+  top: clamp(var(--cursor-radius), var(--cursor-y), 100% - var(--cursor-radius));
+  width: calc(2 * var(--cursor-radius));
+  height: calc(2 * var(--cursor-radius));
   transform: translate(-50%, -50%);
   pointer-events: none;
+  border-radius: 50%;
+  border: 4px solid var(--color-white);
   background: var(--chosen);
+  box-shadow: var(--knob-shadow);
 }
 .odui-cp-tools {
   display: grid;
@@ -141,16 +147,6 @@ button.odui-cp-trigger:enabled:is(:hover, [data-preview-state="hover"], [data-po
 .odui-cp-tools .odui-cp-alpha {
   background: linear-gradient(to right, transparent, var(--chosen)), var(--checker);
   --knob: var(--chosen);
-}
-.odui-cp-cursor {
-  appearance: none;
-  box-sizing: border-box;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  border: 4px solid var(--color-white);
-  background-color: var(--knob, var(--chosen));
-  box-shadow: var(--knob-shadow);
 }
 .odui-cp-tools input::-webkit-slider-thumb {
   appearance: none;
@@ -232,8 +228,6 @@ button.odui-cp-trigger:enabled:is(:hover, [data-preview-state="hover"], [data-po
   display: grid;
   grid-template-columns: repeat(9, minmax(0, 1fr));
   gap: 8px;
-  max-height: 108px;
-  overflow: auto;
   padding: 2px;
 }
 .odui-cp-swatches button {
@@ -271,10 +265,6 @@ button.odui-cp-trigger:enabled:is(:hover, [data-preview-state="hover"], [data-po
   .odui-cp-fields {
     grid-template-columns: 50px 1fr 42px;
     font-size: 11px;
-  }
-  .odui-cp-swatches {
-    grid-template-columns: repeat(7, 1fr);
-    gap: 6px;
   }
 }
 .odui-cp-panel button {

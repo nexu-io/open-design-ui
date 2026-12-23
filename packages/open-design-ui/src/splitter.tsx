@@ -356,12 +356,13 @@ const handleFocus = cn(
 );
 
 const handleBase = cn(
-  "relative z-10 flex shrink-0 self-stretch select-none touch-none",
-  "bg-transparent text-transparent",
-  "before:content-[''] before:pointer-events-none before:absolute before:bg-current",
-  "after:content-[''] after:pointer-events-none after:absolute after:bg-current",
-  "not-data-[disabled]:not-data-[released]:hover:text-outline-border",
-  "data-[preview-state=hover]:text-outline-border",
+  "relative z-10 flex shrink-0 items-center justify-center self-stretch select-none touch-none",
+  "bg-transparent text-transparent transition-colors ease-out-quint duration-press",
+  "before:content-[''] before:pointer-events-none before:shrink-0 before:rounded-full before:bg-current",
+  "not-data-[disabled]:not-data-[released]:hover:text-border-strong",
+  "data-[preview-state=hover]:text-border-strong",
+  "not-data-[disabled]:active:text-text-2",
+  "data-[preview-state=active]:text-text-2",
   "data-[dragging=true]:text-text-2",
   "data-[disabled]:opacity-40 data-[disabled]:cursor-not-allowed",
   handleFocus,
@@ -369,20 +370,12 @@ const handleBase = cn(
 
 const handleHorizontalClasses = cn(
   "w-3 -mx-1 cursor-col-resize",
-  "before:inset-y-0 before:left-1 before:w-px",
-  "after:inset-y-0 after:right-1 after:w-px",
-  "not-data-[disabled]:active:text-text-2 not-data-[disabled]:active:before:bg-transparent not-data-[disabled]:active:before:bg-linear-to-b not-data-[disabled]:active:before:from-transparent not-data-[disabled]:active:before:via-current not-data-[disabled]:active:before:to-transparent not-data-[disabled]:active:before:opacity-80 not-data-[disabled]:active:after:bg-transparent not-data-[disabled]:active:after:bg-linear-to-b not-data-[disabled]:active:after:from-transparent not-data-[disabled]:active:after:via-current not-data-[disabled]:active:after:to-transparent not-data-[disabled]:active:after:opacity-80",
-  "data-[preview-state=active]:text-text-2 data-[preview-state=active]:before:bg-transparent data-[preview-state=active]:before:bg-linear-to-b data-[preview-state=active]:before:from-transparent data-[preview-state=active]:before:via-current data-[preview-state=active]:before:to-transparent data-[preview-state=active]:before:opacity-80 data-[preview-state=active]:after:bg-transparent data-[preview-state=active]:after:bg-linear-to-b data-[preview-state=active]:after:from-transparent data-[preview-state=active]:after:via-current data-[preview-state=active]:after:to-transparent data-[preview-state=active]:after:opacity-80",
-  "data-[dragging=true]:before:bg-transparent data-[dragging=true]:before:bg-linear-to-b data-[dragging=true]:before:from-transparent data-[dragging=true]:before:via-current data-[dragging=true]:before:to-transparent data-[dragging=true]:before:opacity-80 data-[dragging=true]:after:bg-transparent data-[dragging=true]:after:bg-linear-to-b data-[dragging=true]:after:from-transparent data-[dragging=true]:after:via-current data-[dragging=true]:after:to-transparent data-[dragging=true]:after:opacity-80",
+  "before:w-1 before:h-8 before:max-h-full",
 );
 
 const handleVerticalClasses = cn(
   "h-3 -my-1 cursor-row-resize",
-  "before:inset-x-0 before:top-1 before:h-px",
-  "after:inset-x-0 after:bottom-1 after:h-px",
-  "not-data-[disabled]:active:text-text-2 not-data-[disabled]:active:before:bg-transparent not-data-[disabled]:active:before:bg-linear-to-r not-data-[disabled]:active:before:from-transparent not-data-[disabled]:active:before:via-current not-data-[disabled]:active:before:to-transparent not-data-[disabled]:active:before:opacity-80 not-data-[disabled]:active:after:bg-transparent not-data-[disabled]:active:after:bg-linear-to-r not-data-[disabled]:active:after:from-transparent not-data-[disabled]:active:after:via-current not-data-[disabled]:active:after:to-transparent not-data-[disabled]:active:after:opacity-80",
-  "data-[preview-state=active]:text-text-2 data-[preview-state=active]:before:bg-transparent data-[preview-state=active]:before:bg-linear-to-r data-[preview-state=active]:before:from-transparent data-[preview-state=active]:before:via-current data-[preview-state=active]:before:to-transparent data-[preview-state=active]:before:opacity-80 data-[preview-state=active]:after:bg-transparent data-[preview-state=active]:after:bg-linear-to-r data-[preview-state=active]:after:from-transparent data-[preview-state=active]:after:via-current data-[preview-state=active]:after:to-transparent data-[preview-state=active]:after:opacity-80",
-  "data-[dragging=true]:before:bg-transparent data-[dragging=true]:before:bg-linear-to-r data-[dragging=true]:before:from-transparent data-[dragging=true]:before:via-current data-[dragging=true]:before:to-transparent data-[dragging=true]:before:opacity-80 data-[dragging=true]:after:bg-transparent data-[dragging=true]:after:bg-linear-to-r data-[dragging=true]:after:from-transparent data-[dragging=true]:after:via-current data-[dragging=true]:after:to-transparent data-[dragging=true]:after:opacity-80",
+  "before:w-8 before:h-1 before:max-w-full",
 );
 
 export const SplitterPanel = forwardRef<HTMLDivElement, SplitterPanelProps>(

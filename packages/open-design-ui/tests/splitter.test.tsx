@@ -232,7 +232,7 @@ describe("Splitter classes and preview-state parity", () => {
     }
   });
 
-  it("matches v33 invisible-at-rest dual-hairline divider geometry, data-released lifecycle, and blue outline-ring focus", () => {
+  it("renders an invisible-at-rest centered 4x32 hover bar, data-released lifecycle, and blue outline-ring focus", () => {
     const host = mountHost(
       <Splitter defaultSizes={[50, 50]}>
         <Splitter.Panel>Left</Splitter.Panel>
@@ -244,11 +244,16 @@ describe("Splitter classes and preview-state parity", () => {
     const handle = host.querySelector<HTMLElement>('[data-slot="splitter-handle"]')!;
     stubRect(root, { width: 1000, height: 300 });
 
-    // Invisible at rest with 12px hit target / -4px overhang and no pill grip
+    // Invisible at rest with 12px hit target / -4px overhang and centered 4x32 bar
     expect(handle.classList.contains("w-3")).toBe(true);
     expect(handle.classList.contains("-mx-1")).toBe(true);
+    expect(handle.classList.contains("items-center")).toBe(true);
+    expect(handle.classList.contains("justify-center")).toBe(true);
     expect(handle.classList.contains("bg-transparent")).toBe(true);
     expect(handle.classList.contains("text-transparent")).toBe(true);
+    expect(handle.classList.contains("before:w-1")).toBe(true);
+    expect(handle.classList.contains("before:h-8")).toBe(true);
+    expect(handle.classList.contains("before:rounded-full")).toBe(true);
     expect(handle.classList.contains("not-data-[pointer-focus]:focus-visible:outline-ring")).toBe(true);
     expect(handle.querySelector('[data-slot="splitter-handle-grip"]')).toBeNull();
 
@@ -674,10 +679,9 @@ describe("Splitter accessibility, keyboard, pointer drag, and lifecycle", () => 
     expect(rightPanel.hidden).toBe(false);
     expect(leftPanel.hidden).toBe(false);
 
-    // Hover uses the neutral panel border, dragging/active clears solid bg-current so gradient fades cleanly
-    expect(handle.classList.contains("not-data-[disabled]:not-data-[released]:hover:text-outline-border")).toBe(true);
-    expect(handle.classList.contains("data-[preview-state=hover]:text-outline-border")).toBe(true);
-    expect(handle.classList.contains("data-[dragging=true]:before:bg-transparent")).toBe(true);
-    expect(handle.classList.contains("data-[dragging=true]:after:bg-transparent")).toBe(true);
+    // Hover reveals the centered bar with border-strong, dragging/active deepens to text-2
+    expect(handle.classList.contains("not-data-[disabled]:not-data-[released]:hover:text-border-strong")).toBe(true);
+    expect(handle.classList.contains("data-[preview-state=hover]:text-border-strong")).toBe(true);
+    expect(handle.classList.contains("data-[dragging=true]:text-text-2")).toBe(true);
   });
 });

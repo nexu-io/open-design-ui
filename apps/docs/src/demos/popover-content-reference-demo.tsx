@@ -45,7 +45,7 @@ export function PopoverContentReferenceDemo() {
             <PopoverDescription>
               关闭 arrow 后浮层会贴近触发器边缘展开，适合工具栏配置或快速筛选面板。
             </PopoverDescription>
-            <div className="mt-2.5 flex justify-end">
+            <div className="mt-2 flex justify-end">
               <PopoverClose onClick={() => setFeedback('已关闭无箭头浮层')}>知道了</PopoverClose>
             </div>
           </PopoverContent>

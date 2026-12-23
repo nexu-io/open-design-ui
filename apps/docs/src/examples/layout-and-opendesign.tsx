@@ -400,7 +400,7 @@ export const layoutAndOpenDesignDocs: Record<
     Preview: SplitterHorizontalDemo,
     code: SplitterHorizontalDemoCode.trim(),
     migration:
-      '将自定义拖拽分栏替换为 Splitter 与 Splitter.Panel，自动获得无感双细线交互、百分比约束与 WAI-ARIA Window Splitter 键盘语义。',
+      '将自定义拖拽分栏替换为 Splitter 与 Splitter.Panel，自动获得悬停分隔细条交互、百分比约束与 WAI-ARIA Window Splitter 键盘语义。',
     examples: [
       {
         id: 'splitter-horizontal',

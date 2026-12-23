@@ -17,7 +17,7 @@ export function BreadcrumbEllipsisDemo() {
       key={level}
       type="button"
       onClick={() => setPicked(`已选择折叠层级：${level}`)}
-      className="flex h-full w-full cursor-pointer items-center rounded-sm border-0 bg-transparent px-1 text-left font-sans text-step-14 font-medium text-text-0 hover:bg-hover"
+      className="flex h-full w-full cursor-pointer items-center gap-2 rounded-md border-0 bg-transparent px-2 text-left font-sans text-step-14 font-medium text-text-0 select-none outline-hidden transition-[background-color,color] ease-out-quint duration-press hover:bg-hover active:bg-press focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
     >
       {level}
     </button>

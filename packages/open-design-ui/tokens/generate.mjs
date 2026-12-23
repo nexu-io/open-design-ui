@@ -130,6 +130,7 @@ ${darkMediaBlock}
 @import "./tokens.css";
 @import "./color-picker.css" layer(components);
 @import "./date-picker.css" layer(components);
+@import "./skeleton.css" layer(components);
 
 @theme static {
 ${declarations(tokens.theme, '  ', '')}

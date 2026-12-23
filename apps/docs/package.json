@@ -9,5 +9,9 @@
     "preview": "vite preview --host 127.0.0.1",
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "framer-motion": "15.0.3",
+    "lucide-react": "1.95.0"
   }
 }

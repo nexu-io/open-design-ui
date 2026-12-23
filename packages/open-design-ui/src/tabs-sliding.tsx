@@ -22,7 +22,11 @@ export function TabsSliding({ items, label, className, defaultValue, onValueChan
       >
         <TabsList aria-label={label}>
           {items.map((item) => (
-            <TabsTrigger value={item.value} key={item.value}>
+            <TabsTrigger
+              value={item.value}
+              key={item.value}
+              className="text-step-13 data-[active]:font-normal"
+            >
               {item.label}
             </TabsTrigger>
           ))}

@@ -58,9 +58,13 @@ function ExampleCard({
   example: ComponentExample;
 }) {
   const [resetKey, setResetKey] = useState(0);
+  const [activeFile, setActiveFile] = useState(0);
   const notify = useCopyFeedback();
   const { t } = useLocale();
-  const { title, description, code, Demo, stage = 'center' } = example;
+  const { title, description, Demo, stage = 'center' } = example;
+  const files = example.files && [{ name: 'demo.tsx', code: example.code }, ...example.files];
+  const file = files?.[activeFile];
+  const code = file?.code ?? example.code;
   const highlightedCode = useMemo(() => (code ? highlightTsx(code) : null), [code]);
 
   const copyCode = async () => {
@@ -103,13 +107,22 @@ function ExampleCard({
         </div>
         {code ? (
           <div className="sample-code">
-            <pre tabIndex={0}>
+            {files && (
+              <div className="sample-files" role="group" aria-label={t('源文件', 'Source files')}>
+                {files.map(({ name }, index) => (
+                  <button type="button" key={name} aria-pressed={activeFile === index} onClick={() => setActiveFile(index)}>
+                    {name}
+                  </button>
+                ))}
+              </div>
+            )}
+            <pre key={file?.name} tabIndex={0}>
               <code>{highlightedCode}</code>
             </pre>
             <button
               type="button"
               className="sample-copy"
-              aria-label={t(`复制 ${title} 代码`, `Copy ${title} code`)}
+              aria-label={t(`复制 ${file?.name ?? title} 代码`, `Copy ${file?.name ?? title} code`)}
               onClick={copyCode}
             >
               <DocIcon name="file-copy-line" size={15} />
@@ -129,6 +142,8 @@ function ExampleCard({
 }
 
 function componentImport(item: typeof registry.items[number]) {
+  const source = componentDocs[item.name]?.exampleImport;
+  if (source) return `// ${source.install}\nimport { ${source.names} } from '${source.path}';`;
   const exports = item.name === 'form' ? 'Form, FormItem' : item.export;
   return `import { ${exports} } from "${item.import}";`;
 }
@@ -150,6 +165,7 @@ export function componentMarkdown(item: typeof registry.items[number], locale: L
       ...rows,
     ].join('\n'),
     '```tsx\n' + docs.examples[0].code + '\n```',
+    ...(docs.examples[0].files ?? []).map(file => `### ${file.name}\n\n\`\`\`tsx\n${file.code}\n\`\`\``),
     isEn
       ? 'Use semantic tokens (--od-bg, --od-card, --od-raised, --od-strong) instead of raw colors. Verify light/dark themes, keyboard focus, and accessible names.'
       : '使用语义变量 --od-bg、--od-card、--od-raised 和 --od-strong，避免硬编码颜色。验证浅深主题、键盘焦点与无障碍名称。',
@@ -176,7 +192,7 @@ function ComponentDetail({ name }: { name: string }) {
           <h2>{isEn ? item.title : docs.label}</h2>
           <div className="component-heading-sub">
             <code>{item.title}</code>
-            <code>{item.import}</code>
+            <code>{docs.exampleImport?.path ?? item.import}</code>
           </div>
         </div>
         <div className="scene-row">
