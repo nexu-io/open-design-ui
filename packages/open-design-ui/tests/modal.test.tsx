@@ -118,10 +118,108 @@ it("uses the modal surface, typography, pill actions and circular close button",
   );
   expect(title.classList).toContain("font-medium");
   expect(body.classList).toContain("text-step-13");
-  expect(dialogButton("取消").classList).toContain("rounded-[85px]");
-  expect(dialogButton("确定").classList).toContain("rounded-[55px]");
+  expect(dialogButton("取消").classList).toContain("rounded-full");
+  expect(dialogButton("确定").classList).toContain("rounded-full");
   expect(dialogButton("确定").classList).toContain("hf-od-primary");
-  expect(dialogButton("关闭").classList).toContain("rounded-[78px]");
+  expect(dialogButton("关闭").classList).toContain("rounded-full");
+});
+
+it("supports size presets, custom/null footer, confirmVariant, and confirmLoading", () => {
+  mountHost(
+    <Modal
+      defaultOpen
+      size="lg"
+      confirmVariant="danger"
+      confirmLoading
+      title="Delete workspace"
+    >
+      This cannot be undone.
+    </Modal>,
+  );
+  const panel = document.querySelector('[role="dialog"]')!;
+  expect(panel.getAttribute("data-size")).toBe("lg");
+  expect(panel.classList).toContain("w-[560px]");
+  const confirmBtn = dialogButton("确定");
+  expect(confirmBtn.classList).toContain("bg-danger");
+  expect(confirmBtn.disabled).toBe(true);
+  expect(confirmBtn.getAttribute("aria-busy")).toBe("true");
+  expect(dialogButton("取消").disabled).toBe(true);
+  cleanupMounted();
+
+  mountHost(
+    <Modal defaultOpen size="sm" footer={null} title="Notice">
+      Read-only notice
+    </Modal>,
+  );
+  expect(document.querySelector('[role="dialog"]')!.classList).toContain("w-[360px]");
+  expect(document.querySelector('[data-slot="modal-footer"]')).toBeNull();
+  cleanupMounted();
+
+  mountHost(
+    <Modal
+      defaultOpen
+      title="Custom footer"
+      footer={<Button type="button" variant="secondary">知道了</Button>}
+    >
+      Custom actions
+    </Modal>,
+  );
+  expect(document.querySelector('[data-slot="modal-footer"]')?.textContent).toBe("知道了");
+});
+
+it("supports synchronous false and async Promise confirmation interception", async () => {
+  const syncReject = vi.fn(() => false);
+  const onOpenChangeSync = vi.fn();
+  mountHost(
+    <Modal defaultOpen title="Validate" onConfirm={syncReject} onOpenChange={onOpenChangeSync}>
+      Check fields
+    </Modal>,
+  );
+  await act(async () => dialogButton("确定").click());
+  expect(syncReject).toHaveBeenCalledTimes(1);
+  expect(onOpenChangeSync).not.toHaveBeenCalled();
+  expect(document.querySelector('[role="dialog"]')).not.toBeNull();
+  cleanupMounted();
+
+  let resolvePromise!: (value: boolean | void) => void;
+  const asyncConfirm = vi.fn(
+    () =>
+      new Promise<boolean | void>((resolve) => {
+        resolvePromise = resolve;
+      }),
+  );
+  const onOpenChangeAsync = vi.fn();
+  mountHost(
+    <Modal defaultOpen title="Publish" onConfirm={asyncConfirm} onOpenChange={onOpenChangeAsync}>
+      Publishing...
+    </Modal>,
+  );
+
+  await act(async () => {
+    dialogButton("确定").click();
+  });
+  expect(asyncConfirm).toHaveBeenCalledTimes(1);
+  expect(dialogButton("确定").getAttribute("aria-busy")).toBe("true");
+  expect(document.querySelector('[role="dialog"]')).not.toBeNull();
+
+  // Resolving false keeps modal open and clears loading
+  await act(async () => {
+    resolvePromise(false);
+    await Promise.resolve();
+  });
+  expect(dialogButton("确定").getAttribute("aria-busy")).toBeNull();
+  expect(onOpenChangeAsync).not.toHaveBeenCalled();
+  expect(document.querySelector('[role="dialog"]')).not.toBeNull();
+
+  // Resolving void closes the modal
+  await act(async () => {
+    dialogButton("确定").click();
+  });
+  await act(async () => {
+    resolvePromise(undefined);
+    await Promise.resolve();
+  });
+  expect(onOpenChangeAsync).toHaveBeenCalledWith(false);
 });
 
 it("pairs button interactions with their preview states", () => {

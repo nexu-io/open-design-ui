@@ -220,7 +220,7 @@ import { IconButton } from 'open-design-ui/icon-button';
 import { Slider } from 'open-design-ui/slider';
 import { Alert } from 'open-design-ui/alert';
 import { Modal, type ModalProps } from 'open-design-ui/modal';
-import { Skeleton } from 'open-design-ui/skeleton';
+import { Skeleton, SkeletonBlock } from 'open-design-ui/skeleton';
 import { Avatar, AvatarGroup } from 'open-design-ui/avatar';
 import { Badge } from 'open-design-ui/badge';
 import { Divider } from 'open-design-ui/divider';
@@ -232,7 +232,7 @@ import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbP
 import { Pagination } from 'open-design-ui/pagination';
 import { Dropdown, DropdownContent, DropdownItem, DropdownTrigger } from 'open-design-ui/dropdown';
 import { Popover, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger } from 'open-design-ui/popover';
-import { Tooltip, TooltipContent, TooltipTrigger } from 'open-design-ui/tooltip';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from 'open-design-ui/tooltip';
 import { Tree, type TreeNode, type TreeProps } from 'open-design-ui/tree';
 import { Flex } from 'open-design-ui/flex';
 import { Col, Grid } from 'open-design-ui/grid';
@@ -305,6 +305,7 @@ export function App(
       <Alert variant="info" title="Synced" description="Ready" />
       <Modal {...modal} />
       <Skeleton />
+      <SkeletonBlock width={120} height={16} />
       <AvatarGroup max={2}><Avatar alt="A" fallback="A" /><Avatar alt="B" fallback="B" /><Avatar alt="C" fallback="C" /></AvatarGroup>
       <Badge count={5} label="5 unread"><span /></Badge>
       <Divider>Section</Divider>
@@ -315,7 +316,7 @@ export function App(
       <Pagination total={40} defaultPage={1} />
       <Dropdown><DropdownTrigger>Menu</DropdownTrigger><DropdownContent><DropdownItem>Item</DropdownItem></DropdownContent></Dropdown>
       <Popover><PopoverTrigger>Info</PopoverTrigger><PopoverContent><PopoverTitle>Tip</PopoverTitle><PopoverDescription>Details</PopoverDescription></PopoverContent></Popover>
-      <Tooltip><TooltipTrigger>Hint</TooltipTrigger><TooltipContent placement="top">Single line</TooltipContent></Tooltip>
+      <TooltipProvider><Tooltip><TooltipTrigger>Hint</TooltipTrigger><TooltipContent placement="top">Single line</TooltipContent></Tooltip></TooltipProvider>
       <Tree {...tree} />
       <Flex gap="sm"><span /><span /></Flex>
       <Grid gutter="sm"><Col span={12}>A</Col><Col span={12}>B</Col></Grid>
@@ -500,7 +501,7 @@ import { IconButton } from 'open-design-ui/icon-button';
 import { Slider } from 'open-design-ui/slider';
 import { Alert } from 'open-design-ui/alert';
 import { Modal } from 'open-design-ui/modal';
-import { Skeleton } from 'open-design-ui/skeleton';
+import { Skeleton, SkeletonBlock } from 'open-design-ui/skeleton';
 import { Avatar } from 'open-design-ui/avatar';
 import { Badge } from 'open-design-ui/badge';
 import { Divider } from 'open-design-ui/divider';

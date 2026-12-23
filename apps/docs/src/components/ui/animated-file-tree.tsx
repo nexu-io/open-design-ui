@@ -19,7 +19,13 @@ import {
   type ReactNode,
 } from 'react';
 import { LayoutGroup, motion, MotionConfig, useReducedMotion } from 'framer-motion';
-import { ChevronDown, ChevronRight, Folder, FolderOpen, type LucideIcon } from 'lucide-react';
+import {
+  RiArrowDownSLine,
+  RiArrowRightSLine,
+  RiFolderLine,
+  RiFolderOpenLine,
+  type IconComponent,
+} from 'open-design-ui/icons';
 import { cn } from '@/lib/utils';
 
 export type TreeVariant = 'line' | 'pill';
@@ -27,7 +33,7 @@ export type TreeVariant = 'line' | 'pill';
 export interface TreeItemData {
   id: string;
   label: string;
-  icon?: LucideIcon | ComponentType<{ className?: string }>;
+  icon?: IconComponent | ComponentType<{ className?: string }>;
   badge?: string;
   disabled?: boolean;
 }
@@ -239,7 +245,7 @@ function TreeBranch({
   const [expanded, setExpanded] = useState(defaultExpanded);
   const { onHover, tabStop } = useTreeContext();
   const contentId = useId();
-  const Icon = CustomIcon ?? (expanded ? FolderOpen : Folder);
+  const Icon = CustomIcon ?? (expanded ? RiFolderOpenLine : RiFolderLine);
 
   return (
     <div role="none" className={cn('flex min-w-0 flex-col gap-0.5', className)} {...props}>
@@ -270,9 +276,9 @@ function TreeBranch({
         <span className="relative min-w-0 flex-1 truncate leading-none">{label}</span>
         <TreeBadge badge={badge} />
         {section ? (
-          <ChevronDown aria-hidden="true" className={cn('size-3.5 shrink-0 motion-safe:transition-transform duration-200', !expanded && '-rotate-90')} />
+          <RiArrowDownSLine aria-hidden="true" className={cn('size-3.5 shrink-0 motion-safe:transition-transform duration-200', !expanded && '-rotate-90')} />
         ) : (
-          <ChevronRight aria-hidden="true" className={cn('relative size-3.5 shrink-0 motion-safe:transition-transform duration-200', expanded && 'rotate-90')} />
+          <RiArrowRightSLine aria-hidden="true" className={cn('relative size-3.5 shrink-0 motion-safe:transition-transform duration-200', expanded && 'rotate-90')} />
         )}
       </button>
       <div

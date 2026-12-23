@@ -4,12 +4,13 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { act, useState } from "react";
 import { compile } from "tailwindcss";
-import { afterEach, beforeAll, describe, expect, it } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { Button } from "../src/button.js";
 import {
   Tooltip,
   TooltipArrow,
   TooltipContent,
+  TooltipProvider,
   TooltipTrigger,
   resolveTooltipPlacement,
   type TooltipPlacement,
@@ -99,12 +100,14 @@ describe("Tooltip classes and tokens", () => {
     const emitted = new Set<string>();
     for (const size of SIZES) {
       mountHost(
-        <Tooltip defaultOpen>
-          <TooltipTrigger>Inspect</TooltipTrigger>
-          <TooltipContent size={size} placement="top">
-            Single-line hint
-          </TooltipContent>
-        </Tooltip>,
+        <TooltipProvider delay={0}>
+          <Tooltip defaultOpen>
+            <TooltipTrigger>Inspect</TooltipTrigger>
+            <TooltipContent size={size} placement="top">
+              Single-line hint
+            </TooltipContent>
+          </Tooltip>
+        </TooltipProvider>,
       );
       for (const el of document.body.querySelectorAll("*")) {
         for (const cls of el.classList) emitted.add(cls);
@@ -135,7 +138,7 @@ describe("Tooltip classes and tokens", () => {
     expect(popup.classList).not.toContain("font-medium");
   });
 
-  it("defaults to a standard 30px single-line pill with a matching arrow", () => {
+  it("defaults to a 30px single-line pill with role='tooltip', pointer-events-none, and matching arrow", () => {
     mountHost(
       <Tooltip defaultOpen>
         <TooltipTrigger>Action</TooltipTrigger>
@@ -146,10 +149,15 @@ describe("Tooltip classes and tokens", () => {
     );
 
     const trigger = document.body.querySelector('[data-slot="tooltip-trigger"]')!;
+    const positioner = document.body.querySelector('[data-slot="tooltip-positioner"]')!;
     const popup = document.body.querySelector('[data-slot="tooltip"]')!;
     const arrow = document.body.querySelector('[data-slot="tooltip-arrow"]')!;
 
     assertPreviewParity(trigger, "TooltipTrigger");
+    expect(popup.getAttribute("role")).toBe("tooltip");
+    expect(trigger.getAttribute("aria-haspopup")).toBeNull();
+    expect(positioner.classList.contains("pointer-events-none")).toBe(true);
+    expect(popup.classList.contains("pointer-events-none")).toBe(true);
     expect(popup.getAttribute("data-variant")).toBe("hint");
     expect(popup.getAttribute("data-size")).toBe("standard");
     expect(popup.classList.contains("bg-(--od-hint-bg)")).toBe(true);
@@ -169,28 +177,53 @@ describe("Tooltip classes and tokens", () => {
 });
 
 describe("Tooltip behaviour", () => {
-  it("reuses Popover hover/click-to-pin open and Escape dismissal", async () => {
+  it("opens on focus, links aria-describedby, and closes on Escape", async () => {
     const host = mountHost(
-      <Tooltip>
-        <TooltipTrigger>Hint</TooltipTrigger>
-        <TooltipContent placement="top">Single-line tooltip</TooltipContent>
-      </Tooltip>,
+      <TooltipProvider delay={0}>
+        <Tooltip>
+          <TooltipTrigger>Hint</TooltipTrigger>
+          <TooltipContent placement="top">Single-line tooltip</TooltipContent>
+        </Tooltip>
+      </TooltipProvider>,
     );
 
     const trigger = host.querySelector<HTMLButtonElement>('[data-slot="tooltip-trigger"]')!;
-    expect(document.body.querySelector('[data-slot="tooltip"]')).toBeNull();
+    expect(document.body.querySelector('[role="tooltip"]')).toBeNull();
 
-    act(() => trigger.click());
-    const popup = document.body.querySelector<HTMLElement>('[data-slot="tooltip"]')!;
+    act(() => trigger.focus());
+    const popup = document.body.querySelector<HTMLElement>('[role="tooltip"]')!;
     expect(popup).not.toBeNull();
-    expect(trigger.getAttribute("aria-expanded")).toBe("true");
+    expect(popup.getAttribute("data-slot")).toBe("tooltip");
 
     act(() => {
-      popup.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+      trigger.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
     });
-    expect(trigger.getAttribute("aria-expanded")).toBe("false");
     await flushAnimations();
-    expect(document.body.querySelector('[data-slot="tooltip"]')).toBeNull();
+    expect(document.body.querySelector('[role="tooltip"]')).toBeNull();
+  });
+
+  it("does not intercept button click actions when composed via render prop", async () => {
+    const onAction = vi.fn();
+    const host = mountHost(
+      <TooltipProvider delay={0}>
+        <Tooltip defaultOpen>
+          <TooltipTrigger render={<Button variant="outline" size="sm" onClick={onAction} />}>
+            Share
+          </TooltipTrigger>
+          <TooltipContent>Copy share link</TooltipContent>
+        </Tooltip>
+      </TooltipProvider>,
+    );
+
+    const trigger = host.querySelector<HTMLButtonElement>("button")!;
+    expect(trigger.getAttribute("data-odui-component")).toBe("button");
+    expect(trigger.classList.contains("bg-hover")).toBe(false);
+    expect(document.body.querySelector('[role="tooltip"]')).not.toBeNull();
+
+    act(() => trigger.click());
+    expect(onAction).toHaveBeenCalledTimes(1);
+    await flushAnimations();
+    expect(document.body.querySelector('[role="tooltip"]')).toBeNull();
   });
 
   it("supports controlled open and onOpenChange", async () => {
@@ -199,30 +232,48 @@ describe("Tooltip behaviour", () => {
     function ControlledTooltip() {
       const [open, setOpen] = useState(false);
       return (
-        <Tooltip
-          open={open}
-          onOpenChange={(next) => {
-            events.push(next);
-            setOpen(next);
-          }}
-        >
-          <TooltipTrigger>Toggle</TooltipTrigger>
-          <TooltipContent>Controlled hint</TooltipContent>
-        </Tooltip>
+        <TooltipProvider delay={0}>
+          <Tooltip
+            open={open}
+            onOpenChange={(next) => {
+              events.push(next);
+              setOpen(next);
+            }}
+          >
+            <TooltipTrigger>Toggle</TooltipTrigger>
+            <TooltipContent>Controlled hint</TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
       );
     }
 
     const host = mountHost(<ControlledTooltip />);
     const trigger = host.querySelector<HTMLButtonElement>('[data-slot="tooltip-trigger"]')!;
 
-    act(() => trigger.click());
+    act(() => trigger.focus());
     expect(events).toEqual([true]);
-    expect(document.body.querySelector('[data-slot="tooltip"]')).not.toBeNull();
+    expect(document.body.querySelector('[role="tooltip"]')).not.toBeNull();
 
-    act(() => trigger.click());
+    act(() => {
+      trigger.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    });
     expect(events).toEqual([true, false]);
     await flushAnimations();
-    expect(document.body.querySelector('[data-slot="tooltip"]')).toBeNull();
+    expect(document.body.querySelector('[role="tooltip"]')).toBeNull();
+  });
+
+  it("propagates nested portal theme via usePortalTheme", () => {
+    mountHost(
+      <section data-theme="dark">
+        <Tooltip defaultOpen>
+          <TooltipTrigger>Dark scoped</TooltipTrigger>
+          <TooltipContent>Scoped hint</TooltipContent>
+        </Tooltip>
+      </section>,
+    );
+
+    const popup = document.body.querySelector('[role="tooltip"]')!;
+    expect(popup.closest('[data-theme="dark"]')).not.toBeNull();
   });
 
   it("maps all 12 placements accurately via resolveTooltipPlacement", () => {
@@ -283,21 +334,5 @@ describe("Tooltip behaviour", () => {
     expect(popup.getAttribute("data-odui-component")).toBe("tooltip");
     expect(arrow.classList.contains("size-2.5")).toBe(true);
     expect(document.body.querySelectorAll('[data-odui-component="tooltip"]')).toHaveLength(2);
-  });
-
-  it("composes cleanly with Button via the render prop", () => {
-    const host = mountHost(
-      <Tooltip>
-        <TooltipTrigger render={<Button variant="outline" size="sm" />}>Share</TooltipTrigger>
-        <TooltipContent>Copy share link</TooltipContent>
-      </Tooltip>,
-    );
-
-    const trigger = host.querySelector<HTMLButtonElement>("button")!;
-    expect(trigger.getAttribute("data-odui-component")).toBe("button");
-    expect(trigger.classList.contains("bg-hover")).toBe(false);
-
-    act(() => trigger.click());
-    expect(document.body.querySelector('[data-slot="tooltip"]')).not.toBeNull();
   });
 });

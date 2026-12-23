@@ -2,6 +2,7 @@ import {
   type TooltipPlacement,
   Tooltip,
   TooltipContent,
+  TooltipProvider,
   TooltipTrigger,
 } from 'open-design-ui/tooltip';
 
@@ -27,15 +28,17 @@ const TOOLTIP_GRID_PLACEMENTS: ReadonlyArray<{
 
 export function TooltipPlacementsDemo() {
   return (
-    <div className="grid w-full max-w-[420px] grid-cols-5 gap-2" aria-label="文字提示 12 方向定位演示">
-      {TOOLTIP_GRID_PLACEMENTS.map(({ placement, label, row, col }) => (
-        <div key={placement} style={{ gridRow: row, gridColumn: col }}>
-          <Tooltip>
-            <TooltipTrigger className="w-full">{label}</TooltipTrigger>
-            <TooltipContent placement={placement}>提示文字 · {label}</TooltipContent>
-          </Tooltip>
-        </div>
-      ))}
-    </div>
+    <TooltipProvider delay={150}>
+      <div className="grid w-full max-w-[420px] grid-cols-5 gap-2" aria-label="文字提示 12 方向定位演示">
+        {TOOLTIP_GRID_PLACEMENTS.map(({ placement, label, row, col }) => (
+          <div key={placement} style={{ gridRow: row, gridColumn: col }}>
+            <Tooltip>
+              <TooltipTrigger className="w-full">{label}</TooltipTrigger>
+              <TooltipContent placement={placement}>提示文字 · {label}</TooltipContent>
+            </Tooltip>
+          </div>
+        ))}
+      </div>
+    </TooltipProvider>
   );
 }

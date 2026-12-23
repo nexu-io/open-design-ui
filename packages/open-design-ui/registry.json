@@ -730,21 +730,21 @@
       "name": "tooltip",
       "type": "registry:ui",
       "title": "Tooltip",
-      "description": "Display a single-line hint bubble reusing Popover's 12-way placement, hover/click trigger modes, and directional arrow.",
+      "description": "Display a single-line hint bubble built on Base UI Tooltip with shared-delay TooltipProvider, 12-way placement, directional arrow, and portal theme sync.",
       "source": "src/tooltip.tsx",
       "export": "Tooltip",
       "import": "open-design-ui/tooltip",
-      "example": "<Tooltip><TooltipTrigger>Details</TooltipTrigger><TooltipContent placement=\"top\">Single-line hint</TooltipContent></Tooltip>",
+      "example": "<TooltipProvider><Tooltip><TooltipTrigger>Details</TooltipTrigger><TooltipContent placement=\"top\">Single-line hint</TooltipContent></Tooltip></TooltipProvider>",
       "dependencies": ["@base-ui/react", "cn"],
       "files": [
         { "path": "src/tooltip.tsx", "type": "registry:ui" },
-        { "path": "src/popover.tsx", "type": "registry:ui" },
         { "path": "src/button.tsx", "type": "registry:ui" },
+        { "path": "src/use-portal-theme.ts", "type": "registry:lib" },
         { "path": "src/cn.ts", "type": "registry:lib" }
       ],
       "adoption": {
         "mode": "opt-in",
-        "review": "Keep Tooltip copy to a single concise line; switch to Popover for multi-line cards or interactive actions."
+        "review": "Keep Tooltip copy to a single concise line and wrap sibling triggers in TooltipProvider; switch to Popover for multi-line cards or interactive actions."
       }
     },
     {

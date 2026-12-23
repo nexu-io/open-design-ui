@@ -4,7 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { compile } from "tailwindcss";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
-import { Skeleton } from "../src/skeleton.js";
+import { Skeleton, SkeletonBlock } from "../src/skeleton.js";
 import { cleanupMounted, mountHost } from "./mountHost.js";
 
 afterEach(cleanupMounted);
@@ -45,6 +45,9 @@ describe("Skeleton", () => {
         <Skeleton />
         <Skeleton animation image={{ shape: "circle", size: "small", position: "left" }} />
         <Skeleton image={{ shape: "square", size: "large", position: "right" }} />
+        <SkeletonBlock width={120} height={16} />
+        <SkeletonBlock shape="circle" width={36} height={36} animation={false} />
+        <SkeletonBlock shape="pill" className="h-6 w-24" />
       </div>,
     );
     for (const el of document.body.querySelectorAll("*")) {
@@ -117,5 +120,35 @@ describe("Skeleton", () => {
     );
     expect(host.querySelector('[data-slot="skeleton"]')).toBeNull();
     expect(host.querySelector('[data-testid="loaded-copy"]')?.textContent).toBe("内容已就绪");
+  });
+
+  it("provides lightweight SkeletonBlock without duplicating role='status'", () => {
+    const host = mountHost(
+      <div role="status" aria-busy="true" aria-label="加载列表">
+        <SkeletonBlock width={160} height={20} />
+        <SkeletonBlock shape="circle" width={32} height={32} />
+        <SkeletonBlock shape="pill" width="40%" height={14} animation={false} />
+      </div>,
+    );
+
+    const blocks = [...host.querySelectorAll<HTMLElement>('[data-slot="skeleton-block"]')];
+    expect(blocks).toHaveLength(3);
+    expect(host.querySelectorAll('[role="status"]')).toHaveLength(1);
+    for (const block of blocks) {
+      expect(block.getAttribute("data-odui-component")).toBe("skeleton");
+      expect(block.getAttribute("aria-hidden")).toBe("true");
+      expect(block.getAttribute("role")).toBeNull();
+      expect(block.classList.contains("bg-(--od-skeleton-base)")).toBe(true);
+    }
+    expect(blocks[0].style.width).toBe("160px");
+    expect(blocks[0].style.height).toBe("20px");
+    expect(blocks[0].getAttribute("data-animation")).toBe("true");
+    expect(blocks[1].classList.contains("rounded-full")).toBe(true);
+    expect(blocks[2].classList.contains("rounded-full")).toBe(true);
+    expect(blocks[2].style.width).toBe("40%");
+    expect(blocks[2].getAttribute("data-animation")).toBeNull();
+
+    const shimmerCss = readFileSync(path.join(SRC_DIR, "skeleton.css"), "utf8");
+    expect(shimmerCss).toContain('[data-slot="skeleton-block"][data-animation="true"]');
   });
 });

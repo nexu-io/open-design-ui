@@ -7,6 +7,7 @@ import { forwardRef, type ComponentPropsWithoutRef, type ReactNode } from "react
 import { cn } from "./cn.js";
 
 export type SkeletonWidth = number | string;
+export type SkeletonBlockShape = "rect" | "circle" | "pill";
 export type SkeletonImageShape = "circle" | "square";
 export type SkeletonImageSize = "small" | "default" | "large";
 export type SkeletonImagePosition = "left" | "right";
@@ -27,6 +28,17 @@ export interface SkeletonImageProps {
   /** Placement relative to text rows. Defaults to `"left"`. */
   position?: SkeletonImagePosition;
   className?: string;
+}
+
+export interface SkeletonBlockProps extends ComponentPropsWithoutRef<"div"> {
+  /** Explicit block width (`number` in px or CSS length). */
+  width?: SkeletonWidth;
+  /** Explicit block height (`number` in px or CSS length). */
+  height?: SkeletonWidth;
+  /** Block corner geometry: `"rect"` (default), `"circle"`, or `"pill"`. */
+  shape?: SkeletonBlockShape;
+  /** Enables reduced-motion-safe continuous shimmer sweep. Defaults to `true`. */
+  animation?: boolean;
 }
 
 export interface SkeletonProps extends Omit<ComponentPropsWithoutRef<"div">, "children"> {
@@ -142,3 +154,41 @@ export const Skeleton = forwardRef<HTMLDivElement, SkeletonProps>(
   },
 );
 Skeleton.displayName = "Skeleton";
+
+/**
+ * Lightweight single-block placeholder without `role="status"`, designed for
+ * composing custom editor or list skeletons inside a single status region.
+ */
+export const SkeletonBlock = forwardRef<HTMLDivElement, SkeletonBlockProps>(
+  ({ width, height, shape = "rect", animation = true, className, style, ...props }, ref) => {
+    const resolvedWidth = normalizeWidth(width);
+    const resolvedHeight = normalizeWidth(height);
+    const mergedStyle =
+      resolvedWidth !== undefined || resolvedHeight !== undefined
+        ? {
+            ...(resolvedWidth !== undefined ? { width: resolvedWidth } : undefined),
+            ...(resolvedHeight !== undefined ? { height: resolvedHeight } : undefined),
+            ...style,
+          }
+        : style;
+
+    return (
+      <div
+        ref={ref}
+        aria-hidden="true"
+        data-slot="skeleton-block"
+        data-shape={shape}
+        data-animation={animation ? "true" : undefined}
+        className={cn(
+          "block bg-(--od-skeleton-base)",
+          shape === "rect" ? "rounded-(--od-radius-xs)" : "rounded-full",
+          className,
+        )}
+        style={mergedStyle}
+        {...props}
+        data-odui-component="skeleton"
+      />
+    );
+  },
+);
+SkeletonBlock.displayName = "SkeletonBlock";

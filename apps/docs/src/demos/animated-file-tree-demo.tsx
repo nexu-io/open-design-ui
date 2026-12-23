@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Download, Palette, Type } from 'lucide-react';
+import { RiDownloadLine, RiFontSize, RiPaletteLine } from 'open-design-ui/icons';
 import { TreeFolder, TreeItem, TreeSection, TreeView } from '@/components/ui/animated-file-tree';
 
 export default function TreeViewDemo() {
@@ -21,12 +21,12 @@ export default function TreeViewDemo() {
         onSelect={handleSelect}
       >
         <TreeSection title="Getting Started" defaultExpanded={true}>
-          <TreeItem id="installation" label="Installation" icon={Download} />
+          <TreeItem id="installation" label="Installation" icon={RiDownloadLine} />
         </TreeSection>
 
         <TreeSection title="Foundations" defaultExpanded={true}>
-          <TreeItem id="color" label="Color" icon={Palette} />
-          <TreeItem id="typography" label="Typography" icon={Type} />
+          <TreeItem id="color" label="Color" icon={RiPaletteLine} />
+          <TreeItem id="typography" label="Typography" icon={RiFontSize} />
         </TreeSection>
 
         <TreeSection title="Base" defaultExpanded={true}>

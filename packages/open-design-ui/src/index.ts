@@ -27,9 +27,12 @@ export {
   type AlertProps,
   type AlertVariant,
 } from "./alert.js";
-export { Modal, type ModalProps } from "./modal.js";
+export { Modal, type ModalProps, type ModalSize } from "./modal.js";
 export {
   Skeleton,
+  SkeletonBlock,
+  type SkeletonBlockProps,
+  type SkeletonBlockShape,
   type SkeletonImagePosition,
   type SkeletonImageProps,
   type SkeletonImageShape,
@@ -206,14 +209,15 @@ export {
   Tooltip,
   TooltipArrow,
   TooltipContent,
+  TooltipProvider,
   TooltipTrigger,
   resolveTooltipPlacement,
   type TooltipArrowProps,
   type TooltipContentProps,
   type TooltipPlacement,
   type TooltipProps,
+  type TooltipProviderProps,
   type TooltipSize,
-  type TooltipTriggerMode,
   type TooltipTriggerProps,
 } from "./tooltip.js";
 export { Tree, type TreeNode, type TreeProps } from "./tree.js";

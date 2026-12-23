@@ -8,7 +8,8 @@
 }
 
 [data-odui-component="skeleton"][data-animation="true"]
-  :is([data-slot="skeleton-row"], [data-slot="skeleton-image"]) {
+  :is([data-slot="skeleton-row"], [data-slot="skeleton-image"]),
+[data-odui-component="skeleton"][data-slot="skeleton-block"][data-animation="true"] {
   background-color: var(--od-skeleton-base);
   background-image: linear-gradient(
     90deg,
@@ -22,7 +23,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   [data-odui-component="skeleton"][data-animation="true"]
-    :is([data-slot="skeleton-row"], [data-slot="skeleton-image"]) {
+    :is([data-slot="skeleton-row"], [data-slot="skeleton-image"]),
+  [data-odui-component="skeleton"][data-slot="skeleton-block"][data-animation="true"] {
     animation: none;
   }
 }

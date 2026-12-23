@@ -99,14 +99,8 @@ export function resolvePopoverPlacement(placement: PopoverPlacement): {
   return { side, align: align ?? "center" };
 }
 
-interface PopoverRootContextValue {
-  triggerMode: PopoverTriggerMode;
-  componentName: "popover" | "tooltip";
-}
-
-const PopoverRootContext = createContext<PopoverRootContextValue>({
+const PopoverRootContext = createContext<{ triggerMode: PopoverTriggerMode }>({
   triggerMode: "click",
-  componentName: "popover",
 });
 
 const PopoverContentContext = createContext<{ variant: PopoverVariant; pill: boolean }>({
@@ -204,40 +198,23 @@ const popoverPillHorizontalArrow = cn(
   "data-[side=inline-end]:left-0 data-[side=inline-end]:scale-150",
 );
 
-/** @internal Shared root provider for Popover-backed overlay primitives such as Tooltip. */
-export function PopoverRootProvider<Payload = unknown>({
+export function Popover<Payload = unknown>({
   triggerMode = "click",
-  componentName = "popover",
   children,
   ...props
-}: PopoverProps<Payload> & { componentName?: "popover" | "tooltip" }): ReactElement {
-  const rootContext = useMemo(
-    () => ({ triggerMode, componentName }),
-    [triggerMode, componentName],
-  );
+}: PopoverProps<Payload>): ReactElement {
+  const rootContext = useMemo(() => ({ triggerMode }), [triggerMode]);
   return (
     <PopoverRootContext.Provider value={rootContext}>
       <BasePopover.Root {...props}>{children}</BasePopover.Root>
     </PopoverRootContext.Provider>
   );
 }
-
-export function Popover<Payload = unknown>({
-  triggerMode = "click",
-  children,
-  ...props
-}: PopoverProps<Payload>): ReactElement {
-  return (
-    <PopoverRootProvider triggerMode={triggerMode} componentName="popover" {...props}>
-      {children}
-    </PopoverRootProvider>
-  );
-}
 Popover.displayName = "Popover";
 
 export const PopoverTrigger = forwardRef<HTMLButtonElement, PopoverTriggerProps>(
   ({ className, render, triggerMode: triggerModeProp, openOnHover, delay, closeDelay, ...props }, ref) => {
-    const { triggerMode: rootTriggerMode, componentName } = useContext(PopoverRootContext);
+    const { triggerMode: rootTriggerMode } = useContext(PopoverRootContext);
     const resolvedTriggerMode = triggerModeProp ?? rootTriggerMode;
     const resolvedOpenOnHover = openOnHover ?? (resolvedTriggerMode === "hover" ? true : undefined);
     const resolvedDelay = delay ?? (resolvedOpenOnHover ? 0 : undefined);
@@ -251,9 +228,9 @@ export const PopoverTrigger = forwardRef<HTMLButtonElement, PopoverTriggerProps>
         delay={resolvedDelay}
         closeDelay={resolvedCloseDelay}
         className={render ? className : mergeClassName(popoverTriggerBase, className)}
-        data-slot={`${componentName}-trigger`}
+        data-slot="popover-trigger"
         {...props}
-        data-odui-component={componentName}
+        data-odui-component="popover"
       />
     );
   },
@@ -262,7 +239,6 @@ PopoverTrigger.displayName = "PopoverTrigger";
 
 export const PopoverArrow = forwardRef<HTMLDivElement, PopoverArrowProps>(
   ({ variant: variantProp, className, ...props }, ref) => {
-    const { componentName } = useContext(PopoverRootContext);
     const content = useContext(PopoverContentContext);
     const variant = variantProp ?? content.variant;
     const surfaceClass = variant === "hint" ? "bg-(--od-hint-bg)" : "bg-raised";
@@ -275,7 +251,7 @@ export const PopoverArrow = forwardRef<HTMLDivElement, PopoverArrowProps>(
           className,
         )}
         data-variant={variant}
-        data-slot={`${componentName}-arrow`}
+        data-slot="popover-arrow"
         {...props}
       />
     );
@@ -349,7 +325,6 @@ export const PopoverContent = forwardRef<HTMLDivElement, PopoverContentProps>(
       return () => observer.disconnect();
     }, [variant, size, popupElement, children]);
 
-    const { componentName } = useContext(PopoverRootContext);
     const resolvedPlacement = placement ? resolvePopoverPlacement(placement) : undefined;
     const resolvedSide = side ?? resolvedPlacement?.side ?? "bottom";
     const resolvedAlign = align ?? resolvedPlacement?.align ?? "center";
@@ -381,16 +356,16 @@ export const PopoverContent = forwardRef<HTMLDivElement, PopoverContentProps>(
             anchor={anchor}
             positionMethod={positionMethod}
             className={mergeClassName("z-50 outline-hidden", positionerClassName)}
-            data-slot={`${componentName}-positioner`}
+            data-slot="popover-positioner"
           >
             <BasePopover.Popup
               ref={handlePopupRef}
               className={mergeClassName(surfaceClasses, className)}
               data-variant={variant}
               data-size={size}
-              data-slot={componentName}
+              data-slot="popover"
               {...popupProps}
-              data-odui-component={componentName}
+              data-odui-component="popover"
             >
               {arrow ? <PopoverArrow variant={variant} /> : null}
               {children}
