@@ -1,5 +1,46 @@
 # open-design-ui
 
+## 0.4.0
+
+### Minor Changes
+
+- 9e7e2c5: Add `Anchor` with nested links, scroll tracking for pages and panels, and a custom click handler.
+- 748589e: Add `ContextMenu` (`open-design-ui/context-menu`) and close downstream control parity gaps:
+
+  - **`Checkbox`**: add built-in `indeterminate` state with horizontal dash glyph, `aria-checked="mixed"`, DOM property sync, and forwarded ref merging.
+  - **`InputNumber`**: remove hardcoded `locale="zh-CN"` (add optional `locale` prop with locale-aware live grouping), add `controls={false}` compact mode, and forward Base UI `onValueCommitted`.
+  - **`Button` & `IconButton`**: add 24px compact `xxs` size tier (`size-ctl-sm` with `14px` icon sizing).
+  - **`Dropdown`**: add `DropdownCheckboxItem`, detached shared-popup handles (`createDropdownHandle` / `DropdownHandle` with typed trigger `payload`), `density="compact"`, `portal={false}` inline rendering, and automatic `usePortalTheme` theme propagation.
+  - **`ContextMenu`**: new pointer-anchored right-click menu sharing `Dropdown` styling, checkbox/radio items, submenus, compact density, inline portal, and portal theme propagation.
+  - **`ColorPicker`**: add `onPreview` / `onCommit` / `onCancel` transaction callbacks, full `labels` localization (`ColorPickerLabels`), custom `trigger`, `opaque` mode, `showSwatches` / `swatches`, controlled `open` / `onOpenChange`, Popover positioning props, and 3-digit `#RGB` hex parsing.
+  - **`open-design-ui-lint`**: exclude `<input type="number">` from `input` native-control matching and add built-in native-control matchers for `input-number` (`<input type="number">`) and `divider` (`<hr>`).
+
+- 9e7e2c5: Add `Modal` with a custom trigger, accessible title, close button, and cancel and confirm actions. Import it from `open-design-ui` or `open-design-ui/modal`.
+- c6f37c0: Add backward-compatible optional localization props across interactive controls (`DatePicker` `locale`, `PromptInput` `labels`, `TaskProgress` `labels`, `RailRecentMenu` `labels` + `RailRecentMenuLabels` export, `Mentions` `emptyText`, `CanvasDock` `aria-label`, `Cascader` `labels`, and `InputNumber` `labels`). Existing defaults remain unchanged (`zh-CN`).
+- 9e7e2c5: Add `Tooltip` for single-line hints with regular text (400) and 12 placements. The standard size is 30px and the large size is 38px. The `mini` and `default` aliases map to 30px and 38px respectively. Popover titles now use medium weight (500).
+- 9e7e2c5: Add `Skeleton` with configurable text rows, optional image placeholders and a loading animation that respects reduced motion.
+- 9e7e2c5: Add `Tree` with expandable branches, optional connector lines, single selection and keyboard navigation.
+
+### Patch Changes
+
+- 9e7e2c5: Update `Breadcrumb` menu spacing and interaction states. Selecting a link or button in the overflow menu closes it and returns focus to the trigger. `Splitter` now uses a short, rounded drag handle in both orientations.
+- 05bc964: Use the same outline for the `Cascader` suggestion panel and its input so the panel stays visible on white backgrounds. Increase vertical padding to 8px on each side of every option and keep the 1px gap between options.
+- 9e7e2c5: Keep the ColorPicker panel at 264px when space allows and show all 36 swatches without scrolling. Keep the selection handle inside the color plane at the edges and shorten the plane on short screens.
+- 9e7e2c5: Use a 16px corner radius for Dropdown panels and a 12px radius for menu items. Each panel has 4px of padding inside its border. Actions, radio options, and submenu entries use regular 13px text with a 4px gap between icons and labels. Trigger button typography stays unchanged.
+- 3d2eb41: Use a shared 36px height for dropdown options, cascader and mention suggestions, breadcrumb lists, and horizontal menu popups. Trigger and inline navigation sizes stay unchanged.
+- 05bc964: The native `Input` editor matches the full field height at all four sizes (24, 28, 32 and 38px). Single-line fields show an ellipsis for overflowing text when unfocused and keep the full value for editing and submission. Warning borders and focus rings use the dedicated `--od-input-warning-border` color in both themes.
+- Increase the height of large (`lg`) text buttons from 36px to 38px at all viewport widths to match large input fields. Icon-only and wide buttons keep their existing sizes.
+- 3d2eb41: Prevent the previous page highlight from flashing in a different position when the visible `Pagination` range shifts.
+- 9e7e2c5: Match the default close action in Popover cards to the extra-small Button, with a 24px height, 12px text, and the same horizontal padding.
+- 9e7e2c5: Use 8px padding on all sides of Popover cards. Tooltips and Popover hints use 2px vertical and 8px horizontal padding and retain their 30px and 38px single-line heights.
+- 9e7e2c5: Use pill (`rounded-full`) geometry for the default `PopoverTrigger`, `PopoverClose`, and single-line `PopoverContent` (`variant="hint"`) bubbles, and use a 16px (`--r4`) outer radius for `PopoverContent` cards and multi-line hint bubbles.
+- 05bc964: Use the same 24px outer radius for the expanded compact `PromptInput` as for the page and dock modes. The collapsed button stays pill-shaped.
+- 9e7e2c5: Use a 16px corner radius for the plain page PromptInput without a footer. Reduce editor padding and the collapsed input's left inset from 16px to 12px. Use a 4px gap between the text area and toolbar in all expanded modes, with or without a footer.
+
+  The dock and compact modes now collapse with Escape. The separate collapse button has been removed and `labels.collapse` is deprecated.
+
+- 9e7e2c5: Use regular 13px labels for both selected and unselected `TabsSliding` items.
+
 ## 0.3.0
 
 ### Minor Changes
