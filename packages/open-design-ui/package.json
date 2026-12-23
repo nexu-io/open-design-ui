@@ -170,6 +170,10 @@
       "types": "./dist/dropdown.d.ts",
       "import": "./dist/dropdown.js"
     },
+    "./context-menu": {
+      "types": "./dist/context-menu.d.ts",
+      "import": "./dist/context-menu.js"
+    },
     "./popover": {
       "types": "./dist/popover.d.ts",
       "import": "./dist/popover.js"

@@ -102,6 +102,10 @@
           "type": "registry:ui"
         },
         {
+          "path": "src/menu-shared.tsx",
+          "type": "registry:lib"
+        },
+        {
           "path": "src/color-picker.css",
           "type": "registry:lib"
         },
@@ -296,6 +300,14 @@
         {
           "path": "src/dropdown.tsx",
           "type": "registry:ui"
+        },
+        {
+          "path": "src/menu-shared.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/use-portal-theme.ts",
+          "type": "registry:lib"
         }
       ],
       "adoption": {
@@ -679,7 +691,10 @@
       "dependencies": ["@base-ui/react", "cn"],
       "files": [
         { "path": "src/pagination.tsx", "type": "registry:ui" },
+        { "path": "src/button.tsx", "type": "registry:ui" },
         { "path": "src/dropdown.tsx", "type": "registry:ui" },
+        { "path": "src/menu-shared.tsx", "type": "registry:lib" },
+        { "path": "src/use-portal-theme.ts", "type": "registry:lib" },
         { "path": "src/cn.ts", "type": "registry:lib" }
       ],
       "adoption": {
@@ -699,11 +714,36 @@
       "dependencies": ["@base-ui/react", "cn"],
       "files": [
         { "path": "src/dropdown.tsx", "type": "registry:ui" },
+        { "path": "src/button.tsx", "type": "registry:ui" },
+        { "path": "src/menu-shared.tsx", "type": "registry:lib" },
+        { "path": "src/use-portal-theme.ts", "type": "registry:lib" },
         { "path": "src/cn.ts", "type": "registry:lib" }
       ],
       "adoption": {
         "mode": "opt-in",
         "review": "Review keyboard shortcuts, submenu nesting, and custom trigger composition before enforcing Dropdown globally."
+      }
+    },
+    {
+      "name": "context-menu",
+      "type": "registry:ui",
+      "title": "ContextMenu",
+      "description": "Display a pointer-anchored right-click menu with items, checkbox/radio options, submenus, and compact editor density.",
+      "source": "src/context-menu.tsx",
+      "export": "ContextMenu",
+      "import": "open-design-ui/context-menu",
+      "example": "<ContextMenu><ContextMenuTrigger>Right click area</ContextMenuTrigger><ContextMenuContent><ContextMenuItem onClick={rename}>Rename</ContextMenuItem><ContextMenuItem tone=\"danger\" onClick={remove}>Delete</ContextMenuItem></ContextMenuContent></ContextMenu>",
+      "dependencies": ["@base-ui/react", "cn"],
+      "files": [
+        { "path": "src/context-menu.tsx", "type": "registry:ui" },
+        { "path": "src/button.tsx", "type": "registry:ui" },
+        { "path": "src/menu-shared.tsx", "type": "registry:lib" },
+        { "path": "src/use-portal-theme.ts", "type": "registry:lib" },
+        { "path": "src/cn.ts", "type": "registry:lib" }
+      ],
+      "adoption": {
+        "mode": "opt-in",
+        "review": "Verify pointer positioning, keyboard navigation, and compact canvas/timeline menu interactions before enforcing ContextMenu globally."
       }
     },
     {

@@ -3,6 +3,7 @@ import { IconButton } from 'open-design-ui/icon-button';
 import { RiMusic2Line } from 'open-design-ui/icons';
 
 const ICON_BUTTON_SIZES: readonly { size: ButtonSize; px: string }[] = [
+  { size: 'xxs', px: '24px' },
   { size: 'xs', px: '28px' },
   { size: 'sm', px: '32px' },
   { size: 'md', px: '36px' },

@@ -20,6 +20,10 @@ export interface InputNumberProps
   defaultValue?: number | null;
   /** Clearing the input emits null. Prefixes, suffixes and grouping never affect this value. */
   onValueChange?: (value: number | null) => void;
+  /** Called once a change settles on blur, clear, keyboard step, or stepper button release. */
+  onValueCommitted?: NumberField.Root.Props["onValueCommitted"];
+  /** Locale used for formatting and parsing numbers. Defaults to the runtime locale when omitted. */
+  locale?: Intl.LocalesArgument;
   min?: number;
   max?: number;
   /** Buttons and arrows default to increments of one. An explicit step also constrains form submission. */
@@ -31,6 +35,8 @@ export interface InputNumberProps
   size?: InputSize;
   status?: InputStatus;
   mode?: "stepper" | "buttons";
+  /** Show increment/decrement controls. Set to `false` for compact inspector fields without steppers. */
+  controls?: boolean;
   separateControls?: boolean;
   prefix?: ReactNode;
   suffix?: ReactNode;
@@ -60,20 +66,40 @@ function fractionDigits(step: number, precision: number) {
   return Math.min(20, Math.max(0, places, Number.isFinite(precision) ? Math.trunc(precision) : 0));
 }
 
+function getNumberSeparators(locale?: Intl.LocalesArgument) {
+  // Sample 5+ integer digits so CLDR `min2` locales (es-ES, pl-PL, pt-PT, …) emit their group separator.
+  const parts = new Intl.NumberFormat(locale, { useGrouping: true }).formatToParts(12345.5);
+  return {
+    group: parts.find((part) => part.type === "group")?.value ?? "",
+    decimal: parts.find((part) => part.type === "decimal")?.value ?? ".",
+  };
+}
+
 // Keep the same number of digits after the caret, including when editing in the middle.
-function groupDigits(input: HTMLInputElement) {
+function groupDigits(input: HTMLInputElement, locale?: Intl.LocalesArgument) {
+  const { group, decimal } = getNumberSeparators(locale);
+  if (group.length !== 1 || group === decimal) return;
   const raw = input.value;
-  const digits = raw.replaceAll(",", "");
-  if (!/^-?\d+(\.\d*)?$/.test(digits)) return;
-  const formatted = digits.replace(/\d+/, (integer) => {
-    const first = integer.length % 3 || 3;
-    return integer.slice(0, first) + integer.slice(first).replace(/\d{3}/g, ",$&");
-  });
+  const digits = raw.replaceAll(group, "");
+  const escapedDecimal = decimal.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  if (!new RegExp(`^-?\\d+(?:${escapedDecimal}\\d*)?$`).test(digits)) return;
+  const [integerPart, fracPart] = digits.split(decimal);
+  const sign = integerPart.startsWith("-") ? "-" : "";
+  const absInt = sign ? integerPart.slice(1) : integerPart;
+  const leadZeros = absInt.match(/^0+(?=\d)/)?.[0] ?? "";
+  const significantInt = absInt.slice(leadZeros.length);
+  const groupedAbs =
+    leadZeros +
+    new Intl.NumberFormat(locale, { useGrouping: true, maximumFractionDigits: 0 }).format(
+      BigInt(significantInt || "0"),
+    );
+  const groupedInt = sign + groupedAbs;
+  const formatted = fracPart !== undefined ? `${groupedInt}${decimal}${fracPart}` : groupedInt;
   if (formatted === raw) return;
-  const remaining = raw.slice(input.selectionStart ?? raw.length).replaceAll(",", "").length;
+  const remaining = raw.slice(input.selectionStart ?? raw.length).replaceAll(group, "").length;
   let position = formatted.length;
   for (let n = 0; position && n < remaining; ) {
-    if (formatted[--position] !== ",") n++;
+    if (formatted[--position] !== group) n++;
   }
   input.value = formatted;
   input.setSelectionRange(position, position);
@@ -86,6 +112,8 @@ export const InputNumber = forwardRef<HTMLInputElement, InputNumberProps>(
       value,
       defaultValue,
       onValueChange,
+      onValueCommitted,
+      locale,
       min,
       max,
       step,
@@ -94,6 +122,7 @@ export const InputNumber = forwardRef<HTMLInputElement, InputNumberProps>(
       size: sizeProp,
       status,
       mode = "stepper",
+      controls = true,
       separateControls,
       prefix,
       suffix,
@@ -135,7 +164,7 @@ export const InputNumber = forwardRef<HTMLInputElement, InputNumberProps>(
     // Base UI keeps unit increments for "any" while allowing typed decimals through native validation.
     const fieldStep = step ?? (maximumFractionDigits > 0 ? "any" : 1);
     const buttons = mode === "buttons";
-    const showControls = buttons || !disabled;
+    const showControls = controls && (buttons || !disabled);
     const controlPreview = disabled || readOnly ? undefined : preview;
     const separator = separateControls && (
       <span
@@ -190,6 +219,7 @@ export const InputNumber = forwardRef<HTMLInputElement, InputNumberProps>(
         value={value}
         defaultValue={defaultValue ?? undefined}
         onValueChange={(next) => onValueChange?.(next)}
+        onValueCommitted={onValueCommitted}
         min={min}
         max={max}
         step={fieldStep}
@@ -198,7 +228,7 @@ export const InputNumber = forwardRef<HTMLInputElement, InputNumberProps>(
         disabled={disabled}
         readOnly={readOnly}
         required={isRequired}
-        locale="zh-CN"
+        locale={locale}
         format={{
           useGrouping: grouping === "live" || (grouping === "blur" && !editing),
           maximumFractionDigits,
@@ -208,15 +238,17 @@ export const InputNumber = forwardRef<HTMLInputElement, InputNumberProps>(
       >
         <NumberField.Group
           data-slot="input-number-group"
+          data-controls={controls ? "true" : "false"}
           data-preview-state={disabled ? undefined : preview}
           className={cn(
             fieldStyles(size, state, disabled),
-            "flex min-w-0 items-center gap-2 overflow-hidden",
-            buttons ? "px-0.5" : "pl-3 pr-2"
+            "flex min-w-0 items-center overflow-hidden",
+            controls ? "gap-2" : "gap-1",
+            !controls ? "px-2" : buttons ? "px-0.5" : "pl-3 pr-2"
           )}
         >
-          {buttons && renderControl(false)}
-          {buttons && separator}
+          {buttons && showControls && renderControl(false)}
+          {buttons && showControls && separator}
           {prefix != null && <span className="text-(color:--od-dim)">{prefix}</span>}
           <NumberField.Input
             ref={ref}
@@ -234,26 +266,27 @@ export const InputNumber = forwardRef<HTMLInputElement, InputNumberProps>(
             onChangeCapture={(event) => {
               onChangeCapture?.(event);
               if (grouping === "live" && !(event.nativeEvent as InputEvent).isComposing) {
-                groupDigits(event.currentTarget);
+                groupDigits(event.currentTarget, locale);
               }
             }}
             className={cn(
               "m-0 h-full min-w-0 flex-1 border-0 bg-transparent p-0 [font:inherit] text-inherit tabular-nums outline-none disabled:cursor-not-allowed",
               "placeholder:text-(color:--od-placeholder)",
-              buttons && "text-center",
+              buttons && showControls && "text-center",
               inputClassName
             )}
           />
           {suffix != null && <span className="text-(color:--od-dim)">{suffix}</span>}
           {showControls && separator}
-          {buttons
-            ? renderControl(true)
-            : showControls && (
-                <div className="grid h-full w-5 grid-rows-2 py-px">
-                  {renderControl(true)}
-                  {renderControl(false)}
-                </div>
-              )}
+          {showControls &&
+            (buttons ? (
+              renderControl(true)
+            ) : (
+              <div className="grid h-full w-5 grid-rows-2 py-px">
+                {renderControl(true)}
+                {renderControl(false)}
+              </div>
+            ))}
         </NumberField.Group>
       </NumberField.Root>
     );

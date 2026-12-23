@@ -9,10 +9,14 @@ import { ClearCascader } from '../demos/clear-cascader';
 import ClearCascaderCode from '../demos/clear-cascader.tsx?raw';
 import { FruitCheckboxes } from '../demos/fruit-checkboxes';
 import FruitCheckboxesCode from '../demos/fruit-checkboxes.tsx?raw';
+import { CheckboxIndeterminate } from '../demos/checkbox-indeterminate';
+import CheckboxIndeterminateCode from '../demos/checkbox-indeterminate.tsx?raw';
 import { BasicColorPicker } from '../demos/basic-color-picker';
 import BasicColorPickerCode from '../demos/basic-color-picker.tsx?raw';
 import { ControlledColor } from '../demos/controlled-color';
 import ControlledColorCode from '../demos/controlled-color.tsx?raw';
+import { ColorPickerOpaqueDemo } from '../demos/color-picker-opaque-demo';
+import ColorPickerOpaqueDemoCode from '../demos/color-picker-opaque-demo.tsx?raw';
 import { BasicInput } from '../demos/basic-input';
 import { InputStatus } from '../demos/input-status';
 import BasicInputCode from '../demos/basic-input.tsx?raw';
@@ -129,9 +133,17 @@ export const extendedDocs: Record<string, ComponentDocs> = {
     migration: '在一组独立选项中选择一项或多项。',
     examples: [
       { title: '多选框组', Demo: FruitCheckboxes, code: FruitCheckboxesCode.trim(), stage: 'block' },
+      {
+        title: '半选状态',
+        description: '传入 indeterminate 展示部分选中横杠态，并同步原生 DOM indeterminate 与 aria-checked="mixed"。',
+        Demo: CheckboxIndeterminate,
+        code: CheckboxIndeterminateCode.trim(),
+        stage: 'block',
+      },
     ],
     props: [
       ['checked / defaultChecked', 'boolean', 'false', '受控或初始选中状态'],
+      ['indeterminate', 'boolean', 'false', '半选态，渲染横杠图标并设置 aria-checked="mixed"'],
       ['onChange', 'ChangeEventHandler<HTMLInputElement>', '—', '选中状态变化'],
       ['disabled', 'boolean', 'false', '禁用选项'],
     ],
@@ -175,12 +187,25 @@ export const extendedDocs: Record<string, ComponentDocs> = {
     examples: [
       { title: '基础用法', Demo: BasicColorPicker, code: BasicColorPickerCode.trim(), stage: 'block' },
       { title: '受控颜色', Demo: ControlledColor, code: ControlledColorCode.trim(), stage: 'block' },
+      {
+        title: '纯色模式、提交回调与自定义触发器',
+        description: '开启 opaque 隐藏透明度通道，关闭预设色板，并用 onPreview / onCommit / onCancel 区分实时预览与落定提交。',
+        Demo: ColorPickerOpaqueDemo,
+        code: ColorPickerOpaqueDemoCode.trim(),
+        stage: 'block',
+      },
     ],
     props: [
-      ['value / defaultValue', 'string', '#999999', '六位或八位 HEX 色值'],
-      ['onValueChange', '(hex: string) => void', '—', '返回带 # 的色值'],
-      ['label', 'string', '修改颜色', '触发按钮名称'],
-      ['defaultOpen', 'boolean', 'false', '默认展开色板'],
+      ['value / defaultValue', 'string', '#999999', '三位、六位或八位 HEX 色值'],
+      ['onValueChange', '(hex: string) => void', '—', '每次颜色变化（预览与提交）均触发，返回带 # 的色值'],
+      ['onPreview / onCommit / onCancel', '(hex: string) => void / (prev: string) => void', '—', '拖拽实时预览、松手/回车/色板点击提交、Esc 或指针取消回调'],
+      ['opaque', 'boolean', 'false', '仅选择不透明颜色，隐藏透明度滑块与数值框，输出 6 位 HEX'],
+      ['showSwatches / swatches', 'boolean / readonly string[]', 'true / 36 预设色', '控制预设色板显隐或传入自定义色板'],
+      ['trigger', 'ReactElement', '默认色块按钮', '自定义弹出触发元素，通过 Base UI render 组合'],
+      ['open / defaultOpen / onOpenChange', 'boolean / (open: boolean) => void', 'false', '受控或非受控面板展开状态'],
+      ['labels', 'ColorPickerLabels', '默认中文文案', '覆盖触发器、色域、滑块、通道与色板的全部无障碍文案'],
+      ['label', 'string', '修改颜色', '默认触发按钮名称'],
+      ['side / align / sideOffset / modal', 'Popover 定位属性', 'right / start / 8 / false', '控制色板浮层的弹出方向、间距与模态拦截'],
       ['disabled', 'boolean', 'false', '禁用取色'],
     ],
     guidance: ['从常用颜色中选择，或切换 Hex、RGB、HSL 格式编辑色值。', '方向键调整饱和度与明度，Shift 加速，Esc 关闭面板。'],
@@ -222,17 +247,22 @@ export const extendedDocs: Record<string, ComponentDocs> = {
       numberExample('precision', '精度和步长', 'NumberPrecision', '两个输入框的步长分别为 0.1 和 0.01，精度随步长自动调整。'),
       numberExample('format', '格式化展示值', 'FormattedNumbers', '左侧输入时实时添加千分位分隔符，右侧在失去焦点后格式化。'),
       numberExample('affixes', '前缀及后缀', 'NumberAffixes'),
+      numberExample('compact', '无步进器紧凑模式', 'CompactNumbers', '设置 controls={false} 隐藏步进按钮列，配合 onValueCommitted 在失焦或方向键步进后提交数值。'),
     ],
     props: [
       ['mode', 'stepper | buttons', 'stepper', '右侧上下箭头，或左右减号与加号'],
+      ['controls', 'boolean', 'true', '是否显示加减步进按钮；设为 false 时收紧内边距以适配紧凑属性面板'],
       ['value / defaultValue', 'number | null', 'null', '受控值或初始值，null 表示空值'],
-      ['onValueChange', '(value: number | null) => void', '—', '返回数值，清空时返回 null'],
+      ['onValueChange', '(value: number | null) => void', '—', '输入或调节时返回数值，清空时返回 null'],
+      ['onValueCommitted', '(value: number | null, details) => void', '—', '失焦、方向键、清空或步进确认后触发的提交回调'],
+      ['locale', 'Intl.LocalesArgument', '运行时默认区域', '数字格式化与解析区域，默认跟随运行环境'],
       ['min / max', 'number', '—', '允许的最小值和最大值'],
       ['step', 'number', '1', '每次调节的增量'],
       ['precision', 'number', '0', '最大小数位数，至少保留步长所需的精度'],
       ['grouping', 'live | blur', '不分组', '输入时或失焦后显示千分位分隔符'],
       ['prefix / suffix', 'ReactNode', '—', '数值前后的货币符号或单位'],
       ['separateControls', 'boolean', 'false', '在步进按钮和编辑区域之间显示分隔线'],
+      ['labels', '{ increase?: string; decrease?: string }', '增加 / 减少', '自定义步进按钮无障碍标签'],
       inputSize,
       inputStatus,
       inputDisabled,

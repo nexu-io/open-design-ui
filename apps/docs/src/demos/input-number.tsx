@@ -87,3 +87,23 @@ export function NumberAffixes() {
     </div>
   );
 }
+
+export function CompactNumbers() {
+  const [committed, setCommitted] = useState<number | null>(100);
+  return (
+    <div className="mx-auto flex w-full max-w-[400px] flex-wrap items-center gap-3 font-sans">
+      <InputNumber
+        className="w-24"
+        size="mini"
+        controls={false}
+        aria-label="不透明度"
+        defaultValue={100}
+        min={0}
+        max={100}
+        suffix="%"
+        onValueCommitted={(value) => setCommitted(value)}
+      />
+      <output className="font-mono text-step-12 text-text-muted">已提交：{committed ?? '空'}%</output>
+    </div>
+  );
+}

@@ -125,7 +125,7 @@ export const generalAndFeedbackDocs: Record<
       {
         id: 'sizes',
         title: '按钮尺寸',
-        description: '通过 size 选择迷你、小、默认和大按钮，高度分别为 24px、28px、32px 和 38px。',
+        description: '通过 size 选择紧凑、迷你、小、默认和大按钮；纯图标按钮同步支持 xxs（24px）至 lg 档位。',
         Demo: ButtonSizesExample,
         code: ButtonSizesExampleCode.trim(),
       },
@@ -150,7 +150,7 @@ export const generalAndFeedbackDocs: Record<
     ],
     props: [
       ['variant', '"primary" | "secondary" | "outline" | "ghost" | "plain" | "danger"', '"secondary"', '主按钮、次按钮、描边与文字按钮为核心类型；plain 保留无样式焦点环，danger 仅为历史兼容保留。'],
-      ['size', '"xs" | "sm" | "md" | "lg"', '"md"', '带字按钮在所有屏宽下依次高 24、28、32、38px。纯图标按钮保留响应式圆形尺寸。'],
+      ['size', '"xxs" | "xs" | "sm" | "md" | "lg"', '"md"', '带字按钮高 24（xxs/xs）、28、32、38px；纯图标按钮提供 24px（xxs，14px 图标）及 28/32/36/40px 圆形档位。'],
       ['wide', 'boolean', 'false', '启用 224px × 48px 宽版 CTA 按钮布局，前置图标自动放大至 18px。'],
       ['type', '"button" | "submit" | "reset"', '浏览器默认', '常规按钮请显式指定 type="button"，表单提交使用 type="submit"。'],
       ['icon', 'ReactNode', '—', '前置图标插槽；仅传 icon 不传 children 时自动渲染为纯图标圆形按钮（须同时提供 aria-label）。'],
@@ -190,7 +190,7 @@ export const generalAndFeedbackDocs: Record<
       {
         id: 'sizes',
         title: '按钮尺寸',
-        description: '提供 xs（28px）、sm（32px）、md（36px）与 lg（40px）四档正圆尺寸。',
+        description: '提供 xxs（24px）、xs（28px）、sm（32px）、md（36px）与 lg（40px）五档正圆尺寸。',
         Demo: IconButtonSizesExample,
         code: IconButtonSizesExampleCode.trim(),
       },
@@ -206,7 +206,7 @@ export const generalAndFeedbackDocs: Record<
       ['icon', 'ReactNode', '必填', '显示在圆形按钮内部的图标元素。'],
       ['aria-label', 'string', '必填', '为读屏器与辅助技术提供操作名称。'],
       ['variant', '"primary" | "secondary" | "outline" | "danger" | "ghost" | "plain"', '"ghost"', '设置视觉强调级别；plain 保留宿主容器样式并维持键盘焦点环。'],
-      ['size', '"xs" | "sm" | "md" | "lg"', '"md"', '设置圆形按钮直径为 28px / 32px / 36px / 40px。'],
+      ['size', '"xxs" | "xs" | "sm" | "md" | "lg"', '"md"', '设置圆形按钮直径为 24px / 28px / 32px / 36px / 40px。'],
       ['disabled', 'boolean', 'false', '禁用原生按钮激活并切换为禁用态样式。'],
       ['data-preview-state', '"hover" | "active" | "focus"', '—', '仅用于视觉审查，强制展示悬停、按下或聚焦样式。'],
     ],

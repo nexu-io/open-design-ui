@@ -137,6 +137,8 @@ try {
     'dist/breadcrumb.js',
     'dist/pagination.js',
     'dist/dropdown.js',
+    'dist/context-menu.js',
+    'dist/context-menu.d.ts',
     'dist/popover.js',
     'dist/tooltip.js',
     'dist/tooltip.d.ts',
@@ -231,6 +233,7 @@ import { Anchor, type AnchorItem } from 'open-design-ui/anchor';
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from 'open-design-ui/breadcrumb';
 import { Pagination } from 'open-design-ui/pagination';
 import { Dropdown, DropdownContent, DropdownItem, DropdownTrigger } from 'open-design-ui/dropdown';
+import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuTrigger } from 'open-design-ui/context-menu';
 import { Popover, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger } from 'open-design-ui/popover';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from 'open-design-ui/tooltip';
 import { Tree, type TreeNode, type TreeProps } from 'open-design-ui/tree';
@@ -315,6 +318,7 @@ export function App(
       <Breadcrumb><BreadcrumbList><BreadcrumbItem><BreadcrumbLink href="/">Home</BreadcrumbLink></BreadcrumbItem><BreadcrumbSeparator /><BreadcrumbItem><BreadcrumbPage>UI</BreadcrumbPage></BreadcrumbItem></BreadcrumbList></Breadcrumb>
       <Pagination total={40} defaultPage={1} />
       <Dropdown><DropdownTrigger>Menu</DropdownTrigger><DropdownContent><DropdownItem>Item</DropdownItem></DropdownContent></Dropdown>
+      <ContextMenu><ContextMenuTrigger>Canvas</ContextMenuTrigger><ContextMenuContent><ContextMenuItem>Rename</ContextMenuItem></ContextMenuContent></ContextMenu>
       <Popover><PopoverTrigger>Info</PopoverTrigger><PopoverContent><PopoverTitle>Tip</PopoverTitle><PopoverDescription>Details</PopoverDescription></PopoverContent></Popover>
       <TooltipProvider><Tooltip><TooltipTrigger>Hint</TooltipTrigger><TooltipContent placement="top">Single line</TooltipContent></Tooltip></TooltipProvider>
       <Tree {...tree} />
@@ -512,6 +516,7 @@ import { Anchor } from 'open-design-ui/anchor';
 import { Breadcrumb, BreadcrumbItem, BreadcrumbList, BreadcrumbPage } from 'open-design-ui/breadcrumb';
 import { Pagination } from 'open-design-ui/pagination';
 import { Dropdown, DropdownTrigger } from 'open-design-ui/dropdown';
+import { ContextMenu, ContextMenuTrigger } from 'open-design-ui/context-menu';
 import { Popover, PopoverTrigger } from 'open-design-ui/popover';
 import { Tooltip, TooltipTrigger } from 'open-design-ui/tooltip';
 import { Tree } from 'open-design-ui/tree';
@@ -575,6 +580,7 @@ const html = renderToStaticMarkup(
     ),
     React.createElement(Pagination, { total: 30, defaultPage: 1 }),
     React.createElement(Dropdown, null, React.createElement(DropdownTrigger, null, 'Actions')),
+    React.createElement(ContextMenu, null, React.createElement(ContextMenuTrigger, null, 'Canvas')),
     React.createElement(Popover, null, React.createElement(PopoverTrigger, null, 'Info')),
     React.createElement(Tooltip, null, React.createElement(TooltipTrigger, null, 'Hint')),
     React.createElement(Tree, {
@@ -624,6 +630,7 @@ assert.ok(html.includes('aria-current="location"'));
 assert.ok(html.includes('data-odui-component="breadcrumb"'));
 assert.ok(html.includes('data-odui-component="pagination"'));
 assert.ok(html.includes('data-odui-component="dropdown"'));
+assert.ok(html.includes('data-odui-component="context-menu"'));
 assert.ok(html.includes('data-odui-component="popover"'));
 assert.ok(html.includes('data-odui-component="tooltip"'));
 assert.ok(html.includes('data-odui-component="tree"'));

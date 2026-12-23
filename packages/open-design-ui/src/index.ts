@@ -153,7 +153,9 @@ export {
   type PaginationSize,
 } from "./pagination.js";
 export {
+  createDropdownHandle,
   Dropdown,
+  DropdownCheckboxItem,
   DropdownContent,
   DropdownGroup,
   DropdownGroupLabel,
@@ -167,9 +169,12 @@ export {
   DropdownSubTrigger,
   DropdownTrigger,
   resolveDropdownPlacement,
+  type DropdownCheckboxItemProps,
   type DropdownContentProps,
+  type DropdownDensity,
   type DropdownGroupLabelProps,
   type DropdownGroupProps,
+  type DropdownHandle,
   type DropdownItemProps,
   type DropdownItemTone,
   type DropdownPlacement,
@@ -184,6 +189,36 @@ export {
   type DropdownTriggerMode,
   type DropdownTriggerProps,
 } from "./dropdown.js";
+export {
+  ContextMenu,
+  ContextMenuCheckboxItem,
+  ContextMenuContent,
+  ContextMenuGroup,
+  ContextMenuGroupLabel,
+  ContextMenuItem,
+  ContextMenuRadioGroup,
+  ContextMenuRadioItem,
+  ContextMenuSeparator,
+  ContextMenuShortcut,
+  ContextMenuSub,
+  ContextMenuSubTrigger,
+  ContextMenuTrigger,
+  type ContextMenuCheckboxItemProps,
+  type ContextMenuContentProps,
+  type ContextMenuDensity,
+  type ContextMenuGroupLabelProps,
+  type ContextMenuGroupProps,
+  type ContextMenuItemProps,
+  type ContextMenuItemTone,
+  type ContextMenuProps,
+  type ContextMenuRadioGroupProps,
+  type ContextMenuRadioItemProps,
+  type ContextMenuSeparatorProps,
+  type ContextMenuShortcutProps,
+  type ContextMenuSubProps,
+  type ContextMenuSubTriggerProps,
+  type ContextMenuTriggerProps,
+} from "./context-menu.js";
 export {
   Popover,
   PopoverArrow,
@@ -342,7 +377,7 @@ export { cn } from "./cn.js";
 export { Cascader, type CascaderProps } from "./cascader.js";
 export { Checkbox, type CheckboxProps } from "./checkbox.js";
 export { DatePicker, type DatePickerProps, type DatePickerValue, type DateRangeValue } from "./date-picker.js";
-export { ColorPicker, type ColorPickerProps } from "./color-picker.js";
+export { ColorPicker, type ColorPickerLabels, type ColorPickerProps } from "./color-picker.js";
 export { PromptInput, type PromptInputProps } from "./prompt-input.js";
 export { Input, inputHeights, type InputProps, type InputSize, type InputStatus } from "./input.js";
 export { Form, FormItem, type FormProps, type FormItemProps } from "./form.js";

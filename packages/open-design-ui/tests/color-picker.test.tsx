@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { act } from "react";
+import { act, useState } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 import { ColorPicker } from "../src/color-picker.js";
 import { cleanupMounted, mountHost, trackedRoot } from "./mountHost.js";
@@ -125,4 +125,214 @@ it("uses theme colors and pairs every interactive selector with its preview stat
     expect(rules.length).toBeGreaterThan(0);
     for (const rule of rules) expect(rule).toContain(`[data-preview-state="${state}"]`);
   }
+});
+
+it("separates onPreview, onCommit, and onCancel across pointer drag, Escape cancel, swatch click, and 3-digit hex", async () => {
+  const onValueChange = vi.fn();
+  const onPreview = vi.fn();
+  const onCommit = vi.fn();
+  const onCancel = vi.fn();
+
+  const host = mountHost(
+    <ColorPicker
+      defaultValue="#0000FF"
+      defaultOpen
+      onValueChange={onValueChange}
+      onPreview={onPreview}
+      onCommit={onCommit}
+      onCancel={onCancel}
+    />
+  );
+
+  // Swatch click commits once and clicking the already-selected swatch does not re-commit.
+  const swatch = document.querySelector<HTMLButtonElement>('[aria-label="#00FF08"]')!;
+  act(() => swatch.click());
+  expect(onCommit).toHaveBeenCalledTimes(1);
+  expect(onCommit).toHaveBeenLastCalledWith("#00FF08");
+  act(() => swatch.click());
+  expect(onCommit).toHaveBeenCalledTimes(1);
+
+  // Pointer drag on pad previews during move and commits once on pointerup.
+  const pad = document.querySelector<HTMLElement>(".odui-cp-pad")!;
+  const captured = new Set<number>();
+  pad.setPointerCapture = vi.fn((id: number) => {
+    captured.add(id);
+  });
+  pad.hasPointerCapture = vi.fn((id: number) => captured.has(id));
+  pad.getBoundingClientRect = () =>
+    ({ left: 0, top: 0, width: 100, height: 100, right: 100, bottom: 100, x: 0, y: 0, toJSON: () => ({}) });
+
+  onPreview.mockClear();
+  onCommit.mockClear();
+  act(() => {
+    pad.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, clientX: 50, clientY: 50, pointerId: 1 }));
+    pad.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, clientX: 25, clientY: 25, pointerId: 1 }));
+  });
+  expect(onPreview.mock.calls.length).toBeGreaterThanOrEqual(2);
+  expect(onCommit).not.toHaveBeenCalled();
+
+  act(() => {
+    pad.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, clientX: 25, clientY: 25, pointerId: 1 }));
+  });
+  expect(onCommit).toHaveBeenCalledTimes(1);
+
+  // Pointer cancel reverts to pre-drag color and calls onCancel without committing.
+  const committedAfterDrag = onCommit.mock.calls[0][0];
+  onCommit.mockClear();
+  act(() => {
+    pad.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, clientX: 80, clientY: 80, pointerId: 2 }));
+    pad.dispatchEvent(new PointerEvent("pointercancel", { bubbles: true, pointerId: 2 }));
+  });
+  expect(onCancel).toHaveBeenCalledExactlyOnceWith(committedAfterDrag);
+  expect(onCommit).not.toHaveBeenCalled();
+  expect(host.querySelector("button")?.title).toContain(committedAfterDrag);
+
+  // 3-digit #RGB input commits normalized 6-digit hex on Enter.
+  const hexInput = document.querySelector<HTMLInputElement>('[aria-label="十六进制色值"]')!;
+  act(() => {
+    hexInput.focus();
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(hexInput, "#f0a");
+    hexInput.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  act(() => {
+    hexInput.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+  });
+  expect(onCommit).toHaveBeenLastCalledWith("#FF00AA");
+});
+
+it("supports opaque mode, showSwatches={false}, custom swatches, custom trigger, controlled open, and English labels", async () => {
+  const onCommit = vi.fn();
+
+  function ControlledDemo() {
+    const [open, setOpen] = useState(false);
+    return (
+      <ColorPicker
+        defaultValue="#FF000080"
+        opaque
+        swatches={["#112233", "#445566"]}
+        open={open}
+        onOpenChange={setOpen}
+        onCommit={onCommit}
+        labels={{
+          trigger: "Pick fill color",
+          panel: "Fill color picker",
+          saturationPad: (sat, bri) => `Saturation ${sat}%, brightness ${bri}%`,
+          eyedropper: "Sample screen color",
+          nativePicker: "Native color picker",
+          hue: "Hue",
+          alpha: "Alpha",
+          alphaPercent: "Opacity",
+          format: (name) => `Color format, ${name}`,
+          formatMenu: "Color formats",
+          hex: "Hex color",
+          red: "Red",
+          green: "Green",
+          blue: "Blue",
+          hslHue: "Hue angle",
+          hslSaturation: "Saturation",
+          hslLightness: "Lightness",
+          swatches: "Brand swatches",
+        }}
+        trigger={
+          <button type="button" data-testid="custom-trigger">
+            Custom Trigger
+          </button>
+        }
+      />
+    );
+  }
+
+  const host = mountHost(<ControlledDemo />);
+  const trigger = host.querySelector<HTMLButtonElement>('[data-testid="custom-trigger"]')!;
+  expect(document.querySelector(".odui-cp-panel")).toBeNull();
+  await act(async () => trigger.click());
+
+  const panel = document.querySelector<HTMLElement>(".odui-cp-panel")!;
+  expect(panel.getAttribute("aria-label")).toBe("Fill color picker");
+  expect(panel.getAttribute("data-opaque")).toBe("true");
+  expect(panel.querySelector('[aria-label="Alpha"]')).toBeNull();
+  expect(panel.querySelector('[aria-label="Opacity"]')).toBeNull();
+  expect(panel.querySelector<HTMLInputElement>('[aria-label="Hex color"]')?.value).toBe("FF0000");
+
+  const swatches = panel.querySelector('[role="group"][aria-label="Brand swatches"]')!;
+  expect(swatches.querySelectorAll("button")).toHaveLength(2);
+  expect(panel.textContent).not.toMatch(/[\u4e00-\u9fff]/);
+
+  act(() => swatches.querySelector<HTMLButtonElement>('[aria-label="#445566"]')!.click());
+  expect(onCommit).toHaveBeenLastCalledWith("#445566");
+  cleanupMounted();
+
+  mountHost(<ColorPicker defaultOpen showSwatches={false} />);
+  expect(document.querySelector(".odui-cp-swatches")).toBeNull();
+});
+
+it("commits controlled value+onCommit drags without onValueChange, aborts mid-drag Escape, and normalizes FF/opaque swatches", async () => {
+  const previews: string[] = [];
+  const commits: string[] = [];
+  const cancels: string[] = [];
+
+  function ControlledCommitDemo() {
+    const [committed, setCommitted] = useState("#0000FF");
+    return (
+      <ColorPicker
+        value={committed}
+        defaultOpen
+        onPreview={(hex) => previews.push(hex)}
+        onCommit={(hex) => {
+          commits.push(hex);
+          setCommitted(hex);
+        }}
+        onCancel={(prev) => cancels.push(prev)}
+      />
+    );
+  }
+
+  mountHost(<ControlledCommitDemo />);
+  const pad = document.querySelector<HTMLElement>(".odui-cp-pad")!;
+  const captured = new Set<number>();
+  pad.setPointerCapture = vi.fn((id: number) => {
+    captured.add(id);
+  });
+  pad.hasPointerCapture = vi.fn((id: number) => captured.has(id));
+  pad.releasePointerCapture = vi.fn((id: number) => {
+    captured.delete(id);
+  });
+  pad.getBoundingClientRect = () =>
+    ({ left: 0, top: 0, width: 100, height: 100, right: 100, bottom: 100, x: 0, y: 0, toJSON: () => ({}) });
+
+  // Controlled value only updates in onCommit: drag must still commit on pointerup.
+  act(() => {
+    pad.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, clientX: 50, clientY: 50, pointerId: 1 }));
+    pad.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, clientX: 25, clientY: 25, pointerId: 1 }));
+    pad.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, clientX: 25, clientY: 25, pointerId: 1 }));
+  });
+  expect(previews.length).toBeGreaterThanOrEqual(2);
+  expect(commits).toHaveLength(1);
+
+  // Escape mid-drag cancels and ignores subsequent pointermove + pointerup.
+  const committedBeforeAbort = commits[0];
+  act(() => {
+    pad.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, clientX: 80, clientY: 80, pointerId: 2 }));
+    pad.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    pad.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, clientX: 10, clientY: 10, pointerId: 2 }));
+    pad.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, clientX: 10, clientY: 10, pointerId: 2 }));
+  });
+  expect(cancels).toEqual([committedBeforeAbort]);
+  expect(commits).toHaveLength(1);
+  expect(pad.releasePointerCapture).toHaveBeenCalledWith(2);
+  cleanupMounted();
+
+  // Controlled 8-digit full-opacity #000000FF preserves hue edits, and swatches deduplicate/normalize.
+  mountHost(
+    <ColorPicker
+      value="#FF0000FF"
+      defaultOpen
+      opaque
+      swatches={["#FF000080", "#f00", "#FF0000FF"]}
+    />
+  );
+  const swatches = document.querySelectorAll<HTMLButtonElement>(".odui-cp-swatches button");
+  expect(swatches).toHaveLength(1);
+  expect(swatches[0].getAttribute("aria-label")).toBe("#FF0000");
+  expect(swatches[0].getAttribute("aria-pressed")).toBe("true");
 });

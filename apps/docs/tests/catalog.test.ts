@@ -63,7 +63,7 @@ describe('component catalogue', () => {
     expect(componentDocs.input.examples).toHaveLength(6);
     expect(componentDocs.input.examples.slice(-2).map(({ title }) => title)).toEqual(['字数统计', '适应文本高度文本域']);
     expect(componentDocs['prompt-input'].examples).toHaveLength(4);
-    expect(componentDocs['input-number'].examples).toHaveLength(6);
+    expect(componentDocs['input-number'].examples).toHaveLength(7);
     expect(componentDocs.form.examples).toHaveLength(2);
     expect(componentDocs.mentions.examples).toHaveLength(1);
   });

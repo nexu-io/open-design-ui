@@ -123,6 +123,9 @@ button.odui-cp-trigger:enabled:is(:hover, [data-preview-state="hover"], [data-po
   color: inherit;
   padding: 0;
 }
+.odui-cp-tools[data-opaque="true"] .odui-cp-drop {
+  grid-row: 1;
+}
 .odui-cp-drop svg {
   width: 18px;
   height: 18px;
@@ -174,6 +177,9 @@ button.odui-cp-trigger:enabled:is(:hover, [data-preview-state="hover"], [data-po
   grid-template-columns: 58px 1fr 54px;
   align-items: center;
 }
+.odui-cp-fields[data-opaque="true"] {
+  grid-template-columns: 58px 1fr;
+}
 .odui-cp-values,
 .odui-cp-fields label {
   display: flex;
@@ -185,6 +191,10 @@ button.odui-cp-trigger:enabled:is(:hover, [data-preview-state="hover"], [data-po
 .odui-cp-values {
   margin-left: 8px;
   border-radius: 5px 0 0 5px;
+}
+.odui-cp-fields[data-opaque="true"] .odui-cp-values,
+.odui-cp-fields[data-opaque="true"] .odui-cp-values > input:only-child {
+  border-radius: var(--r2);
 }
 .odui-cp-fields label {
   padding-right: var(--Spacing-2);
@@ -265,6 +275,9 @@ button.odui-cp-trigger:enabled:is(:hover, [data-preview-state="hover"], [data-po
   .odui-cp-fields {
     grid-template-columns: 50px 1fr 42px;
     font-size: 11px;
+  }
+  .odui-cp-fields[data-opaque="true"] {
+    grid-template-columns: 50px 1fr;
   }
 }
 .odui-cp-panel button {

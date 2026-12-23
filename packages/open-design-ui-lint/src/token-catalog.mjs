@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 
-const NON_TEXT_INPUT_TYPES = new Set(['file', 'hidden', 'color', 'range', 'checkbox', 'radio']);
+const NON_TEXT_INPUT_TYPES = new Set(['file', 'hidden', 'color', 'range', 'checkbox', 'radio', 'number']);
 
 const BUILTIN_NATIVE_CONTROLS = {
   button: {
@@ -20,10 +20,20 @@ const BUILTIN_NATIVE_CONTROLS = {
     match: (type) => !type || !NON_TEXT_INPUT_TYPES.has(type),
     description: '<input>',
   },
+  'input-number': {
+    tag: 'input',
+    match: (type) => type === 'number',
+    description: '<input type="number">',
+  },
   checkbox: {
     tag: 'input',
     match: (type) => type === 'checkbox',
     description: '<input type="checkbox">',
+  },
+  divider: {
+    tag: 'hr',
+    match: () => true,
+    description: '<hr>',
   },
   select: {
     tag: 'select',

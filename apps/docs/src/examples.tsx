@@ -42,6 +42,7 @@ export const componentDocs: Record<string, ComponentDocs> = {
   breadcrumb: dataAndNavigationDocs.breadcrumb,
   pagination: dataAndNavigationDocs.pagination,
   dropdown: dataAndNavigationDocs.dropdown,
+  'context-menu': dataAndNavigationDocs['context-menu'],
   popover: dataAndNavigationDocs.popover,
   tooltip: dataAndNavigationDocs.tooltip,
   tree: dataAndNavigationDocs.tree,
