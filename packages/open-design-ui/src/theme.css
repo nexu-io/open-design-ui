@@ -76,6 +76,7 @@
   --font-sans: var(--od-font-sans);
   --font-mono: var(--od-font-mono);
   --font-display: var(--od-font-display);
+  --font-serif: var(--od-font-serif);
   --color-disabled: var(--od-disabled);
   --color-foreground-disabled: var(--od-foreground-disabled);
   --color-border-selected: var(--od-border-selected);

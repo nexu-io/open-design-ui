@@ -160,6 +160,29 @@ describe("design tokens and registry contract", () => {
     expect(tokens.theme["color-danger-ink"]).toBe("var(--od-danger-ink)");
   });
 
+  it("keeps --od-font-display sans-serif and isolates the v33 editorial serif under --od-font-serif", () => {
+    const tokens = JSON.parse(readFileSync(path.join(pkgRoot, "tokens/tokens.json"), "utf8"));
+    const rendered = renderDesignTokens(tokens);
+    const tokensCss = rendered["src/tokens.css"];
+    const themeCss = rendered["src/theme.css"];
+
+    expect(tokens.shared["font-display"]).toBe(tokens.shared["font-sans"]);
+    expect(tokens.shared["font-display"]).toContain("Albert Sans");
+    expect(tokens.shared["font-display"]).toContain("sans-serif");
+    expect(tokens.shared["font-display"]).not.toContain("DM Serif");
+    expect(tokens.shared["font-display"]).not.toContain("Songti");
+
+    expect(tokens.shared["font-serif"]).toBe('"DM Serif Text", Georgia, "Songti SC", serif');
+    expect(tokens.theme["font-display"]).toBe("var(--od-font-display)");
+    expect(tokens.theme["font-serif"]).toBe("var(--od-font-serif)");
+
+    expect(tokensCss).toContain(`--od-font-display: ${tokens.shared["font-display"]};`);
+    expect(tokensCss).toContain("--motion-font-display: var(--od-font-display);");
+    expect(tokensCss).toContain(`--od-font-serif: ${tokens.shared["font-serif"]};`);
+    expect(themeCss).toContain("--font-display: var(--od-font-display);");
+    expect(themeCss).toContain("--font-serif: var(--od-font-serif);");
+  });
+
   it("merges custom text-step and ctl height scales cleanly via cn", () => {
     expect(cn("h-ctl text-step-12", "h-ctl-sm text-step-11")).toBe("h-ctl-sm text-step-11");
     expect(cn("size-ctl", "size-ctl-lg")).toBe("size-ctl-lg");

@@ -703,7 +703,7 @@ html[data-theme="dark"] .library-mark {
 .font-type-heading > code { font-size: var(--T0); color: var(--foreground-tertiary); }
 .font-type-sample { font-size: var(--T6); line-height: 1.45; margin: var(--Spacing-6) 0 var(--Spacing-7); overflow-wrap: anywhere; }
 .font-type-sample.font-numeric { font-family: var(--od-font-mono); font-variant-numeric: tabular-nums; }
-.font-type-sample.font-campaign { font-family: var(--od-font-display); }
+.font-type-sample.font-campaign { font-family: var(--od-font-serif); }
 .font-type-footer { display: flex; align-items: center; justify-content: space-between; gap: var(--Spacing-6); }
 .font-type-footer > span { font-size: var(--T0); color: var(--foreground-tertiary); }
 

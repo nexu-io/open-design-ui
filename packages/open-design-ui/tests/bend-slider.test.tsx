@@ -163,7 +163,8 @@ describe("BendSlider behaviour, SVG geometry, keyboard, pointer, and SSR", () =>
     expect(labels).toEqual(["0", "10", "20", "30", "40", "50", "60"]);
     expect(pathEl.getAttribute("d")).toMatch(/^M28\.00,92\.00/);
     expect(valueEl.textContent).toBe("44");
-    expect(valueEl.classList.contains("font-display")).toBe(true);
+    expect(valueEl.classList.contains("font-serif")).toBe(true);
+    expect(valueEl.classList.contains("font-display")).toBe(false);
     expect(unitEl.textContent).toBe("seats");
 
     expect(thumb.getAttribute("aria-label")).toBe("Seats");
