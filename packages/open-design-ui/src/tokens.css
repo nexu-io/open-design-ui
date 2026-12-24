@@ -44,7 +44,8 @@
   --Spacing-11: 40px;
   --od-font-sans: "Albert Sans", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
   --od-font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
-  --od-font-display: "DM Serif Text", Georgia, "Songti SC", serif;
+  --od-font-display: "Albert Sans", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --od-font-serif: "DM Serif Text", Georgia, "Songti SC", serif;
   --od-text-xs: 11px;
   --od-text-sm: var(--T0);
   --od-text-md: var(--T1);
@@ -164,6 +165,7 @@
   --motion-font-sans: var(--od-font-sans);
   --motion-font-mono: var(--od-font-mono);
   --motion-font-display: var(--od-font-display);
+  --motion-font-serif: var(--od-font-serif);
   --motion-text-xs: var(--od-text-xs);
   --motion-text-sm: var(--od-text-sm);
   --motion-text-md: var(--od-text-md);

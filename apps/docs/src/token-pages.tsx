@@ -536,7 +536,7 @@ const FONT_FAMILIES = {
     sample: 'Make Every Moment Matter.',
     enSample: 'Make Every Moment Matter.',
     sampleClass: 'font-campaign',
-    cssVar: 'var(--od-font-display)',
+    cssVar: 'var(--od-font-serif)',
     weights: [
       { label: '常规', name: 'Regular', weight: 400, use: '活动标题、运营海报与专题视觉', enUse: 'Campaign headlines, posters, and editorial hero copy' },
     ],

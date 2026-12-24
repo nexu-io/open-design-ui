@@ -2,7 +2,7 @@
  * BendSlider — elastic Gaussian-bend ruler slider ported from OpenDesign v33
  * (`bend-slider.js` / `bend-slider.css`), wearing Open Design UI's semantic
  * tokens (`text-text-0`, `text-text-muted`, `stroke-border-strong`,
- * `bg-(--od-action)`, `text-(--od-on-action)`, `font-display`).
+ * `bg-(--od-action)`, `text-(--od-on-action)`, `font-serif`).
  *
  * Features a 61-tick SVG ruler with major labels every 10th tick, damped spring
  * lift animation (`prefers-reduced-motion` aware), circular 48px grab thumb
@@ -707,7 +707,7 @@ export const BendSlider = forwardRef<HTMLDivElement, BendSliderProps>(
           <span
             data-slot="bend-slider-value"
             style={{ fontVariantNumeric: "lining-nums" }}
-            className="min-w-[1ch] font-display text-[56px] leading-none tracking-[-4px] text-text-0"
+            className="min-w-[1ch] font-serif text-[56px] leading-none tracking-[-4px] text-text-0"
           >
             {currentValue}
           </span>
