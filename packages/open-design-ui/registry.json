@@ -44,11 +44,11 @@
       "name": "checkbox",
       "type": "registry:ui",
       "title": "Checkbox",
-      "description": "在一组独立选项中选择一项或多项。",
+      "description": "在一组独立选项中选择一项或多项。选中和半选时默认使用品牌色，也可指定白色。",
       "source": "src/checkbox.tsx",
       "export": "Checkbox",
       "import": "open-design-ui/checkbox",
-      "example": "<Checkbox>Apple</Checkbox>",
+      "example": "<Checkbox variant=\"white\" defaultChecked>显示网格</Checkbox>",
       "dependencies": [
         "cn"
       ],

@@ -11,6 +11,8 @@ import { FruitCheckboxes } from '../demos/fruit-checkboxes';
 import FruitCheckboxesCode from '../demos/fruit-checkboxes.tsx?raw';
 import { CheckboxIndeterminate } from '../demos/checkbox-indeterminate';
 import CheckboxIndeterminateCode from '../demos/checkbox-indeterminate.tsx?raw';
+import { CheckboxVariants } from '../demos/checkbox-variants';
+import CheckboxVariantsCode from '../demos/checkbox-variants.tsx?raw';
 import { BasicColorPicker } from '../demos/basic-color-picker';
 import BasicColorPickerCode from '../demos/basic-color-picker.tsx?raw';
 import { ControlledColor } from '../demos/controlled-color';
@@ -134,6 +136,13 @@ export const extendedDocs: Record<string, ComponentDocs> = {
     examples: [
       { title: '多选框组', Demo: FruitCheckboxes, code: FruitCheckboxesCode.trim(), stage: 'block' },
       {
+        title: '选中颜色',
+        description: '默认使用品牌色。设置 variant="white" 后，选中和半选都使用白底深色标记，未选中时保持原样。',
+        Demo: CheckboxVariants,
+        code: CheckboxVariantsCode.trim(),
+        stage: 'block',
+      },
+      {
         title: '半选状态',
         description: '传入 indeterminate 展示部分选中横杠态，并同步原生 DOM indeterminate 与 aria-checked="mixed"。',
         Demo: CheckboxIndeterminate,
@@ -143,6 +152,7 @@ export const extendedDocs: Record<string, ComponentDocs> = {
     ],
     props: [
       ['checked / defaultChecked', 'boolean', 'false', '受控或初始选中状态'],
+      ['variant', '"brand" | "white"', '"brand"', '选中和半选时的颜色'],
       ['indeterminate', 'boolean', 'false', '半选态，渲染横杠图标并设置 aria-checked="mixed"'],
       ['onChange', 'ChangeEventHandler<HTMLInputElement>', '—', '选中状态变化'],
       ['disabled', 'boolean', 'false', '禁用选项'],

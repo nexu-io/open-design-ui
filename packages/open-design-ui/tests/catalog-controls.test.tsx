@@ -54,6 +54,33 @@ it("checks a labelled native option and respects disabled", () => {
   expect(a.labels?.[0].textContent).toBe("Apple");
 });
 
+it("opts into white checked and mixed marks without changing the brand default or native input", () => {
+  const onChange = vi.fn();
+  const host = mountHost(
+    <>
+      <Checkbox defaultChecked>Brand</Checkbox>
+      <Checkbox variant="white" defaultChecked data-preview-state="focus" onChange={onChange}>White</Checkbox>
+      <Checkbox variant="white" indeterminate disabled>Mixed</Checkbox>
+    </>,
+  );
+  const [brand, white, mixed] = host.querySelectorAll<HTMLLabelElement>('[data-slot="checkbox"]');
+  expect(brand.dataset.variant).toBe("brand");
+  expect(brand.querySelector("span")?.classList.contains("peer-checked:bg-(--od-brand)")).toBe(true);
+  expect(white.dataset.variant).toBe("white");
+  const mark = white.querySelector("span")!;
+  expect(mark.classList.contains("peer-checked:bg-(--od-neutral-n0)")).toBe(true);
+  expect(mark.classList.contains("peer-checked:text-(--od-neutral-n11)")).toBe(true);
+  const input = white.querySelector("input")!;
+  expect(input.hasAttribute("variant")).toBe(false);
+  expect(input.dataset.previewState).toBe("focus");
+  act(() => input.click());
+  expect(input.checked).toBe(false);
+  expect(onChange).toHaveBeenCalledTimes(1);
+  expect(mixed.querySelector("input")?.getAttribute("aria-checked")).toBe("mixed");
+  expect(mixed.querySelector("span")?.classList.contains("bg-(--od-neutral-n0)")).toBe(true);
+  expect(mixed.querySelector("input")?.disabled).toBe(true);
+});
+
 it("supports indeterminate checkbox state with mixed aria-checked, dash glyph, and forwarded refs", () => {
   const objRef = createRef<HTMLInputElement>();
   let callbackNode: HTMLInputElement | null = null;
