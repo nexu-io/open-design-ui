@@ -9,6 +9,8 @@ import { cn } from "./cn.js";
 import type { PreviewState } from "./button.js";
 
 export interface CheckboxProps extends Omit<ComponentPropsWithoutRef<"input">, "type"> {
+  /** Checked and mixed appearance. The default uses the brand color. */
+  variant?: "brand" | "white";
   /** Renders the mixed/partial selection state and syncs the native input's `indeterminate` property. */
   indeterminate?: boolean;
   "data-preview-state"?: PreviewState;
@@ -20,6 +22,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
       children,
       className,
       disabled,
+      variant = "brand",
       indeterminate = false,
       onChange,
       "aria-checked": ariaChecked,
@@ -52,6 +55,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
       <label
         data-slot="checkbox"
         data-odui-component="checkbox"
+        data-variant={variant}
         data-indeterminate={indeterminate ? "true" : undefined}
         data-preview-state={disabled ? undefined : state}
         className={cn(
@@ -81,9 +85,17 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
           aria-hidden
           className={cn(
             "grid size-4 shrink-0 place-items-center rounded-(--r1) border border-outline-border text-transparent",
-            "peer-checked:border-(--od-brand) peer-checked:bg-(--od-brand) peer-checked:text-(--od-on-brand)",
-            "peer-indeterminate:border-(--od-brand) peer-indeterminate:bg-(--od-brand) peer-indeterminate:text-(--od-on-brand)",
-            indeterminate && "border-(--od-brand) bg-(--od-brand) text-(--od-on-brand)",
+            variant === "white"
+              ? [
+                  "peer-checked:border-(--od-strong) peer-checked:bg-(--od-neutral-n0) peer-checked:text-(--od-neutral-n11)",
+                  "peer-indeterminate:border-(--od-strong) peer-indeterminate:bg-(--od-neutral-n0) peer-indeterminate:text-(--od-neutral-n11)",
+                  indeterminate && "border-(--od-strong) bg-(--od-neutral-n0) text-(--od-neutral-n11)",
+                ]
+              : [
+                  "peer-checked:border-(--od-brand) peer-checked:bg-(--od-brand) peer-checked:text-(--od-on-brand)",
+                  "peer-indeterminate:border-(--od-brand) peer-indeterminate:bg-(--od-brand) peer-indeterminate:text-(--od-on-brand)",
+                  indeterminate && "border-(--od-brand) bg-(--od-brand) text-(--od-on-brand)",
+                ],
             "peer-enabled:peer-active:scale-95 peer-data-[preview-state=active]:scale-95",
             "peer-focus-visible:outline-2 peer-focus-visible:outline-ring peer-data-[preview-state=focus]:outline-2 peer-data-[preview-state=focus]:outline-ring",
           )}
