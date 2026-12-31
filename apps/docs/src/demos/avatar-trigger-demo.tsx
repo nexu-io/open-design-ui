@@ -2,10 +2,9 @@ import { useState } from 'react';
 import { Avatar } from 'open-design-ui/avatar';
 
 export function AvatarTriggerDemo({ assetBase = '' }: { assetBase?: string } = {}) {
-  const photoSrc = assetBase + '/assets/avatar-default.png';
-  const [badgeMode, setBadgeMode] = useState<'photo' | 'initials'>('photo');
-  const [maskMode, setMaskMode] = useState<'photo' | 'initials'>('initials');
-  const [status, setStatus] = useState('点击右下角徽标或悬停遮罩头像以触发交互');
+  const [showBadgeImage, setShowBadgeImage] = useState(true);
+  const [showMaskImage, setShowMaskImage] = useState(true);
+  const [status, setStatus] = useState('点击右下角徽标或头像遮罩，切换图片和文字头像');
 
   return (
     <div className="flex flex-col items-center gap-4">
@@ -13,17 +12,14 @@ export function AvatarTriggerDemo({ assetBase = '' }: { assetBase?: string } = {
         <div className="flex flex-col items-center gap-2">
           <Avatar
             size="xl"
-            src={badgeMode === 'photo' ? photoSrc : undefined}
+            src={showBadgeImage ? assetBase + '/assets/avatars/avatar-10.svg' : undefined}
             variant="accent"
             fallback="LY"
             triggerMode="badge"
             alt="点击徽标更换头像"
             onClick={() => {
-              setBadgeMode((prev) => {
-                const next = prev === 'photo' ? 'initials' : 'photo';
-                setStatus(`徽标按钮已触发：切换为${next === 'photo' ? '人像照片' : '首字母头像'}`);
-                return next;
-              });
+              setShowBadgeImage(!showBadgeImage);
+              setStatus(`徽标按钮已切换为${showBadgeImage ? '首字母头像' : '图片头像'}`);
             }}
           />
           <span className="text-step-11 text-text-muted">triggerMode="badge"</span>
@@ -32,17 +28,14 @@ export function AvatarTriggerDemo({ assetBase = '' }: { assetBase?: string } = {
         <div className="flex flex-col items-center gap-2">
           <Avatar
             size="xl"
-            src={maskMode === 'photo' ? photoSrc : undefined}
+            src={showMaskImage ? assetBase + '/assets/avatars/avatar-12.svg' : undefined}
             variant="inverted"
             fallback="AL"
             triggerMode="mask"
-            alt="悬停遮罩更换头像"
+            alt="点击遮罩更换头像"
             onClick={() => {
-              setMaskMode((prev) => {
-                const next = prev === 'photo' ? 'initials' : 'photo';
-                setStatus(`遮罩按钮已触发：切换为${next === 'photo' ? '人像照片' : '首字母头像'}`);
-                return next;
-              });
+              setShowMaskImage(!showMaskImage);
+              setStatus(`遮罩按钮已切换为${showMaskImage ? '首字母头像' : '图片头像'}`);
             }}
           />
           <span className="text-step-11 text-text-muted">triggerMode="mask"</span>

@@ -19,7 +19,20 @@ export {
   iconSizeStyles,
   type IconButtonProps,
 } from "./icon-button.js";
-export { Slider, type SliderProps } from "./slider.js";
+export {
+  Slider,
+  GooSlider,
+  GooRange,
+  GooSteps,
+  GooLiquid,
+  type SliderProps,
+  type SliderRangeProps,
+  type SliderSingleProps,
+  type GooSliderProps,
+  type GooRangeProps,
+  type GooStepsProps,
+  type GooLiquidProps,
+} from "./slider.js";
 export {
   Alert,
   alertActionClasses,
@@ -61,6 +74,18 @@ export {
   type BadgeSize,
   type BadgeVariant,
 } from "./badge.js";
+export {
+  BannerStack,
+  Card,
+  CardStack,
+  type BannerStackItem,
+  type BannerStackProps,
+  type CardPadding,
+  type CardProps,
+  type CardStackItem,
+  type CardStackProps,
+  type CardVariant,
+} from "./card.js";
 export {
   Divider,
   dividerHairlines,
@@ -257,6 +282,16 @@ export {
 } from "./tooltip.js";
 export { Tree, type TreeNode, type TreeProps } from "./tree.js";
 export {
+  HalftoneGlassSquircle,
+  halftoneGlassSquircleVariants,
+  Image,
+  type HalftoneGlassSquircleProps,
+  type HalftoneGlassSquircleRatio,
+  type HalftoneGlassSquircleSize,
+  type HalftoneGlassSquircleVariant,
+  type ImageProps,
+} from "./image.js";
+export {
   Flex,
   FLEX_SPACING_STEPS,
   flexGaps,
@@ -376,7 +411,42 @@ export { BendSlider, type BendSliderProps } from "./bend-slider.js";
 export { cn } from "./cn.js";
 export { Cascader, type CascaderProps } from "./cascader.js";
 export { Checkbox, type CheckboxProps } from "./checkbox.js";
+export { Radio, type RadioProps } from "./radio.js";
+export { Switch, type SwitchProps, type SwitchSize } from "./switch.js";
+export {
+  Rate,
+  rateSizes,
+  type RateLabels,
+  type RateProps,
+  type RateSize,
+} from "./rate.js";
+export {
+  Select,
+  selectHeights,
+  type SelectLabels,
+  type SelectMode,
+  type SelectOption,
+  type SelectProps,
+  type SelectSize,
+} from "./select.js";
 export { DatePicker, type DatePickerProps, type DatePickerValue, type DateRangeValue } from "./date-picker.js";
+export {
+  TimePicker,
+  timePickerHeights,
+  type TimePickerProps,
+  type TimePickerSize,
+  type TimePickerValue,
+} from "./time-picker.js";
+export {
+  Upload,
+  type UploadFile,
+  type UploadFileStatus,
+  type UploadLabels,
+  type UploadPlusShape,
+  type UploadProps,
+  type UploadRequestOptions,
+  type UploadVariant,
+} from "./upload.js";
 export { ColorPicker, type ColorPickerLabels, type ColorPickerProps } from "./color-picker.js";
 export { PromptInput, type PromptInputProps } from "./prompt-input.js";
 export { Input, inputHeights, type InputProps, type InputSize, type InputStatus } from "./input.js";

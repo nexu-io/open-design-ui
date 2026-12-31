@@ -1,0 +1,405 @@
+/*
+ * Goo Sliders — Value, Range, Steps, Liquid.
+ * Liquid parts sit under #odui-goo / #odui-goo-sm SVG filters (blur + alpha cut)
+ * so touching shapes flow together while tracks and numbers remain crisp.
+ */
+
+.odui-gs {
+  position: relative;
+  height: 28px;
+  width: 100%;
+  cursor: pointer;
+  touch-action: none;
+  font-family: var(--od-font-sans);
+  -webkit-tap-highlight-color: transparent;
+}
+.odui-gs__track,
+.odui-gs__fill {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  height: 6px;
+  margin-top: -3px;
+  border-radius: 3px;
+}
+.odui-gs__track {
+  right: 0;
+  background: var(--od-border);
+}
+.odui-gs__fill {
+  width: 0;
+  background: var(--od-strong);
+}
+
+.odui-gs__goo {
+  position: absolute;
+  left: -30px;
+  right: -30px;
+  bottom: -16px;
+  height: 110px;
+  filter: url(#odui-goo);
+  pointer-events: none;
+}
+.odui-gs__knob,
+.odui-gs__drop {
+  position: absolute;
+  left: 30px;
+  border-radius: 50%;
+  background: var(--od-strong);
+  will-change: transform;
+}
+.odui-gs__knob {
+  width: 20px;
+  height: 20px;
+  bottom: 20px;
+  margin-left: -10px;
+}
+.odui-gs__drop {
+  width: 34px;
+  height: 34px;
+  bottom: 13px;
+  margin-left: -17px;
+}
+
+.odui-gs__num {
+  position: absolute;
+  left: 0;
+  bottom: -3px;
+  width: 34px;
+  height: 34px;
+  margin-left: -17px;
+  display: grid;
+  place-items: center;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--od-bg);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.odui-gs__handle,
+.odui-gx-handle {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 28px;
+  height: 28px;
+  margin: -14px 0 0 -14px;
+  border-radius: 50%;
+  outline: none;
+  will-change: transform;
+}
+.odui-gs__handle::before,
+.odui-gx-handle::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--od-brand);
+  opacity: 0;
+  transform: scale(0.8);
+  transition: opacity 140ms ease-out, transform 200ms var(--od-ease-standard);
+}
+.odui-gs[data-active] .odui-gs__handle::before,
+.odui-gs__handle:focus-visible:not([data-pointer-focus])::before,
+.odui-gs__handle[data-preview-state="focus"]::before,
+.odui-gx-handle:focus::before {
+  opacity: 1;
+  transform: scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .odui-gs__drop,
+  .odui-gs__num {
+    display: none;
+  }
+}
+
+.odui-gs:not([data-ready]) .odui-gs__fill {
+  width: calc(var(--p) * 100%);
+}
+.odui-gs:not([data-ready]) .odui-gs__knob,
+.odui-gs:not([data-ready]) .odui-gs__drop {
+  left: calc(30px + var(--p) * (100% - 60px));
+}
+.odui-gs:not([data-ready]) .odui-gs__drop {
+  transform: scale(0.45);
+}
+.odui-gs:not([data-ready]) .odui-gs__num {
+  opacity: 0;
+}
+.odui-gs:not([data-ready]) .odui-gs__handle {
+  left: calc(var(--p) * 100%);
+}
+
+/* ---------- Range ---------- */
+.odui-gr {
+  position: relative;
+  height: 28px;
+  width: 100%;
+  cursor: pointer;
+  touch-action: none;
+  font-family: var(--od-font-sans);
+  -webkit-tap-highlight-color: transparent;
+}
+.odui-gr__track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 6px;
+  margin-top: -3px;
+  border-radius: 3px;
+  background: var(--od-border);
+}
+.odui-gr__goo {
+  position: absolute;
+  left: -30px;
+  right: -30px;
+  top: -20px;
+  bottom: -20px;
+  filter: url(#odui-goo);
+  pointer-events: none;
+}
+.odui-gr__fill {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 1px;
+  height: 6px;
+  margin-top: -3px;
+  background: var(--od-strong);
+  transform-origin: left;
+  will-change: transform;
+}
+.odui-gr__knob {
+  position: absolute;
+  left: 30px;
+  top: 50%;
+  width: 20px;
+  height: 20px;
+  margin: -10px 0 0 -10px;
+  border-radius: 50%;
+  background: var(--od-strong);
+  will-change: transform;
+}
+.odui-gr:not([data-ready]) .odui-gr__fill {
+  left: calc(var(--a) * 100%);
+  width: calc((var(--b) - var(--a)) * 100%);
+}
+.odui-gr:not([data-ready]) .odui-gr__knob {
+  left: calc(30px + var(--x) * (100% - 60px));
+}
+.odui-gr:not([data-ready]) .odui-gr__handle {
+  left: calc(var(--x) * 100%);
+}
+.odui-gs[data-disabled],
+.odui-gr[data-disabled] {
+  cursor: not-allowed;
+}
+.odui-gs[data-disabled] .odui-gs__fill,
+.odui-gs[data-disabled] .odui-gs__knob,
+.odui-gs[data-disabled] .odui-gs__drop,
+.odui-gr[data-disabled] .odui-gr__fill,
+.odui-gr[data-disabled] .odui-gr__knob {
+  background: var(--od-foreground-disabled);
+}
+
+/* ---------- Steps ---------- */
+.odui-gst {
+  position: relative;
+  height: 28px;
+  width: 100%;
+  cursor: pointer;
+  touch-action: none;
+  font-family: var(--od-font-sans);
+  -webkit-tap-highlight-color: transparent;
+  margin-bottom: 30px;
+}
+.odui-gst__track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  clip-path: inset(0 5px);
+  top: 50%;
+  height: 4px;
+  margin-top: -2px;
+  border-radius: 2px;
+  background: var(--od-hover);
+}
+.odui-gst__goo {
+  position: absolute;
+  left: -30px;
+  right: -30px;
+  top: -20px;
+  bottom: -20px;
+  filter: url(#odui-goo-sm);
+  pointer-events: none;
+}
+.odui-gst__fill {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 1px;
+  height: 4px;
+  margin-top: -2px;
+  background: var(--od-strong);
+  transform-origin: left;
+  will-change: transform;
+}
+.odui-gst__dot {
+  position: absolute;
+  left: 30px;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 50%;
+  background: var(--od-border);
+  transition: background-color 160ms ease-out;
+}
+.odui-gst__dot[data-on] {
+  background: var(--od-strong);
+}
+.odui-gst__knob {
+  position: absolute;
+  left: 30px;
+  top: 50%;
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
+  border-radius: 50%;
+  background: var(--od-strong);
+  will-change: transform;
+}
+.odui-gst__labels {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 34px;
+  height: 18px;
+}
+.odui-gst__label {
+  all: unset;
+  position: absolute;
+  top: 0;
+  translate: -50% 0;
+  font-size: 12px;
+  color: var(--od-dim);
+  cursor: pointer;
+  transition: color 160ms ease-out;
+}
+.odui-gst__label[data-on] {
+  color: var(--od-strong);
+}
+@media (hover: hover) and (pointer: fine) {
+  .odui-gst__label:hover {
+    color: var(--od-muted);
+  }
+}
+.odui-gst:not([data-ready]) .odui-gst__fill {
+  left: 5px;
+  width: calc(var(--x) * (100% - 10px));
+}
+.odui-gst:not([data-ready]) .odui-gst__dot,
+.odui-gst:not([data-ready]) .odui-gst__knob {
+  left: calc(35px + var(--x) * (100% - 70px));
+}
+.odui-gst:not([data-ready]) .odui-gst__handle {
+  left: calc(5px + var(--x) * (100% - 10px));
+}
+
+/* ---------- Liquid ---------- */
+.odui-gl {
+  position: relative;
+  height: 48px;
+  width: 100%;
+  border-radius: 9999px;
+  background: var(--od-card);
+  box-shadow: inset 0 0 0 1px var(--od-outline-border);
+  overflow: hidden;
+  cursor: pointer;
+  touch-action: none;
+  outline: none;
+  font-family: var(--od-font-sans);
+  -webkit-tap-highlight-color: transparent;
+  isolation: isolate;
+}
+.odui-gl:focus-visible:not([data-pointer-focus], [data-active]),
+.odui-gl[data-preview-state="focus"]:not([data-active]) {
+  box-shadow: inset 0 0 0 1px var(--od-outline-border), 0 0 0 2px var(--od-brand);
+}
+.odui-gl__goo {
+  position: absolute;
+  inset: -16px 0;
+  filter: url(#odui-goo);
+  pointer-events: none;
+}
+.odui-gl__body {
+  position: absolute;
+  left: -24px;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--od-strong);
+  transform-origin: left;
+  will-change: transform;
+}
+.odui-gl__head {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 64px;
+  height: 64px;
+  margin-top: -32px;
+  border-radius: 50%;
+  background: var(--od-strong);
+  will-change: transform;
+}
+.odui-gl__icon,
+.odui-gl__num {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  color: var(--od-neutral-n0);
+  mix-blend-mode: difference;
+  pointer-events: none;
+}
+.odui-gl__icon {
+  left: 16px;
+  width: 20px;
+  height: 20px;
+}
+.odui-gl__icon svg {
+  width: 20px;
+  height: 20px;
+  display: block;
+  fill: currentColor;
+}
+.odui-gl__num {
+  right: 18px;
+  font-size: 14px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.odui-gl__wave {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  transition: opacity 160ms ease-out;
+}
+.odui-gl[data-muted] .odui-gl__wave {
+  opacity: 0;
+}
+.odui-gl:not([data-ready]) .odui-gl__body {
+  width: calc(var(--p) * 100% + 24px);
+}
+.odui-gl:not([data-ready]) .odui-gl__head {
+  left: calc(var(--p) * 100% - 64px);
+}
+.odui-gl:not([data-ready])[aria-valuenow="0"] .odui-gl__head {
+  opacity: 0;
+}

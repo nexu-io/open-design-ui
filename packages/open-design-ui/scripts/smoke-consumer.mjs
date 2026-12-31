@@ -100,7 +100,10 @@ try {
     'dist/theme.css',
     'dist/color-picker.css',
     'dist/date-picker.css',
+    'dist/time-picker.css',
     'dist/skeleton.css',
+    'dist/goo-slider.css',
+    'dist/card.css',
     'dist/fonts.css',
     'dist/fonts/AlbertSans-VariableFont_wght.woff2',
     'dist/fonts/JetBrainsMono-Medium.ttf',
@@ -213,13 +216,14 @@ try {
 import { Button, type ButtonProps } from 'open-design-ui/button';
 import { ColorPicker } from 'open-design-ui/color-picker';
 import { DatePicker } from 'open-design-ui/date-picker';
+import { TimePicker } from 'open-design-ui/time-picker';
 import { PromptInput, type PromptInputProps } from 'open-design-ui/prompt-input';
 import { Input, type InputProps, type InputSize } from 'open-design-ui/input';
 import { InputNumber, type InputNumberProps } from 'open-design-ui/input-number';
 import { Form, FormItem, type FormProps, type FormItemProps } from 'open-design-ui/form';
 import { Mentions, type MentionsProps } from 'open-design-ui/mentions';
 import { IconButton } from 'open-design-ui/icon-button';
-import { Slider } from 'open-design-ui/slider';
+import { Slider, GooSlider, GooRange, GooSteps, GooLiquid } from 'open-design-ui/slider';
 import { Alert } from 'open-design-ui/alert';
 import { Modal, type ModalProps } from 'open-design-ui/modal';
 import { Skeleton, SkeletonBlock } from 'open-design-ui/skeleton';
@@ -296,6 +300,7 @@ export function App(
       </Button>
       <ColorPicker defaultValue="#123456" className="w-full" />
       <DatePicker defaultValue="2026-12-17" className="w-full" />
+      <TimePicker defaultValue="16:05:17" />
       <PromptInput {...({ mode: 'compact' } satisfies PromptInputProps)} defaultValue="Design" onSend={() => setValue(0)} />
       <Form {...form}>
         <FormItem {...user}><Input {...input} /></FormItem>
@@ -305,6 +310,10 @@ export function App(
       <IconButton type="button" aria-label="Mute" icon={<RiVolumeMuteLine size={props.iconSize} />} />
       <RiSunLineDirect size="sm" />
       <Slider label="Opacity" min={0} max={100} value={value} onCommit={setValue} />
+      <GooSlider defaultValue={64} />
+      <GooRange defaultValue={[20, 80]} />
+      <GooSteps steps={['240p', '480p', '1080p']} defaultValue={1} />
+      <GooLiquid defaultValue={62} />
       <Alert variant="info" title="Synced" description="Ready" />
       <Modal {...modal} />
       <Skeleton />
@@ -495,6 +504,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { Button } from 'open-design-ui/button';
 import { ColorPicker } from 'open-design-ui/color-picker';
 import { DatePicker } from 'open-design-ui/date-picker';
+import { TimePicker } from 'open-design-ui/time-picker';
 import { Input } from 'open-design-ui/input';
 import { InputNumber } from 'open-design-ui/input-number';
 import { Form, FormItem } from 'open-design-ui/form';
@@ -502,7 +512,7 @@ import { Mentions } from 'open-design-ui/mentions';
 import { PromptInput } from 'open-design-ui/prompt-input';
 import * as UI from 'open-design-ui';
 import { IconButton } from 'open-design-ui/icon-button';
-import { Slider } from 'open-design-ui/slider';
+import { Slider, GooSlider, GooRange, GooSteps, GooLiquid } from 'open-design-ui/slider';
 import { Alert } from 'open-design-ui/alert';
 import { Modal } from 'open-design-ui/modal';
 import { Skeleton, SkeletonBlock } from 'open-design-ui/skeleton';
@@ -556,9 +566,14 @@ const html = renderToStaticMarkup(
     React.createElement(Button, { type: 'button', variant: 'primary' }, 'Save'),
     React.createElement(ColorPicker, { defaultValue: '#123456' }),
     React.createElement(DatePicker, { defaultValue: '2026-12-17' }),
+    React.createElement(TimePicker, { defaultValue: '16:05:17' }),
     React.createElement(PromptInput, { mode: 'compact', defaultValue: 'Design' }),
     React.createElement(IconButton, { type: 'button', 'aria-label': 'Mute', icon: React.createElement(RiVolumeMuteLine) }),
     React.createElement(Slider, { label: 'Opacity', min: 0, max: 100, value: 40, onCommit: () => {} }),
+    React.createElement(GooSlider, { defaultValue: 64 }),
+    React.createElement(GooRange, { defaultValue: [20, 80] }),
+    React.createElement(GooSteps, { steps: ['240p', '480p', '1080p'], defaultValue: 1 }),
+    React.createElement(GooLiquid, { defaultValue: 62 }),
     React.createElement(Alert, { variant: 'info', description: 'Ready' }),
     React.createElement(Modal, { title: 'Title', trigger: React.createElement('button', { type: 'button' }, 'Open dialog') }, 'Content of the modal'),
     React.createElement(Skeleton, null),
@@ -611,6 +626,7 @@ assert.ok(!html.includes('odui-inspector'));
 assert.ok(html.includes('data-odui-component="button"'));
 assert.ok(html.includes('data-odui-component="color-picker"'));
 assert.ok(html.includes('data-odui-component="date-picker"'));
+assert.ok(html.includes('data-odui-component="time-picker"'));
 assert.ok(html.includes('data-odui-component="prompt-input"'));
 assert.ok(html.includes('data-odui-component="icon-button"'));
 assert.ok(html.includes('data-odui-component="slider"'));

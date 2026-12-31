@@ -10,7 +10,7 @@ export interface ComponentExample {
   code: string;
   /** Additional source files needed to run a composed demo outside the catalogue. */
   files?: readonly { name: string; code: string }[];
-  Demo: (props: { assetBase?: string }) => ReactNode;
+  Demo: (props: { assetBase?: string; arrow?: boolean }) => ReactNode;
   /** 'center' = centered flex stage; 'block' = full-width padded stage; 'bleed' = tight-padded full-width stage for photographic media. */
   stage?: ExampleStageLayout;
 }
@@ -23,7 +23,7 @@ export interface ComponentDocs {
   usage?: readonly string[];
   Preview: () => ReactNode;
   code: string;
-  exampleImport?: { path: string; names: string; install: string };
+  exampleImport?: { path: string; names: string; install?: string };
   migration: string;
   examples: readonly ComponentExample[];
   props: readonly (readonly [name: string, type: string, defaultValue: string, description: string])[];

@@ -12,6 +12,10 @@ import { AvatarAutoFitDemo } from '../demos/avatar-auto-fit-demo';
 import AvatarAutoFitDemoCode from '../demos/avatar-auto-fit-demo.tsx?raw';
 import { BadgeInteractiveDemo } from '../demos/badge-interactive-demo';
 import BadgeInteractiveDemoCode from '../demos/badge-interactive-demo.tsx?raw';
+import { CardBannerStackingDemo } from '../demos/card-banner-stacking-demo';
+import CardBannerStackingDemoCode from '../demos/card-banner-stacking-demo.tsx?raw';
+import { CardBasicDemo } from '../demos/card-basic-demo';
+import CardBasicDemoCode from '../demos/card-basic-demo.tsx?raw';
 import { PopoverBasicDemo } from '../demos/popover-basic-demo';
 import PopoverBasicDemoCode from '../demos/popover-basic-demo.tsx?raw';
 import { PopoverPlacementsDemo } from '../demos/popover-placements-demo';
@@ -29,6 +33,9 @@ import TooltipTriggersAndSizeDemoCode from '../demos/tooltip-triggers-and-size-d
 import TreeViewDemo from '../demos/animated-file-tree-demo';
 import TreeViewDemoCode from '../demos/animated-file-tree-demo.tsx?raw';
 import AnimatedTreeCode from '@/components/ui/animated-file-tree.tsx?raw';
+import HalftoneGlassSquircleDemo from '../demos/image-generation-loader-demo';
+import HalftoneGlassSquircleDemoCode from '../demos/image-generation-loader-demo.tsx?raw';
+import ImageGenerationLoaderCode from '@/components/ui/image-generation-loader.tsx?raw';
 import { AnchorBasicDemo } from '../demos/anchor-basic-demo';
 import AnchorBasicDemoCode from '../demos/anchor-basic-demo.tsx?raw';
 import { AnchorClickDemo } from '../demos/anchor-click-demo';
@@ -93,7 +100,7 @@ import { OffsetTabs } from '../demos/offset-tabs';
 import OffsetTabsCode from '../demos/offset-tabs.tsx?raw';
 
 export const dataAndNavigationDocs: Record<
-  'avatar' | 'badge' | 'popover' | 'tooltip' | 'tree' | 'anchor' | 'breadcrumb' | 'dropdown' | 'context-menu' | 'menu' | 'pagination' | 'tabs',
+  'avatar' | 'badge' | 'card' | 'popover' | 'tooltip' | 'tree' | 'image' | 'anchor' | 'breadcrumb' | 'dropdown' | 'context-menu' | 'menu' | 'pagination' | 'tabs',
   ComponentDocs
 > = {
   avatar: {
@@ -195,6 +202,52 @@ export const dataAndNavigationDocs: Record<
     ],
   },
 
+  card: {
+    icon: 'layout-2-line',
+    label: '卡片',
+    tag: '基础组件',
+    summary: '承载分组信息的基础卡片容器，并提供来自 transitions.dev 的 Banner stacking 堆叠卡片动效（CardStack / BannerStack）。',
+    usage: [
+      '需要展示一组可重叠到达的通知或动态卡片，保留最新项清晰可读并呈现队列深度时使用 CardStack。',
+      '悬停堆叠区域可将最多 3 张卡片向上展开为完整列表；新卡片到达第 4 张时，最旧卡片平滑退出。',
+    ],
+    Preview: CardBannerStackingDemo,
+    code: CardBannerStackingDemoCode.trim(),
+    migration:
+      '使用 Card 承载内联或浮起卡片容器；多条动态卡片堆叠与悬停展开请使用 CardStack（别名 BannerStack），并可通过 --stack-* CSS 变量调节动效参数。',
+    examples: [
+      {
+        id: 'card-banner-stacking',
+        title: '卡片堆叠（Banner stacking）',
+        description: '点击「推送新卡片」观察新卡片上升、跨帧模糊与旧卡片向后推叠退出的动效；将鼠标悬停在堆叠上可平滑展开阅读全部卡片。',
+        Demo: CardBannerStackingDemo,
+        code: CardBannerStackingDemoCode.trim(),
+      },
+      {
+        id: 'card-basic',
+        title: '基础卡片',
+        description: '默认卡片（default）与浮起卡片（raised）填充一致，浮起卡片以柔和阴影和 hoverable 边框反馈区分。',
+        Demo: CardBasicDemo,
+        code: CardBasicDemoCode.trim(),
+      },
+    ],
+    props: [
+      ['CardStack items', 'CardStackItem[]', '必填', '按最新优先排列的堆叠卡片列表（最多同屏保留 3 张，第 4 张进入时最旧项自动平滑退出）。'],
+      ['CardStack spread / onSpreadChange', 'boolean / (spread: boolean) => void', '非受控', '受控展开状态或监听悬停/聚焦展开变化。'],
+      ['CardStack renderItem', '(item: CardStackItem, depth: number) => ReactNode', '—', '自定义每张 .t-stack-banner 卡片的内部渲染内容。'],
+      ['--stack-open / --stack-close', 'CSS 时间变量', '350ms / 250ms', '入场推叠与最旧卡片退出时长。'],
+      ['--stack-rise / --stack-peek / --stack-spread-gap', 'CSS 长度变量', '60px / 12px / 8px', '新卡片上升距离、堆叠露边高度与悬停展开间距。'],
+      ['--stack-blur / --stack-depth1-blur / --stack-depth2-blur', 'CSS 长度变量', '2px / 1px / 2px', '入场/退场模糊以及第 2、3 层堆叠景深模糊。'],
+      ['Card title / extra', 'ReactNode', '—', '卡片标题与右侧补充操作/元数据插槽。'],
+      ['Card variant / padding / hoverable', '"default" | "raised" / "sm" | "md" | "lg" / boolean', '"default" / "md" / false', '控制表面层级、内边距档位与悬停描边反馈。'],
+    ],
+    guidance: [
+      'Banner stacking 遵循 prefers-reduced-motion: reduce，系统开启减少动态效果时自动关闭过渡与模糊。',
+      '悬停展开基于指针几何区域判定，鼠标经过展开卡片之间的间隙不会导致堆叠意外收起。',
+      '如需在特定容器内覆写动效节奏，可直接在 CardStack 节点或其父级设置 --stack-* CSS 变量。',
+    ],
+  },
+
   popover: {
     icon: 'book-open-line',
     label: '气泡卡片',
@@ -230,7 +283,7 @@ export const dataAndNavigationDocs: Record<
       {
         id: 'popover-content',
         title: '展示内容参考',
-        description: '使用标题、描述和按钮组合操作确认，设置 arrow={false} 可隐藏指示箭头。',
+        description: '使用标题、描述和按钮组合确认操作或展示补充说明。',
         Demo: PopoverContentReferenceDemo,
         code: PopoverContentReferenceDemoCode.trim(),
       },
@@ -242,7 +295,7 @@ export const dataAndNavigationDocs: Record<
       ['placement', 'PopoverPlacement', '"bottom"', '12 方向快捷定位，自动映射为底层 side 与 align。'],
       ['variant', '"card" | "hint"', '"card"', '内容卡片（card）无描边，带柔和阴影，四周内边距均为 8px。深色提示气泡（hint）的内边距为上下 2px、左右 8px。'],
       ['size', '"default" | "mini"', '"default"', '仅用于深色提示气泡，默认尺寸的最小高度为 38px，迷你尺寸为 30px。'],
-      ['arrow', 'boolean', 'true', '是否显示与浮层表面同色的指向箭头。'],
+      ['arrow', 'boolean', 'true', '是否显示指向触发元素的尖角。设置 arrow={false} 可隐藏尖角。'],
       ['side / align / sideOffset', 'Side / Align / number', '"bottom" / "center" / 8', '精细控制锚定边、对齐方式与像素偏移。'],
       ['modal', 'boolean | "trap-focus"', 'false', '控制外部交互拦截与焦点锁定策略。'],
     ],
@@ -342,6 +395,50 @@ export const dataAndNavigationDocs: Record<
       '在 src/site.css 中加载 Tailwind CSS 和 Open Design UI 主题，确保扫描 src/components/ui。在 src/lib/utils.ts 中从 open-design-ui/cn 导出 cn。',
       '用 aria-label 为目录命名。上下方向键移动焦点，左右方向键展开、收起或切换层级，回车或空格键激活当前行。',
       '动画示例使用本地 TreeView。基础树可从 open-design-ui/tree 引入 Tree，使用 items 提供节点数据。',
+    ],
+  },
+
+  image: {
+    icon: 'image-line',
+    label: '图片',
+    tag: '组合组件',
+    summary: '提供图片展示与 WebGL 半色调棱镜玻璃生成加载动效，支持悬停光影折射交互、多种外观与尺寸。',
+    Preview: HalftoneGlassSquircleDemo,
+    code: HalftoneGlassSquircleDemoCode.trim(),
+    exampleImport: {
+      path: '@/components/ui/image-generation-loader',
+      names: 'HalftoneGlassSquircle',
+    },
+    migration: '将 image-generation-loader.tsx 放入 src/components/ui，或从 open-design-ui/image 直接引入 Image 与 HalftoneGlassSquircle。',
+    examples: [
+      {
+        id: 'image-generation-loader',
+        title: '图片生成加载器',
+        description: '基于 WebGL 的半色调磷光点阵与棱镜色散玻璃动效，统一采用 16px 圆角并支持 1:1、4:3、16:9、3:4、9:16 等多种画幅比例，移动鼠标可触发柔和的光影折射。',
+        Demo: HalftoneGlassSquircleDemo,
+        code: HalftoneGlassSquircleDemoCode.trim(),
+        files: [{ name: 'image-generation-loader.tsx', code: ImageGenerationLoaderCode.trim() }],
+      },
+    ],
+    props: [
+      ['variant', '"default" | "framed" | "matte"', '"default"', '容器外观：透明悬浮投影、卡片边框或深色哑光底板。'],
+      ['size', '"sm" | "md" | "lg" | "xl" | "full"', '"lg"', '容器尺寸档位（支持铺满父容器）。'],
+      ['ratio', '"1:1" | "4:3" | "16:9" | "3:4" | "9:16"', '"1:1"', '画幅比例：正方形、横屏或竖屏比例。'],
+      ['radius', 'number', '16', '圆角半径（CSS 像素，默认 16px）。'],
+      ['interactive', 'boolean', 'false', '开启鼠标悬停光影折射交互。'],
+      ['speed', 'number', '1', '动画播放倍速（1 表示完整的 5 秒无缝循环）。'],
+      ['dotScale', 'number', '40', '半色调磷光点阵密度。'],
+      ['dispersion', 'number', '1', '玻璃边缘 RGB 棱镜色散强度。'],
+      ['bevel', 'number', '1', '圆角方形玻璃边缘的折射曲率。'],
+      ['intensity', 'number', '1', '磷光高光亮度倍率。'],
+      ['paused', 'boolean', 'false', '暂停着色器循环动画。'],
+      ['initialTime', 'number', '0', '5 秒循环内的初始时间偏移（单位：秒）。'],
+      ['asChild', 'boolean', 'false', '将属性与着色器画布合并渲染到子元素上。'],
+    ],
+    guidance: [
+      '将 image-generation-loader.tsx 保存到 src/components/ui（shadcn 标准组件目录，@/ 指向 src），或直接从 open-design-ui/image 引入。',
+      '已内置 prefers-reduced-motion 降级：开启减少动态效果时仅渲染首帧静图，不持续循环动画。',
+      '在不支持 WebGL 的环境中会安全跳过渲染而不抛出异常；配合 Image 组件可通过 generating 属性无缝切换生成中与成图状态。',
     ],
   },
 

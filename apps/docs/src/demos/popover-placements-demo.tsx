@@ -27,14 +27,14 @@ const POPOVER_GRID_PLACEMENTS: ReadonlyArray<{
   { placement: 'bottom-end', label: 'BR', row: 5, col: 4 },
 ];
 
-export function PopoverPlacementsDemo() {
+export function PopoverPlacementsDemo({ arrow = true }: { arrow?: boolean } = {}) {
   return (
     <div className="grid w-full max-w-[420px] grid-cols-5 gap-2" aria-label="气泡卡片 12 方向定位演示">
       {POPOVER_GRID_PLACEMENTS.map(({ placement, label, row, col }) => (
         <div key={placement} style={{ gridRow: row, gridColumn: col }}>
           <Popover>
             <PopoverTrigger className="w-full">{label}</PopoverTrigger>
-            <PopoverContent placement={placement} className="w-52">
+            <PopoverContent arrow={arrow} placement={placement} className="w-52">
               <PopoverTitle>气泡卡片 · {label}</PopoverTitle>
               <PopoverDescription>
                 当前方位为 {placement}，无描边柔和阴影会在靠近视口边缘时自动避让。

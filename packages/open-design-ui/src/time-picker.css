@@ -1,0 +1,280 @@
+/*
+ * TimePicker — editable HH:mm:ss field + 3-column scrollable time sheet with Now / Confirm footer.
+ * All colors derive strictly from Open Design semantic tokens (--od-*).
+ */
+
+.odui-time,
+.odui-time-sheet {
+  color: var(--od-strong);
+  font: 400 14px/1.5 var(--od-font-sans);
+  font-variant-numeric: tabular-nums;
+}
+
+.odui-time,
+.odui-time-positioner {
+  --time-cell-height: 32px;
+  --time-col-width: 64px;
+  --time-width: calc(var(--time-cols, 3) * var(--time-col-width) + 2px);
+}
+
+.odui-time {
+  width: min(100%, var(--time-width));
+}
+
+.odui-time-positioner {
+  width: min(var(--time-width), var(--available-width));
+  z-index: 50;
+}
+
+.odui-time,
+.odui-time *,
+.odui-time-sheet,
+.odui-time-sheet * {
+  box-sizing: border-box;
+}
+
+.odui-time-field {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 38px;
+  padding: 0 10px 0 12px;
+  border: 1px solid var(--od-outline-border);
+  border-radius: var(--od-radius-xl);
+  background: var(--od-bg);
+  font-size: 14px;
+  transition:
+    border-color var(--od-duration-fast) var(--od-ease-out),
+    box-shadow var(--od-duration-fast) var(--od-ease-out),
+    background-color var(--od-duration-fast) var(--od-ease-out);
+}
+
+.odui-time[data-size="default"] .odui-time-field {
+  height: 32px;
+  border-radius: var(--od-radius-lg);
+  font-size: 13px;
+}
+
+.odui-time[data-size="small"] .odui-time-field {
+  height: 28px;
+  border-radius: var(--od-radius-lg);
+  padding: 0 8px 0 10px;
+  font-size: 12px;
+}
+
+.odui-time:not([data-disabled])
+  .odui-time-field:is(:focus-within, [data-open="true"], [data-preview-state="focus"]) {
+  border-color: var(--od-outline-border);
+  box-shadow: 0 0 0 1px var(--od-outline-border);
+}
+
+.odui-time[data-disabled] .odui-time-field {
+  cursor: not-allowed;
+  background: var(--od-disabled);
+  color: var(--od-foreground-disabled);
+  opacity: 0.72;
+}
+
+.odui-time-input {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  outline: none;
+}
+
+.odui-time-input::placeholder {
+  color: var(--od-placeholder);
+}
+
+.odui-time-input:disabled {
+  cursor: not-allowed;
+}
+
+.odui-time-clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--od-radius-full);
+  background: transparent;
+  color: var(--od-muted);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.odui-time-clear:hover {
+  background: var(--od-hover);
+  color: var(--od-strong);
+}
+
+.odui-time-clear:focus-visible {
+  outline: 2px solid var(--od-focus);
+  outline-offset: -1px;
+}
+
+.odui-time-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--od-radius-sm);
+  background: transparent;
+  color: var(--od-muted);
+  cursor: pointer;
+}
+
+.odui-time-icon:disabled {
+  cursor: not-allowed;
+  color: var(--od-foreground-disabled);
+}
+
+.odui-time-icon:enabled:hover {
+  color: var(--od-strong);
+}
+
+.odui-time-icon:enabled:focus-visible {
+  outline: 2px solid var(--od-focus);
+  outline-offset: -1px;
+}
+
+.odui-time-sheet {
+  background: var(--od-raised);
+  border: 1px solid var(--od-outline-border);
+  border-radius: var(--od-radius-xl);
+  box-shadow: var(--od-shadow-md);
+  overflow: hidden;
+  max-height: var(--available-height);
+  display: flex;
+  flex-direction: column;
+}
+
+.odui-time-columns {
+  display: flex;
+  height: calc(var(--time-cell-height) * 7);
+  min-height: 0;
+}
+
+.odui-time-col {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  padding: 4px 4px calc(var(--time-cell-height) * 6);
+}
+
+.odui-time-col::-webkit-scrollbar {
+  display: none;
+}
+
+.odui-time-col + .odui-time-col {
+  border-inline-start: 1px solid var(--od-border);
+}
+
+.odui-time-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: var(--time-cell-height);
+  padding: 0;
+  border: 0;
+  border-radius: var(--od-radius-lg);
+  background: transparent;
+  color: var(--od-strong);
+  font: inherit;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background-color var(--od-duration-fast) var(--od-ease-out);
+}
+
+.odui-time-cell:hover {
+  background: var(--od-hover);
+}
+
+.odui-time-cell[aria-selected="true"] {
+  background: var(--od-hover);
+  font-weight: 500;
+  color: var(--od-strong);
+}
+
+.odui-time-cell:focus-visible {
+  outline: 2px solid var(--od-focus);
+  outline-offset: -2px;
+}
+
+.odui-time-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-top: 1px solid var(--od-border);
+  background: var(--od-raised);
+}
+
+.odui-time-now,
+.odui-time-confirm {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 26px;
+  border: 0;
+  border-radius: var(--od-radius-full);
+  font: inherit;
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background-color var(--od-duration-fast) var(--od-ease-out),
+    color var(--od-duration-fast) var(--od-ease-out);
+}
+
+.odui-time-now {
+  padding: 0 10px;
+  background: var(--od-hover);
+  color: var(--od-text);
+  font-weight: 400;
+}
+
+.odui-time-now:hover {
+  background: var(--od-chrome-active);
+  color: var(--od-strong);
+}
+
+.odui-time-confirm {
+  padding: 0 12px;
+  background: var(--od-action);
+  color: var(--od-on-action);
+  font-weight: 500;
+}
+
+.odui-time-confirm:hover {
+  background: var(--od-action-hover);
+}
+
+.odui-time-now:focus-visible,
+.odui-time-confirm:focus-visible {
+  outline: 2px solid var(--od-focus);
+  outline-offset: 1px;
+}

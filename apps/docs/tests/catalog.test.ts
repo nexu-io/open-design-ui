@@ -74,8 +74,14 @@ describe('component catalogue', () => {
     ['form', 'Form'],
     ['input-number', 'InputNumber'],
     ['mentions', 'Mentions'],
+    ['radio', 'Radio'],
+    ['rate', 'Rate'],
+    ['select', 'Select'],
+    ['upload', 'Upload'],
+    ['switch', 'Switch'],
     ['anchor', 'Anchor'],
     ['modal', 'Modal'],
+    ['time-picker', 'TimePicker'],
   ])('documents and renders the exported %s control', (id, component) => {
     const path = `open-design-ui/${id}`;
     expect(registry.items.find((item) => item.name === id)).toMatchObject({ import: path, export: component });
@@ -142,6 +148,30 @@ describe('component catalogue', () => {
     expect(componentMarkdown(entry)).toContain(source);
   });
 
+  it('shows the halftone glass image generation loader with its source file under Image', () => {
+    const { Preview, examples, exampleImport } = componentDocs.image;
+    const source = readFileSync(
+      new URL('../src/components/ui/image-generation-loader.tsx', import.meta.url),
+      'utf8',
+    ).trim();
+    expect(examples[0].Demo).toBe(Preview);
+    expect(examples[0].files).toEqual([{ name: 'image-generation-loader.tsx', code: source }]);
+    expect(examples[0].code).toContain("from '@/components/ui/image-generation-loader'");
+    expect(exampleImport?.path).toBe('@/components/ui/image-generation-loader');
+    const page = renderToStaticMarkup(createElement(App, { initialPath: '/components/image' }));
+    expect(page).toContain('data-component="image"');
+    expect(page).toContain('data-slot="image-generation-loader"');
+    expect(page).toContain('<code>@/components/ui/image-generation-loader</code>');
+    expect(page).toContain('demo.tsx');
+    expect(page).toContain('image-generation-loader.tsx');
+    expect(page).toContain('API 参考');
+    expect(page).not.toContain('coming-soon-card');
+    const entry = registry.items.find(item => item.name === 'image')!;
+    expect(entry).toMatchObject({ import: 'open-design-ui/image', export: 'Image' });
+    expect(componentMarkdown(entry)).toContain("from '@/components/ui/image-generation-loader';");
+    expect(componentMarkdown(entry)).toContain(source);
+  });
+
   it('renders unimplemented components as Coming Soon without external Ant Design links', () => {
     for (const entry of references) {
       const meta = getRouteMeta('/components/' + entry.id);
@@ -150,9 +180,10 @@ describe('component catalogue', () => {
       expect(meta.description.toLowerCase()).not.toContain('ant.design');
     }
 
-    const detailHtml = renderToStaticMarkup(createElement(App, { initialPath: '/components/radio' }));
+    const sampleRef = references[0];
+    const detailHtml = renderToStaticMarkup(createElement(App, { initialPath: `/components/${sampleRef.id}` }));
     expect(detailHtml).toContain('Coming Soon');
-    expect(detailHtml).toContain('Radio');
+    expect(detailHtml).toContain(sampleRef.name);
     expect(detailHtml.toLowerCase()).not.toContain('ant.design');
     expect(detailHtml.toLowerCase()).not.toContain('ant design');
 

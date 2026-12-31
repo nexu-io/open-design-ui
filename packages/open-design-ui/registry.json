@@ -72,6 +72,130 @@
       }
     },
     {
+      "name": "radio",
+      "type": "registry:ui",
+      "title": "Radio",
+      "description": "在一组互斥选项中进行单选。",
+      "source": "src/radio.tsx",
+      "export": "Radio",
+      "import": "open-design-ui/radio",
+      "example": "<Radio>Radio</Radio>",
+      "dependencies": [
+        "cn"
+      ],
+      "files": [
+        {
+          "path": "src/radio.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "src/cn.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/button.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "adoption": {
+        "mode": "opt-in",
+        "review": "使用可见标签，同一组互斥选项共享相同的 name 属性，按空格或方向键切换选中状态。"
+      }
+    },
+    {
+      "name": "rate",
+      "type": "registry:ui",
+      "title": "Rate",
+      "description": "对事物进行快捷星级评分或只读展示。",
+      "source": "src/rate.tsx",
+      "export": "Rate",
+      "import": "open-design-ui/rate",
+      "example": "<Rate defaultValue={5} />",
+      "dependencies": [
+        "cn"
+      ],
+      "files": [
+        {
+          "path": "src/rate.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "src/cn.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/button.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "adoption": {
+        "mode": "opt-in",
+        "review": "使用方向键调整分值，再次点击已选星级可清空。"
+      }
+    },
+    {
+      "name": "select",
+      "type": "registry:ui",
+      "title": "Select",
+      "description": "支持单选、多选标签、搜索过滤与自定义下拉选项渲染的选择器。",
+      "source": "src/select.tsx",
+      "export": "Select",
+      "import": "open-design-ui/select",
+      "example": "<Select mode=\"multiple\" defaultValue={[\"happy\", \"angry\"]} options={[{ value: \"happy\", label: \"Happy\" }, { value: \"angry\", label: \"Angry\" }]} />",
+      "dependencies": [
+        "cn"
+      ],
+      "files": [
+        {
+          "path": "src/select.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "src/cn.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/button.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "adoption": {
+        "mode": "opt-in",
+        "review": "提供清晰的 aria-label 或占位符，键盘支持上下方向键、Enter 选中、Backspace 移除末尾标签和 Esc 关闭。"
+      }
+    },
+    {
+      "name": "switch",
+      "type": "registry:ui",
+      "title": "Switch",
+      "description": "切换单个设置的开启与关闭状态。",
+      "source": "src/switch.tsx",
+      "export": "Switch",
+      "import": "open-design-ui/switch",
+      "example": "<Switch aria-label=\"通知\" />",
+      "dependencies": [
+        "cn"
+      ],
+      "files": [
+        {
+          "path": "src/switch.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "src/cn.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/button.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "adoption": {
+        "mode": "opt-in",
+        "review": "提供可见标签或 aria-label，按空格切换开关状态。"
+      }
+    },
+    {
       "name": "color-picker",
       "type": "registry:ui",
       "title": "ColorPicker",
@@ -134,6 +258,77 @@
         { "path": "src/date-picker.css", "type": "registry:file" }
       ],
       "adoption": { "mode": "opt-in", "review": "支持单日、区间、快捷选择与键盘导航。" }
+    },
+    {
+      "name": "time-picker",
+      "type": "registry:ui",
+      "title": "TimePicker",
+      "description": "通过时分秒滚动列或直接输入选择时间，支持此刻快捷填充与确认。",
+      "source": "src/time-picker.tsx",
+      "export": "TimePicker",
+      "import": "open-design-ui/time-picker",
+      "example": "<TimePicker defaultValue=\"16:05:17\" />",
+      "dependencies": [
+        "cn",
+        "@base-ui/react"
+      ],
+      "files": [
+        {
+          "path": "src/time-picker.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "src/cn.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/button.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "src/use-portal-theme.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/time-picker.css",
+          "type": "registry:lib"
+        }
+      ],
+      "adoption": {
+        "mode": "opt-in",
+        "review": "提供清晰的无障碍标签，支持直接输入 HH:mm:ss、方向键切换时分秒与 Esc 取消。"
+      }
+    },
+    {
+      "name": "upload",
+      "type": "registry:ui",
+      "title": "Upload",
+      "description": "支持拖拽上传区、经典点击上传按钮、加号触发器及进度条文件列表。",
+      "source": "src/upload.tsx",
+      "export": "Upload",
+      "import": "open-design-ui/upload",
+      "example": "<Upload variant=\"dragger\" accept=\".png,.jpg,.jpeg,.pdf\" multiple />",
+      "dependencies": [
+        "cn"
+      ],
+      "files": [
+        {
+          "path": "src/upload.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "src/cn.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/button.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "adoption": {
+        "mode": "opt-in",
+        "review": "明确 accept 类型与 maxSize 上限，接入 customRequest 处理真实上传与错误反馈。"
+      }
     },
     {
       "name": "prompt-input",
@@ -458,12 +653,35 @@
       "export": "Slider",
       "import": "open-design-ui/slider",
       "example": "<Slider label=\"Guidance scale\" min={1} max={10} step={1} value={value} onCommit={setValue} />",
-      "dependencies": ["@base-ui/react", "cn"],
-      "files": [
-        { "path": "src/slider.tsx", "type": "registry:ui" },
-        { "path": "src/cn.ts", "type": "registry:lib" }
+      "dependencies": [
+        "@base-ui/react",
+        "cn"
       ],
-      "adoption": { "mode": "enforced" }
+      "files": [
+        {
+          "path": "src/slider.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "src/goo-slider.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "src/goo-slider.css",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/button.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "src/cn.ts",
+          "type": "registry:lib"
+        }
+      ],
+      "adoption": {
+        "mode": "enforced"
+      }
     },
     {
       "name": "alert",
@@ -561,6 +779,41 @@
       "adoption": {
         "mode": "opt-in",
         "review": "Verify superscript positioning on tight toolbar controls and screen-reader status labels before enforcing Badge globally."
+      }
+    },
+    {
+      "name": "card",
+      "type": "registry:ui",
+      "title": "Card",
+      "description": "Semantic card container and Sonner-style Banner stacking (`CardStack` / `BannerStack`) with rise, cross-blur, depth pushback, and hover-spread transitions.",
+      "source": "src/card.tsx",
+      "export": "Card",
+      "import": "open-design-ui/card",
+      "example": "<Card title=\"发布摘要\" extra=\"刚刚\">所有语义令牌校验已通过。</Card>",
+      "dependencies": [
+        "cn"
+      ],
+      "files": [
+        {
+          "path": "src/card.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "src/card.css",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/cn.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/button.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "adoption": {
+        "mode": "opt-in",
+        "review": "Check stacked banner clearance and prefers-reduced-motion behavior before enforcing CardStack globally."
       }
     },
     {
@@ -805,6 +1058,33 @@
       "adoption": {
         "mode": "opt-in",
         "review": "Use a unique value for every node and verify keyboard navigation and focus when a branch collapses."
+      }
+    },
+    {
+      "name": "image",
+      "type": "registry:ui",
+      "title": "Image",
+      "description": "Display images with fallback handling and a WebGL halftone glass squircle generation loader.",
+      "source": "src/image.tsx",
+      "export": "Image",
+      "import": "open-design-ui/image",
+      "example": "<HalftoneGlassSquircle size=\"lg\" interactive />",
+      "dependencies": [
+        "cn"
+      ],
+      "files": [
+        {
+          "path": "src/image.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "src/cn.ts",
+          "type": "registry:lib"
+        }
+      ],
+      "adoption": {
+        "mode": "opt-in",
+        "review": "Provide descriptive alt text on Image and verify WebGL fallback and prefers-reduced-motion behavior when rendering HalftoneGlassSquircle."
       }
     },
     {

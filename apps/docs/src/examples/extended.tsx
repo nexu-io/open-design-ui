@@ -9,6 +9,30 @@ import { ClearCascader } from '../demos/clear-cascader';
 import ClearCascaderCode from '../demos/clear-cascader.tsx?raw';
 import { FruitCheckboxes } from '../demos/fruit-checkboxes';
 import FruitCheckboxesCode from '../demos/fruit-checkboxes.tsx?raw';
+import { BasicRadio } from '../demos/basic-radio';
+import BasicRadioCode from '../demos/basic-radio.tsx?raw';
+import { BasicSwitch } from '../demos/basic-switch';
+import BasicSwitchCode from '../demos/basic-switch.tsx?raw';
+import { SwitchContent } from '../demos/switch-content';
+import SwitchContentCode from '../demos/switch-content.tsx?raw';
+import { SwitchSize } from '../demos/switch-size';
+import SwitchSizeCode from '../demos/switch-size.tsx?raw';
+import { BasicRate } from '../demos/basic-rate';
+import BasicRateCode from '../demos/basic-rate.tsx?raw';
+import { BasicSelect } from '../demos/basic-select';
+import BasicSelectCode from '../demos/basic-select.tsx?raw';
+import { SelectBasicDemo } from '../demos/select-basic-demo';
+import SelectBasicDemoCode from '../demos/select-basic-demo.tsx?raw';
+import { SelectSizesDemo } from '../demos/select-sizes-demo';
+import SelectSizesDemoCode from '../demos/select-sizes-demo.tsx?raw';
+import { UploadDraggerDemo } from '../demos/upload-dragger-demo';
+import UploadDraggerDemoCode from '../demos/upload-dragger-demo.tsx?raw';
+import { UploadBasicDemo } from '../demos/upload-basic-demo';
+import UploadBasicDemoCode from '../demos/upload-basic-demo.tsx?raw';
+import { LikeRate } from '../demos/like-rate';
+import LikeRateCode from '../demos/like-rate.tsx?raw';
+import { RateSizes } from '../demos/rate-sizes';
+import RateSizesCode from '../demos/rate-sizes.tsx?raw';
 import { CheckboxIndeterminate } from '../demos/checkbox-indeterminate';
 import CheckboxIndeterminateCode from '../demos/checkbox-indeterminate.tsx?raw';
 import { BasicColorPicker } from '../demos/basic-color-picker';
@@ -57,6 +81,10 @@ import { SingleDate } from '../demos/date-picker';
 import singleCode from '../demos/date-picker.tsx?raw';
 import { DateRange } from '../demos/date-picker-range';
 import rangeCode from '../demos/date-picker-range.tsx?raw';
+import { BasicTimePicker } from '../demos/time-picker-basic';
+import BasicTimePickerCode from '../demos/time-picker-basic.tsx?raw';
+import { TimePickerSizes } from '../demos/time-picker-sizes';
+import TimePickerSizesCode from '../demos/time-picker-sizes.tsx?raw';
 import { BasicMentions } from '../demos/mentions';
 import mentionsCode from '../demos/mentions.tsx?raw';
 import * as numbers from '../demos/input-number';
@@ -149,6 +177,220 @@ export const extendedDocs: Record<string, ComponentDocs> = {
     ],
     guidance: ['使用可见标签，按空格切换选中状态。'],
   },
+  radio: {
+    icon: 'stack-line',
+    label: '单选框',
+    summary: '在一组互斥选项中进行单选。点击圆点或文字即可选中。',
+    Preview: BasicRadio,
+    code: BasicRadioCode.trim(),
+    migration: '在一组互斥选项中选择一项，同一组选项共享相同的 name 属性。',
+    examples: [
+      {
+        id: 'radio-basic',
+        title: '基本',
+        description: '最简单的用法。',
+        Demo: BasicRadio,
+        code: BasicRadioCode.trim(),
+        stage: 'block',
+      },
+    ],
+    props: [
+      ['checked / defaultChecked', 'boolean', 'false', '受控或初始选中状态'],
+      ['name', 'string', '—', '单选分组名称，相同 name 的单选框互斥'],
+      ['value', 'string', '—', '单选框提交的值'],
+      ['onChange', 'ChangeEventHandler<HTMLInputElement>', '—', '选中状态变化'],
+      ['disabled', 'boolean', 'false', '禁用选项'],
+    ],
+    guidance: ['使用可见标签，同一组互斥选项共享相同的 name 属性，按空格或方向键切换选中状态。'],
+  },
+  switch: {
+    icon: 'stack-line',
+    label: '开关',
+    summary: '切换单个设置的开启与关闭状态，点击后立即生效。',
+    Preview: BasicSwitch,
+    code: BasicSwitchCode.trim(),
+    migration: '使用 Switch 切换单个设置的开关状态；需要随表单一起提交的多选项使用 Checkbox。',
+    examples: [
+      {
+        id: 'switch-basic',
+        title: '基本',
+        description: '最简单的用法。',
+        Demo: BasicSwitch,
+        code: BasicSwitchCode.trim(),
+        stage: 'block',
+      },
+      {
+        id: 'switch-content',
+        title: '文字和图标',
+        description: '带有文字和图标。',
+        Demo: SwitchContent,
+        code: SwitchContentCode.trim(),
+        stage: 'block',
+      },
+      {
+        id: 'switch-size',
+        title: '大小',
+        description: '默认高度 24px；size="lg" 为大号，高度 28px。',
+        Demo: SwitchSize,
+        code: SwitchSizeCode.trim(),
+        stage: 'block',
+      },
+    ],
+    props: [
+      ['checked / defaultChecked', 'boolean', 'false', '受控或初始开关状态'],
+      ['onChange', 'ChangeEventHandler<HTMLInputElement>', '—', '开关状态变化，通过 event.target.checked 读取'],
+      ['disabled', 'boolean', 'false', '禁用开关'],
+      ['size', '"md" | "lg"', '"md"', '开关尺寸：md 高 24px，lg 高 28px'],
+      ['checkedChildren', 'ReactNode', '—', '打开时显示在开关内的文字或图标，仅作装饰'],
+      ['uncheckedChildren', 'ReactNode', '—', '关闭时显示在开关内的文字或图标，仅作装饰'],
+      ['children', 'ReactNode', '—', '开关右侧的可见标签，点击标签同样可以切换'],
+      ['aria-label', 'string', '—', '没有可见标签时提供的无障碍名称'],
+    ],
+    guidance: ['提供可见标签或 aria-label，按空格切换开关状态。'],
+  },
+  rate: {
+    icon: 'star-line',
+    label: '评分',
+    summary: '对事物进行快捷星级评分或只读展示。悬停预览星级，点击选择，再次点击已选星级可清空。',
+    Preview: BasicRate,
+    code: BasicRateCode.trim(),
+    migration: '使用 Rate 收集用户星级评分，支持半星、清空、禁用展示和自定义字符。',
+    examples: [
+      {
+        id: 'rate-basic',
+        title: '基本',
+        description: '最简单的用法。',
+        Demo: BasicRate,
+        code: BasicRateCode.trim(),
+        stage: 'block',
+      },
+      {
+        id: 'rate-like',
+        title: '点赞按钮',
+        description: '使用图标库中的点赞图标替换默认星标，点击切换点赞与取消状态。',
+        Demo: LikeRate,
+        code: LikeRateCode.trim(),
+        stage: 'block',
+      },
+      {
+        id: 'rate-sizes',
+        title: '尺寸',
+        description: '三种尺寸，分别为 32px（lg）、24px（md）、16px（sm）。',
+        Demo: RateSizes,
+        code: RateSizesCode.trim(),
+        stage: 'block',
+      },
+    ],
+    props: [
+      ['value / defaultValue', 'number', '0', '受控值或初始分值'],
+      ['count', 'number', '5', 'star 总数'],
+      ['allowHalf', 'boolean', 'false', '是否允许半选'],
+      ['allowClear', 'boolean', 'true', '再次点击当前星级时是否清除评分'],
+      ['disabled', 'boolean', 'false', '只读，无法进行交互'],
+      ['size', 'sm | md | lg', 'md', '星标尺寸（16 / 24 / 32px）'],
+      ['character', 'ReactNode', '—', '自定义星标字符或图标'],
+      ['tooltips', 'readonly string[]', '—', '自定义每项的提示文案'],
+      ['onChange', '(value: number) => void', '—', '选择分值时的回调'],
+      ['onHoverChange', '(value: number) => void', '—', '鼠标经过时数值变化的回调'],
+    ],
+    guidance: ['使用左右或上下方向键调节分值，Home / End 快速跳至最低或最高分，再次点击当前星级可清空。'],
+  },
+  select: {
+    icon: 'arrow-down-s-line',
+    label: '选择器',
+    summary: '支持基础单选、禁用、加载中、可清除以及多选标签与自定义下拉选项渲染。点击输入框展开列表，按方向键选择，按 Esc 关闭。',
+    Preview: SelectBasicDemo,
+    code: SelectBasicDemoCode.trim(),
+    migration: '使用 Select 替代原生下拉或多选控件，支持 loading、allowClear、disabled，以及 mode="multiple" 与 optionRender 定制。',
+    examples: [
+      {
+        id: 'select-basic',
+        title: '基本使用',
+        description: '基本使用，包含默认选择、禁用、加载中与可清除状态。',
+        Demo: SelectBasicDemo,
+        code: SelectBasicDemoCode.trim(),
+        stage: 'block',
+      },
+      {
+        id: 'select-custom-option',
+        title: '自定义下拉选项',
+        description: '使用 optionRender 自定义下拉列表展示内容，选中后在输入框内以简洁标签回填，并支持输入搜索与移除标签。',
+        Demo: BasicSelect,
+        code: BasicSelectCode.trim(),
+        stage: 'block',
+      },
+      {
+        id: 'select-sizes',
+        title: '不同尺寸',
+        description: '提供 mini（24px）、small（28px）、default（32px）与 large（38px，默认）四种尺寸，单选与多选标签自动适配对应高度。',
+        Demo: SelectSizesDemo,
+        code: SelectSizesDemoCode.trim(),
+        stage: 'block',
+      },
+    ],
+    props: [
+      ['mode', '"single" | "multiple"', '"single"', '单选或多选标签模式'],
+      ['size', '"mini" | "small" | "default" | "large"', '"large"', '选择器高度，依次为 24、28、32、38px'],
+      ['options', 'readonly SelectOption[]', '必填', '可选项列表（包含 value、label、disabled 及自定义字段）'],
+      ['value / defaultValue', 'string | string[]', '—', '受控值或初始选中值'],
+      ['onChange', '(value: string | string[]) => void', '—', '选中值变化时触发'],
+      ['optionRender', '(option: SelectOption) => ReactNode', '—', '自定义下拉列表中的选项内容'],
+      ['tagRender', '(props) => ReactNode', '—', '自定义多选模式下的标签渲染'],
+      ['showSearch', 'boolean', '多选默认 true / 单选 false', '是否开启输入搜索过滤'],
+      ['filterOption', 'boolean | ((input, option) => boolean)', 'true', '自定义搜索过滤逻辑，false 关闭内置过滤'],
+      ['allowClear', 'boolean', 'false', '是否显示清除按钮'],
+      ['loading', 'boolean', 'false', '加载中状态'],
+      ['open / defaultOpen', 'boolean', 'false', '受控或初始下拉展开状态'],
+      ['disabled', 'boolean', 'false', '禁用选择器与标签操作'],
+    ],
+    guidance: ['输入框支持上下方向键高亮、Enter 选中或取消选中、Backspace 删除末尾标签、Esc 收起下拉面板。'],
+  },
+  upload: {
+    icon: 'upload-2-line',
+    label: '上传',
+    summary: '支持拖拽上传区域、经典点击上传按钮以及加号触发上传，附带圆角进度卡片列表与移除操作。',
+    Preview: UploadDraggerDemo,
+    code: UploadDraggerDemoCode.trim(),
+    migration: '使用 Upload 替代原生 file input，按场景选择 dragger、button 或 plus 触发形式，并通过 customRequest 接入真实上传接口。',
+    examples: [
+      {
+        id: 'upload-dragger',
+        title: '拖拽上传',
+        description: '把文件拖入虚线区域或点击 browse 弹出文件选择框，下方展示上传进度卡片与百分比。',
+        Demo: UploadDraggerDemo,
+        code: UploadDraggerDemoCode.trim(),
+        stage: 'block',
+      },
+      {
+        id: 'upload-basic',
+        title: '点击上传',
+        description: '经典按钮、圆形加号按钮与虚线加号卡片三种触发形式，点击后直接弹出文件选择框并添加至文件列表。',
+        Demo: UploadBasicDemo,
+        code: UploadBasicDemoCode.trim(),
+        stage: 'block',
+      },
+    ],
+    props: [
+      ['variant', '"button" | "dragger" | "plus"', '"button"', '触发形态：经典按钮、拖拽区域或加号触发器'],
+      ['plusShape', '"circle" | "card"', '"circle"', 'variant="plus" 时展示圆形加号按钮或虚线加号卡片'],
+      ['accept', 'string', '—', '接受上传的文件类型，透传至原生 input[type="file"]'],
+      ['multiple', 'boolean', 'false', '是否支持一次选择或拖入多个文件'],
+      ['maxSize', 'number', '—', '单文件大小上限（字节），超出时标记为错误状态'],
+      ['maxCount', 'number', '—', '文件列表保留的最大文件数'],
+      ['fileList / defaultFileList', 'readonly UploadFile[]', '[]', '受控或初始上传文件列表'],
+      ['onFileListChange', '(files: UploadFile[]) => void', '—', '文件列表新增、进度更新或移除时触发'],
+      ['onSelectFiles', '(files: File[]) => void', '—', '选择或拖入文件后立即回调原始 File 数组'],
+      ['onRemove', '(file: UploadFile) => void', '—', '点击移除单个文件项时触发'],
+      ['customRequest', '(options: UploadRequestOptions) => void', '—', '接管实际上传请求，通过 onProgress / onSuccess / onError 更新状态'],
+      ['showFileList', 'boolean', 'true', '是否在触发器下方展示上传进度列表'],
+      ['title / hint', 'ReactNode', '—', '拖拽上传区的主标题与辅助提示文案'],
+      ['disabled', 'boolean', 'false', '禁用文件选择、拖拽与移除操作'],
+    ],
+    guidance: [
+      '所有触发器均使用原生 button 元素，支持键盘 Tab 聚焦及 Enter / Space 打开文件选择框。',
+      '生产环境请传入 customRequest 与服务端交互，并在前端同时配置 accept 与 maxSize 做前置校验。',
+    ],
+  },
   'date-picker': {
     icon: 'arrow-down-s-line',
     label: '日期选择框',
@@ -176,6 +418,47 @@ export const extendedDocs: Record<string, ComponentDocs> = {
       ['onValueChange', '(start: string | null, end: string | null) => void', '—', '返回本地日期 YYYY-MM-DD，未选时为 null'],
     ],
     guidance: ['使用方向键移动日期，Enter 确认，Esc 收起。'],
+  },
+  'time-picker': {
+    icon: 'time-line',
+    label: '时间选择框',
+    summary: '通过时、分、秒滚动列或直接输入 HH:mm:ss 选择时间，支持「此刻」快速填充与「确定」确认。',
+    usage: ['用于设置预约时刻、定时任务或日志筛选的时间点。', '点击输入框或时钟图标展开面板，点击时/分/秒滚动选中后点击「确定」，或直接点击「此刻」填入当前时间。'],
+    Preview: BasicTimePicker,
+    code: BasicTimePickerCode.trim(),
+    migration: '使用 TimePicker 替代原生时间输入，统一深浅色面板、时分秒滚动列与键盘无障碍交互。',
+    examples: [
+      {
+        id: 'time-picker-basic',
+        title: '基础用法',
+        description: '通过三列时、分、秒滚动选择时间，支持直接输入、点击「此刻」快速定位当前时间并点击「确定」提交。',
+        Demo: BasicTimePicker,
+        code: BasicTimePickerCode.trim(),
+        stage: 'block',
+      },
+      {
+        id: 'time-picker-sizes',
+        title: '尺寸',
+        description: '提供三种尺寸（small 28px、default 32px、large 38px），高度与 Input 输入框保持一致。',
+        Demo: TimePickerSizes,
+        code: TimePickerSizesCode.trim(),
+        stage: 'block',
+      },
+    ],
+    props: [
+      ['size', '"small" | "default" | "large"', '"large"', '选择器高度，依次为 28、32、38px，与 Input / Select 保持一致'],
+      ['value / defaultValue', 'string | null', 'null', '受控值或初始时间字符串（格式 HH:mm:ss，关闭秒列时为 HH:mm）'],
+      ['onValueChange', '(value: string | null) => void', '—', '点击「确定」、「此刻」、按回车或清空时返回最新时间'],
+      ['placeholder', 'string', '"请选择时间"', '未选择时间时的占位提示'],
+      ['showSeconds', 'boolean', 'true', '是否展示秒列（为 false 时仅展示时、分两列）'],
+      ['hourStep / minuteStep / secondStep', 'number', '1', '时、分、秒选项的步进间隔'],
+      ['showNow', 'boolean', 'true', '是否在面板底部展示「此刻」快捷按钮'],
+      ['allowClear', 'boolean', 'true', '已有值时是否显示清空按钮'],
+      ['defaultOpen', 'boolean', 'false', '初始渲染时默认展开下拉面板'],
+      ['disabled', 'boolean', 'false', '禁用输入与面板弹出'],
+      ['locale', '"zh-CN" | "en"', '"zh-CN"', '内置按钮文案与无障碍标签语言'],
+    ],
+    guidance: ['输入框支持直接键入 HH:mm:ss 并按 Enter 确认；面板内支持上下键微调、左右键切换时/分/秒列，按 Esc 取消未确认的草稿。'],
   },
   'color-picker': {
     icon: 'eye-line',
@@ -331,6 +614,9 @@ export const extendedDocs: Record<string, ComponentDocs> = {
     props: [
       ['mode', 'page | dock | compact', 'page', '展示形式'],
       ['onSend', '(message: string) => void', '—', '提交非空文本'],
+      ['loading', 'boolean', 'false', '生成中状态：发送按钮变为停止按钮并显示旋转进度弧，期间不可提交'],
+      ['onStop', '() => void', '—', '生成中点击停止按钮时触发'],
+      ['attachments', 'ReactNode', '—', '显示在输入区顶部的已上传文件或附件插槽'],
       ['tools', 'ReactNode', '—', '附加工具'],
       ['footer', 'ReactNode', '—', '展开时在输入区域下方显示的内容；省略时不显示外层灰底'],
     ],

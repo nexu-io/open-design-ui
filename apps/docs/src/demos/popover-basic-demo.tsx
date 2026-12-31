@@ -7,13 +7,13 @@ import {
   PopoverDescription,
 } from 'open-design-ui/popover';
 
-export function PopoverBasicDemo() {
+export function PopoverBasicDemo({ arrow = true }: { arrow?: boolean } = {}) {
   return (
     <Popover triggerMode="hover">
       <PopoverTrigger render={<Button type="button" variant="primary" />}>
         悬停查看
       </PopoverTrigger>
-      <PopoverContent placement="top">
+      <PopoverContent arrow={arrow} placement="top">
         <PopoverTitle>标题</PopoverTitle>
         <PopoverDescription>
           <span className="block">这是一段浮层说明内容。</span>

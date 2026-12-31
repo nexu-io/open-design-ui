@@ -192,10 +192,9 @@ it.each([
   const host = mountHost(<PromptInput mode={mode} footer={withFooter && <span>工作目录</span>} />);
   if (mode === "compact") act(() => host.querySelector("button")!.click());
   const field = host.querySelector("textarea")!;
-  const plain = mode === "page" && !withFooter;
   const panel = host.querySelector('[data-slot="prompt-input"]')!;
-  expect(panel.classList).toContain(plain ? "rounded-(--r4)" : "rounded-(--r6)");
-  expect(field.parentElement!.classList).toContain(plain ? "rounded-[inherit]" : "rounded-(--r5)");
+  expect(panel.classList).toContain("rounded-(--r4)");
+  expect(field.parentElement!.classList).toContain(withFooter ? "rounded-(--r3)" : "rounded-(--r4)");
   expect(field.parentElement!.classList).toContain("p-3");
   expect(field.classList).toContain("mb-1");
 });
@@ -211,11 +210,70 @@ it("expands the compact prompt from a pill to a single bordered panel without a 
   expect(panel.classList).not.toContain("border-4");
   expect(panel.classList).not.toContain("bg-outline-border");
 });
+it("swaps the send button for a stop button with a progress arc while loading", () => {
+  const onSend = vi.fn();
+  const onStop = vi.fn();
+  const idle = mountHost(<PromptInput defaultValue="设计" onSend={onSend} />);
+  expect(idle.querySelector('[data-slot="prompt-input-progress"]')).toBeNull();
+  expect(idle.querySelector('[aria-label="停止"]')).toBeNull();
+
+  const host = mountHost(
+    <PromptInput loading defaultValue="设计" onSend={onSend} onStop={onStop} />,
+  );
+  const stop = host.querySelector<HTMLButtonElement>('[aria-label="停止"]')!;
+  const arc = host.querySelector('[data-slot="prompt-input-progress"]')!;
+  expect(host.querySelector('[aria-label="发送"]')).toBeNull();
+  expect(stop.querySelector("svg")).toBeNull();
+  expect(arc.classList).toContain("animate-spin");
+  expect(arc.classList).toContain("motion-reduce:animate-none");
+  expect(arc.classList).toContain("text-accent");
+
+  act(() => {
+    host
+      .querySelector("textarea")!
+      .dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+  });
+  expect(onSend).not.toHaveBeenCalled();
+  act(() => stop.click());
+  expect(onStop).toHaveBeenCalledTimes(1);
+
+  const unstoppable = mountHost(<PromptInput loading labels={{ stop: "Stop" }} />);
+  expect(unstoppable.querySelector<HTMLButtonElement>('[aria-label="Stop"]')!.disabled).toBe(true);
+});
 it("renders the outer tray only when footer is provided", () => {
   const host = mountHost(<PromptInput mode="page" footer={<span>工作目录</span>} />);
   const panel = host.querySelector('[data-slot="prompt-input"]')!;
   expect(panel.classList).toContain("border-4");
   expect(panel.classList).toContain("bg-outline-border");
+});
+it("renders attachments above the textarea when provided", () => {
+  const host = mountHost(
+    <PromptInput mode="page" attachments={<span>report.pdf</span>} />,
+  );
+  const slot = host.querySelector<HTMLDivElement>('[data-slot="prompt-input-attachments"]')!;
+  expect(slot.textContent).toContain("report.pdf");
+  expect(slot.classList.contains("flex-nowrap")).toBe(true);
+  expect(slot.classList.contains("overflow-x-auto")).toBe(true);
+  expect(slot.classList.contains("[scrollbar-width:none]")).toBe(true);
+  expect(slot.classList.contains("[&::-webkit-scrollbar]:hidden")).toBe(true);
+
+  Object.defineProperty(slot, "clientWidth", { configurable: true, value: 200 });
+  Object.defineProperty(slot, "scrollWidth", { configurable: true, value: 500 });
+  const wheelEvent = new WheelEvent("wheel", { deltaY: 80, bubbles: true, cancelable: true });
+  act(() => {
+    slot.dispatchEvent(wheelEvent);
+  });
+  expect(wheelEvent.defaultPrevented).toBe(true);
+  expect(slot.scrollLeft).toBe(80);
+
+  // Continuing to scroll past the last item stays clamped and does not leak vertical page scroll.
+  slot.scrollLeft = 300;
+  const endWheelEvent = new WheelEvent("wheel", { deltaY: 80, bubbles: true, cancelable: true });
+  act(() => {
+    slot.dispatchEvent(endWheelEvent);
+  });
+  expect(endWheelEvent.defaultPrevented).toBe(true);
+  expect(slot.scrollLeft).toBe(300);
 });
 it("keeps a draft across collapse and sends only once", () => {
   const send = vi.fn();
