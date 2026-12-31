@@ -1,5 +1,11 @@
 # open-design-ui
 
+## 0.5.0
+
+### Minor Changes
+
+- 086882f: Add `variant="white"` to Checkbox for a white fill with a dark checkmark or mixed-state dash. Existing checkboxes keep the brand color by default.
+
 ## 0.4.1
 
 ### Patch Changes
