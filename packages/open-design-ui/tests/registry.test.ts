@@ -16,6 +16,15 @@ it.each([
   "context-menu",
   "pagination",
   "rail-recent-menu",
+  "radio",
+  "rate",
+  "select",
+  "switch",
+  "time-picker",
+  "upload",
+  "card",
+  "image",
+  "slider",
 ])(
   "includes every local import in the standalone %s copy",
   (name) => {

@@ -9,7 +9,7 @@ import {
 import { Button } from 'open-design-ui/button';
 import { RiInformationLine } from 'open-design-ui/icons';
 
-export function PopoverTriggersAndSizeDemo() {
+export function PopoverTriggersAndSizeDemo({ arrow = true }: { arrow?: boolean } = {}) {
   const [hintSize, setHintSize] = useState<PopoverSize>('default');
   const [triggerMode, setTriggerMode] = useState<PopoverTriggerMode>('hover');
 
@@ -66,7 +66,7 @@ export function PopoverTriggersAndSizeDemo() {
           <PopoverTrigger render={<Button type="button" variant="outline" size="sm" />}>
             操作按钮
           </PopoverTrigger>
-          <PopoverContent variant="hint" size={hintSize} placement="top">
+          <PopoverContent arrow={arrow} variant="hint" size={hintSize} placement="top">
             这里是针对操作按钮的简短说明
           </PopoverContent>
         </Popover>
@@ -75,7 +75,7 @@ export function PopoverTriggersAndSizeDemo() {
           <PopoverTrigger className="bg-transparent px-1 underline decoration-dashed underline-offset-4">
             规范版本
           </PopoverTrigger>
-          <PopoverContent variant="hint" size={hintSize} placement="top">
+          <PopoverContent arrow={arrow} variant="hint" size={hintSize} placement="top">
             OpenDesign
           </PopoverContent>
         </Popover>
@@ -84,7 +84,7 @@ export function PopoverTriggersAndSizeDemo() {
           <PopoverTrigger aria-label="查看功能说明" className="size-9 rounded-full bg-transparent p-0">
             <RiInformationLine className="size-4" />
           </PopoverTrigger>
-          <PopoverContent variant="hint" size={hintSize} placement="top">
+          <PopoverContent arrow={arrow} variant="hint" size={hintSize} placement="top">
             支持键盘焦点预览与点击固定
           </PopoverContent>
         </Popover>

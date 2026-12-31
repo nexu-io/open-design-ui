@@ -9,8 +9,8 @@ import {
 } from 'open-design-ui/popover';
 import { Button } from 'open-design-ui/button';
 
-export function PopoverContentReferenceDemo() {
-  const [feedback, setFeedback] = useState('点击按钮查看完整内容卡片与无箭头浮层');
+export function PopoverContentReferenceDemo({ arrow = true }: { arrow?: boolean } = {}) {
+  const [feedback, setFeedback] = useState('点击按钮确认发布或查看发布说明');
 
   return (
     <div className="flex flex-col items-center gap-4">
@@ -19,7 +19,7 @@ export function PopoverContentReferenceDemo() {
           <PopoverTrigger render={<Button type="button" variant="primary" size="sm" />}>
             发布设计令牌
           </PopoverTrigger>
-          <PopoverContent placement="bottom" className="w-72">
+          <PopoverContent arrow={arrow} placement="bottom" className="w-72">
             <PopoverTitle>确认发布到工作区</PopoverTitle>
             <PopoverDescription>
               本次变更将同步更新亮色与暗色语义令牌，所有接入组件会立即应用新样式。
@@ -38,15 +38,15 @@ export function PopoverContentReferenceDemo() {
 
         <Popover>
           <PopoverTrigger render={<Button type="button" variant="outline" size="sm" />}>
-            无箭头浮层
+            查看发布说明
           </PopoverTrigger>
-          <PopoverContent arrow={false} placement="bottom-start" className="w-64">
-            <PopoverTitle>平齐展开面板</PopoverTitle>
+          <PopoverContent arrow={arrow} placement="bottom-start" className="w-64">
+            <PopoverTitle>发布说明</PopoverTitle>
             <PopoverDescription>
-              关闭 arrow 后浮层会贴近触发器边缘展开，适合工具栏配置或快速筛选面板。
+              发布前请检查亮色与暗色主题下的预览效果，确认文字和背景的对比度。
             </PopoverDescription>
             <div className="mt-2 flex justify-end">
-              <PopoverClose onClick={() => setFeedback('已关闭无箭头浮层')}>知道了</PopoverClose>
+              <PopoverClose onClick={() => setFeedback('已查看发布说明')}>知道了</PopoverClose>
             </div>
           </PopoverContent>
         </Popover>

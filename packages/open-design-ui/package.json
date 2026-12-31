@@ -42,7 +42,10 @@
     "./dist/theme.css",
     "./dist/color-picker.css",
     "./dist/date-picker.css",
+    "./dist/time-picker.css",
     "./dist/skeleton.css",
+    "./dist/goo-slider.css",
+    "./dist/card.css",
     "./dist/fonts.css"
   ],
   "exports": {
@@ -58,6 +61,22 @@
       "types": "./dist/checkbox.d.ts",
       "import": "./dist/checkbox.js"
     },
+    "./radio": {
+      "types": "./dist/radio.d.ts",
+      "import": "./dist/radio.js"
+    },
+    "./rate": {
+      "types": "./dist/rate.d.ts",
+      "import": "./dist/rate.js"
+    },
+    "./select": {
+      "types": "./dist/select.d.ts",
+      "import": "./dist/select.js"
+    },
+    "./switch": {
+      "types": "./dist/switch.d.ts",
+      "import": "./dist/switch.js"
+    },
     "./color-picker": {
       "types": "./dist/color-picker.d.ts",
       "import": "./dist/color-picker.js"
@@ -65,6 +84,14 @@
     "./date-picker": {
       "types": "./dist/date-picker.d.ts",
       "import": "./dist/date-picker.js"
+    },
+    "./time-picker": {
+      "types": "./dist/time-picker.d.ts",
+      "import": "./dist/time-picker.js"
+    },
+    "./upload": {
+      "types": "./dist/upload.d.ts",
+      "import": "./dist/upload.js"
     },
     "./prompt-input": {
       "types": "./dist/prompt-input.d.ts",
@@ -138,6 +165,10 @@
       "types": "./dist/badge.d.ts",
       "import": "./dist/badge.js"
     },
+    "./card": {
+      "types": "./dist/card.d.ts",
+      "import": "./dist/card.js"
+    },
     "./divider": {
       "types": "./dist/divider.d.ts",
       "import": "./dist/divider.js"
@@ -185,6 +216,10 @@
     "./tree": {
       "types": "./dist/tree.d.ts",
       "import": "./dist/tree.js"
+    },
+    "./image": {
+      "types": "./dist/image.d.ts",
+      "import": "./dist/image.js"
     },
     "./flex": {
       "types": "./dist/flex.d.ts",

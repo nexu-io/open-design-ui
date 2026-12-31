@@ -355,7 +355,7 @@ function SearchDialog({
 
     const componentEntries = [
       ...registry.items
-        .filter((item) => item.name !== 'icon-button')
+        .filter((item) => catalogEntries.some((entry) => entry.id === item.name && !entry.reference))
         .map((item) => {
           const doc = componentDocs[item.name];
           return {

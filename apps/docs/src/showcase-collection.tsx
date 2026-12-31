@@ -30,9 +30,9 @@ import { Pagination } from 'open-design-ui/pagination';
 import { Popover, PopoverContent, PopoverTrigger } from 'open-design-ui/popover';
 import { Tabs, TabsList, TabsPanel, TabsTrigger } from 'open-design-ui/tabs';
 import { TabsSliding } from 'open-design-ui/tabs-sliding';
-import { TaskProgress } from 'open-design-ui/task-progress';
-import { ThinkingStatus } from 'open-design-ui/thinking-status';
+import { TaskProgress, ThinkingStatus } from 'open-design-ui';
 import { artworks } from './artworks';
+import { memberAvatars } from './demos/mentions';
 import { useLocale } from './locale';
 import { withBase } from './navigation';
 
@@ -128,7 +128,7 @@ export function Gallery() {
               setPage(1);
             }}
           />
-          <Avatar src={withBase('/assets/avatar-default.png')} alt="Mia" size="sm" />
+          <Avatar src={withBase(memberAvatars.Mia)} alt="Mia" fallback="M" size="sm" />
         </div>
       </div>
       <div className="gallery-tabs-wrap">
@@ -310,15 +310,18 @@ export function Review() {
                       'Token audit passed. Confirm keyboard flow and light/dark themes before publishing.',
                     )}
               </ThinkingStatus>
-              {comments.map((comment, i) => (
-                <div className="review-message" key={i}>
-                  <Avatar size="sm" fallback={i ? 'M' : 'A'} alt={i ? 'Mia' : 'Alex'} />
-                  <div>
-                    <strong>{i ? 'Mia' : 'Alex'}</strong>
-                    <p>{comment}</p>
+              {comments.map((comment, i) => {
+                const author = i === 0 ? 'Alex' : 'Mia';
+                return (
+                  <div className="review-message" key={i}>
+                    <Avatar size="sm" src={withBase(memberAvatars[author])} fallback={author[0]} alt={author} />
+                    <div>
+                      <strong>{author}</strong>
+                      <p>{comment}</p>
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
               <Mentions
                 aria-label={t('添加评审意见', 'Add review comment')}
                 options={['Mia', 'Alex', 'DesignTeam']}

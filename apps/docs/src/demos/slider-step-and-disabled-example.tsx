@@ -47,8 +47,8 @@ export function SliderStepAndDisabledExample() {
         />
       </div>
 
-      <div className="opacity-55">
-        <div className="mb-(--Spacing-3) flex justify-between gap-2.5 text-step-13">
+      <div>
+        <div className="mb-(--Spacing-3) flex justify-between gap-2.5 text-step-13 text-text-2">
           <span>禁用状态（只读锁定）</span>
           <output className="font-mono text-text-2 tabular-nums">60%</output>
         </div>

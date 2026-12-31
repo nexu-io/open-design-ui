@@ -53,6 +53,14 @@ import { SliderBasicExample } from '../demos/slider-basic-example';
 import SliderBasicExampleCode from '../demos/slider-basic-example.tsx?raw';
 import { SliderStepAndDisabledExample } from '../demos/slider-step-and-disabled-example';
 import SliderStepAndDisabledExampleCode from '../demos/slider-step-and-disabled-example.tsx?raw';
+import { SliderRangeAndDisabledExample } from '../demos/slider-range-and-disabled-example';
+import SliderRangeAndDisabledExampleCode from '../demos/slider-range-and-disabled-example.tsx?raw';
+import { SliderGooValueDemo } from '../demos/slider-goo-value-demo';
+import SliderGooValueDemoCode from '../demos/slider-goo-value-demo.tsx?raw';
+import { SliderGooStepsDemo } from '../demos/slider-goo-steps-demo';
+import SliderGooStepsDemoCode from '../demos/slider-goo-steps-demo.tsx?raw';
+import { SliderGooLiquidDemo } from '../demos/slider-goo-liquid-demo';
+import SliderGooLiquidDemoCode from '../demos/slider-goo-liquid-demo.tsx?raw';
 import { ModalBasicDemo } from '../demos/modal-basic-demo';
 import ModalBasicDemoCode from '../demos/modal-basic-demo.tsx?raw';
 import { SkeletonBasicDemo } from '../demos/skeleton-basic-demo';
@@ -439,6 +447,27 @@ export const generalAndFeedbackDocs: Record<
       {
         id: 'basic',
         title: '基础用法',
+        description: '按住滑块时从圆点中拉出带实时数值的液态水滴，拖动时沿弹簧柔和拖尾，松手后自然回落融合。',
+        Demo: SliderGooValueDemo,
+        code: SliderGooValueDemoCode.trim(),
+      },
+      {
+        id: 'goo-steps',
+        title: '液态分段滑块（Steps）',
+        description: '离散档位滑块，拖动时液珠顺势吞并沿途刻度点，松手后带弹性回弹吸附至对应档位，也支持直接点击刻度标签。',
+        Demo: SliderGooStepsDemo,
+        code: SliderGooStepsDemoCode.trim(),
+      },
+      {
+        id: 'goo-liquid',
+        title: '液态胶囊滑块（Liquid）',
+        description: '胶囊形液态音量条，拖动时液面前沿顺着液桥涌动追随并回稳，归零时扬声器声波自动隐藏。',
+        Demo: SliderGooLiquidDemo,
+        code: SliderGooLiquidDemoCode.trim(),
+      },
+      {
+        id: 'preview-and-commit',
+        title: '实时预览与提交',
         description: '拖动滑块实时触发 onPreview，释放或键盘确认后触发 onCommit；拖动中按 Esc 或右键可取消调整。',
         Demo: SliderBasicExample,
         code: SliderBasicExampleCode.trim(),
@@ -450,10 +479,19 @@ export const generalAndFeedbackDocs: Record<
         Demo: SliderStepAndDisabledExample,
         code: SliderStepAndDisabledExampleCode.trim(),
       },
+      {
+        id: 'range-and-disabled',
+        title: '双滑块与禁用切换',
+        description: '拖动两端滑块选择区间，并可切换禁用状态。',
+        Demo: SliderRangeAndDisabledExample,
+        code: SliderRangeAndDisabledExampleCode.trim(),
+      },
     ],
     props: [
       ['label', 'string', '必填', '为滑块手柄提供无障碍名称（aria-label）。'],
-      ['value', 'number', '必填', '由调用方控制的已提交数值。'],
+      ['range', 'boolean', 'false', '为 true 时渲染双滑块区间选择器，value 与回调变为 [number, number]。'],
+      ['thumbLabels', '[string, string]', '—', '双滑块模式下分别指定起点与终点手柄的无障碍名称。'],
+      ['value', 'number | [number, number]', '必填', '由调用方控制的已提交数值或区间元组。'],
       ['min / max', 'number', '必填', '滑块的最小值与最大值范围。'],
       ['step', 'number', '1', '指针拖动与键盘方向键的步进增量。'],
       ['onPreview', '(next: number) => void', '—', '拖动或步进期间实时回调的临时数值，不代表持久化提交。'],
@@ -461,6 +499,7 @@ export const generalAndFeedbackDocs: Record<
       ['onTrack', '() => void', '—', '每次提交边界触发一次，便于接入交互埋点。'],
       ['disabled', 'boolean', 'false', '禁用指针拖动与键盘调节。'],
       ['data-preview-state', '"hover" | "active" | "focus"', '—', '仅用于视觉审查，强制展示手柄悬停、拖动或聚焦状态。'],
+      ['GooSlider / GooRange / GooSteps / GooLiquid', '独立导出组件', '—', '从 open-design-ui/slider 导出的 4 个液态动效滑块变体，支持受控/非受控值、键盘调节与 prefers-reduced-motion 自动降级。'],
     ],
     guidance: [
       '始终传入明确的 label，并在滑块旁以等宽数字（tabular-nums）展示当前值，避免拖动时文本跳动。',

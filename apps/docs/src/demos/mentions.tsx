@@ -2,14 +2,20 @@ import { Avatar } from 'open-design-ui/avatar';
 import { Mentions } from 'open-design-ui/mentions';
 
 const names = ['Bytedance', 'OpenDesign', 'DesignTeam', 'Alex', 'Mia'];
-const members = ['Alex', 'Mia', 'Leo', 'Nina'];
+export const memberAvatars: Readonly<Record<string, string>> = {
+  Alex: '/assets/avatars/avatar-07.svg',
+  Mia: '/assets/avatars/avatar-01.svg',
+  Leo: '/assets/avatars/avatar-06.svg',
+  Nina: '/assets/avatars/avatar-05.svg',
+};
+const members = Object.keys(memberAvatars);
 
 export function BasicMentions({ assetBase = '' }: { assetBase?: string } = {}) {
   function avatar(name?: string) {
     return (
       <Avatar
         size="xs"
-        src={name === 'Alex' ? assetBase + '/assets/avatar-default.png' : undefined}
+        src={assetBase + (name ? memberAvatars[name] : '/assets/avatars/avatar-12.svg')}
         fallback={name?.[0] ?? '?'}
         alt=""
         aria-hidden="true"

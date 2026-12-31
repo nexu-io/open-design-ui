@@ -20,10 +20,10 @@ import { PromptInput } from 'open-design-ui/prompt-input';
 import { RailRecentMenu } from 'open-design-ui/rail-recent-menu';
 import { Slider } from 'open-design-ui/slider';
 import { TabsSliding } from 'open-design-ui/tabs-sliding';
-import { TaskProgress } from 'open-design-ui/task-progress';
-import { ThinkingStatus } from 'open-design-ui/thinking-status';
+import { TaskProgress, ThinkingStatus } from 'open-design-ui';
 import { artworks } from './artworks';
 import { useCopyFeedback } from './copy-button';
+import { memberAvatars } from './demos/mentions';
 import { useLocale } from './locale';
 import { withBase } from './navigation';
 
@@ -110,7 +110,7 @@ export function Studio({ mode, onTheme }: StudioProps) {
         <div className="scene-row scene-end">
           <DarkMode value={mode} onValueChange={onTheme} />
           <Badge dot variant="success">
-            <Avatar size="sm" src={withBase('/assets/avatar-default.png')} alt="Mia" />
+            <Avatar size="sm" src={withBase(memberAvatars.Mia)} alt="Mia" fallback="M" />
           </Badge>
         </div>
       </div>

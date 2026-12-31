@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ComponentType } from 'react';
 import registry from 'open-design-ui/registry.json';
+import { Switch } from 'open-design-ui/switch';
 import { CodeBlock, highlightTsx } from './code-block';
 import { CopyButton, useCopyFeedback } from './copy-button';
 import { componentDocs, type ComponentExample } from './examples';
@@ -54,8 +55,10 @@ function ComingSoonPage({ entry }: { entry: CatalogEntry }) {
 
 function ExampleCard({
   example,
+  arrow,
 }: {
   example: ComponentExample;
+  arrow?: boolean;
 }) {
   const [resetKey, setResetKey] = useState(0);
   const [activeFile, setActiveFile] = useState(0);
@@ -103,7 +106,7 @@ function ExampleCard({
       ) : null}
       <div className="sample-card">
         <div className={stageClassName} key={resetKey}>
-          <Demo assetBase={assetBase} />
+          <Demo assetBase={assetBase} arrow={arrow} />
         </div>
         {code ? (
           <div className="sample-code">
@@ -143,12 +146,20 @@ function ExampleCard({
 
 function componentImport(item: typeof registry.items[number]) {
   const source = componentDocs[item.name]?.exampleImport;
-  if (source) return `// ${source.install}\nimport { ${source.names} } from '${source.path}';`;
+  if (source) {
+    return source.install
+      ? `// ${source.install}\nimport { ${source.names} } from '${source.path}';`
+      : `import { ${source.names} } from '${source.path}';`;
+  }
   const exports = item.name === 'form' ? 'Form, FormItem' : item.export;
   return `import { ${exports} } from "${item.import}";`;
 }
 
-export function componentMarkdown(item: typeof registry.items[number], locale: Locale = 'zh-CN') {
+export function componentMarkdown(
+  item: typeof registry.items[number],
+  locale: Locale = 'zh-CN',
+  firstExample = componentDocs[item.name].examples[0],
+) {
   const importLine = componentImport(item);
   const docs = componentDocs[item.name];
   const isEn = locale === 'en';
@@ -164,8 +175,8 @@ export function componentMarkdown(item: typeof registry.items[number], locale: L
       '| --- | --- | --- | --- |',
       ...rows,
     ].join('\n'),
-    '```tsx\n' + docs.examples[0].code + '\n```',
-    ...(docs.examples[0].files ?? []).map(file => `### ${file.name}\n\n\`\`\`tsx\n${file.code}\n\`\`\``),
+    '```tsx\n' + firstExample.code + '\n```',
+    ...(firstExample.files ?? []).map(file => `### ${file.name}\n\n\`\`\`tsx\n${file.code}\n\`\`\``),
     isEn
       ? 'Use semantic tokens (--od-bg, --od-card, --od-raised, --od-strong) instead of raw colors. Verify light/dark themes, keyboard focus, and accessible names.'
       : '使用语义变量 --od-bg、--od-card、--od-raised 和 --od-strong，避免硬编码颜色。验证浅深主题、键盘焦点与无障碍名称。',
@@ -175,6 +186,7 @@ export function componentMarkdown(item: typeof registry.items[number], locale: L
 
 function ComponentDetail({ name }: { name: string }) {
   const { locale, isEn, t } = useLocale();
+  const [showArrow, setShowArrow] = useState(true);
   const reference = references.find((entry) => entry.id === name);
   if (reference) return <ComingSoonPage entry={reference} />;
 
@@ -184,6 +196,11 @@ function ComponentDetail({ name }: { name: string }) {
   if (!item || !docs) return null;
 
   const importLine = componentImport(item);
+  const arrow = name === 'popover' ? showArrow : undefined;
+  // Keep each standalone snippet's default in sync with the live preview.
+  const examples = arrow === false
+    ? docs.examples.map(example => ({ ...example, code: example.code.replace('arrow = true', 'arrow = false') }))
+    : docs.examples;
 
   return (
     <section id="catalog-preview" className="docs-section">
@@ -200,7 +217,7 @@ function ComponentDetail({ name }: { name: string }) {
           <CopyButton
             compact
             label={t('复制 Agent 上下文', 'Copy Agent Context')}
-            text={componentMarkdown(item, locale)}
+            text={componentMarkdown(item, locale, examples[0])}
           />
         </div>
       </div>
@@ -218,9 +235,22 @@ function ComponentDetail({ name }: { name: string }) {
         </section>
       ) : null}
 
+      {name === 'popover' && (
+        <div className="mb-5 flex flex-wrap items-center gap-3">
+          <Switch
+            className="flex-row-reverse text-step-13"
+            checked={showArrow}
+            onChange={event => setShowArrow(event.currentTarget.checked)}
+          >
+            {t('显示尖角', 'Show arrow')}
+          </Switch>
+          <span className="text-step-12 text-text-muted">{t('应用于全部示例', 'Applies to all examples')}</span>
+        </div>
+      )}
+
       <div className="catalog-previews example-cards" data-component={name}>
-        {docs.examples.map((example) => (
-          <ExampleCard key={example.id ?? example.title} example={example} />
+        {examples.map((example) => (
+          <ExampleCard key={example.id ?? example.title} example={example} arrow={arrow} />
         ))}
       </div>
 

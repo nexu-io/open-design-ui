@@ -395,8 +395,10 @@ export const DropdownContent = forwardRef<HTMLDivElement, DropdownContentProps>(
     const resolvedPlacement = placement ? resolveDropdownPlacement(placement) : undefined;
     const resolvedSide = side ?? resolvedPlacement?.side ?? (isSubmenu ? undefined : "bottom");
     const resolvedAlign = align ?? resolvedPlacement?.align ?? (isSubmenu ? undefined : "start");
-    const resolvedSideOffset = sideOffset ?? 4;
-    const resolvedAlignOffset = alignOffset ?? (isSubmenu ? -4 : 0);
+    // Submenu anchors to its trigger item inside the parent popup (4px padding + 1px border),
+    // so 9px produces an exact 4px outer gap between the parent menu and submenu panels.
+    const resolvedSideOffset = sideOffset ?? (isSubmenu ? 9 : 4);
+    const resolvedAlignOffset = alignOffset ?? (isSubmenu ? -5 : 0);
 
     const inlineHostRef = useRef<HTMLDivElement>(null);
     const shouldObserveTheme =
